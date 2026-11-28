@@ -3220,7 +3220,18 @@ es.wardrobe = {
     "kipchomba-set": "Equipación Kipchomba",
     "ledrick-set": "Equipación Ledrick",
     "mcintosh-set": "Equipación McIntosh",
-      "clan-champion": "Campeón del club"
+      "clan-champion": "Campeón del club",
+      "bomber-cargo": "Bómber y cargo",
+      "diamond-tank": "Tirantes rombo",
+      "blue-hoodie": "Sudadera azul",
+      "teal-singlet": "Camiseta turquesa",
+      "long-coat": "Abrigo largo",
+      "moske-tracksuit": "Chándal MOSKE",
+      "leather-camo": "Cuero y camuflaje",
+      "green-leather": "Cuero verde",
+      "striped-shirt": "Camisa de rayas",
+      "stone-set": "Conjunto piedra",
+      "maroon-hoodie": "Sudadera granate"
   },
   "item": {
     "helmet-road": "Casco de carretera",

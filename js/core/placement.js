@@ -252,6 +252,18 @@ const CLUB_ITEMS = [
   ['clan-potted-palm', 1, 1], ['clan-persian-rug', 3, 2, 'flat'], ['clan-tartan-rug', 2, 2, 'flat'],
 ];
 
+/**
+ * The club room's dividers (CLUB-ROOM-PLAN.md step 2): walls, a pillar, screens and a dais to split the room,
+ * [id, w, h] facing a, painted from four sides (Repaint/club-dividers, cut by cutout-club4.py). Sized from their
+ * renders to the furniture's scale (the sofa, about 2.2 m, takes 4 tiles grown), and kept at that size (no GROW),
+ * so a wall is one tile thick and walls join tile to tile.
+ */
+export const CLUB_DIVIDERS = [
+  ['club-half-wall', 1, 3], ['club-half-wall-corner', 2, 2], ['club-arch-wall', 1, 5], ['club-doorway-wall', 5, 1],
+  ['club-pillar', 1, 1], ['club-bookcase-divider', 1, 3], ['club-planter-divider', 1, 4],
+  ['club-folding-screen', 4, 1], ['club-rope-posts', 1, 2], ['club-dais', 4, 4],
+];
+
 const ITEMS = [
   // the coffee machine: tier 1 to 3 with the locker room's level (4 and 7 step it up)
   { id: 'coffee-machine', w: 2, h: 2, grow: 0, gift: true, home: 'locker', fit: 0.82, faces: true, face: 'a',
@@ -278,7 +290,7 @@ const ITEMS = [
   // it while it's picked up opens the board
   ...['bike', 'pool', 'run', 'gym', 'locker'].map((room) => ({
     id: `mission-board-${room}`, w: 1, h: 1, gift: true, home: room, needsRoom: room === 'locker' ? undefined : room, spot: [1, 0],
-    fit: 0.7, opens: 'missions', art: () => `${ART}/ITEMS/mission-board.webp`,
+    fit: 0.7, opens: 'missions', art: () => `${ART}/ITEMS/mission-board.webp`, ...(room === 'locker' ? {} : { roomsOnly: true }),
   })),
   // the locker room's furniture
   stashed('lockers-t1', 'locker', 3, 2, 0.9),
@@ -298,7 +310,8 @@ const ITEMS = [
   stashed('bike-workstand', 'bike', 2, 2, 0.7),
   stashed('start-block', 'pool', 2, 2, 0.76),
   // each tier of the items that step up with a room's level, to own and place on its own
-  ...[1, 2, 3, 4].map((n) => stashed(`treadmill-t${n}`, 'run', 2, 3, 0.92, { runner3d: true, runner: RUNNER, opens: 'drill' })),
+  // (`roomsOnly`: not on the single-plot base, where the levelled treadmill and one mission board stand in for them)
+  ...[1, 2, 3, 4].map((n) => stashed(`treadmill-t${n}`, 'run', 2, 3, 0.92, { runner3d: true, runner: RUNNER, opens: 'drill', roomsOnly: true })),
   ...[1, 2, 3].map((n) => stashed(`coffee-machine-t${n}`, 'locker', 2, 2, 0.82, { grow: 0 })),
   // what the daily stall sells (stall.js): yours once bought
   ...STALL_ITEMS.map((s) => ({
@@ -339,6 +352,9 @@ const ITEMS = [
   ...CLUB_ITEMS.map(([id, w, h, tags = '']) => stashed(id, 'club', w, h, 0.88, {
     sides: 4, club: true, ...(tags.includes('flat') ? { flat: true } : {}), ...(tags.includes('top') ? { barTop: true } : {}),
   })),
+  ...CLUB_DIVIDERS.map(([id, w, h]) => stashed(id, 'club', w, h, 0.96, {
+    sides: 4, club: true, grow: 0, divider: true, ...(id === 'club-dais' ? { flat: true } : {}),
+  })),
 ];
 // (`grow: 0`: an item that looked too big grown, the coffee machine and the trophy, keeps its drawn size)
 export const PLACEABLES = ITEMS.map((p) => ({ ...p, w: p.w + (p.grow ?? GROW), h: p.h + (p.grow ?? GROW) }));
@@ -367,13 +383,18 @@ export const turned = (face, sides = 2) => {
 };
 
 /** The items this athlete has to place: gifts, and anything their inventory gives (in rooms they have). The
- *  builders' huts (`plot`) only on the single-plot base. */
+ *  builders' huts (`plot`) only on the single-plot base. On the single-plot base there are no run, bike or other
+ *  rooms any more: what used to live in one (the treadmill, the bike) belongs to the plot and starts in the stash,
+ *  to be set down where you like (`onPlot`). */
 export const placeablesFor = (inventory, rooms = null, { plot = false } = {}) => PLACEABLES.filter((p) => (p.gift || p.owned?.(inventory))
-  && (!p.needsRoom || !rooms || rooms.includes(p.needsRoom)) && (!p.plot || plot));
+  && (!p.needsRoom || !rooms || rooms.includes(p.needsRoom)) && (!p.plot || plot) && !(plot && p.roomsOnly))
+  .map((p) => (plot && p.home !== 'locker' && p.home !== 'club' ? { ...p, home: 'locker', stashFirst: true, onPlot: true } : p));
 
-/** Is this item in the stash? Saved there, or never set down and made to start there. */
+/** Is this item in the stash? Saved there, or never set down and made to start there. An item moved onto the
+ *  plot whose saved spot is still in an old room is in the stash too. */
 export const isStashed = (item, saved) => {
   const s = saved?.[item.id];
+  if (item.onPlot && s && s.room !== 'locker') return true;
   return s ? !!s.stashed : !!item.stashFirst;
 };
 /** The items waiting in the stash, of the ones you have. */

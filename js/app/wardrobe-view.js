@@ -48,6 +48,7 @@ const OUTFIT_COLOURS = {
   'marathon-elite': ['#FFFFFF', '#FFFFFF'], forge: ['#3A3F4A', '#0C4CAE'], 'first-finisher': ['#FFFFFF', '#16264D'],
   'streak-keeper': ['#123A8A', '#123A8A'], 'blomvelt-set': ['#D7263D', '#FFFFFF'], 'clan-champion': ['#1F4FC4', '#F2C14E'],
   'kipchomba-set': ['#1F9A5E', '#1F9A5E'], 'ledrick-set': ['#167C86', '#167C86'], 'mcintosh-set': ['#F07A2A', '#3A3D45'],
+  /* CASUAL colours */ 'bomber-cargo': ['#22252B', '#6E7F5A'], 'diamond-tank': ['#E86FA8', '#9DB8D9'], 'blue-hoodie': ['#2F63C4', '#1C1F26'], 'teal-singlet': ['#1F9A9A', '#C9CED6'], 'long-coat': ['#1C1F26', '#2A2F3A'], 'moske-tracksuit': ['#15171C', '#15171C'], 'leather-camo': ['#6B4A33', '#6E7254'], 'green-leather': ['#3D8A4A', '#15171C'], 'striped-shirt': ['#EDE6D3', '#1C1F26'], 'stone-set': ['#B8AE92', '#B8AE92'], 'maroon-hoodie': ['#7A2333', '#C9CED6'], /* /CASUAL colours */
 };
 const ITEM_COLOUR = (id) => (/gold/.test(id) ? '#F2C14E' : /white|starter|cycling/.test(id) ? '#F4F6FA' : /blue|sky|visor|runner/.test(id) ? '#6EA8FF'
   : /aero|navy|beanie|lifter|casual|trail/.test(id) ? '#16264D' : /bucket|trainer|grey/.test(id) ? '#8A93A3' : '#2A2F3A');
@@ -93,7 +94,9 @@ function stateLine(state, kind, look) {
 }
 
 function outfitsPanel(look, owned) {
-  const rows = OUTFITS.map((o) => ({ o, state: outfitState(o.id, look, owned) }))
+  // an outfit made only for the other body isn't shown at all (the casual wear is per body)
+  const rows = OUTFITS.filter((o) => o.id === 'base' || !o.only || o.models[look.body])
+    .map((o) => ({ o, state: outfitState(o.id, look, owned) }))
     .sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
   const card = ({ o, state }) => {
     const on = look.outfit === o.id;

@@ -166,12 +166,39 @@ async function meshOfGlb(io, file) {
     pos[i] = m[0] * x + m[4] * y + m[8] * z + m[12]; pos[i + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; pos[i + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
     if (np) { const [a, b, c] = [np[i], np[i + 1], np[i + 2]]; const v = [m[0] * a + m[4] * b + m[8] * c, m[1] * a + m[5] * b + m[9] * c, m[2] * a + m[6] * b + m[10] * c]; const l = Math.hypot(...v) || 1; nrm.set(v.map((q) => q / l), i); }
   }
+  faceFront(pos, nrm, path.basename(file));
   const idx = prim.getIndices() ? Uint32Array.from(prim.getIndices().getArray()) : Uint32Array.from({ length: p.length / 3 }, (_, i) => i);
   const mesh = { pos, nrm, uv: Float32Array.from(prim.getAttribute('TEXCOORD_0').getArray()), idx };
   if (!np) mesh.nrm = normalsOf(pos, idx);
   const mat = prim.getMaterial();
   const img = (t) => (t ? Buffer.from(t.getImage()) : null);
   return { mesh, base: img(mat.getBaseColorTexture()), normal: img(mat.getNormalTexture()) };
+}
+
+/**
+ * Turn an A-pose character round Y so it faces +Z, in place. Some Tripo files come facing +X or -X.
+ * The arms make the widest span: that goes on X. The toes stick out in front of the shins: that is +Z.
+ */
+function faceFront(pos, nrm, name) {
+  const n = pos.length / 3;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
+  const span = (a) => { let mn = Infinity, mx = -Infinity; for (let i = a; i < pos.length; i += 3) { mn = Math.min(mn, pos[i]); mx = Math.max(mx, pos[i]); } return mx - mn; };
+  let turn = span(2) > span(0) * 1.15 ? 90 : 0;
+  const rot = (deg) => {
+    if (!deg) return;
+    const c = Math.round(Math.cos(deg * Math.PI / 180)), s = Math.round(Math.sin(deg * Math.PI / 180));
+    for (const a of [pos, nrm]) for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; a[i] = c * x + s * z; a[i + 2] = -s * x + c * z; }
+  };
+  rot(turn);
+  // toes: the lowest 3% of the height; shins: 10 to 20% up. Toes ahead of the shins along +Z = facing +Z.
+  const h = hi - lo; let fz = 0, fn = 0, sz = 0, sn = 0;
+  for (let i = 0; i < n; i++) {
+    const y = pos[i * 3 + 1] - lo, z = pos[i * 3 + 2];
+    if (y < 0.03 * h) { fz += z; fn++; } else if (y > 0.1 * h && y < 0.2 * h) { sz += z; sn++; }
+  }
+  if (fn && sn && fz / fn < sz / sn) { rot(180); turn += 180; }
+  console.log(`  ${name}: ${turn ? `turned ${turn}° to face the front` : 'faces the front'} (toes ${(fz / fn - sz / sn).toFixed(3)} ahead)`);
 }
 
 /** A plain mesh from an FBX (the bodies as uploaded to Mixamo): centimetres, Z up, turned to metres, Y up. */

@@ -3220,7 +3220,18 @@ en.wardrobe = {
     "kipchomba-set": "Kipchomba set",
     "ledrick-set": "Ledrick set",
     "mcintosh-set": "McIntosh set",
-      "clan-champion": "Club champion"
+      "clan-champion": "Club champion",
+      "bomber-cargo": "Bomber & cargo",
+      "diamond-tank": "Diamond tank",
+      "blue-hoodie": "Blue hoodie",
+      "teal-singlet": "Teal singlet",
+      "long-coat": "Long coat",
+      "moske-tracksuit": "MOSKE tracksuit",
+      "leather-camo": "Leather & camo",
+      "green-leather": "Green leather",
+      "striped-shirt": "Striped shirt",
+      "stone-set": "Stone set",
+      "maroon-hoodie": "Maroon hoodie"
   },
   "item": {
     "helmet-road": "Road helmet",

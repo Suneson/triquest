@@ -24,6 +24,8 @@ export const BODY_CLIPS = {
 /** The clips every body has (docs/CHARACTERS.md). */
 export const CLIPS = ['idle', 'walk', 'run-slow', 'run', 'run-fast', 'swim', 'squat', 'pushup', 'sit', 'taunt1', 'taunt2', 'victory'];
 const made = (id) => ({ male: `${CHARS}/${id}-male.glb`, female: `${CHARS}/${id}-female.glb` });
+/** An outfit made for some bodies only: the other body doesn't see it in the wardrobe. */
+const madeFor = (id, ...bodies) => Object.fromEntries(bodies.map((b) => [b, `${CHARS}/${id}-${b}.glb`]));
 
 /** Skin tones, lightest first. The bodies are painted in the first, the default. */
 export const SKIN_TONES = [
@@ -85,6 +87,20 @@ export const OUTFITS = [
   { id: 'ledrick-set', kind: 'earned', for: CLASSES, models: made('ledrick-set') },
   { id: 'mcintosh-set', kind: 'earned', for: CLASSES, models: made('mcintosh-set') },
   { id: 'clan-champion', kind: 'earned', for: CLASSES, models: made('clan-champion') },
+  // street and casual wear, 28 Nov 2026
+  // ---- CASUAL (tools/add-casual-outfits.py) ----
+  { id: 'bomber-cargo', kind: 'shop', for: CLASSES, models: madeFor('bomber-cargo', 'male', 'female') },
+  { id: 'diamond-tank', kind: 'shop', for: CLASSES, models: madeFor('diamond-tank', 'male', 'female') },
+  { id: 'blue-hoodie', kind: 'shop', for: CLASSES, models: madeFor('blue-hoodie', 'male', 'female') },
+  { id: 'teal-singlet', kind: 'shop', for: CLASSES, models: madeFor('teal-singlet', 'male', 'female') },
+  { id: 'long-coat', kind: 'shop', for: CLASSES, models: madeFor('long-coat', 'male', 'female') },
+  { id: 'moske-tracksuit', kind: 'shop', for: CLASSES, only: true, models: madeFor('moske-tracksuit', 'male') },
+  { id: 'leather-camo', kind: 'shop', for: CLASSES, only: true, models: madeFor('leather-camo', 'male') },
+  { id: 'green-leather', kind: 'shop', for: CLASSES, only: true, models: madeFor('green-leather', 'male') },
+  { id: 'striped-shirt', kind: 'shop', for: CLASSES, only: true, models: madeFor('striped-shirt', 'male') },
+  { id: 'stone-set', kind: 'shop', for: CLASSES, only: true, models: madeFor('stone-set', 'male') },
+  { id: 'maroon-hoodie', kind: 'shop', for: CLASSES, only: true, models: madeFor('maroon-hoodie', 'male') },
+  // ---- /CASUAL ----
 ];
 
 /**

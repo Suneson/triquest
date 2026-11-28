@@ -1144,6 +1144,206 @@ export const ITEM_FIT = {
     "mid": 0.565,
     "pad": 0.062
   },
+  "icons/Items/club-arch-wall-a.webp": {
+    "w": 0.905,
+    "mid": 0.537,
+    "pad": 0.072
+  },
+  "icons/Items/club-arch-wall-b.webp": {
+    "w": 0.882,
+    "mid": 0.55,
+    "pad": 0.075
+  },
+  "icons/Items/club-arch-wall-c.webp": {
+    "w": 0.9,
+    "mid": 0.54,
+    "pad": 0.029
+  },
+  "icons/Items/club-arch-wall-d.webp": {
+    "w": 0.894,
+    "mid": 0.542,
+    "pad": 0.051
+  },
+  "icons/Items/club-bookcase-divider-a.webp": {
+    "w": 0.918,
+    "mid": 0.512,
+    "pad": 0.036
+  },
+  "icons/Items/club-bookcase-divider-b.webp": {
+    "w": 0.907,
+    "mid": 0.507,
+    "pad": 0.029
+  },
+  "icons/Items/club-bookcase-divider-c.webp": {
+    "w": 0.914,
+    "mid": 0.5,
+    "pad": 0.033
+  },
+  "icons/Items/club-bookcase-divider-d.webp": {
+    "w": 0.906,
+    "mid": 0.514,
+    "pad": 0.026
+  },
+  "icons/Items/club-dais-a.webp": {
+    "w": 0.908,
+    "mid": 0.538,
+    "pad": 0.019
+  },
+  "icons/Items/club-dais-b.webp": {
+    "w": 0.908,
+    "mid": 0.536,
+    "pad": 0.019
+  },
+  "icons/Items/club-dais-c.webp": {
+    "w": 0.921,
+    "mid": 0.531,
+    "pad": 0.019
+  },
+  "icons/Items/club-dais-d.webp": {
+    "w": 0.921,
+    "mid": 0.531,
+    "pad": 0.016
+  },
+  "icons/Items/club-doorway-wall-a.webp": {
+    "w": 0.898,
+    "mid": 0.54,
+    "pad": 0.06
+  },
+  "icons/Items/club-doorway-wall-b.webp": {
+    "w": 0.877,
+    "mid": 0.55,
+    "pad": 0.038
+  },
+  "icons/Items/club-doorway-wall-c.webp": {
+    "w": 0.895,
+    "mid": 0.539,
+    "pad": 0.054
+  },
+  "icons/Items/club-doorway-wall-d.webp": {
+    "w": 0.889,
+    "mid": 0.542,
+    "pad": 0.014
+  },
+  "icons/Items/club-folding-screen-a.webp": {
+    "w": 0.89,
+    "mid": 0.544,
+    "pad": 0.109
+  },
+  "icons/Items/club-folding-screen-b.webp": {
+    "w": 0.608,
+    "mid": 0.674,
+    "pad": 0.074
+  },
+  "icons/Items/club-folding-screen-c.webp": {
+    "w": 0.892,
+    "mid": 0.543,
+    "pad": 0.114
+  },
+  "icons/Items/club-folding-screen-d.webp": {
+    "w": 0.608,
+    "mid": 0.674,
+    "pad": 0.071
+  },
+  "icons/Items/club-half-wall-a.webp": {
+    "w": 0.912,
+    "mid": 0.534,
+    "pad": 0.054
+  },
+  "icons/Items/club-half-wall-b.webp": {
+    "w": 0.913,
+    "mid": 0.535,
+    "pad": 0.057
+  },
+  "icons/Items/club-half-wall-c.webp": {
+    "w": 0.914,
+    "mid": 0.534,
+    "pad": 0.044
+  },
+  "icons/Items/club-half-wall-corner-a.webp": {
+    "w": 0.896,
+    "mid": 0.544,
+    "pad": 0.116
+  },
+  "icons/Items/club-half-wall-corner-b.webp": {
+    "w": 0.87,
+    "mid": 0.552,
+    "pad": 0.086
+  },
+  "icons/Items/club-half-wall-corner-c.webp": {
+    "w": 0.894,
+    "mid": 0.543,
+    "pad": 0.047
+  },
+  "icons/Items/club-half-wall-corner-d.webp": {
+    "w": 0.785,
+    "mid": 0.594,
+    "pad": 0.061
+  },
+  "icons/Items/club-half-wall-d.webp": {
+    "w": 0.913,
+    "mid": 0.533,
+    "pad": 0.054
+  },
+  "icons/Items/club-pillar-a.webp": {
+    "w": 0.804,
+    "mid": 0.576,
+    "pad": 0.064
+  },
+  "icons/Items/club-pillar-b.webp": {
+    "w": 0.731,
+    "mid": 0.615,
+    "pad": 0.064
+  },
+  "icons/Items/club-pillar-c.webp": {
+    "w": 0.717,
+    "mid": 0.621,
+    "pad": 0.074
+  },
+  "icons/Items/club-pillar-d.webp": {
+    "w": 0.694,
+    "mid": 0.633,
+    "pad": 0.072
+  },
+  "icons/Items/club-planter-divider-a.webp": {
+    "w": 0.904,
+    "mid": 0.54,
+    "pad": 0.011
+  },
+  "icons/Items/club-planter-divider-b.webp": {
+    "w": 0.883,
+    "mid": 0.549,
+    "pad": 0.013
+  },
+  "icons/Items/club-planter-divider-c.webp": {
+    "w": 0.907,
+    "mid": 0.538,
+    "pad": 0.016
+  },
+  "icons/Items/club-planter-divider-d.webp": {
+    "w": 0.911,
+    "mid": 0.536,
+    "pad": 0.013
+  },
+  "icons/Items/club-rope-posts-a.webp": {
+    "w": 0.836,
+    "mid": 0.569,
+    "pad": 0.076
+  },
+  "icons/Items/club-rope-posts-b.webp": {
+    "w": 0.85,
+    "mid": 0.563,
+    "pad": 0.081
+  },
+  "icons/Items/club-rope-posts-c.webp": {
+    "w": 0.852,
+    "mid": 0.563,
+    "pad": 0.057
+  },
+  "icons/Items/club-rope-posts-d.webp": {
+    "w": 0.854,
+    "mid": 0.562,
+    "pad": 0.065
+  },
   "icons/Items/coffee-machine-t1-a.webp": {
     "w": 0.994,
     "mid": 0.499,

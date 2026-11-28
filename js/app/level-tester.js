@@ -13,6 +13,7 @@ import { haptic } from './haptics.js';
 import { isDemo } from './demo.js';
 import { isChestAdmin } from './chests-state.js';
 import { LEVEL_ITEMS, maxLevel, levelArt } from '../core/item-levels.js';
+import { CLUB_DIVIDERS } from '../core/placement.js';
 
 const KEY = 'moske-test-levels';
 
@@ -26,7 +27,7 @@ export const testBaseLevel = () => (isTester() ? Number(read().base) || 0 : 0);
 /** Each levelled item's test level: { id: n }. */
 export const testItemLevels = () => (isTester() ? read().items || {} : {});
 /** Every levelled item, owned (testers only), as inventory rows. */
-export const testerItemRows = () => (isTester() ? LEVEL_ITEMS.map(([id]) => ({ item_id: id })) : []);
+export const testerItemRows = () => (isTester() ? [...LEVEL_ITEMS, ...CLUB_DIVIDERS].map(([id]) => ({ item_id: id })) : []);
 
 const redraw = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
 

@@ -391,7 +391,8 @@ export function takeFromStash(id) {
   // a club item goes to the club room (its screen opens); anything else back to the tower
   const club = base?.home === 'club';
   if (club !== (here === 'club')) { inClub = club; view.v = null; here = activeRoom(); }
-  const room = base && OWN_ROOM.has(base.home) && geomOf(base.home) ? base.home : here;
+  // on the single-plot base there are no other rooms: what lived in one (the treadmill) goes on the plot
+  const room = base && !plotMode() && OWN_ROOM.has(base.home) && geomOf(base.home) ? base.home : here;
   const geom = geomOf(room);
   const saved = savedPlacements();
   const it = orient(base, saved[id]?.face);

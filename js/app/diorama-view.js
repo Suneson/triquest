@@ -24,7 +24,7 @@ import {
   resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes,
 } from '../core/placement.js';
 import { ITEM_SIZES, localSizes, saveLocalSizes } from '../core/item-sizes.js';
-import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, FLOOR_OF, towerPieces, slabOf, setPlotMode, plotMode, setPlotLevel } from '../core/diorama.js';
+import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode, setPlotLevel } from '../core/diorama.js';
 import { expandedSize, EXPANDED_ART, bigArt, midArt, needsFull, tapedRoom } from '../core/expansions.js';
 import { ROOM32 } from '../core/room32-art.js';
 import { STAMINA } from '../core/stamina.js';
@@ -69,12 +69,8 @@ import { mountBaseGL } from './base-gl.js';
 import { isChestAdmin } from './chests-state.js';
 import { isDemo } from './demo.js';
 import { roomCopy } from '../core/room-art.js';
-import { mountCity, unmountCity, TRUCK_AFTER, SIGN_AT, SIGN_HEIGHT, VEHICLES } from './city2d.js';
-import { parcels, openParcel, parcelOpen, kindOf } from './delivery-view.js';
-import { deliveryEnds } from '../core/deliveries.js';
-import { showCoins, closeBar } from './market-view.js';
 import { PLOT_ART } from '../core/plot-art.js';
-import { mountIsland, mountPlotClub, tickIsland, closeBar as closeIslandBar } from './island-view.js';
+import { mountPlotClub, closeBar as closeIslandBar } from './island-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
 const ROOM_KEY = 'moske-room';
@@ -236,19 +232,7 @@ function trophyOrb(room) {
     `<b class="dg-orb-n data-num" aria-hidden="true">${won}</b>`);
 }
 
-// the rooms are floors of the city tower (docs/CITY.md), so they're an elevator's buttons on the
-// right, the pool at the top and the locker room at the street: a baby-blue ring with a light
-// face, its icon inside; the floor you're on turns blue and a size bigger. Each carries its
-// sport's icon (tools/cut-shop-ui.py).
-const SPORT_ART = { bike: 'sport-bike', pool: 'sport-swim', run: 'sport-run', gym: 'sport-gym', locker: 'sport-locker' };
-const btnArt = (room) => `icons/UI/sports/${SPORT_ART[room]}.webp`;
-const LIFT = ['pool', 'run', 'bike', 'gym', 'locker'];
 
-function liftPanel(active) {
-  const btn = (room) => `<button class="dg-lift-btn${room === active ? ' is-on' : ''}" data-room-go="${room}" aria-pressed="${room === active}"
-      aria-label="${esc(t(`cp.nav.${room}`))}" title="${esc(t(`cp.nav.${room}`))}"><img src="${btnArt(room)}" width="128" height="128" alt="" draggable="false"><i class="dg-lift-dot" aria-hidden="true"></i></button>`;
-  return `<nav class="dg-lift" aria-label="${esc(t('cp.roomsAria'))}">${LIFT.map(btn).join('')}</nav>`;
-}
 
 /** The GYM tab (it was Profile). */
 export function renderDiorama(ctx, avatarBtn = '') {
@@ -291,7 +275,6 @@ export function renderDiorama(ctx, avatarBtn = '') {
       ${club ? orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-club-inventory" aria-label="${esc(t('gear.clubInventory'))}"`)
     : orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-inventory" aria-label="${esc(t('gear.inventory'))}"`)}
     </div>
-    ${club || plotMode() ? '' : `<div class="dg-side is-right">${liftPanel(room)}</div>`}
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
     ${paintOn || club || !isTester() ? '' : `<button class="dg-paint-btn dg-levels-btn" data-dg-levels aria-label="${esc(t('testLevels.title'))}"><b>${esc(t('testLevels.badge'))}</b><span>${esc(t('testLevels.short'))}</span></button>`}
     ${paintOn ? '' : `<button class="dg-paint-btn" data-dg-paint aria-label="${esc(t('floorPaint.open'))}"><img src="icons/Tiles/${club ? 'club-parquet' : 'stone-paving'}-s.webp" alt="" width="56" height="56" draggable="false"><span>${esc(t('floorPaint.short'))}</span></button>`}
@@ -499,18 +482,6 @@ function drawTape(artEl, geom, rw, rh) {
   artEl.querySelector('.dg-floor').before(el);
 }
 
-// ---- moving between floors of the tower: the lift (docs/CITY.md) --------------------------------
-
-// the rooms from the street up (the pool is the top floor)
-let preloaded = false;
-function preloadFloors() {
-  if (preloaded) return;
-  preloaded = true;
-  const go = () => [...new Set(Object.keys(FLOOR_OF).flatMap((r) => (envFor(r).tower || []).map((p) => p.src)))].forEach((src) => { const i = new Image(); i.src = src; });
-  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(go);
-}
-const LIFT_STEP = 34;        // px of drag per floor
-const LIFT_CLIMB = 70;       // ms per floor when a tap climbs several
 const ENTER = 'cubic-bezier(0.16, 1, 0.3, 1)';   // js/core/spring.js: things arriving
 
 /** Wire the stage in `root` (the view). */
@@ -615,54 +586,11 @@ export function wireDiorama(root, ctx) {
       Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     });
   }
-  // the delivery sign's tap target (the sign itself is a picture, city2d.js)
-  let signHit = worldEl.querySelector('.dg-sign-hit');
-  if (env.floor != null) {
-    if (!signHit) {
-      signHit = document.createElement('button');
-      signHit.className = 'dg-sign-hit'; signHit.dataset.action = 'open-deliveries';
-      worldEl.querySelector('.dg-items').before(signHit);
-    }
-    signHit.setAttribute('aria-label', t('city.sign.aria'));
-    Object.assign(signHit.style, { left: `${SIGN_AT[0] - 55}px`, top: `${SIGN_AT[1] - SIGN_HEIGHT - 10}px`, width: '110px', height: `${SIGN_HEIGHT + 20}px` });
-  } else signHit?.remove();
-  // the parcels the bike and the boat brought: a bubble over each while its parcel waits (over the
-  // bike's head at the club house, over the boat at the dock), over the 3D layer too. Its layer
-  // has no size of its own, so it costs only the bubbles: one the size of the city over the 3D
-  // canvas was more than an iPhone could keep.
+  // the layer over the 3D canvas for what floats over the map (the club buildings' name tags). It has no size
+  // of its own, so it costs only what's in it.
   let front = stage.front;
   if (!front) { front = stage.front = document.createElement('div'); front.className = 'dg-front'; }
   vp.append(front);
-  const bubbles = {};
-  for (const kind of ['bike', 'boat']) {
-    let bubble = front.querySelector(`.dg-parcel[data-kind="${kind}"]`);
-    if (env.floor != null) {
-      if (!bubble) {
-        bubble = document.createElement('button');
-        bubble.className = 'dg-parcel'; bubble.dataset.kind = kind;
-        bubble.innerHTML = '<img src="icons/City/parcel/parcel-shut.webp" alt="" draggable="false"><b class="data-num"></b>';
-        bubble.addEventListener('click', (e) => { e.stopPropagation(); openParcel(parcels(kind), () => showParcel(), kind); });
-        front.append(bubble);
-      }
-      // over the bike rider's head, or over the boat's crate
-      const [x, y] = VEHICLES[kind].stop;
-      Object.assign(bubble.style, { left: `${x}px`, top: `${y - (kind === 'bike' ? 420 : 330)}px` });
-      bubbles[kind] = bubble;
-    } else bubble?.remove();
-  }
-  front.querySelectorAll('.dg-parcel:not([data-kind])').forEach((el) => el.remove());
-  function showParcel() {
-    for (const [kind, bubble] of Object.entries(bubbles)) {
-      if (!bubble.isConnected) continue;
-      const n = parcels(kind).length;
-      bubble.hidden = !n;
-      bubble.querySelector('b').textContent = n > 1 ? String(n) : '';
-      bubble.setAttribute('aria-label', t('city.parcel.aria', { n }));
-    }
-  }
-  showParcel();
-  stage.showParcel = showParcel;
-  preloadFloors();
   // an item's picture and its shadow on the floor move together
   const moveEl = (el, it, u, v) => {
     const b = itemBox(it, { u, v }, geom, artOf(it));
@@ -974,24 +902,10 @@ export function wireDiorama(root, ctx) {
   // the club room's screen shows the room alone: the map's buildings and their tags wait, hidden
   worldEl.querySelector('.dg-plots')?.toggleAttribute('hidden', !!env.club);
   stage.front?.toggleAttribute('hidden', !!env.club);
-  if (env.floor != null) {
-    mountIsland(worldEl, stage.front, { workouts: () => ctx.workouts, screen: vp.closest('.dg-screen') });
-    // the delivery sign and the truck, pictures among the island's (city2d.js)
-    mountCity(worldEl, {
-      deliveries: (kind) => deliveryEnds((gearState().jobs || []).filter((j) => !kind || kindOf(j) === kind), serverNow(), TRUCK_AFTER * 1000 + 60e3),
-      now: serverNow,
-      label: { title: t('city.sign.title'), clock: clockLeft },
-      // each waits while its parcel is there or being opened
-      parked: (kind) => parcels(kind).length > 0 || parcelOpen(),
-      reduced,
-    });
-  } else if (env.plotBase) {
+  if (env.plotBase) {
     // the plot's stadium and club house, behind the lawn (island-view.js)
-    unmountCity(worldEl);
     mountPlotClub(worldEl, stage.front, PLOT_ART.club || [], { workouts: () => ctx.workouts, screen: vp.closest('.dg-screen') });
-  } else {
-    unmountCity(worldEl);
-    closeIslandBar(); stage.front?.querySelectorAll('.dg-mk-coin').forEach((el) => el.remove()); worldEl.querySelectorAll('.dg-mk-hit, .dg-mks, .dg-isl-hit.is-plot').forEach((el) => el.remove()); closeBar(); }
+  } else { closeIslandBar(); worldEl.querySelectorAll('.dg-isl-hit.is-plot').forEach((el) => el.remove()); }
   // The view changes at once; the screen follows once a frame, however many touch or wheel
   // events come in between (a phone sends 120 a second).
   let frameAsked = 0; let invAt = 0; let jobInv = 0;
@@ -1109,13 +1023,6 @@ export function wireDiorama(root, ctx) {
   draw();
   apply();
   paint();   // the first frame straight away, so the world never shows unplaced
-  // the other floors' rooms come down quietly once this one is up, so the lift never waits on them
-  if (!stage.warmed && env.floor != null) {
-    stage.warmed = true;
-    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => {
-      Object.keys(FLOOR_OF).filter((r) => r !== room).forEach((r, i) => setTimeout(() => { const im = new Image(); im.src = roomSrc(r); }, i * 500));
-    });
-  }
 
   const say = (msg) => { hint.textContent = msg; hint.classList.toggle('on', !!msg); };
   const zoomAt = (ns, cx, cy, from = null) => {
@@ -1483,95 +1390,6 @@ export function wireDiorama(root, ctx) {
     }
   }
 
-  // the rooms: the lift on the right. The floor you're on is a big button, the others are dots
-  // above and below it (pool at the top, the locker room at the street). Tap a dot to go there,
-  // or press and drag up or down: each floor you pass clicks in with a haptic tick and the base
-  // gains or loses a storey on the spot; let go and that floor's room drops in. The arrow keys
-  // step it too.
-  const lift = root.querySelector('.dg-lift');
-  if (lift) {
-    const order = [...lift.querySelectorAll('[data-room-go]')].map((x) => x.dataset.roomGo).reverse();   // street first
-    // (in the club room no floor is lit: the lift starts from the street)
-    let shown = room in FLOOR_OF ? room : 'locker'; let drag = null; let climbing = null;
-    const mark = (r) => lift.querySelectorAll('[data-room-go]').forEach((x) => {
-      const on = x.dataset.roomGo === r; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on));
-    });
-    // the base as tall as floor r, at once, the new storeys clicking down onto it; the room is
-    // hidden until it lands, and the camera rises with the roof so it stays where it was
-    const stack = (r) => {
-      const towerEl = worldEl.querySelector('.dg-tower');
-      const was = FLOOR_OF[shown]; const n = FLOOR_OF[r];
-      if (towerEl) {
-        towerEl.dataset.key = '';          // the next draw puts the room's own tower back
-        towerEl.innerHTML = towerPieces(n).map((q, i) => `<img src="${q.src}" width="${q.w}" height="${q.h}" alt="" draggable="false"${i >= was && !reduced() ? ' class="is-new"' : ''}
-          style="left:${q.x.toFixed(1)}px;top:${q.y.toFixed(1)}px;width:${q.w}px;height:${q.h}px">`).join('');
-      }
-      worldEl.classList.add('is-lifting'); stage.front?.classList.add('is-lifting');
-      if (view.v) { view.v = { ...view.v, ty: view.v.ty + (slabOf(was).top[1] - slabOf(n).top[1]) * view.v.s }; apply(); }
-    };
-    const show = (r) => {
-      if (r === shown) return;
-      stack(r); shown = r; mark(r); haptic('tick');
-    };
-    const land = (to) => {
-      clearTimeout(climbing); climbing = null;
-      if (to === activeRoom() && !worldEl.classList.contains('is-lifting')) return;   // a tap on the floor you're on
-      // (back where it started after a drag: the same room drops back in)
-      view.landing = true;
-      // the camera stays where the drag took it (it rose with the roof), not the room's home view
-      const keep = view.v;
-      setActiveRoom(to); view.v = keep;
-      document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
-    };
-    // a tap climbs floor by floor (each one clicks in), then lands
-    const climb = (to) => {
-      clearTimeout(climbing);
-      if (reduced()) { show(to); land(to); return; }
-      const step = () => {
-        const i = order.indexOf(shown); const j = order.indexOf(to);
-        if (i === j) { land(to); return; }
-        show(order[i + Math.sign(j - i)]);
-        climbing = setTimeout(step, LIFT_CLIMB);
-      };
-      step();
-    };
-    lift.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
-      e.stopPropagation();
-      clearTimeout(climbing); climbing = null;
-      drag = { y: e.clientY, from: order.indexOf(shown), moved: false, id: e.pointerId, btn: e.target.closest('[data-room-go]') };
-      try { lift.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-    });
-    lift.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dy = drag.y - e.clientY;
-      if (!drag.moved && Math.abs(dy) < 8) return;
-      if (!drag.moved) { drag.moved = true; lift.classList.add('is-dragging'); }
-      const i = Math.max(0, Math.min(order.length - 1, drag.from + Math.round(dy / LIFT_STEP)));
-      show(order[i]);
-    });
-    const end = (e, cancelled) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const d = drag; drag = null; lift.classList.remove('is-dragging');
-      if (d.moved || cancelled) land(shown);
-      else if (d.btn) climb(d.btn.dataset.roomGo);
-    };
-    lift.addEventListener('pointerup', (e) => end(e, false));
-    lift.addEventListener('pointercancel', (e) => end(e, true));
-    lift.addEventListener('click', (e) => {
-      e.stopPropagation();
-      // a click with no pointer (Enter or Space on a focused button)
-      const b = e.target.closest('[data-room-go]');
-      if (b && e.detail === 0) climb(b.dataset.roomGo);
-    });
-    lift.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      e.preventDefault();
-      const i = Math.max(0, Math.min(order.length - 1, order.indexOf(shown) + (e.key === 'ArrowUp' ? 1 : -1)));
-      climb(order[i]);
-      requestAnimationFrame(() => lift.querySelector(`[data-room-go="${order[i]}"]`)?.focus());
-    });
-  }
 
   // stamina fills and the workshop counts down by the second
   clearInterval(view.tick);
@@ -1625,9 +1443,6 @@ export function wireDiorama(root, ctx) {
       const b = root.querySelector('[data-dg-open] b'); const busy = busyOn(sel);
       if (b) b.textContent = busy ? mmss(busy.left) : '';
     }
-    stage.showParcel?.();
-    showCoins();
-    tickIsland();
     const st = staminaNow();
     const sg = root.querySelector('.dg-gauge.is-stamina');
     if (sg) { sg.style.setProperty('--f', (st / STAMINA.max).toFixed(4)); sg.querySelector('[data-dg-stamina]').textContent = fmtNum(st); sg.setAttribute('aria-label', t('cp.staminaAria', { n: st, max: STAMINA.max })); }

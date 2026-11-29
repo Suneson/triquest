@@ -1,5 +1,4 @@
-// diorama.js — the base's stage: one room at a time, standing on its floor of the
-// city tower (docs/CITY.md; the old terrain is docs/COMPOUND.md). Pure.
+// diorama.js — the base's stage: the single plot (the base), or the club room on its own screen. Pure.
 //
 // The world is the terrain image (sky, grass round a foundation plot, the dirt
 // cutaway). The room's art is scaled, never skewed, and centred on the plot.
@@ -8,7 +7,6 @@
 // the world's edges outside the viewport's.
 
 import { ROOM_GEOMETRY, ROOM_SIZE } from './placement.js';
-import { ISLAND_ART } from './island-art.js';
 import { PLOT_ART } from './plot-art.js';
 import { PLOT_THEMES } from './plot-themes.js';
 import { PLOT_WALLS } from './plot-walls.js';
@@ -20,57 +18,12 @@ export const ENV = {
   plot: { top: [426, 510], right: [810, 730], bottom: [430, 950], left: [36, 740] },
   roomWidth: 0.86, // the room's art width, as a share of the terrain's
 };
-// The club grounds (docs/CITY.md): one picture of the ground in tiles, with the main base in the
-// middle and three small buildings on its forecourt (island-view.js). A room stands on its floor
-// of the base: the locker on the ground floor's roof, every other room on as many upper floors as
-// it needs. js/core/island-art.js says where each picture goes (written by tools/cut-grounds.py).
-export const FLOOR_OF = { locker: 0, gym: 1, bike: 2, run: 3, pool: 4 };
-const { world: WORLD, plots: PLOTS, unit: UNIT, slope: SLOPE, foot: [A0, A1], groundFloor: GROUND_FLOOR, storeys: STOREYS } = ISLAND_ART;
-export const CITY = { x0: 0, y0: 0, w: WORLD.w, h: WORLD.h };
-// each storey has its own picture and height (tools/fit-building.py); floor n stands on n of them
-const upTo = (n) => GROUND_FLOOR + STOREYS.slice(0, Math.max(0, n)).reduce((h, s) => h + s.wall, 0);
-const onBase = (a, b, up) => [PLOTS.base[0] + (a - b) * UNIT, PLOTS.base[1] + (a + b) * SLOPE * UNIT - up];
-
-/** The base's upper floors under floor n, bottom first, each { src, x, y, w, h } in world px. */
-export function towerPieces(n) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const s = STOREYS[Math.min(i, STOREYS.length - 1)];
-    const [x, y] = onBase(A1, A1, upTo(i));
-    out.push({ src: s.src, x: x - s.ax, y: y - s.ay, w: s.w, h: s.h });
-  }
-  return out;
-}
-
-/** The railing along the front of floor n's slab (its storey's parapet), drawn over the room standing
- *  on it, in the storey's own box. Floor 0, on the ground floor's roof (same footprint), has the first
- *  storey's railing, set as if that storey stood under it. */
-export function parapetOf(n) {
-  const s = STOREYS[Math.min(Math.max(n, 1) - 1, STOREYS.length - 1)];
-  if (!s?.parapet) return null;
-  const [x, y] = onBase(A1, A1, upTo(n) - s.wall);
-  return { src: s.parapet, x: +(x - s.ax).toFixed(1), y: +(y - s.ay).toFixed(1), w: s.w, h: s.h };
-}
-
-/** Floor n's roof, the slab its room stands on, in world px. */
-export function slabOf(n) {
-  const up = upTo(n);
-  return { top: onBase(A0, A0, up), right: onBase(A1, A0, up), bottom: onBase(A1, A1, up), left: onBase(A0, A1, up) };
-}
-
-// the ground's tiles, the ones round the base first, so what you open on loads before the far sea
-export const CITY_TILES = [...ISLAND_ART.tiles]
-  .sort((p, q) => Math.hypot(p.x + p.w / 2 - PLOTS.base[0], p.y + p.h / 2 - PLOTS.base[1]) - Math.hypot(q.x + q.w / 2 - PLOTS.base[0], q.y + q.h / 2 - PLOTS.base[1]));
-
-// how far in you can zoom: until one tile of the room is this many px across on the screen
-const TILE_ZOOM = 68;
-const cityEnv = (n, geom) => ({ src: CITY_TILES[0].src, tiles: CITY_TILES, x0: CITY.x0, y0: CITY.y0, w: CITY.w, h: CITY.h,
-  maxS: TILE_ZOOM / (((ROOM_GEOMETRY[geom].share ?? 0.5) * (slabOf(n).right[0] - slabOf(n).left[0])) / ROOM_GEOMETRY[geom].cols), plot: slabOf(n), floorShare: 0.5, floor: n, slabView: 1.15, tower: towerPieces(n), rail: parapetOf(n) ? { front: parapetOf(n) } : null });
-
-/** The world a room stands in: its floor of the city, or the terrain for a room with no floor yet. */
+/** The world a room stands in: the plot for the base, the club's own screen, or the terrain. */
 // The club room is a screen of its own (opened from the club house on the map): the room alone on
 // black, at its picture's own size. The world is the picture with black round it, tall enough for
 // a phone held upright to show the whole room's width.
+// how far in you can zoom: until one tile of the room is this many px across on the screen
+const TILE_ZOOM = 68;
 const clubEnv = (geom) => {
   const [w, h] = ROOM_SIZE[geom];
   const g = ROOM_GEOMETRY[geom];
@@ -117,7 +70,7 @@ const plotEnv = () => {
     plot: { top: lawn.back, right: lawn.right, bottom: lawn.front, left: lawn.left }, floorShare: 1, slabView: 1.02,
     fitW: (lawn.right[0] - lawn.left[0]) * 1.12, maxS: TILE_ZOOM / tileW, tower: pieces, rail: wallsFor(plotLevel), plotBase: true };
 };
-export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? plotEnv() : room === 'club' ? clubEnv(geom) : room in FLOOR_OF ? cityEnv(FLOOR_OF[room], geom) : ENV);
+export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? plotEnv() : room === 'club' ? clubEnv(geom) : ENV);
 
 export const MAX_ZOOM = 2.5; // × the smallest zoom, in a world with no zoom of its own (the terrain)
 

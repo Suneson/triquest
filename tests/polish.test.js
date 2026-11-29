@@ -63,7 +63,8 @@ test('a full screen closes from a button at its foot, not an arrow in the corner
 
 test('the service worker caches what the page links, and serves pictures from the cache', () => {
   const sw = read('sw.js');
-  for (const f of ['./css/polish.css', './js/app/press.js']) assert.ok(sw.includes(`'${f}'`), `${f} is not precached`);
+  for (const f of ['./css/polish.css', './js/dist/main.js'])   // the scripts are the bundle now (tools/build.mjs)
+   assert.ok(sw.includes(`'${f}'`), `${f} is not precached`);
   assert.ok(read('index.html').includes('css/polish.css'));
   assert.match(sw, /\(icons\|models\|fonts\|vendor\)/);
 });

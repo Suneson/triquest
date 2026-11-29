@@ -23,6 +23,9 @@ import { loadThree } from './runner3d.js';
 
 /** The athlete's size (walker.js SPOT, in the old runner's units). */
 const CHAR_HEIGHT = 1.8 / 1.85;
+/** Your athlete and the builders walk the base at one size (29 Nov: the athlete was 2.52, builders 0.6 of
+ *  that; they meet in the middle, about 9 of the platform's stair steps tall). A machine's spot keeps its own. */
+const WALK_SCALE = 1.95;
 const DIST = 160;
 const FAR_Z = -(DIST + 80);
 /** Frames a second while only the athlete moves (panning draws at once, every frame). */
@@ -795,10 +798,11 @@ function build(L, canvas, layer, reduced) {
   const play = (name, o = {}) => { clipNow = { name, o }; if (figure) { figure.play(name, o); if (reduced()) figure.update(0.2); } dirty = true; wake(); };
   function body(char) {
     athlete(char);
-    mode = 'walk'; want.y = 0; want.scale = 2.52;
+    mode = 'walk'; want.y = 0; want.scale = WALK_SCALE;
     putAthlete();
     let mine = true;
     return {
+      size: WALK_SCALE / 2.52,
       at: (u, v) => { if (!mine) return; want.u = u; want.v = v; putAthlete(); },
       setYaw: (r) => { if (!mine) return; want.yaw = r; putAthlete(); },
       play: (name, o) => { if (mine) play(name, o); },
@@ -818,8 +822,6 @@ function build(L, canvas, layer, reduced) {
   const workers = new Set();
   // a clip the builder hasn't got: the nearest one they have (the blue builder only has a happy walk)
   const clipFor = (f, name) => (f.has(name) ? name : name === 'walk' && f.has('walk-happy') ? 'walk-happy' : name);
-  // builders are drawn smaller than your athlete: their size beside their hut's door and the build's fence
-  const WORKER = 0.6;
   function worker(char) {
     const w = { rig: new THREE.Group(), sh: new THREE.Mesh(shadow.geometry, shadow.material), fig: null, u: 0, v: 0, yaw: 0, clip: 'idle', gone: false };
     w.rig.visible = false; w.sh.visible = false; w.sh.renderOrder = -6;
@@ -827,9 +829,9 @@ function build(L, canvas, layer, reduced) {
     workers.add(w);
     const put = () => {
       const up = riseAt && G ? riseAt(w.u, w.v) / pxPerUp() : 0;
-      w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw; w.rig.scale.setScalar(WORKER * 2.52 / CHAR_HEIGHT);
+      w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw; w.rig.scale.setScalar(WALK_SCALE / CHAR_HEIGHT);
       w.rig.visible = w.sh.visible = !!w.fig;
-      w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(WORKER * 1.8, 1, WORKER * 1.8);
+      w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(1.8 * WALK_SCALE / 2.52, 1, 1.8 * WALK_SCALE / 2.52);
       dirty = true; wake();
     };
     (async () => {
@@ -841,7 +843,7 @@ function build(L, canvas, layer, reduced) {
       put();
     })().catch((e) => console.warn('builder', e));
     return {
-      size: WORKER,
+      size: WALK_SCALE / 2.52,   // walker.js slows a smaller body so its feet don't slide
       at: (u, v) => { w.u = u; w.v = v; put(); },
       setYaw: (r) => { w.yaw = r; put(); },
       play: (name, o) => { w.clip = name; if (w.fig) { w.fig.play(clipFor(w.fig, name), o); if (reduced()) w.fig.update(0.2); } dirty = true; wake(); },

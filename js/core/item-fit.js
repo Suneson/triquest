@@ -204,6 +204,16 @@ export const ITEM_FIT = {
     "mid": 0.497,
     "pad": 0.013
   },
+  "icons/Items/boots-lv1-in-use-a.webp": {
+    "w": 0.976,
+    "mid": 0.497,
+    "pad": 0.014
+  },
+  "icons/Items/boots-lv1-in-use-b.webp": {
+    "w": 0.968,
+    "mid": 0.497,
+    "pad": 0.013
+  },
   "icons/Items/build-site-a.webp": {
     "w": 0.93,
     "mid": 0.531,
@@ -1505,14 +1515,14 @@ export const ITEM_FIT = {
     "pad": 0.079
   },
   "icons/Items/cryo-lv1-in-use-a.webp": {
-    "w": 0.848,
-    "mid": 0.439,
-    "pad": 0.004
+    "w": 0.805,
+    "mid": 0.41,
+    "pad": 0.064
   },
   "icons/Items/cryo-lv1-in-use-b.webp": {
-    "w": 0.804,
-    "mid": 0.405,
-    "pad": 0.007
+    "w": 0.811,
+    "mid": 0.411,
+    "pad": 0.081
   },
   "icons/Items/cryo-lv2-a.webp": {
     "w": 0.799,
@@ -1525,14 +1535,14 @@ export const ITEM_FIT = {
     "pad": 0.079
   },
   "icons/Items/cryo-lv2-in-use-a.webp": {
-    "w": 0.83,
-    "mid": 0.424,
-    "pad": 0.014
+    "w": 0.812,
+    "mid": 0.413,
+    "pad": 0.064
   },
   "icons/Items/cryo-lv2-in-use-b.webp": {
-    "w": 0.797,
-    "mid": 0.405,
-    "pad": 0.015
+    "w": 0.804,
+    "mid": 0.409,
+    "pad": 0.074
   },
   "icons/Items/cryo-lv3-a.webp": {
     "w": 0.796,
@@ -1545,14 +1555,14 @@ export const ITEM_FIT = {
     "pad": 0.081
   },
   "icons/Items/cryo-lv3-in-use-a.webp": {
-    "w": 0.83,
-    "mid": 0.424,
-    "pad": 0.018
+    "w": 0.813,
+    "mid": 0.416,
+    "pad": 0.072
   },
   "icons/Items/cryo-lv3-in-use-b.webp": {
-    "w": 0.743,
-    "mid": 0.499,
-    "pad": 0.026
+    "w": 0.806,
+    "mid": 0.412,
+    "pad": 0.082
   },
   "icons/Items/diving-board-lv1-a.webp": {
     "w": 0.919,
@@ -1601,7 +1611,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/fins-rack-lv1-b.webp": {
     "w": 0.825,
-    "mid": 0.580,
+    "mid": 0.58,
     "pad": 0.011
   },
   "icons/Items/float-pod-lv1-a.webp": {
@@ -1635,13 +1645,13 @@ export const ITEM_FIT = {
     "pad": 0.056
   },
   "icons/Items/float-pod-lv2-in-use-a.webp": {
-    "w": 0.949,
-    "mid": 0.481,
-    "pad": 0.034
+    "w": 0.894,
+    "mid": 0.456,
+    "pad": 0.031
   },
   "icons/Items/float-pod-lv2-in-use-b.webp": {
-    "w": 0.892,
-    "mid": 0.453,
+    "w": 0.886,
+    "mid": 0.45,
     "pad": 0.069
   },
   "icons/Items/float-pod-lv3-a.webp": {
@@ -1695,14 +1705,14 @@ export const ITEM_FIT = {
     "pad": 0.058
   },
   "icons/Items/float-pod-lv5-in-use-a.webp": {
-    "w": 0.879,
-    "mid": 0.447,
-    "pad": 0.013
+    "w": 0.926,
+    "mid": 0.471,
+    "pad": 0.042
   },
   "icons/Items/float-pod-lv5-in-use-b.webp": {
-    "w": 0.903,
-    "mid": 0.457,
-    "pad": 0.014
+    "w": 0.839,
+    "mid": 0.476,
+    "pad": 0.062
   },
   "icons/Items/float-pod-lv6-a.webp": {
     "w": 0.904,
@@ -1945,14 +1955,14 @@ export const ITEM_FIT = {
     "pad": 0.089
   },
   "icons/Items/hyperbaric-lv1-in-use-a.webp": {
-    "w": 0.867,
-    "mid": 0.442,
-    "pad": 0.07
+    "w": 0.893,
+    "mid": 0.455,
+    "pad": 0.075
   },
   "icons/Items/hyperbaric-lv1-in-use-b.webp": {
-    "w": 0.764,
-    "mid": 0.496,
-    "pad": 0.073
+    "w": 0.79,
+    "mid": 0.484,
+    "pad": 0.081
   },
   "icons/Items/hyperbaric-lv2-a.webp": {
     "w": 0.915,
@@ -1965,14 +1975,14 @@ export const ITEM_FIT = {
     "pad": 0.089
   },
   "icons/Items/hyperbaric-lv2-in-use-a.webp": {
-    "w": 0.922,
-    "mid": 0.469,
-    "pad": 0.069
+    "w": 0.892,
+    "mid": 0.454,
+    "pad": 0.074
   },
   "icons/Items/hyperbaric-lv2-in-use-b.webp": {
-    "w": 0.808,
-    "mid": 0.468,
-    "pad": 0.066
+    "w": 0.79,
+    "mid": 0.485,
+    "pad": 0.081
   },
   "icons/Items/ice-bath-a.webp": {
     "w": 0.915,
@@ -2485,14 +2495,14 @@ export const ITEM_FIT = {
     "pad": 0.014
   },
   "icons/Items/sauna-lv1-in-use-a.webp": {
-    "w": 0.825,
-    "mid": 0.419,
-    "pad": 0.008
+    "w": 0.836,
+    "mid": 0.424,
+    "pad": 0.065
   },
   "icons/Items/sauna-lv1-in-use-b.webp": {
-    "w": 0.823,
-    "mid": 0.582,
-    "pad": 0.007
+    "w": 0.842,
+    "mid": 0.554,
+    "pad": 0.014
   },
   "icons/Items/sauna-lv2-a.webp": {
     "w": 0.866,
@@ -2505,14 +2515,14 @@ export const ITEM_FIT = {
     "pad": 0.012
   },
   "icons/Items/sauna-lv2-in-use-a.webp": {
-    "w": 0.933,
-    "mid": 0.473,
-    "pad": 0.006
+    "w": 0.856,
+    "mid": 0.437,
+    "pad": 0.064
   },
   "icons/Items/sauna-lv2-in-use-b.webp": {
-    "w": 0.933,
-    "mid": 0.527,
-    "pad": 0.006
+    "w": 0.736,
+    "mid": 0.486,
+    "pad": 0.012
   },
   "icons/Items/sauna-lv3-a.webp": {
     "w": 0.843,
@@ -2545,14 +2555,14 @@ export const ITEM_FIT = {
     "pad": 0.013
   },
   "icons/Items/sauna-lv4-in-use-a.webp": {
-    "w": 0.868,
-    "mid": 0.442,
-    "pad": 0.007
+    "w": 0.836,
+    "mid": 0.425,
+    "pad": 0.061
   },
   "icons/Items/sauna-lv4-in-use-b.webp": {
-    "w": 0.882,
-    "mid": 0.551,
-    "pad": 0.007
+    "w": 0.707,
+    "mid": 0.489,
+    "pad": 0.012
   },
   "icons/Items/sauna-lv5-a.webp": {
     "w": 0.845,
@@ -2565,14 +2575,14 @@ export const ITEM_FIT = {
     "pad": 0.015
   },
   "icons/Items/sauna-lv5-in-use-a.webp": {
-    "w": 0.826,
-    "mid": 0.419,
-    "pad": 0.006
+    "w": 0.836,
+    "mid": 0.425,
+    "pad": 0.062
   },
   "icons/Items/sauna-lv5-in-use-b.webp": {
-    "w": 0.828,
-    "mid": 0.579,
-    "pad": 0.007
+    "w": 0.763,
+    "mid": 0.517,
+    "pad": 0.014
   },
   "icons/Items/sauna-lv6-a.webp": {
     "w": 0.845,
@@ -2585,14 +2595,14 @@ export const ITEM_FIT = {
     "pad": 0.014
   },
   "icons/Items/sauna-lv6-in-use-a.webp": {
-    "w": 0.839,
-    "mid": 0.428,
-    "pad": 0.007
+    "w": 0.846,
+    "mid": 0.431,
+    "pad": 0.064
   },
   "icons/Items/sauna-lv6-in-use-b.webp": {
-    "w": 0.833,
-    "mid": 0.577,
-    "pad": 0.007
+    "w": 0.709,
+    "mid": 0.492,
+    "pad": 0.014
   },
   "icons/Items/sauna-lv7-a.webp": {
     "w": 0.844,
@@ -2605,14 +2615,14 @@ export const ITEM_FIT = {
     "pad": 0.014
   },
   "icons/Items/sauna-lv7-in-use-a.webp": {
-    "w": 0.818,
-    "mid": 0.417,
-    "pad": 0.007
+    "w": 0.838,
+    "mid": 0.426,
+    "pad": 0.064
   },
   "icons/Items/sauna-lv7-in-use-b.webp": {
-    "w": 0.818,
-    "mid": 0.583,
-    "pad": 0.007
+    "w": 0.734,
+    "mid": 0.507,
+    "pad": 0.012
   },
   "icons/Items/shoe-rack-a.webp": {
     "w": 0.842,
@@ -2631,7 +2641,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/shoe-wall-lv1-b.webp": {
     "w": 0.817,
-    "mid": 0.580,
+    "mid": 0.58,
     "pad": 0.072
   },
   "icons/Items/start-block-a.webp": {
@@ -2675,14 +2685,14 @@ export const ITEM_FIT = {
     "pad": 0.066
   },
   "icons/Items/treadmill-lv10-a.webp": {
-    "w": 0.993,
-    "mid": 0.497,
-    "pad": 0.007
+    "w": 0.971,
+    "mid": 0.501,
+    "pad": 0.035
   },
   "icons/Items/treadmill-lv10-b.webp": {
-    "w": 0.864,
-    "mid": 0.439,
-    "pad": 0.032
+    "w": 0.86,
+    "mid": 0.438,
+    "pad": 0.051
   },
   "icons/Items/treadmill-lv2-a.webp": {
     "w": 0.972,
@@ -2725,44 +2735,44 @@ export const ITEM_FIT = {
     "pad": 0.051
   },
   "icons/Items/treadmill-lv6-a.webp": {
-    "w": 0.993,
-    "mid": 0.497,
-    "pad": 0.009
+    "w": 0.971,
+    "mid": 0.5,
+    "pad": 0.04
   },
   "icons/Items/treadmill-lv6-b.webp": {
-    "w": 0.868,
-    "mid": 0.441,
-    "pad": 0.034
+    "w": 0.861,
+    "mid": 0.44,
+    "pad": 0.055
   },
   "icons/Items/treadmill-lv7-a.webp": {
-    "w": 0.993,
-    "mid": 0.497,
-    "pad": 0.007
+    "w": 0.971,
+    "mid": 0.501,
+    "pad": 0.047
   },
   "icons/Items/treadmill-lv7-b.webp": {
     "w": 0.864,
-    "mid": 0.44,
-    "pad": 0.034
+    "mid": 0.443,
+    "pad": 0.063
   },
   "icons/Items/treadmill-lv8-a.webp": {
-    "w": 0.993,
-    "mid": 0.497,
-    "pad": 0.007
+    "w": 0.981,
+    "mid": 0.499,
+    "pad": 0.048
   },
   "icons/Items/treadmill-lv8-b.webp": {
-    "w": 0.864,
-    "mid": 0.44,
-    "pad": 0.032
+    "w": 0.993,
+    "mid": 0.503,
+    "pad": 0.009
   },
   "icons/Items/treadmill-lv9-a.webp": {
-    "w": 0.993,
-    "mid": 0.497,
-    "pad": 0.007
+    "w": 0.981,
+    "mid": 0.499,
+    "pad": 0.04
   },
   "icons/Items/treadmill-lv9-b.webp": {
-    "w": 0.872,
-    "mid": 0.443,
-    "pad": 0.008
+    "w": 0.859,
+    "mid": 0.441,
+    "pad": 0.053
   },
   "icons/Items/treadmill-t1-a.webp": {
     "w": 0.919,

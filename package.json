@@ -8,6 +8,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test",
+    "build": "node tools/build.mjs",
     "serve": "node --version >/dev/null && python -m http.server 8080 || npx --yes serve .",
     "slice-art": "node tools/slice-exercise-art.mjs"
   },
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17",
+    "esbuild": "0.24.2",
     "sharp": "^0.33.5"
   }
 }

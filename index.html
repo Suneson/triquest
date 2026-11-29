@@ -70,6 +70,11 @@
   <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
 
   <noscript><p style="padding:2rem;text-align:center">MOSKE needs JavaScript enabled.<br><span lang="es">MOSKE necesita JavaScript activado.</span></p></noscript>
-  <script type="module" src="js/app/main.js"></script>
+  <!-- the bundle (tools/build.mjs, npm run build); on localhost the source files, so an edit shows on reload
+       (?dist=1 tries the bundle there) -->
+  <script type="module">
+    const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]dist=1(&|$)/.test(location.search);
+    import(dev ? './js/app/main.js' : './js/dist/main.js');
+  </script>
 </body>
 </html>

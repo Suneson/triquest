@@ -521,7 +521,7 @@ function build(L, canvas, layer, reduced) {
       // once on the GPU the decoded copy in the page's memory isn't needed: let it go at once
       tx.onUpdate = () => { tx.source?.data?.close?.(); tx.onUpdate = null; };
       t.tex = tx;
-      for (const p of pics.values()) if (p.src === src) { p.mesh.material.map = tx; p.mesh.material.needsUpdate = true; p.mesh.visible = !p.off; p.img.classList.add('gl-on'); }
+      for (const p of pics.values()) if (p.src === src) { p.mesh.material.map = tx; p.mesh.material.needsUpdate = true; p.mesh.visible = !p.off; release(p.img, src); }
       dirty = true; wake();
     };
     // decoded off the main thread where the browser can
@@ -530,6 +530,17 @@ function build(L, canvas, layer, reduced) {
     } else new THREE.TextureLoader().load(src, done);
     return t;
   };
+  // The page's own copy of a picture drawn here is hidden (.gl-on), but a hidden picture that has loaded
+  // keeps its decoded pixels: every big picture on the base was in memory twice. Once the GPU has it, the
+  // page's copy loses its src (kept in data-gl-src, with its size) so the phone can let those pixels go.
+  const release = (img, src) => {
+    img.classList.add('gl-on');
+    if (!img.getAttribute('src')) return;
+    if (img.naturalWidth) { img.dataset.nw = img.naturalWidth; img.dataset.nh = img.naturalHeight; }
+    img.dataset.glSrc = src;
+    img.removeAttribute('src');
+  };
+  const srcOf = (img) => img.getAttribute('src') || img.dataset.glSrc || '';
   const dropCity = (src, now = false) => {
     const t = cityTex.get(src);
     if (!t || --t.n > 0) return;
@@ -551,7 +562,8 @@ function build(L, canvas, layer, reduced) {
     const tr = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(st.transform || '');
     if (tr) { x += Number(tr[1]); y += Number(tr[2]); }
     const w = parseFloat(st.width);
-    const h = parseFloat(st.height) || (img.naturalWidth ? (w * img.naturalHeight) / img.naturalWidth : NaN);
+    const nw = img.naturalWidth || Number(img.dataset.nw), nh = img.naturalHeight || Number(img.dataset.nh);
+    const h = parseFloat(st.height) || (nw ? (w * nh) / nw : NaN);
     return Number.isFinite(w) && Number.isFinite(h) ? { x, y, w, h } : null;
   };
   const off = (img) => img.hidden || img.closest('[hidden]') || img.classList.contains('is-culled');
@@ -578,7 +590,7 @@ function build(L, canvas, layer, reduced) {
     for (const [img, p] of [...pics]) if (!seen.has(img)) { p.mesh.parent?.remove(p.mesh); p.mesh.material.dispose(); dropCity(p.src); pics.delete(img); }
     // the page's paint order: by stacking level, then where it is in the page
     imgs.forEach((img, i) => {
-      const src = img.getAttribute('src') || '';
+      const src = srcOf(img);
       let p = pics.get(img);
       if (p && p.src !== src) { if (p.src) dropCity(p.src); p.src = ''; }
       if (!p) {
@@ -595,8 +607,10 @@ function build(L, canvas, layer, reduced) {
       p.mesh.renderOrder = under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
       const isOff = off(img);
       // a picture on the screen has its texture; one that's off it lets it go (after a moment)
-      if (!isOff && !p.src && src) { p.src = src; const t = loadCity(src); if (t.tex) { p.mesh.material.map = t.tex; p.mesh.material.needsUpdate = true; img.classList.add('gl-on'); } }
+      if (!isOff && !p.src && src) { p.src = src; const t = loadCity(src); if (t.tex) { p.mesh.material.map = t.tex; p.mesh.material.needsUpdate = true; release(img, src); } }
       else if (isOff && p.src) { dropCity(p.src); p.src = ''; p.mesh.material.map = null; }
+      // the page set the same picture again (a redraw): its copy goes again
+      else if (!isOff && p.src && img.getAttribute('src') && cityTex.get(p.src)?.tex) release(img, p.src);
       placePic(p);
     });
     dirty = true; wake();
@@ -615,6 +629,8 @@ function build(L, canvas, layer, reduced) {
           continue;
         }
       }
+      // our own release of the page's copy (release above)
+      if (r.type === 'attributes' && r.attributeName === 'src' && !el.getAttribute('src') && el.dataset?.glSrc) continue;
       if (r.type === 'attributes' && r.attributeName === 'style' && (pics.has(el) || el.classList?.contains('dg-street-sign'))) { moved.add(el); continue; }
       full = true;
     }

@@ -10,6 +10,8 @@ export const ROOM_COPIES = new Set([
   "icons/Items/bike-workstand-b.webp",
   "icons/Items/boots-lv1-a.webp",
   "icons/Items/boots-lv1-b.webp",
+  "icons/Items/boots-lv1-in-use-a.webp",
+  "icons/Items/boots-lv1-in-use-b.webp",
   "icons/Items/build-site-a.webp",
   "icons/Items/build-site-b.webp",
   "icons/Items/builder-blue-2-a.webp",

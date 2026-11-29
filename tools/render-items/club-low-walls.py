@@ -68,6 +68,27 @@ def key_green(rgb):
     return a
 
 
+def extent(mask):
+    """The room's outline: its leftmost and rightmost columns and its lowest row (the slab's three corners)."""
+    xs = np.nonzero(mask.any(0))[0]; ys = np.nonzero(mask.any(1))[0]
+    return xs[0], xs[-1], ys[-1]
+
+
+def align(rep, old):
+    """Gemini moves and resizes the room: scale and shift the repaint so its slab's left, right and
+    bottom corners land on the game picture's, on a green canvas of the game picture's size."""
+    W, H = old.size
+    l0, r0, b0 = extent(np.asarray(old)[..., 3] > 128)
+    rgb = np.asarray(rep)
+    l1, r1, b1 = extent(key_green(rgb) > 0)
+    s = (r0 - l0) / (r1 - l1)
+    big = rep.resize((round(rep.width * s), round(rep.height * s)), Image.LANCZOS)
+    out = Image.new('RGB', (W, H), GREEN)
+    out.paste(big, (round(l0 - l1 * s), round(b0 - b1 * s)))
+    print(f'  aligned: scale {s:.3f}')
+    return out
+
+
 def merge(rep):
     files = {}
     for f in os.listdir(rep):
@@ -77,7 +98,7 @@ def merge(rep):
     for n, (_, f) in sorted(files.items()):
         old = Image.open(os.path.join(CLUB, f'big-{n}.webp')).convert('RGBA')
         W, H = old.size
-        new = np.asarray(Image.open(os.path.join(rep, f)).convert('RGB').resize((W, H), Image.LANCZOS))
+        new = np.asarray(align(Image.open(os.path.join(rep, f)).convert('RGB'), old))
         a = key_green(new)
         despill = new.copy()   # green fringes on the walls' edges: green no higher than the larger of red and blue
         despill[..., 1] = np.minimum(new[..., 1], np.maximum(new[..., 0], new[..., 2]))

@@ -10,7 +10,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('js/dist is built from the current source files (run npm run build)', async () => {
   let bundle;
-  try { ({ bundle } = await import('../tools/build.mjs')); } catch { return; }   // esbuild not installed
+  // skipped only on a machine without esbuild installed, never on CI
+  try { ({ bundle } = await import('../tools/build.mjs')); } catch (e) { if (process.env.CI) throw e; return; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moske-dist-'));
   try {
     const { eager } = await bundle(tmp);

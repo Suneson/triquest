@@ -41,7 +41,7 @@ export const LEVEL_ITEMS = [
   ['fins-rack', 2, 1, 4, 'decor'],
   ['pool-shower', 2, 2, 5, 'decor'],
   ['diving-board', 2, 5, 5, 'decor'],
-  ['pool-pace-clock', 1, 2, 5, 'decor'],
+  ['pool-pace-clock', 1, 2, 5, 'decor', { sides: 1 }],   // its b was painted facing as a, and a mirrored clock reads backwards
   ['watch-dock', 2, 2, 6, 'decor'],
   ['run-pace-clock', 2, 2, 6, 'decor'],
   ['finish-arch', 2, 8, 7, 'decor'],

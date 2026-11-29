@@ -21,8 +21,9 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import {
   roomArt, ROOM_SIZE, SPORT_OF, tileToPct, liftPctAt, pctToTile, boxCorners, footprint, canPlace, placeablesFor, placeableById, orient, turned,
-  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots,
+  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes,
 } from '../core/placement.js';
+import { ITEM_SIZES, localSizes, saveLocalSizes } from '../core/item-sizes.js';
 import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, FLOOR_OF, towerPieces, slabOf, setPlotMode, plotMode, setPlotLevel } from '../core/diorama.js';
 import { expandedSize, EXPANDED_ART, bigArt, midArt, needsFull, tapedRoom } from '../core/expansions.js';
 import { ROOM32 } from '../core/room32-art.js';
@@ -270,7 +271,13 @@ export function renderDiorama(ctx, avatarBtn = '') {
         <button class="dg-sq" data-dg-up hidden><img src="icons/Builders/face-blue.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('jobs.upgrade'))}</span><b class="dg-sq-n"></b></button>
         <button class="dg-sq" data-dg-rot hidden aria-label="${esc(t('cp.rotate'))}"><img src="icons/UI/rotate.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('cp.menu.rotate'))}</span></button>
         <button class="dg-sq" data-dg-stash aria-label="${esc(t('cp.menu.stashAria'))}"><img src="icons/UI/stash.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('cp.menu.stash'))}</span></button>
+        ${isTester() ? `<button class="dg-sq" data-dg-size aria-label="${esc(t('cp.size.title'))}"><span class="dg-sq-i" aria-hidden="true">⇲</span><span>${esc(t('cp.size.btn'))}</span></button>` : ''}
       </div>
+      ${isTester() ? `<div class="dg-size" data-dg-sizebox hidden>
+        <div class="dg-size-row"><span>${esc(t('cp.size.w'))}</span><button type="button" data-dg-sz="0,-1" aria-label="−">−</button><b data-dg-szv="0"></b><button type="button" data-dg-sz="0,1" aria-label="+">+</button></div>
+        <div class="dg-size-row"><span>${esc(t('cp.size.h'))}</span><button type="button" data-dg-sz="1,-1" aria-label="−">−</button><b data-dg-szv="1"></b><button type="button" data-dg-sz="1,1" aria-label="+">+</button></div>
+        <div class="dg-size-row"><button type="button" data-dg-sz-reset>${esc(t('cp.size.reset'))}</button><button type="button" data-dg-sz-copy>${esc(t('cp.size.copy'))}</button></div>
+      </div>` : ''}
     </div>
     ${club ? `<button type="button" class="sh-close dg-club-close" data-action="close-club-room"><span>${esc(t('sheet.close'))}</span></button>` : ''}
     <div class="dg-row"${club ? ' hidden' : ''}>
@@ -358,7 +365,11 @@ const view = { v: null, sel: null, tick: null };
 
 const ATH_KEY = 'moske-athlete';
 const athSaved = () => {
-  try { const a = JSON.parse(localStorage.getItem(ATH_KEY)); if (a && STAGE_ROOMS.includes(a.room)) return a; } catch { /* none yet */ }
+  try {
+    const a = JSON.parse(localStorage.getItem(ATH_KEY));
+    // on the single-plot base there's only the plot: one left in an old room (the run room's treadmill) comes back to it
+    if (a && STAGE_ROOMS.includes(a.room) && (!plotMode() || a.room === 'locker')) return a;
+  } catch { /* none yet */ }
   return { room: 'locker', u: null, v: null, at: null, use: null };
 };
 // a treadmill is got on from the back of its belt: away from where the runner faces
@@ -513,6 +524,8 @@ export function wireDiorama(root, ctx) {
   const geom = geomOf(room);
   const s = gearState();
   const inv = s.inventory;
+  // the size editor's sizes on this device (testers), or the ones in item-sizes.js
+  applySizes(isTester() ? localSizes() : {});
   const items = itemsOwned();
   const artOpts = { inventory: inv, rider: sceneFor('bike', levelOf('bike', ctx))?.entry?.char || '',
     levels: { locker: levelOf('locker', ctx), run: levelOf('run', ctx), bike: levelOf('bike', ctx), gels: standLevel(), coffee: shopLevel(), items: testItemLevels() } };
@@ -895,6 +908,12 @@ export function wireDiorama(root, ctx) {
       if (chosen) {
         menu.querySelector('[data-dg-menu-name]').textContent = itemName(chosen.id);
         menu.querySelector('[data-dg-rot]').hidden = !chosen.faces;
+        const sizeBox = menu.querySelector('[data-dg-sizebox]');
+        if (sizeBox) {
+          sizeBox.hidden = !view.sizing;
+          const base = placeableById(chosen.id);
+          sizeBox.querySelectorAll('[data-dg-szv]').forEach((b) => { b.textContent = [base.w, base.h][+b.dataset.dgSzv]; });
+        }
         // a builder's hut: the builder's info sheet (who they are, their ability)
         const infoBtn = menu.querySelector('[data-dg-info]');
         const crewWho = builderById(chosen.id)?.who;
@@ -1381,6 +1400,39 @@ export function wireDiorama(root, ctx) {
     draw();
     say(t('cp.stashed', { name: itemName(id) }));
   };
+  // the size editor (testers): the picked-up item's footprint facing a, a tile at a time, kept on this
+  // device (item-sizes.js); "Copy all sizes" gives the lot to paste into js/core/item-sizes.js
+  const sizeBtn = root.querySelector('[data-dg-size]');
+  if (sizeBtn) {
+    sizeBtn.onclick = (e) => { e.stopPropagation(); view.sizing = !view.sizing; haptic('tick'); draw(); };
+    const box = root.querySelector('[data-dg-sizebox]');
+    box.onclick = async (e) => {
+      e.stopPropagation();
+      const id = view.sel; const p = placements[id]; if (!id || !p) return;
+      const local = localSizes();
+      const base = placeableById(id);
+      if (e.target.closest('[data-dg-sz-copy]')) {
+        const all = Object.fromEntries(PLACEABLES.filter((q) => local[q.id] || ITEM_SIZES[q.id]).map((q) => [q.id, [q.w, q.h]]));
+        const text = JSON.stringify(all).replace(/\],/g, '],\n  ');
+        try { await navigator.clipboard.writeText(text); say(t('cp.size.copied')); } catch { say(t('cp.size.copyFail')); }
+        return;
+      }
+      let next;
+      if (e.target.closest('[data-dg-sz-reset]')) { delete local[id]; next = ITEM_SIZES[id] || base.size0; } else {
+        const b = e.target.closest('[data-dg-sz]'); if (!b) return;
+        const [k, d] = b.dataset.dgSz.split(',').map(Number);
+        next = [base.w, base.h]; next[k] = Math.max(1, Math.min(12, next[k] + d));
+      }
+      const was = [base.w, base.h];
+      applySizes({ ...local, [id]: next });
+      const c = canPlace(geom, room, itemAt(id), p.u, p.v, placements);
+      if (!c.ok) { applySizes(local); refuse(c.reason); return; }
+      local[id] = next; if (next[0] === (ITEM_SIZES[id] || base.size0)[0] && next[1] === (ITEM_SIZES[id] || base.size0)[1]) delete local[id];
+      saveLocalSizes(local);
+      haptic('tick');
+      if (was[0] !== next[0] || was[1] !== next[1]) goRoom();
+    };
+  }
   // turn the picked-up item round to face the other wall, on the spot it stands (if it still fits there)
   const rotBtn = root.querySelector('[data-dg-rot]');
   if (rotBtn) rotBtn.onclick = (e) => {

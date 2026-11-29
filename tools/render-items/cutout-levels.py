@@ -15,6 +15,9 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('cg', os.path.join(HERE, 'cutout-green.py'))
 cg = importlib.util.module_from_spec(spec); spec.loader.exec_module(cg)
+# items whose b came out facing as a: mirrored as they're cut (flip-b.py)
+spec = importlib.util.spec_from_file_location('fb', os.path.join(HERE, 'flip-b.py'))
+fb = importlib.util.module_from_spec(spec); spec.loader.exec_module(fb)
 
 
 def latest(folder):
@@ -49,6 +52,7 @@ def main():
             if not core[:, xs].any():
                 print('empty', name, side); continue
             piece = cg.one(rgb[:, xs], obj[:, xs], core[:, xs], dark[:, xs])
+            if side == 'b' and out in fb.FLIP_B: piece = piece.transpose(Image.FLIP_LEFT_RIGHT)
             piece.save(os.path.join(cg.OUT, f'{out}-{side}.webp'), quality=88, method=6)
             done.append(piece)
         print(name, f)

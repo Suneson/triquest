@@ -115,11 +115,50 @@ export async function skinTexture(png, size = 1024) {
       }
     }
   }
+  // Tripo leaves pale, pinkish blotches on the skin where its pictures didn't show the body (the side
+  // of an arm, the inside of a leg). Too pale to count as skin, they kept their colour while the skin
+  // round them was re-toned and tinted: on the model they looked like holes in the arm. A pale patch
+  // with skin nearly all round it, and no eye in it, is skin, at the brightness of the skin round it.
+  const fill = new Float32Array(n).fill(-1);   // the L a blotch pixel takes
+  {
+    const seen2 = new Uint8Array(n);
+    for (let s0 = 0; s0 < n; s0++) {
+      if (kind[s0] !== 0 || seen2[s0] || lab[s0 * 3] < 4) continue;
+      const patch = [s0]; seen2[s0] = 1;
+      let edge = 0, edgeSkin = 0, edgeL = 0, sumL = 0, sumA = 0, sumB = 0, keep = false;
+      for (let k = 0; k < patch.length; k++) {
+        const i = patch[k], x = i % W;
+        sumL += lab[i * 3]; sumA += lab[i * 3 + 1]; sumB += lab[i * 3 + 2];
+        for (const j of [i - 1, i + 1, i - W, i + W]) {
+          if (j < 0 || j >= n || (j === i - 1 && x === 0) || (j === i + 1 && x === W - 1)) continue;
+          if (lab[j * 3] < 4) continue;   // the padding round an island: neither skin nor not
+          if (kind[j] === 0) { if (!seen2[j]) { seen2[j] = 1; patch.push(j); } continue; }
+          edge++;
+          if (kind[j] === 1) { edgeSkin++; edgeL += lab[j * 3]; } else keep = true;   // an eye's white or iris
+        }
+      }
+      const m = patch.length, L = sumL / m, a = sumA / m, b = sumB / m;
+      // a blotch, not a piece of clothing (they're big, or not all in skin)
+      if (keep || m > n * 0.01 || !edgeSkin || edgeSkin < edge * 0.85) continue;
+      // pale and warm or nearly grey: not a dark mark (brows, nipples, folds) and not a coloured print
+      if (L < ref.L - 2 || Math.hypot(a, b) > 24 || b < -6) continue;
+      // and pinkish or lilac, as Tripo's blotches are: cream and beige cloth (a knit, a fleece) is yellower
+      if (b > a + 2) continue;
+      const to = edgeL / edgeSkin;
+      for (const i of patch) { kind[i] = 1; fill[i] = to + (lab[i * 3] - L) * 0.3; }
+    }
+  }
   const out = Buffer.alloc(n * 3), mask = Buffer.alloc(n * 3);
   for (let i = 0; i < n; i++) {
     let [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
     const L = lab[i * 3], a = lab[i * 3 + 1], bb = lab[i * 3 + 2];
-    if (kind[i] === 1) [r, g, b] = fromLab(SKIN.L + (L - ref.L) * 0.9, SKIN.a + (a - ref.a) * 0.35, SKIN.b + (bb - ref.b) * 0.35);
+    if (kind[i] === 1 && fill[i] >= 0) [r, g, b] = fromLab(SKIN.L + (fill[i] - ref.L) * 0.9, SKIN.a, SKIN.b);
+    // much brighter than the skin's middle is a pale blotch, not a highlight (the lighting isn't baked in): held down
+    else if (kind[i] === 1) {
+      const t = Math.min(1, Math.max(0, (L - ref.L - 3) / 8));   // 0 for skin, 1 for a blotch
+      const dL = (L - ref.L) * (1 - t) + 3 * t;
+      [r, g, b] = fromLab(SKIN.L + dL * 0.9, SKIN.a + (a - ref.a) * 0.35 * (1 - t), SKIN.b + (bb - ref.b) * 0.35 * (1 - t));
+    }
     else if (kind[i] === 3) [r, g, b] = fromLab(Math.max(4, IRIS_L + (L - 45) * 0.8), 0, 0);
     out.set([r, g, b], i * 3);
     // the unused padding counts as skin, so a seam never blends skin with nothing

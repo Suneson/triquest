@@ -1601,7 +1601,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/fins-rack-lv1-b.webp": {
     "w": 0.825,
-    "mid": 0.42,
+    "mid": 0.580,
     "pad": 0.011
   },
   "icons/Items/float-pod-lv1-a.webp": {
@@ -2261,7 +2261,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv1-b.webp": {
     "w": 0.918,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.038
   },
   "icons/Items/pool-lv10-a.webp": {
@@ -2271,7 +2271,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv10-b.webp": {
     "w": 0.947,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.024
   },
   "icons/Items/pool-lv2-a.webp": {
@@ -2281,7 +2281,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv2-b.webp": {
     "w": 0.918,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.038
   },
   "icons/Items/pool-lv3-a.webp": {
@@ -2291,7 +2291,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv3-b.webp": {
     "w": 0.933,
-    "mid": 0.496,
+    "mid": 0.504,
     "pad": 0.031
   },
   "icons/Items/pool-lv4-a.webp": {
@@ -2301,7 +2301,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv4-b.webp": {
     "w": 0.925,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.04
   },
   "icons/Items/pool-lv5-a.webp": {
@@ -2311,7 +2311,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv5-b.webp": {
     "w": 0.929,
-    "mid": 0.495,
+    "mid": 0.505,
     "pad": 0.034
   },
   "icons/Items/pool-lv6-a.webp": {
@@ -2321,7 +2321,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv6-b.webp": {
     "w": 0.935,
-    "mid": 0.498,
+    "mid": 0.502,
     "pad": 0.026
   },
   "icons/Items/pool-lv7-a.webp": {
@@ -2331,7 +2331,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv7-b.webp": {
     "w": 0.925,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.036
   },
   "icons/Items/pool-lv8-a.webp": {
@@ -2341,7 +2341,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv8-b.webp": {
     "w": 0.928,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.029
   },
   "icons/Items/pool-lv9-a.webp": {
@@ -2351,7 +2351,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/pool-lv9-b.webp": {
     "w": 0.949,
-    "mid": 0.497,
+    "mid": 0.503,
     "pad": 0.034
   },
   "icons/Items/pool-pace-clock-lv1-a.webp": {
@@ -2631,7 +2631,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/shoe-wall-lv1-b.webp": {
     "w": 0.817,
-    "mid": 0.42,
+    "mid": 0.580,
     "pad": 0.072
   },
   "icons/Items/start-block-a.webp": {
@@ -2661,7 +2661,7 @@ export const ITEM_FIT = {
   },
   "icons/Items/towel-cart-lv1-b.webp": {
     "w": 0.835,
-    "mid": 0.426,
+    "mid": 0.574,
     "pad": 0.025
   },
   "icons/Items/treadmill-lv1-a.webp": {

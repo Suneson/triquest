@@ -21,8 +21,6 @@ import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
 import { openWhatNext } from './base-view.js';
 import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom } from './diorama-view.js';
-import { openDeliveries } from './delivery-view.js';
-import { openExpansions } from './expansion-view.js';
 import { refreshPlacements, onPlacements } from './placement-state.js';
 import { PRESTIGE, canPrestige } from '../core/collections.js';
 import { onSwipe, nextSport } from './swipe.js';
@@ -501,7 +499,6 @@ function onClick(e) {
     case 'open-base': openShop(buildCtx(), { tab: 'base', sport: el.dataset.sport || appState.pgSport, focus: el.dataset.bp ? 'bp' : '' }); break;
     case 'enter-scene': enterScene(el.dataset.sport); break;
     case 'open-next': openWhatNext(buildCtx()); break;
-    case 'open-deliveries': openDeliveries(); break;
     case 'open-missions': openMissionBoard(buildCtx()); break;
     case 'pg-base': leaveScene(); break;
     case 'open-inventory': openInventory(); break;
@@ -510,7 +507,6 @@ function onClick(e) {
     case 'open-wardrobe': openWardrobe(); break;
     case 'open-chests': openChestQueue(); break;
     case 'open-trophies': openTrophyCase(el.dataset.sport); break;
-    case 'open-expansions': openExpansions(store.getWorkouts()); break;
     case 'ai-onboard': startAIPlan(); break;
     case 'hub-signout':
       if (confirm(t('main.signOutConfirm'))) { auth.signOut(); closeAllLayers(); }
@@ -892,9 +888,8 @@ function openSportLevels(sport) {
   if (!sport) return;
   const xp = buildCtx().boost.sportXp[sport] || 0;
   const lv = sportLevelOf(sport, xp);
-  // the room's own ten pictures, at the level its plate shows (its gear's points)
-  const room = ROOM_OF[sport] || null;
-  const roomLv = room ? quadrantLevel(sport, gearState().inventory).level : 0;
+  // (the old sport rooms' pictures are gone from the app: the sport's own level art)
+  const room = null; const roomLv = 0;
   const root = openLayer('levels');
   root.innerHTML = `<div class="modal-backdrop" data-wd-close></div>
     <div class="modal wd-modal lvl-sheet" role="dialog" aria-modal="true" aria-label="${esc(t('main.levelsAria', { sport: (DISCIPLINES[sport] || DISCIPLINES.other).label }))}">

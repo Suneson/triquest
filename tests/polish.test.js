@@ -10,7 +10,7 @@ const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 
 test('every big room picture has its half-size copy, at every level', () => {
-  for (const room of Object.keys(EXPANDED_ART)) {
+  for (const room of ['club']) {   // the only room picture left in the app
     for (let level = 1; level <= 10; level++) {
       const big = bigArt(room, level); const mid = midArt(room, level);
       assert.match(mid, /\/mid-\d+\.webp$/);
@@ -19,6 +19,17 @@ test('every big room picture has its half-size copy, at every level', () => {
       // the copy is the smaller file, or it isn't worth having
       assert.ok(fs.statSync(path.join(REPO, mid)).size < fs.statSync(path.join(REPO, big)).size, `${mid} is not smaller than ${big}`);
     }
+  }
+});
+
+test('each half-size room picture is a copy of its full picture as it is now (tools/room-mids.py)', async () => {
+  // the club's new walls (29 Nov) went into the full pictures only, and the app kept showing the old ones
+  let sharp; try { sharp = (await import('sharp')).default; } catch { return; }
+  const tiny = async (f) => (await sharp(path.join(REPO, f)).resize(48, 32, { fit: 'fill' }).removeAlpha().raw().toBuffer());
+  for (let level = 1; level <= 10; level++) {
+    const [a, b] = await Promise.all([tiny(bigArt('club', level)), tiny(midArt('club', level))]);
+    let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
+    assert.ok(d / a.length < 6, `club ${level}: mid-${level}.webp is out of date, run tools/room-mids.py`);
   }
 });
 

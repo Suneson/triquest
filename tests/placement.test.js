@@ -31,8 +31,8 @@ test('room art: the landscape locker clamps to level 4; the missing gym level fa
   assert.equal(roomArt('bike', 14), 'icons/Pixelart/NEW/BIKE/mid-10.webp');
   assert.equal(roomArt('pool', 0), 'icons/Pixelart/NEW/POOL/mid-1.webp');
   for (let n = 1; n <= 10; n++) {
-    for (const r of ['gym', 'pool', 'bike', 'run']) assert.ok(existsSync(roomArt(r, n)), roomArt(r, n));
-    assert.ok(existsSync(roomArt('locker', n)), `locker ${n}`);
+    // the club room is the only room picture left in the app (the base is the plot)
+    assert.ok(existsSync(roomArt('club', n)), `club ${n}`);
     // the old painted 8 × 8 rooms are not in the app any more
     for (const old of [`GYM/level-${n}.webp`, `LOCKER/square-${n}.webp`, `LOCKER/landscape-${n}.webp`]) assert.ok(!existsSync(`icons/Pixelart/NEW/${old}`), old);
   }

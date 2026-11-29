@@ -105,20 +105,3 @@ test('a sport room expands through the same three stages, its water staying out 
   assert.ok(ROOM_GEOMETRY['pool-32'].blocked.length, 'the water is still blocked');
 });
 
-test('the expanded locker fills its roof inside the railing, centred on it, the tape marking what you own', () => {
-  const env = envFor('locker');
-  const g16 = stageGeom('locker', true); const g8 = stageGeom('locker', false);
-  assert.equal(g16, 'locker-16'); assert.equal(g8, 'locker-square');
-  assert.equal(stageGeom('locker', 16), 'locker-16'); assert.equal(stageGeom('locker', 32), 'locker-32');
-  assert.equal(ROOM_GEOMETRY[g16].cols, 32); assert.equal(ROOM_GEOMETRY[g16].limit, 16);
-  assert.equal(ROOM_GEOMETRY['locker-32'].cols, 32); assert.equal(ROOM_GEOMETRY['locker-32'].limit, undefined);
-  const width = (g) => roomPctToWorld(g, ROOM_GEOMETRY[g].right[0], 0, env)[0] - roomPctToWorld(g, ROOM_GEOMETRY[g].left[0], 0, env)[0];
-  const slab = env.plot.right[0] - env.plot.left[0];
-  // the 8 × 8 floor takes half the slab, the big floor most of it (like the other four 32 × 32 rooms)
-  assert.ok(Math.abs(width(g8) / slab - 0.5) < 1e-9);
-  assert.ok(width(g16) / slab > 0.8 && width(g16) / slab < 0.93, `${width(g16) / slab}`);
-  // both floors centred on the slab
-  const mid = (g) => (roomPctToWorld(g, ROOM_GEOMETRY[g].right[0], 0, env)[0] + roomPctToWorld(g, ROOM_GEOMETRY[g].left[0], 0, env)[0]) / 2;
-  assert.ok(Math.abs(mid(g16) - mid(g8)) < 1e-6);
-  assert.equal(roomPlacement(g16, env)[1], 0);
-});

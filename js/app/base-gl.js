@@ -19,6 +19,7 @@
 // is orthographic, 45° round and tilted to the painted floor's slant. Its projection is worked out
 // by hand so a point of the floor lands on exactly the screen pixel the page puts it on.
 
+import { asleep, onWake } from './motion-budget.js';
 import { loadThree } from './runner3d.js';
 
 /** The athlete's size (walker.js SPOT, in the old runner's units). */
@@ -28,8 +29,10 @@ const CHAR_HEIGHT = 1.8 / 1.85;
 const WALK_SCALE = 1.95;
 const DIST = 160;
 const FAR_Z = -(DIST + 80);
-/** Frames a second while only the athlete moves (panning draws at once, every frame). */
-const FPS = 30;
+/** Frames a second while only the figures move (panning draws at once, every frame): while one walks or
+ *  trains, and while they only stand, breathe or hammer. After a while with no touch they hold still and
+ *  nothing is drawn (motion-budget.js). */
+const FPS_WALK = 30; const FPS_IDLE = 20;
 /** The items with a 3D model (models/items, tools/build-items.mjs), by their picture's name. */
 const ITEM_MODELS = new Set([
   'coffee-machine-t1', 'coffee-machine-t2', 'coffee-machine-t3', 'treadmill-t1', 'treadmill-t2',
@@ -809,7 +812,7 @@ function build(L, canvas, layer, reduced) {
     shadow.position.set(want.u, 0.01 + up, want.v);
     const r = mode === 'machine' ? 1.2 : 1.8;
     shadow.scale.set(r, 1, r);
-    dirty = true; wake();
+    soft = true; wake();
   }
   const play = (name, o = {}) => { clipNow = { name, o }; if (figure) { figure.play(name, o); if (reduced()) figure.update(0.2); } dirty = true; wake(); };
   function body(char) {
@@ -848,7 +851,7 @@ function build(L, canvas, layer, reduced) {
       w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw; w.rig.scale.setScalar(WALK_SCALE / CHAR_HEIGHT);
       w.rig.visible = w.sh.visible = !!w.fig;
       w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(1.8 * WALK_SCALE / 2.52, 1, 1.8 * WALK_SCALE / 2.52);
-      dirty = true; wake();
+      soft = true; wake();
     };
     (async () => {
       const { spawnChar } = await import('./char3d.js');
@@ -868,7 +871,10 @@ function build(L, canvas, layer, reduced) {
   }
 
   // ---- drawing: at once when the view moves, and FPS times a second while something moves ----
-  let dirty = true; let raf = 0; let last = 0; let lastT = 0; let onscreen = true;
+  // dirty: draw on the next frame (the view moved, a picture came in); soft: a figure moved, drawn with the
+  // next figure frame (walker.js moves them every frame: drawing each of those was the screen's full rate)
+  let dirty = true; let soft = false; let raf = 0; let last = 0; let lastT = 0; let onscreen = true;
+  const unWake = onWake(() => { dirty = true; wake(); });
   const covered = () => document.body.classList.contains('base-covered');
   const paused = () => document.hidden || !onscreen || covered() || !canvas.isConnected;
   const io = new IntersectionObserver((es) => { onscreen = es.some((e) => e.isIntersecting); if (onscreen) { dirty = true; wake(); } });
@@ -902,17 +908,20 @@ function build(L, canvas, layer, reduced) {
     if (tapping(lastT ? Math.min(0.1, (now - lastT) / 1000) : 0.016)) busy = true;
     lastT = busy ? now : 0;
     if (busy) dirty = true;
-    const moving = live();
-    if (moving && (!last || now - last >= 1000 / FPS - 2)) {
+    const walking = (!!figure && mode === 'walk' && clipNow.name === 'walk') || [...workers].some((w) => w.fig && /^walk/.test(w.clip));
+    const fast = walking || (!!figure && mode === 'machine');   // a walk or a run on a machine: the higher rate
+    // a figure still walking finishes its walk; the rest hold still once nobody has touched the phone a while
+    const moving = live() && (walking || !asleep());
+    if ((moving || soft) && (!last || now - last >= 1000 / (fast ? FPS_WALK : FPS_IDLE) - 2)) {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      if (figure && mode) figure.update(dt);
-      for (const w of workers) w.fig?.update(dt);
+      if (moving) { if (figure && mode) figure.update(dt); for (const w of workers) w.fig?.update(dt); }
       last = now;
+      soft = false;
       dirty = true;
     }
-    if (!moving) last = 0;
+    if (!moving && !soft) last = 0;
     if (dirty) render();
-    if (moving || busy) raf = requestAnimationFrame(loop);
+    if (moving || busy || soft) raf = requestAnimationFrame(loop);
   }
 
   // ---- picking: which item is under a point, by the pixels drawn (docs/THREE-ROOM.md, stage 4) ----
@@ -963,7 +972,7 @@ function build(L, canvas, layer, reduced) {
   return {
     setRoom, setView, body, machine, worker, pick,
     dispose() {
-      cancelAnimationFrame(raf); mo.disconnect(); floorObs.disconnect(); cityObs.disconnect();
+      cancelAnimationFrame(raf); unWake(); mo.disconnect(); floorObs.disconnect(); cityObs.disconnect();
       for (const p of pics.values()) p.mesh.material.dispose();
       for (const src of [...cityTex.keys()]) { const t = cityTex.get(src); t.n = 1; dropCity(src, true); }
       picGeo.dispose();

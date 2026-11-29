@@ -4,6 +4,7 @@
 // one tile of the floor and moves with it. It idles, now and then wanders a few tiles, and walks
 // to a machine when you start training on it. Paths are js/core/walk.js.
 
+import { asleep, onWake } from './motion-budget.js';
 import { mountRunner } from './runner3d.js';
 import { findPath, wanderTile, facing } from '../core/walk.js';
 
@@ -41,7 +42,10 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
   let path = []; let done = null;
   let yaw = 0.6; let want = yaw;   // a three-quarter turn to the camera to begin with
   let roam = !still; let restUntil = performance.now() + 1500;
-  let raf = 0; let last = performance.now(); let gone = false;
+  let raf = 0; let timer = 0; let last = performance.now(); let gone = false;
+  // between walks there's nothing to do each frame: it waits on a timer (or, asleep, for a touch)
+  const kick = () => { if (gone || still || raf) return; clearTimeout(timer); timer = 0; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const unWake = onWake(kick);
   const speed = SPEED * (body?.size ?? 1);
 
   const place = () => {
@@ -72,6 +76,7 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
   const rest = () => { restUntil = performance.now() + (REST[0] + Math.random() * (REST[1] - REST[0])) * 1000; };
 
   const frame = (now) => {
+    raf = 0;
     if (gone) return;
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -87,7 +92,7 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
         if (!path.length) { arrive(now); const cb = done; done = null; cb?.(); }
       } else pos = [pos[0] + (du / d) * step, pos[1] + (dv / d) * step];
       place();
-    } else if (roam && now > restUntil) {
+    } else if (roam && now > restUntil && !asleep()) {
       // an item set down on its tile: step off to the nearest free one
       const g = grid();
       const t = around ? aroundTile(g) : g.free(...here()) ? wanderTile(g, here()) : null;
@@ -95,7 +100,12 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     }
     // turn smoothly towards where it's going
     let a = want - yaw; a = Math.atan2(Math.sin(a), Math.cos(a));
-    if (Math.abs(a) > 1e-3) { yaw += a * Math.min(1, dt * 10); r3d.setYaw(yaw); }
+    if (Math.abs(a) > 1e-3) { yaw += a * Math.min(1, dt * 10); r3d.setYaw(yaw); return; }
+    // standing, turned: no frames till its rest is over (none at all while the base is asleep)
+    if (!path.length) {
+      cancelAnimationFrame(raf); raf = 0;
+      if (roam && !asleep()) timer = setTimeout(kick, Math.max(50, restUntil - now));
+    }
   };
 
   /** Walk to a tile; `cb` when it's there (at once if it can't get there or motion is off). */
@@ -104,7 +114,7 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     const p = still ? null : findPath(g, here(), t);
     if (!p) { jump(t); cb?.(); return; }
     path = p.slice(1); done = cb;
-    if (path.length) r3d.play('walk', { fade: 0.2 }); else { done = null; cb?.(); }
+    if (path.length) { r3d.play('walk', { fade: 0.2 }); kick(); } else { done = null; cb?.(); }
   }
   /** What it works on has moved: off to the nearest free tile round it at once, and back to work there. */
   function follow() {
@@ -118,7 +128,7 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
   }
   /** Stand on a tile at once. */
   function jump(t) {
-    path = []; done = null; pos = [t[0], t[1]]; place(); onMove(here()); r3d.play('idle', { fade: 0 }); rest();
+    path = []; done = null; pos = [t[0], t[1]]; place(); onMove(here()); r3d.play('idle', { fade: 0 }); rest(); kick();
   }
 
   place();
@@ -128,11 +138,11 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     goTo: go,
     jump,
     /** Let it wander between rests, or keep it still (it's waiting at a machine). */
-    wander: (on) => { roam = on && !still; rest(); },
+    wander: (on) => { roam = on && !still; rest(); clearTimeout(timer); timer = 0; kick(); },
     follow,
     tile: here,
     walking: () => path.length > 0,
     model: char.key || char.model,
-    dispose() { gone = true; cancelAnimationFrame(raf); r3d.dispose(); host.remove(); },
+    dispose() { gone = true; cancelAnimationFrame(raf); clearTimeout(timer); unWake(); r3d.dispose(); host.remove(); },
   };
 }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pose lab</title>
+<style>
+  body { margin: 0; background: #16264D; color: #fff; font: 13px system-ui; }
+  canvas { display: block; }
+  #info { position: fixed; left: 8px; top: 6px; }
+</style></head>
+<body>
+<div id="info"></div>
+<script type="module">
+// tools/pose-lab.html: outfits side by side in their rest pose and in a clip, front and side, to check
+// how the arms and shoulders bend. ?m=a-male,b-female (models/chars names, no .glb), ?clip=idle, ?t=1.2 (seconds; none plays it)
+import { loadThree } from '../js/app/runner3d.js';
+const L = await loadThree(); const { THREE } = L;
+const q = new URLSearchParams(location.search);
+const names = (q.get('m') || 'male,mesh-jersey-layer-male').split(',');
+const clipName = q.get('clip') || 'idle';
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(devicePixelRatio); document.body.append(r.domElement);
+r.setScissorTest(true);
+const load = (u) => new Promise((res, rej) => { const l = new L.GLTFLoader(); l.setMeshoptDecoder(L.MeshoptDecoder); l.load(`../models/chars/${u}.glb`, res, undefined, rej); });
+const views = [];
+for (const n of names) {
+  const body = n.match(/(male|female)$/)?.[1] || 'male';
+  const clips = await load(`${body}-clips`);
+  const clip = clips.animations.find((a) => a.name === clipName);
+  for (const posed of [false, true]) for (const side of (q.has("side") ? [false, true] : [false])) {
+    const g = await load(n);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(posed ? '#1d3266' : '#16264D');
+    scene.add(new THREE.HemisphereLight('#fff', '#556', 2.2)); const d = new THREE.DirectionalLight('#fff', 1.5); d.position.set(1, 2, 3); scene.add(d);
+    const root = g.scene; root.rotation.y = side ? Math.PI / 2 : 0; scene.add(root);
+    const rest = {}; root.traverse((b) => { if (/Shoulder$/.test(b.name)) rest[b.name] = b.quaternion.clone(); });
+    let mixer = null;
+    if (posed && clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); if (q.get('t')) mixer.setTime(+q.get('t')); }
+    const cam = new THREE.OrthographicCamera(-0.55, 0.55, 1.95, 0.75, 0.1, 20); cam.position.set(0, +(q.get("y") || 1.0), 5);
+    // ?shoulder=k: the shoulder bones k of the way from rest to the clip (1 = as the clip has them)
+    let fix = null;
+    if (mixer && q.has('shoulder')) {
+      const k = +q.get('shoulder');
+      fix = () => { mixer.update(0); root.traverse((b) => { if (rest[b.name]) b.quaternion.slerpQuaternions(rest[b.name], b.quaternion.clone(), k); }); };
+    }
+    views.push({ scene, cam, mixer, fix, label: `${n} ${posed ? clipName : 'rest'}${side ? ' side' : ''}` });
+  }
+}
+document.getElementById('info').textContent = views.map((v) => v.label).join(' | ');
+const cols = views.length; window.views = views; window.THREE = THREE;
+const clock = new THREE.Clock();
+(function frame() {
+  const dt = clock.getDelta();
+  const W = innerWidth, H = innerHeight, w = W / cols;
+  if (r.domElement.width !== Math.round(W * devicePixelRatio)) r.setSize(W, H);
+  views.forEach((v, i) => {
+    if (v.mixer && !q.get('t')) v.mixer.update(dt);
+    if (v.mixer && v.fix) v.fix();
+    const aspect = w / H; const hh = +(q.get("zoom") || 1.0), hw = hh * aspect; v.cam.left = -hw; v.cam.right = hw; v.cam.top = hh; v.cam.bottom = -hh; v.cam.updateProjectionMatrix();
+    r.setViewport(i * w, 0, w, H); r.setScissor(i * w, 0, w, H); r.render(v.scene, v.cam);
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

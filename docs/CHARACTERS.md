@@ -40,6 +40,8 @@ Fit quality is printed (mm apart, about 22 to 28 mm for the first outfits). Chec
 
 The tool turns each outfit to face +Z first (`faceFront`: arms across X, toes ahead of the shins), since some Tripo files come facing sideways.
 
+`male-clips.glb` and `female-clips.glb` have the shoulders taken down (`unshrug`): Mixamo's idle lifts both shoulder bones about 16° off the rest pose, which bunched every outfit up at the neck. Each shoulder track is turned back by what the idle's first frame adds, so the idle stands with the shoulders at rest and the other clips keep their own shoulder movement. `tools/pose-lab.html?m=<model>,<model>&clip=idle&t=1` shows models at rest and in a clip side by side (`&shoulder=k` blends the shoulders from rest to the clip, to try other amounts).
+
 The street and casual outfits of 28 Nov 2026 are listed by `tools/add-casual-outfits.py`: it reads which `<id>-<body>.glb` are built and writes their lines in `wardrobe.js`, card colours and names. An outfit made for one body only gets `only: true` and the other body doesn't see it.
 
 Better source files help: a female clip set downloaded "With Skin" from Mixamo, and the mechanic's own walk from Mixamo (his current walk is a different rig and is skipped).

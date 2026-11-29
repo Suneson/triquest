@@ -66,6 +66,27 @@ OUTFITS = {
     'tie-dye-sweatsuit': ('Tie-dye sweatsuit', 'Chándal tie-dye', '#E86FA8', '#6EA8FF'),
     'quarter-zip-wide': ('Quarter-zip & wide', 'Cremallera y ancho', '#F1ECE1', '#16264D'),
     'anorak-cargo': ('Yellow anorak', 'Anorak amarillo', '#E8C02E', '#7E8592'),
+    # sport kit (sport-outfits.csv): gym, swimming, cycling, running; a design per body, same id
+    'gym-tank-shorts': ('Gym tank', 'Camiseta de gimnasio', '#9AA0AA', '#16264D'),
+    'compression-set': ('Compression set', 'Conjunto de compresión', '#15171C', '#6EA8FF'),
+    'lifting-singlet': ('Lifting singlet', 'Maillot de halterofilia', '#16264D', '#6EA8FF'),
+    'cutoff-hoodie': ('Cut-off hoodie', 'Sudadera sin mangas', '#3B4250', '#15171C'),
+    'red-training': ('Red training', 'Entreno rojo', '#C8323C', '#9AA0AA'),
+    'swim-jammers': ('Swim jammers', 'Bañador jammer', '#16264D', '#6EA8FF'),
+    'race-swimsuit': ('Race swimsuit', 'Bañador de competición', '#15171C', '#F4F6FA'),
+    'rash-guard': ('Rash guard', 'Licra de surf', '#1F9A9A', '#16264D'),
+    'tri-wetsuit': ('Tri wetsuit', 'Neopreno de triatlón', '#15171C', '#6EA8FF'),
+    'swim-parka': ('Swim parka', 'Parka de natación', '#16264D', '#16264D'),
+    'road-kit': ('Road kit', 'Equipación de carretera', '#16264D', '#15171C'),
+    'chevron-kit': ('Chevron kit', 'Equipación chevron', '#F4F6FA', '#1F9A9A'),
+    'winter-cycling': ('Winter cycling', 'Ciclismo de invierno', '#3B4250', '#E8792E'),
+    'mtb-kit': ('MTB kit', 'Equipación MTB', '#6E7F5A', '#9AA0AA'),
+    'sprint-skinsuit': ('Sprint skinsuit', 'Mono de velocidad', '#C8323C', '#F4F6FA'),
+    'race-singlet': ('Race singlet', 'Camiseta de carrera', '#F4F6FA', '#16264D'),
+    'trail-kit': ('Trail kit', 'Equipación de trail', '#E8792E', '#6EA8FF'),
+    'winter-run': ('Winter run', 'Carrera de invierno', '#15171C', '#6EA8FF'),
+    'teal-tempo': ('Teal tempo', 'Tempo turquesa', '#1F9A9A', '#15171C'),
+    'rain-shell-run': ('Rain shell', 'Chubasquero de running', '#B5D334', '#15171C'),
 }
 START, END = '  // ---- CASUAL (tools/add-casual-outfits.py) ----', '  // ---- /CASUAL ----'
 

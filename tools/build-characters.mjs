@@ -481,6 +481,31 @@ async function writeChar(name, mesh, skin, rig, tex) {
   console.log(`  wrote ${name}.glb ${(fs.statSync(file).size / 1024).toFixed(0)} KB, ${prim.getIndices().getCount() / 3} tris`);
 }
 
+/**
+ * Mixamo's idles lift both shoulder bones about 16° off the rest pose, and every outfit (bound with
+ * its shoulders at rest) bunches up at the neck: the players looked shrugged. Take the idle's lift out
+ * of every clip: each shoulder track turned back by what the idle's first frame adds to the rest pose,
+ * so the idle stands with the shoulders at rest and a wave or a run keeps its own shoulder movement.
+ * Returns new clips; the ones passed in (shared with the female) are left alone.
+ */
+function unshrug(rig, clips) {
+  const idle = clips.idle; if (!idle) return clips;
+  const fix = {};
+  for (const bone of ['LeftShoulder', 'RightShoulder']) {
+    const i = rig.bones.findIndex((b) => b.name === bone); const t = idle.quats[bone];
+    if (i < 0 || !t) continue;
+    // q' = q × idle0⁻¹ × rest: the idle's first frame becomes the rest pose
+    fix[bone] = new THREE.Quaternion().fromArray(t.values, 0).invert().multiply(rig.quats[i]);
+  }
+  const q = new THREE.Quaternion();
+  return Object.fromEntries(Object.entries(clips).map(([cn, c]) => [cn, { ...c, quats: Object.fromEntries(Object.entries(c.quats).map(([bone, t]) => {
+    if (!fix[bone]) return [bone, t];
+    const values = new Float32Array(t.values.length);
+    for (let k = 0; k < values.length; k += 4) q.fromArray(t.values, k).multiply(fix[bone]).normalize().toArray(values, k);
+    return [bone, { times: t.times, values }];
+  })) }]));
+}
+
 async function writeClips(name, rig, clips) {
   const doc = new Document();
   const buffer = doc.createBuffer();
@@ -579,7 +604,7 @@ if (want('male')) {
   const t = await skinTexture(up.base, TEX);
   await writeChar('male', maleRig.mesh, maleRig.skin, maleRig, { base: t.png, mask: t.mask, normal: up.normal });
 }
-if (want('male') || want('clips')) await writeClips('male-clips', maleRig, male.clips);
+if (want('male') || want('clips')) await writeClips('male-clips', maleRig, unshrug(maleRig, male.clips));
 
 // ---- the female: the male's skin laid over her skeleton -------------------------------------------
 
@@ -602,7 +627,7 @@ if (needFemale) {
     const t = await skinTexture(up.base, TEX);
     await writeChar('female', femaleRig.mesh, femaleRig.skin, femaleRig, { base: t.png, mask: t.mask, normal: up.normal });
   }
-  if (want('female') || want('clips')) await writeClips('female-clips', femaleRig, female.clips);
+  if (want('female') || want('clips')) await writeClips('female-clips', femaleRig, unshrug(femaleRig, female.clips));
 }
 
 // ---- outfits: a dressed character each, on its body's skeleton --------------------------------------

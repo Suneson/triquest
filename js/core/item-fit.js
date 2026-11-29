@@ -2760,9 +2760,9 @@ export const ITEM_FIT = {
     "pad": 0.048
   },
   "icons/Items/treadmill-lv8-b.webp": {
-    "w": 0.993,
-    "mid": 0.503,
-    "pad": 0.009
+    "w": 0.981,
+    "mid": 0.501,
+    "pad": 0.048
   },
   "icons/Items/treadmill-lv9-a.webp": {
     "w": 0.981,

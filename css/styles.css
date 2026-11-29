@@ -2709,7 +2709,7 @@ body.rm .dg-lift-btn.is-on img, body.rm .dg-tower img.is-new { animation: none; 
   color: #2a1c00; font: 15px/1 var(--font-display); cursor: pointer; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 4px 0 rgba(0, 0, 0, .45); text-shadow: none; }
 .dg-act[hidden] { display: none; }
 /* the picked-up item's menu (diorama-view.js): its name over square buttons, like a base-builder's */
-.dg-menu { position: absolute; left: 50%; bottom: calc(var(--tabs-h) + var(--dg-nav-h) + 12px); transform: translateX(-50%); z-index: 5; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.dg-menu { position: absolute; left: 50%; bottom: calc(var(--tabs-h) + var(--dg-nav-h) + 12px); transform: translateX(-50%); z-index: 6; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
 .dg-menu[hidden] { display: none; }
 .dg-menu-name { margin: 0; max-width: 88vw; color: #FFF6CF; font: 22px/1.05 var(--font-display); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   -webkit-text-stroke: 4px #0B1222; paint-order: stroke fill; text-shadow: 0 3px 0 #0B1222; }
@@ -2723,6 +2723,14 @@ body.rm .dg-lift-btn.is-on img, body.rm .dg-tower img.is-new { animation: none; 
 .dg-sq-n:empty { display: none; }
 .dg-sq:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .75), 0 1px 0 rgba(11, 18, 34, .55); }
 .dg-sq:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dg-size { display: grid; gap: 6px; margin-top: 8px; padding: 8px 10px; border: 3px solid #0B1222; border-radius: 14px; background: #16264D; pointer-events: auto; }
+.dg-size[hidden] { display: none; }
+.dg-screen:has(.dg-size:not([hidden])) :is(.dg-hint, .cx-float-slot) { visibility: hidden; }
+.dg-size-row { display: flex; align-items: center; gap: 8px; color: #F1ECE1; font: 14px/1 var(--font-display); }
+.dg-size-row > span { width: 52px; }
+.dg-size-row b { min-width: 28px; text-align: center; font-size: 18px; }
+.dg-size-row button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid #0B1222; border-radius: 10px; background: linear-gradient(#EDE8DC, #CFC8B8); color: #16264D; font: 18px/1 var(--font-display); cursor: pointer; }
+.dg-size-row button:active { transform: translateY(2px); }
 .dg-sq.spin img { animation: dg-rot-spin 420ms cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes dg-rot-spin { from { transform: rotate(-180deg) scale(.8); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dg-sq.spin img { animation: none; } }

@@ -17,6 +17,7 @@
 import { BUILDERS, builderId, hasBuilder } from './builders.js';
 import { STALL_ITEMS } from './stall.js';
 import { LEVEL_ITEMS, levelArt } from './item-levels.js';
+import { ITEM_SIZES } from './item-sizes.js';
 
 import { ROOM32 } from './room32-art.js';
 import { PLOT_ART } from './plot-art.js';
@@ -321,7 +322,7 @@ const ITEMS = [
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
   ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
-    levelled: true, ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}),
+    levelled: true, ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
   // the kitchen's first two (Items/z_GLB MODELS/map assets, tools/render-items/render-grounds.py)
@@ -358,6 +359,19 @@ const ITEMS = [
 ];
 // (`grow: 0`: an item that looked too big grown, the coffee machine and the trophy, keeps its drawn size)
 export const PLACEABLES = ITEMS.map((p) => ({ ...p, w: p.w + (p.grow ?? GROW), h: p.h + (p.grow ?? GROW) }));
+// the size each was given before item-sizes.js, for the size editor's "back to default"
+PLACEABLES.forEach((p) => { p.size0 = [p.w, p.h]; });
+/**
+ * Set footprints from item-sizes.js and, on top, `local` (the size editor's on this device): { id: [w, h] }.
+ * The entries change in place, so everything holding them sees the new size at its next draw.
+ */
+export function applySizes(local = {}) {
+  for (const p of PLACEABLES) {
+    const s = local[p.id] || ITEM_SIZES[p.id] || p.size0;
+    p.w = s[0]; p.h = s[1];
+  }
+}
+applySizes();
 export const placeableById = (id) => PLACEABLES.find((p) => p.id === id) || null;
 
 /**

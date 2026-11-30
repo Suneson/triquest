@@ -3434,9 +3434,7 @@ es.stadium = {
   "cheerPop": "¡{name} ha animado! +{km} km",
   "sprintPop": "+{km} km · {name}",
   "replay": "Repetición",
-  "replayWhole": "La carrera entera",
   "replayLabel": "Repetición",
-  "replayDay": "Día {d}, {time}",
   "catchUp": "Desde tu última visita",
   "skip": "Saltar",
   "phase": {
@@ -3473,7 +3471,6 @@ es.stadium = {
     "you": "Tu parte",
     "yourLine": "{km} km · {n} entrenos",
     "noYou": "No corriste en esta carrera",
-    "watch": "Ver",
     "continue": "Seguir"
   },
   "intro": {
@@ -3482,7 +3479,18 @@ es.stadium = {
     "2": "Tu club corre contra mí con su robot. Cada km que tu club registra entrenando de verdad lo hace esprintar esas vueltas.",
     "3": "A mitad de carrera me gusta tomarme un respiro. No te acostumbres: a los tres cuartos vuelvo a mi ritmo.",
     "4": "Anima a tu robot una vez por carrera: +{cheer} km. Llega a la meta antes que yo y todo tu club gana. ¿Listo? ¡A entrenar!"
-  }
+  },
+  "highlights": "Resumen",
+  "highlightsAll": "La carrera hasta ahora",
+  "feed": {
+    "run": "{name} corrió +{km} km",
+    "bike": "{name} pedaleó +{km} km",
+    "swim": "{name} nadó +{km} km",
+    "brick": "{name} hizo un brick +{km} km",
+    "cheer": "{name} animó +{km} km",
+    "halfway": "A mitad, {boss}: «{line}»"
+  },
+  "replayHour": "Hora {h} de 72"
 };
 
 es.mkt = {

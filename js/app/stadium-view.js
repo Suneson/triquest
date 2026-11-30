@@ -13,9 +13,11 @@
 //     at the line each time one of them starts a lap;
 //   - at the foot: Replay, Talk to the boss, and Cheer (once a member per race: a small push);
 //   - a tap on a runner: its card (km, laps, pace, top runner, cheers).
-// When you come back, a short replay of what happened since you were last here (and, the first time
-// after halfway, the halfway moment). When a race ends (or the club gets there first): the finish,
-// with the result, the top three, your part, and the whole race to watch again.
+// When you come back, the highlights of what happened since you were last here: the board counts up
+// to now, a feed lists who ran what, and the robot sprints its last stretch (never more than most of a
+// lap: the runners don't whizz round the track). The first time after halfway, the halfway moment
+// comes first. Highlights (the button) does it for the whole race so far. When a race ends (or the club
+// gets there first): the finish, with the result, the top three and your part.
 
 import { esc } from './ui.js';
 import { svg } from '../core/icons.js';
@@ -24,7 +26,7 @@ import { openLayer } from './nav.js';
 import { haptic } from './haptics.js';
 import {
   raceAt, bossKm, bossShare, clock, INTRO_POSES, WARM_MS, RACE_MS, ROBOT, halfwayOf, halfwayPhase, lapOf,
-  clubKmAt, contributors, raceResult, replayEvents, cheerKm,
+  clubKmAt, contributors, raceResult, replayEvents, cheerKm, STALL,
 } from '../core/stadium.js';
 import { raceBoard, cheer } from './stadium-state.js';
 
@@ -38,9 +40,12 @@ const get = (k) => { try { return localStorage.getItem(k); } catch { return null
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 const seen = () => Number(get(SEEN_KEY));
 const visit = () => { try { return JSON.parse(get(VISIT_KEY) || 'null'); } catch { return null; } };
-/** How long a catch-up replay takes: a few seconds, longer with more to show. */
-const replaySecs = (events) => Math.min(10, 3 + events * 0.6);
-const HALF_PAUSE = 2.8;   // s the replay stops on the halfway moment
+/** How long the highlights count up: a few seconds, longer with more to show. */
+const countSecs = (events) => Math.min(6, 2.2 + events * 0.35);
+const HALF_SECS = 3.2;     // s the halfway moment shows first, when you haven't seen it
+const FEED_MAX = 12;       // events in the highlights at most (the biggest, and the halfway moment)
+const FEED_SHOWN = 3;      // lines in the feed at once
+const MAX_RUN = 0.9;       // km the robot sprints on screen at most: the rest it is simply there
 const REFRESH_MS = 60e3;
 
 export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
@@ -53,7 +58,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     className: 'st-layer',
     onClose: () => {
       closed = true; clearInterval(tick); clearInterval(refresh); cancelAnimationFrame(raf);
-      if (!sim.replay && !race.warming) set(VISIT_KEY, JSON.stringify({ n: race.n, at: now() }));
+      if (!race.warming) set(VISIT_KEY, JSON.stringify({ n: race.n, at: now() }));
       stage?.dispose(); talk?.dispose(); fireReady();
     },
   });
@@ -87,8 +92,9 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       </div>
       <p class="st-gap" data-st-gap hidden></p>
       <div class="st-replaying" data-st-replaying hidden><span data-st-rtime></span><button type="button" data-st-skip>${esc(t('stadium.skip'))}</button></div>
+      <ol class="st-feed" data-st-feed aria-live="polite" hidden></ol>
     </header>
-    <button type="button" class="st-round is-replay" data-st-replay aria-label="${esc(t('stadium.replay'))}"><img src="${ART('replay-button')}" alt=""><small>${esc(t('stadium.replay'))}</small></button>
+    <button type="button" class="st-round is-replay" data-st-replay aria-label="${esc(t('stadium.highlights'))}"><img src="${ART('replay-button')}" alt=""><small>${esc(t('stadium.highlights'))}</small></button>
     <button type="button" class="st-talk" data-st-talk><span data-st-talklabel></span></button>
     <button type="button" class="st-round is-cheer" data-st-cheer><img src="${ART('cheer-button')}" alt=""><small data-st-cheerlabel>${esc(t('stadium.cheer'))}</small></button>
     <div class="sh-footbar" aria-hidden="true"></div>
@@ -101,7 +107,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     tag: $('[data-st-tag]'), tagName: $('[data-st-tagname]'), tagKm: $('[data-st-tagkm]'), rtag: $('[data-st-rtag]'), rtagKm: $('[data-st-rtagkm]'),
     say: $('[data-st-say]'), pops: $('[data-st-pops]'), gate: $('[data-st-gate]'), arch: $('[data-st-arch]'),
     trail: { boss: $('[data-st-trail="boss"]'), robot: $('[data-st-trail="robot"]') },
-    replaying: $('[data-st-replaying]'), rtime: $('[data-st-rtime]'), cheer: $('[data-st-cheer]'), cheerLabel: $('[data-st-cheerlabel]'),
+    replaying: $('[data-st-replaying]'), rtime: $('[data-st-rtime]'), feed: $('[data-st-feed]'), cheer: $('[data-st-cheer]'), cheerLabel: $('[data-st-cheerlabel]'),
     talkLabel: $('[data-st-talklabel]'), band: $('[data-st-top]'), board: $('[data-st-board]'),
     rows: { boss: $('[data-st-row="boss"]'), club: $('[data-st-row="club"]') },
   };
@@ -111,59 +117,80 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   const clubName = () => board.club?.name || t('stadium.club');
   const setText = (n, s) => { if (n.textContent !== s) n.textContent = s; };
 
-  // ---- the simulation: live, or a replay between two times ----------------------------------
-  // sim.t is the race time shown; the boss is where his share puts him then, the robot runs up to the
-  // club's km then (shown km catch up at a sprint).
-  const sim = { replay: null, race, entries: [], shownClub: null, laps: { boss: -1, club: -1 }, half: null, last: 0, done: false };
+  // ---- live, or the highlights -----------------------------------------------------------------
+  // The board shows the race at `boardAt` (now, or counting up to now in the highlights). On the
+  // track the boss is where he is now; the robot runs up to the club's km, never more than MAX_RUN of it
+  // on screen, so a big workout is a sprint to the line, not laps whizzing by.
+  const sim = { hl: null, entries: [], shownClub: null, laps: { boss: -1, club: -1 }, last: 0 };
+  // the board's time: counting from `from` to `to`, stopping on the halfway moment on the way when it shows
+  const hlState = () => {
+    const H = sim.hl;
+    const secs = (performance.now() - H.t0) / 1000;
+    const span = Math.max(1, H.to - H.from);
+    if (!H.half) {
+      const k = Math.min(1, secs / H.dur);
+      return { at: H.from + span * k, halfOn: false, done: k >= 1 };
+    }
+    const a = H.dur * Math.min(1, Math.max(0, (H.halfAt - H.from) / span));   // s up to halfway
+    if (secs < a) return { at: H.from + (H.halfAt - H.from) * (secs / a), halfOn: false, done: false };
+    if (secs < a + HALF_SECS) return { at: H.halfAt, halfOn: true, done: false };
+    const k = Math.min(1, (secs - a - HALF_SECS) / Math.max(0.01, H.dur - a));
+    return { at: H.halfAt + (H.to - H.halfAt) * k, halfOn: false, done: k >= 1 };
+  };
 
-  const atOf = () => (sim.replay ? sim.replay.t : now());
   const frame = (ms) => {
     if (closed) return;
     raf = requestAnimationFrame(frame);
-    // the replay keeps to the wall clock (a slow phone still finishes it on time); the sprints ease on a short step
-    const wall = Math.min(1, sim.last ? (ms - sim.last) / 1000 : 0); sim.last = ms;
-    const dt = Math.min(0.1, wall);
-    const rp = sim.replay;
-    if (rp) {
-      if (rp.pause > 0) rp.pause -= wall; else rp.t = Math.min(rp.to, rp.t + wall * rp.rate);
-      while (rp.events[rp.i] && rp.events[rp.i].at <= rp.t) { const ev = rp.events[rp.i++]; showEvent(ev, true); if (ev.kind === 'halfway') rp.pause = HALF_PAUSE; }
-      if (rp.t >= rp.to && rp.pause <= 0) endReplay();
-    }
+    const dt = Math.min(0.1, sim.last ? (ms - sim.last) / 1000 : 0); sim.last = ms;
     draw(dt);
   };
 
   const draw = (dt) => {
-    const R = sim.replay ? sim.replay.race : race;
-    const entries = sim.replay ? sim.replay.entries : sim.entries;
-    const at = atOf();
-    const warming = !sim.replay && race.warming;
-    const p = Math.min(1, Math.max(0, (at - R.start) / RACE_MS));
-    const phase = warming ? 'warm' : halfwayPhase(p);
-    const bkm = warming ? 0 : bossShare(p) * total;
-    const target = warming ? 0 : clubKmAt(entries, at, total);
-    if (sim.shownClub == null || target < sim.shownClub) sim.shownClub = target;
-    // a sprint: quick at first, slower near the end, at least half a km a second
-    if (target > sim.shownClub) sim.shownClub = Math.min(target, sim.shownClub + Math.max((target - sim.shownClub) * dt * 2.2, dt * 0.5));
+    const R = race;
+    const entries = sim.entries;
+    const H = sim.hl;
+    const hs = H ? hlState() : null;
+    const at = now();
+    const warming = race.warming && !H;
+    // the board's time, and the track's
+    const boardAt = H ? hs.at : at;
+    const trackAt = H && hs.halfOn ? H.halfAt : at;
+    const pT = Math.min(1, Math.max(0, (trackAt - R.start) / RACE_MS));
+    const pB = Math.min(1, Math.max(0, (boardAt - R.start) / RACE_MS));
+    const phase = warming ? 'warm' : halfwayPhase(pT);
+    const bkm = warming ? 0 : bossShare(pT) * total;
+    const boardBoss = warming ? 0 : bossShare(pB) * total;
+    const boardClub = warming ? 0 : clubKmAt(entries, boardAt, total);
+    const target = warming ? 0 : clubKmAt(entries, trackAt, total);
+    if (sim.shownClub == null || target < sim.shownClub - 1e-9) sim.shownClub = target;
+    if (target - sim.shownClub > MAX_RUN) sim.shownClub = target - MAX_RUN;
+    // a sprint: brisk, easing in to where it stops
+    if (target > sim.shownClub) sim.shownClub = Math.min(target, sim.shownClub + dt * Math.min(0.55, Math.max(0.18, (target - sim.shownClub) * 1.1)));
     const ckm = sim.shownClub;
     const sprinting = target - ckm > 0.004;
     const clubDone = ckm >= total - 1e-9;
+    if (H) {
+      // the feed fills in as the board's time passes each event
+      while (H.events[H.i] && (H.events[H.i].at <= boardAt || hs.done)) feedLine(H.events[H.i++]);
+      if (hs.done && !H.ending) { H.ending = true; H.endTimer = setTimeout(endHighlights, 2200); }
+    }
 
     // the runners
     if (stage) {
       stage.setWarm(warming);
       stage.setKm(bkm, ckm, !warming);
       if (!warming) {
-        if (p >= 1) stage.act('boss', clubDone ? ['sad', 'idle'] : ['victory', 'laugh']);
+        if (pT >= 1) stage.act('boss', clubDone ? ['sad', 'idle'] : ['victory', 'laugh']);
         else if (phase === 'stopped') stage.act('boss', [...halfwayOf(R.n).clips, halfwayOf(R.n).fallback]);
         else stage.act('boss', ['run'], phase === 'burst' ? 1.45 : 1);
         if (clubDone) stage.act('robot', ['victory', 'idle']);
-        else if (sprinting) stage.act('robot', ['run'], 1.7);
+        else if (sprinting) stage.act('robot', ['run'], 1.6);
         else stage.act('robot', bkm - ckm > 3 ? ['sad', 'idle'] : ['idle']);
       }
     }
-    // a lap each: the km gate flashes at the line
+    // a lap each on the track (one more, not a jump): the km gate flashes at the line
     const lb = lapOf(bkm).laps, lc = lapOf(ckm).laps;
-    if (sim.laps.club >= 0 && lc > sim.laps.club && !warming) { flashGate(); haptic('tick'); } else if (sim.laps.boss >= 0 && lb > sim.laps.boss && !warming) flashGate();
+    if (!warming && lc === sim.laps.club + 1) { flashGate(); haptic('tick'); } else if (!warming && lb === sim.laps.boss + 1) flashGate();
     sim.laps = { boss: lb, club: lc };
 
     // the board
@@ -175,15 +202,15 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       setText(r.km, km.toFixed(1));
       r.fill.style.setProperty('--f', Math.min(1, km / total).toFixed(4));
     };
-    put(rows.boss, bkm); put(rows.club, ckm);
-    el.rows.boss.setAttribute('aria-label', t('stadium.boardAria', { name: R.boss.name, lap: lapOf(bkm).laps, km: bkm.toFixed(1), total }));
-    el.rows.club.setAttribute('aria-label', t('stadium.boardAria', { name: clubName(), lap: lapOf(ckm).laps, km: ckm.toFixed(1), total }));
-    if (sim.replay) { setText(el.label, t('stadium.replayLabel')); setText(el.time, dayTime(R, at)); } else {
+    put(rows.boss, boardBoss); put(rows.club, boardClub);
+    el.rows.boss.setAttribute('aria-label', t('stadium.boardAria', { name: R.boss.name, lap: lapOf(boardBoss).laps, km: boardBoss.toFixed(1), total }));
+    el.rows.club.setAttribute('aria-label', t('stadium.boardAria', { name: clubName(), lap: lapOf(boardClub).laps, km: boardClub.toFixed(1), total }));
+    if (H) { setText(el.label, H.label); setText(el.time, dayTime(R, boardAt)); } else {
       setText(el.label, warming ? t('stadium.startsIn') : t('stadium.left'));
       setText(el.time, clock(warming ? race.startsIn : race.left));
     }
     // the gap
-    const gap = bkm - ckm;
+    const gap = boardBoss - boardClub;
     el.gap.hidden = warming;
     if (!warming) {
       const s = Math.abs(gap) < 0.05 ? t('stadium.gapEven') : gap > 0 ? t('stadium.gapBoss', { boss: short(R.boss), km: gap.toFixed(1) }) : t('stadium.gapClub', { km: (-gap).toFixed(1) });
@@ -200,17 +227,17 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       };
       setText(el.tagName, short(R.boss));
       setText(el.tagKm, warming ? t('stadium.warming') : t('stadium.tagLap', { lap: lapOf(bkm).laps, km: bkm.toFixed(1) }));
-      setText(el.rtagKm, warming ? t('stadium.warming') : t('stadium.tagLap', { lap: lapOf(ckm).laps, km: ckm.toFixed(1) }));
+      setText(el.rtagKm, warming ? t('stadium.warming') : t('stadium.tagLap', { lap: lapOf(target).laps, km: target.toFixed(1) }));
       tagAt(el.tag, b.boss?.head); tagAt(el.rtag, b.robot?.head);
       // the halfway moment: his line over him while he's stopped
       const halfOn = phase === 'stopped';
       if (halfOn && el.say.hidden) {
         el.say.querySelector('p').textContent = t(`stadium.halfway.${halfwayOf(R.n).id}`);
-        set(HALF_KEY, String(R.n));   // seen, live or in a replay: the catch-up doesn't go back for it again
+        set(HALF_KEY, String(R.n));   // seen: the highlights don't go back for it again
       }
       el.say.hidden = !halfOn;
       if (halfOn && b.boss?.head) el.say.style.transform = `translate(${b.boss.head.x.toFixed(1)}px, ${Math.max(b.boss.head.y - 40, top + 70).toFixed(1)}px) translate(-50%, -100%)`;
-      trail(el.trail.boss, b.boss, !warming && phase === 'burst' && p < 1);
+      trail(el.trail.boss, b.boss, !warming && phase === 'burst' && pT < 1);
       trail(el.trail.robot, b.robot, !warming && sprinting);
       const near = !warming && (total - bkm < 1 || total - ckm < 1);
       el.arch.hidden = !near;
@@ -221,8 +248,8 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       }
       if (card) placeCard(b);
     }
-    // the finish: the club got there, or the race is over while you watch
-    if (!sim.replay && !warming && raceResult(race, sim.entries, now(), total).won && Number(get(DONE_KEY)) !== race.n && !finishOpen) showFinish(race, sim.entries);
+    // the finish: the club got there while you watch
+    if (!H && !warming && raceResult(race, sim.entries, now(), total).won && Number(get(DONE_KEY)) !== race.n && !finishOpen) showFinish(race, sim.entries);
   };
   const place = (img, f, k) => {
     const w = f.w * k;
@@ -243,17 +270,16 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     clearTimeout(gateTimer); gateTimer = setTimeout(() => { el.gate.hidden = true; }, 1100);
   };
   const dayTime = (R, at) => {
-    const d = Math.floor((at - R.start) / 864e5) + 1;
-    const time = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    return t('stadium.replayDay', { d: Math.max(1, d), time });
+    // hours into the race: plainer than a date, which wraps at midnight
+    return t('stadium.replayHour', { h: Math.min(72, Math.max(0, Math.floor((at - R.start) / 3600e3))) });
   };
+  const nameOf = (uid, name) => (uid === board.me ? t('stadium.you') : name || t('stadium.someone'));
 
-  // ---- pops: a sprint, a cheer -----------------------------------------------------------------
+  // ---- pops over the robot: a workout or a cheer landing while you watch ----------------------
   const showEvent = (ev, quiet = false) => {
-    if (ev.kind === 'halfway') { haptic('select'); return; }
     const pop = document.createElement('div');
     pop.className = `st-pop is-${ev.kind}`;
-    const who = ev.uid === board.me ? t('stadium.you') : ev.name || t('stadium.someone');
+    const who = nameOf(ev.uid, ev.name);
     pop.innerHTML = ev.kind === 'cheer'
       ? `<img src="${ART('stat-boost')}" alt=""><span>${esc(t('stadium.cheerPop', { name: who, km: ev.km.toFixed(1) }))}</span>`
       : `<img src="${ART('stat-km')}" alt=""><span>${esc(t('stadium.sprintPop', { name: who, km: ev.km.toFixed(1) }))}</span>`;
@@ -267,38 +293,72 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     if (!quiet) haptic('select');
   };
 
-  // ---- replays -----------------------------------------------------------------------------------
-  const startReplay = (R, entries, from, to, { secs, label } = {}) => {
-    const events = replayEvents(R, entries, from, to);
-    const span = Math.max(1, to - from);
-    sim.replay = { race: R, entries, t: from, to, events, i: 0, pause: 0, rate: span / (secs || replaySecs(events.length)) };
-    sim.shownClub = clubKmAt(entries, from, total);
-    sim.laps = { boss: -1, club: -1 };
-    el.replaying.hidden = false;
-    setText(el.rtime, label || t('stadium.replay'));
-    screen.classList.add('is-replay');
-    stage?.follow('both');
+  // ---- the highlights --------------------------------------------------------------------------
+  // One line in the feed under the board: who, what, how far.
+  const ICON = { sprint: 'stat-km', cheer: 'stat-boost', halfway: 'stat-lap' };
+  const feedLine = (ev) => {
+    const li = document.createElement('li');
+    li.className = `is-${ev.kind}`;
+    const text = ev.kind === 'halfway' ? t('stadium.feed.halfway', { boss: short(race.boss), line: t(`stadium.halfway.${ev.id}`) })
+      : ev.kind === 'cheer' ? t('stadium.feed.cheer', { name: nameOf(ev.uid, ev.name), km: ev.km.toFixed(1) })
+        : t(`stadium.feed.${ev.type || 'run'}`, { name: nameOf(ev.uid, ev.name), km: ev.km.toFixed(1) });
+    li.innerHTML = `<img src="${ART(ICON[ev.kind])}" alt=""><span>${esc(text)}</span>`;
+    el.feed.append(li);
+    while (el.feed.childElementCount > FEED_SHOWN) el.feed.firstElementChild.remove();
+    if (ev.kind !== 'cheer') haptic('tick');
   };
-  function endReplay() {
-    const R = sim.replay?.race;
-    sim.replay = null;
-    sim.shownClub = null; sim.laps = { boss: -1, club: -1 };
+  // what to show between two times: every event, or with many the biggest ones (and the halfway moment)
+  const pickEvents = (from, to) => {
+    const all = replayEvents(race, sim.entries, from, to);
+    if (all.length <= FEED_MAX) return all;
+    const half = all.filter((e) => e.kind === 'halfway');
+    const big = all.filter((e) => e.kind !== 'halfway').sort((a, b) => b.km - a.km).slice(0, FEED_MAX - half.length);
+    return [...half, ...big].sort((a, b) => a.at - b.at);
+  };
+  const startHighlights = (from, to, { label, half = false } = {}) => {
+    if (sim.hl) endHighlights();
+    const events = pickEvents(from, to);
+    const halfAt = race.start + (0.5 + STALL / 2) * RACE_MS;
+    sim.hl = {
+      from, to, events, i: 0, label, t0: performance.now(), dur: countSecs(events.length),
+      half: half && halfAt > from && halfAt <= to, halfAt, ending: false, endTimer: 0,
+    };
+    el.feed.replaceChildren(); el.feed.hidden = false; el.feed.classList.remove('is-out');
+    el.replaying.hidden = false;
+    setText(el.rtime, label);
+    screen.classList.add('is-replay');
+    stage?.follow(sim.hl.half ? 'boss' : 'both');
+    cheerState();
+  };
+  function endHighlights() {
+    const H = sim.hl;
+    if (!H) return;
+    clearTimeout(H.endTimer);
+    sim.hl = null;
     el.replaying.hidden = true; el.say.hidden = true;
+    el.feed.classList.add('is-out');
+    setTimeout(() => { if (!sim.hl) { el.feed.hidden = true; el.feed.replaceChildren(); } }, 260);
     screen.classList.remove('is-replay');
     stage?.follow('boss');
-    if (R && R.boss !== race.boss) remount(race.boss);
     if (!race.warming) set(VISIT_KEY, JSON.stringify({ n: race.n, at: now() }));
+    cheerState();
   }
-  el.replaying.addEventListener('click', (e) => { if (e.target.closest('[data-st-skip]')) { haptic('tick'); sim.replay.t = sim.replay.to; sim.replay.pause = 0; sim.replay.i = sim.replay.events.length; } });
-  // the whole race so far (or the last one, in the warm-up)
-  const replayAll = async () => {
-    if (sim.replay) return;
+  el.replaying.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-st-skip]') || !sim.hl) return;
+    haptic('tick');
+    // straight to now, with the whole feed
+    const H = sim.hl; H.half = false; H.t0 = performance.now() - H.dur * 1000 - 1;
+  });
+  // the button: the whole race so far; in the warm-up, the last race's finish again
+  const highlightsAll = async () => {
     if (race.warming) {
       const prev = raceAt(race.warm - 1);
-      const b = await raceBoard(prev, total);
-      await remount(prev.boss);
-      startReplay(prev, b.entries, prev.start, prev.end, { secs: 12, label: t('stadium.replayWhole') });
-    } else startReplay(race, sim.entries, race.start, now(), { secs: 10, label: t('stadium.replayWhole') });
+      if (prev.n < 0) return;
+      const b = await raceBoard(prev, total).catch(() => null);
+      if (b && !closed) showFinish(prev, b.entries, { again: true });
+      return;
+    }
+    startHighlights(race.start, now(), { label: t('stadium.highlightsAll'), half: true });
   };
 
   // ---- the stage -------------------------------------------------------------------------------
@@ -315,7 +375,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       if (!stage) { $('[data-st-msg]').textContent = t('wardrobe.noGl'); return; }
       $('[data-st-msg]').hidden = true;
       stage.onPick(openCard);
-      stage.follow(sim.replay ? 'both' : 'boss');
+      stage.follow(sim.hl ? 'both' : 'boss');
     } catch { $('[data-st-msg]').textContent = t('wardrobe.loadFailed'); }
   }
 
@@ -335,7 +395,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     fillCard();
   };
   const cheerState = () => {
-    const off = race.warming || board.cheered || !!sim.replay;
+    const off = race.warming || board.cheered || !!sim.hl;
     el.cheer.classList.toggle('is-off', off);
     el.cheer.setAttribute('aria-label', board.cheered ? t('stadium.cheered') : t('stadium.cheerAria', { km: cheerKm(total).toFixed(1) }));
     setText(el.cheerLabel, board.cheered ? t('stadium.cheered') : t('stadium.cheer'));
@@ -352,21 +412,19 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     board = b; sim.entries = b.entries;
     cheerState();
     // new since the last look, while you watch: the robot sprints, with who it was
-    if (!sim.replay) for (const e of fresh) showEvent({ kind: e.cheer ? 'cheer' : 'sprint', ...e });
+    if (!sim.hl) for (const e of fresh) showEvent({ kind: e.cheer ? 'cheer' : 'sprint', ...e });
     if (!loaded) { loaded = true; catchUp(); }
   }
-  // what happened since you were last here, played fast; the first time after halfway, from just before it
+  // what happened since you were last here; the first time after halfway, the halfway moment first
   const catchUp = () => {
     if (race.warming) { previousFinish(); return; }
     const v = visit();
     const t1 = now();
-    let from = v?.n === race.n ? v.at : race.start;
-    const half = race.start + 0.5 * RACE_MS;
-    if (t1 > half && Number(get(HALF_KEY)) !== race.n && from > half - 0.01 * RACE_MS) from = half - 0.01 * RACE_MS;
-    const events = replayEvents(race, sim.entries, from, t1);
-    if (t1 - from < 5 * 60e3 && !events.length) return;
-    if (!events.length && v?.n === race.n) return;   // nothing new since your last look
-    startReplay(race, sim.entries, from, t1, { label: t('stadium.catchUp') });
+    const from = v?.n === race.n ? v.at : race.start;
+    const half = Number(get(HALF_KEY)) !== race.n;
+    const events = pickEvents(from, t1).filter((e) => e.kind !== 'halfway' || half);
+    if (!events.length) return;   // nothing new since your last look
+    startHighlights(from, t1, { label: t('stadium.catchUp'), half });
   };
   // in the warm-up: the last race's finish, if you were in it and haven't seen it
   const previousFinish = async () => {
@@ -396,10 +454,10 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   function fillCard() {
     if (!card) return;
     const who = card.dataset.who;
-    const R = sim.replay ? sim.replay.race : race;
-    const entries = sim.replay ? sim.replay.entries : sim.entries;
-    const at = atOf();
-    const warming = !sim.replay && race.warming;
+    const R = race;
+    const entries = sim.entries;
+    const at = now();
+    const warming = race.warming;
     const p = Math.min(1, Math.max(0, (at - R.start) / RACE_MS));
     const hours = Math.max(1 / 60, (Math.min(at, R.end) - R.start) / 3600e3);
     const stat = (icon, label, value, extra = '') => `<li><img src="${ART(icon)}" alt=""><span>${esc(label)}</span><b class="data-num">${value}</b>${extra}</li>`;
@@ -438,11 +496,11 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     const y = Math.max(el.band.offsetHeight + hh + 8, h.y - 6);
     card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
   }
-  function closeCard() { card?.remove(); card = null; if (!sim.replay) stage?.follow('boss'); }
+  function closeCard() { card?.remove(); card = null; if (!sim.hl) stage?.follow('boss'); }
 
   // ---- cheer ---------------------------------------------------------------------------------
   const doCheer = async () => {
-    if (race.warming || sim.replay) { haptic('refuse'); toastMsg(t('stadium.cheerOff')); return; }
+    if (race.warming || sim.hl) { haptic('refuse'); toastMsg(t('stadium.cheerOff')); return; }
     if (board.cheered) { haptic('refuse'); toastMsg(t('stadium.cheerDone')); return; }
     el.cheer.classList.add('is-off');
     try {
@@ -461,17 +519,17 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
 
   // ---- the finish ------------------------------------------------------------------------------
   let finishOpen = false;
-  function showFinish(R, entries) {
+  function showFinish(R, entries, { again = false } = {}) {
     if (finishOpen || closed) return;
     finishOpen = true;
-    set(DONE_KEY, String(R.n));
+    if (!again) set(DONE_KEY, String(R.n));
     const res = raceResult(R, entries, Math.min(now(), R.end), total);
     const top = contributors(entries);
     const mine = top.find((c) => c.uid === board.me);
     const cheers = entries.filter((e) => e.cheer).length;
-    const nameOf = (c) => (c.uid === board.me ? t('stadium.you') : c.name || t('stadium.someone'));
+    const who = (c) => nameOf(c.uid, c.name);
     const podium = [top[1], top[0], top[2]].map((c, i) => `<div class="st-pod is-${['second', 'first', 'third'][i]}">${c
-      ? `${i === 1 ? `<img class="st-pod-crown" src="${ART('top-crown')}" alt="">` : ''}<b>${esc(nameOf(c))}</b><small class="data-num">${c.km.toFixed(1)} km</small>`
+      ? `${i === 1 ? `<img class="st-pod-crown" src="${ART('top-crown')}" alt="">` : ''}<b>${esc(who(c))}</b><small class="data-num">${c.km.toFixed(1)} km</small>`
       : ''}</div>`).join('');
     const box = document.createElement('div');
     box.className = `st-finish ${res.won ? 'is-won' : 'is-lost'}`;
@@ -492,20 +550,14 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
         <div class="st-mine" style="background-image:url('${ART('contributor-row')}')">
           <div><small>${esc(t('stadium.finish.you'))}</small><b>${esc(mine ? t('stadium.finish.yourLine', { km: mine.km.toFixed(1), n: mine.workouts }) : t('stadium.finish.noYou'))}</b></div></div>
         <div class="st-res-btns">
-          <button type="button" class="st-round is-replay" data-fin-replay><img src="${ART('replay-button')}" alt=""><small>${esc(t('stadium.finish.watch'))}</small></button>
           <button type="button" class="st-res-go" data-fin-close>${esc(t('stadium.finish.continue'))}</button>
         </div>
       </div>`;
     screen.append(box);
     haptic(res.won ? 'success' : 'select');
     const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 220); finishOpen = false; };
-    box.addEventListener('click', async (e) => {
+    box.addEventListener('click', (e) => {
       if (e.target.closest('[data-fin-close]')) { haptic('tick'); close(); }
-      if (e.target.closest('[data-fin-replay]')) {
-        haptic('tick'); close();
-        await remount(R.boss);
-        startReplay(R, entries, R.start, Math.min(R.end, now()), { secs: 12, label: t('stadium.replayWhole') });
-      }
     });
   }
 
@@ -552,18 +604,18 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-st-talk]')) { haptic('tick'); openTalk(); return; }
     if (e.target.closest('[data-st-cheer]')) { doCheer(); return; }
-    if (e.target.closest('[data-st-replay]')) { haptic('tick'); closeCard(); replayAll(); return; }
+    if (e.target.closest('[data-st-replay]')) { haptic('tick'); closeCard(); highlightsAll(); return; }
     if (card && !e.target.closest('.st-rcard')) closeCard();
   });
 
   second();
   tick = setInterval(second, 1000);
-  refresh = setInterval(() => { if (!sim.replay) load(); }, REFRESH_MS);
+  refresh = setInterval(() => { if (!sim.hl) load(); }, REFRESH_MS);
   remount(race.boss).then(() => {
     fireReady();
     load();
     raf = requestAnimationFrame(frame);
-    if (seen() !== race.n && !finishOpen) setTimeout(() => { if (!sim.replay && !finishOpen) openTalk(); }, 450);
+    if (seen() !== race.n && !finishOpen) setTimeout(() => { if (!sim.hl && !finishOpen) openTalk(); }, 450);
   });
   return root;
 }

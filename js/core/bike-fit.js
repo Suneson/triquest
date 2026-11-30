@@ -8,7 +8,7 @@
 //   bikes[lv]    a nudge for one bike: { x, y, z } (metres: right, up, forward), s (size)
 
 /** The bike levels that have a model. */
-export const BIKE_LEVELS = [9];
+export const BIKE_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export const DEFAULT_POSE = {
   seatF: 0, seatU: 0.06,           // the hips over the saddle point: forward, up

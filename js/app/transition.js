@@ -13,8 +13,9 @@ import { haptic } from './haptics.js';
 
 const ART = (n) => new URL(`../../icons/UI/race/${n}.webp`, import.meta.url).href;
 const PARTS = {
-  gate: { left: 'gate-left', right: 'gate-right', fx: 'gate-dust' },
-  curtain: { left: 'curtain-left', right: 'curtain-right', top: 'curtain-pelmet' },
+  // one side's picture, mirrored for the other, so the two halves match
+  gate: { side: 'gate-left', fx: 'gate-dust' },
+  curtain: { side: 'curtain-left', top: 'curtain-pelmet' },
 };
 const SHUT_MS = { gate: 420, curtain: 520 };
 const OPEN_MS = { gate: 460, curtain: 560 };
@@ -46,7 +47,7 @@ export async function cover(kind = 'gate') {
   el.setAttribute('aria-hidden', 'true');
   el.style.setProperty('--shut', `${SHUT_MS[kind]}ms`);
   el.style.setProperty('--open', `${OPEN_MS[kind]}ms`);
-  el.innerHTML = `<i class="tr-left" style="background-image:url('${ART(p.left)}')"></i><i class="tr-right" style="background-image:url('${ART(p.right)}')"></i>`
+  el.innerHTML = `<i class="tr-left" style="background-image:url('${ART(p.side)}')"></i><i class="tr-right"><b style="background-image:url('${ART(p.side)}')"></b></i>`
     + (p.top ? `<i class="tr-top" style="background-image:url('${ART(p.top)}')"></i>` : '')
     + (p.fx ? `<i class="tr-fx" style="background-image:url('${ART(p.fx)}')"></i>` : '');
   await load(kind);

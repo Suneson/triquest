@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v250';
+const CACHE = 'triquest-v251';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -24,6 +24,7 @@ const ASSETS = [
   './css/upgrade.css',
   './css/ranked.css',
   './css/kit-shop.css',
+  './css/siege.css',
   './icons/Builders/face-blue.webp',
   './icons/Builders/face-red.webp',
   './icons/Builders/face-green.webp',
@@ -61,26 +62,29 @@ const ASSETS = [
 
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
-  './js/dist/c-3JQ3USID.js',
-  './js/dist/c-7AOIRU2G.js',
-  './js/dist/c-7W52TUV4.js',
-  './js/dist/c-COJQOJPC.js',
-  './js/dist/c-DSPYHALG.js',
-  './js/dist/c-FZFA5NER.js',
-  './js/dist/c-IGWR6MK2.js',
-  './js/dist/c-IGZSQALX.js',
-  './js/dist/c-J3TVK655.js',
-  './js/dist/c-MGQ45D3R.js',
+  './js/dist/c-44UV3UFC.js',
+  './js/dist/c-7VAMGUGD.js',
+  './js/dist/c-ANTU2DZH.js',
+  './js/dist/c-DSF276OW.js',
+  './js/dist/c-DUN7P6Z5.js',
+  './js/dist/c-EN6DNY56.js',
+  './js/dist/c-FJS4LR6R.js',
+  './js/dist/c-FMLMWOZ5.js',
+  './js/dist/c-GA52IF5N.js',
+  './js/dist/c-I6SMO56B.js',
+  './js/dist/c-IF4RXL4R.js',
+  './js/dist/c-LGYUWVGZ.js',
   './js/dist/c-N5HCU273.js',
-  './js/dist/c-ON6YXYU5.js',
+  './js/dist/c-NSZXGR67.js',
+  './js/dist/c-OHQ27NAB.js',
+  './js/dist/c-PJNLS6XH.js',
   './js/dist/c-PX4QEBQL.js',
-  './js/dist/c-RBXJCCY7.js',
+  './js/dist/c-QKXB6AKJ.js',
   './js/dist/c-RFZXABSU.js',
-  './js/dist/c-T6DYUBDI.js',
+  './js/dist/c-RL77TTD5.js',
   './js/dist/c-TM7KLOOL.js',
   './js/dist/c-VHNSBD2M.js',
-  './js/dist/c-WLGBLPB5.js',
-  './js/dist/c-X5E3QVT4.js',
+  './js/dist/c-XSWRHE7M.js',
   './js/dist/c-XSZN5HE6.js',
   './js/dist/c-ZQ5H5ZOF.js',
   './js/dist/main.js',

@@ -101,6 +101,11 @@ export function openRanked() {
     root.innerHTML = `<div class="fh-screen gw-screen rk-screen" data-tier="${esc(s.board)}" role="dialog" aria-modal="true" aria-labelledby="rk-title">
       ${sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.title'), id: 'rk-title', action: '' })}
       ${rankCard(s)}
+      <section class="sg-entry" aria-labelledby="sg-entry-h">
+        <img src="icons/siege/hex-arena.webp" width="72" height="72" alt="" decoding="async">
+        <div><b id="sg-entry-h">${t('siege.enter')}</b><small>${t('siege.enterNote')}</small></div>
+        <div class="sg-entry-btns"><button class="btn primary" data-sg-enter="siege">${t('siege.modeSiege')}</button><button class="btn" data-sg-enter="war">${t('siege.modeWar')}</button></div>
+      </section>
       ${challengesEnabled() ? `<div class="ch-new-row"><button class="btn primary" data-rk-post>${svg('plus')} ${t('ranked.post')}</button></div>` : ''}
       ${body}
       <details class="cho-rules"><summary>${t('ranked.how')}</summary><ul>
@@ -116,6 +121,8 @@ export function openRanked() {
   off = onChallenges(() => { if (root.isConnected) draw(); });
   root.onclick = (e) => {
     if (e.target.closest('[data-rk-post]')) { haptic('tick'); openNewRanked(); return; }
+    const sg = e.target.closest('[data-sg-enter]');
+    if (sg) { haptic('tick'); import('./siege-view.js').then((m) => m.openSiege(sg.dataset.sgEnter)); return; }
     const o = e.target.closest('[data-ch-open]');
     if (o) openChallenge(o.dataset.chOpen);
   };

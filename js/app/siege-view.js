@@ -1,0 +1,634 @@
+// siege-view.js: the club's hex board: the weekend Siege against a boss (PvE) and the midweek Club Wars against
+// another club (PvP). The rules are js/core/siege.js; the design MOSKE APP/SIEGE-AND-CHALLENGES.md.
+//
+// One screen, through the stadium's gates:
+//   - the top bar: the boss's HP (filled by the club in sport colours) or, in Club Wars, both forts;
+//   - the board: the painted hex tiles (icons/siege, tools/cut-siege.py) laid out in the page, with the club's
+//     athletes and the boss standing on them in 3D (siege3d.js);
+//   - the foot: your moves left, the terrain you may step on (what you trained in the last 48 hours), and the
+//     bonuses where you stand, capped at +60% together.
+// Touch your athlete and the hexes you can reach light up; touch one and it hops there. "Hit" sends your
+// latest workout at the boss: its bonuses pop up and fly into a ball of your sport's colour, which arcs to the
+// boss; the number lands, the bar fills.
+//
+// Until the server keeps the board (a later migration), this is the practice board: everything on it stays on
+// this phone, nothing on it gives or takes anything, and the other pieces are a demo club. Your own moves and
+// terrain come from your real Strava workouts this weekend when you have some, else a practice set.
+
+import { openLayer } from './nav.js';
+import { sheetHead } from './sheet.js';
+import { esc } from './ui.js';
+import { haptic } from './haptics.js';
+import { prefersReducedMotion, toast } from './effects.js';
+import { svg } from '../core/icons.js';
+import { t, fmtNum } from '../core/i18n.js';
+import { BOSSES } from '../core/bosses.js';
+import { BODY_CLIPS, ALL_OUTFITS, modelFor, clipsFor, gearFor, skinTint, eyeColour, hairColour } from '../core/wardrobe.js';
+import { loadLook } from './wardrobe-view.js';
+import { getWorkouts } from './store.js';
+import { EASE_OUT, EASE_IN, springEasing, SPRING } from '../core/spring.js';
+import * as S from '../core/siege.js';
+
+const ART = 'icons/siege';
+const TERRAIN_ART = { grass: 'grass', road: 'road', hill: 'hill', water: 'water', aid: 'aid', arena: 'arena', camp: 'camp', flag: 'flag', fort: 'arena' };
+/** Where each tile's top face has its centre, as a share of the tile's width from its top (the art differs). */
+const FACE_Y = { grass: 0.325, road: 0.355, hill: 0.32, water: 0.33, aid: 0.27, arena: 0.333, camp: 0.3, flag: 0.29, fort: 0.333 };
+const SPORT_ICON = { swim: 'swim', bike: 'bike', run: 'run' };
+const BONUS_ICON = { depth: 'depth', weakness: 'stance', stance: 'stance', draft: 'draft', relay: 'relay', aid: 'aid', clubHour: 'club-hour', breakaway: 'breakaway', flag: 'flag' };
+const icon = (n) => `${ART}/icon-${n}.webp`;
+const H = 3600e3;
+const reduced = () => prefersReducedMotion() || document.body.classList.contains('rm');
+const SAVE = 'moske-siege-practice';
+
+// ---- the demo club (until the server sends the real one) -----------------------------------------------
+
+/** The other six on the practice board: their outfit, last workout and where they stand. */
+const DEMO = {
+  siege: [
+    { id: 'ana', name: 'Ana', model: 'race-swimsuit-female', body: 'female', sport: 'swim', km: 2.6, ago: 5, at: [1, 3] },
+    { id: 'ben', name: 'Ben', model: 'road-racer-male', body: 'male', sport: 'bike', km: 54, ago: 3, at: [3, 3] },
+    { id: 'cara', name: 'Cara', model: 'trail-kit-female', body: 'female', sport: 'run', km: 11, ago: 4, at: [3, 4] },
+    { id: 'dev', name: 'Dev', model: 'swim-jammers-male', body: 'male', sport: 'swim', km: 1.8, ago: 7, at: [2, 4] },
+    { id: 'eli', name: 'Eli', model: 'grand-tour-leader-male', body: 'male', sport: 'bike', km: 71, ago: 2, at: [0, 2] },
+    { id: 'fay', name: 'Fay', model: 'distance-male', body: 'male', sport: 'bike', km: 40, ago: 8, at: [0, 3] },
+  ],
+  // in Club Wars ours start in the bottom half, theirs in the top
+  war: [
+    { id: 'ana', name: 'Ana', model: 'race-swimsuit-female', body: 'female', sport: 'swim', km: 2.6, ago: 5, at: [1, 4] },
+    { id: 'ben', name: 'Ben', model: 'road-racer-male', body: 'male', sport: 'bike', km: 54, ago: 3, at: [3, 4] },
+    { id: 'cara', name: 'Cara', model: 'trail-kit-female', body: 'female', sport: 'run', km: 11, ago: 4, at: [0, 5] },
+    { id: 'dev', name: 'Dev', model: 'swim-jammers-male', body: 'male', sport: 'swim', km: 1.8, ago: 7, at: [4, 5] },
+    { id: 'x1', name: 'Rook', model: 'iron-gym-male', body: 'male', sport: 'run', km: 9, ago: 6, at: [1, 2], foe: true, km24: 30 },
+    { id: 'x2', name: 'Vale', model: 'aero-skinsuit-male', body: 'male', sport: 'bike', km: 60, ago: 9, at: [3, 1], foe: true, km24: 8 },
+    { id: 'x3', name: 'Juno', model: 'race-swimsuit-female', body: 'female', sport: 'swim', km: 3, ago: 11, at: [4, 0], foe: true, km24: 4 },
+    { id: 'x4', name: 'Pike', model: 'distance-male', body: 'male', sport: 'run', km: 14, ago: 4, at: [0, 1], foe: true, km24: 14 },
+  ],
+};
+const ROADBLOCKS = [[2, 2]];
+const modelUrl = (m) => `models/chars/${m}.glb`;
+
+/** This weekend's boss: they come in turn, one a week. */
+export function bossOfWeek(ms = Date.now()) {
+  const wk = Math.floor(S.siegeWindow(ms).start / (7 * 864e5));
+  return BOSSES[((wk % BOSSES.length) + BOSSES.length) % BOSSES.length];
+}
+const BOSS_SPORT = { running: 'run', cycling: 'bike', swimming: 'swim' };
+
+// ---- what this phone keeps (the practice board) --------------------------------------------------------
+
+function loadSave(mode, key) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SAVE) || '{}');
+    const s = all[mode];
+    return s && s.key === key ? s : null;
+  } catch { return null; }
+}
+function store(mode, data) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SAVE) || '{}');
+    all[mode] = data; localStorage.setItem(SAVE, JSON.stringify(all));
+  } catch { /* private mode: the board just forgets */ }
+}
+
+// ---- entering ------------------------------------------------------------------------------------------
+
+/** Onto the board through the stadium's gates (transition.js). */
+export async function enterSiege(mode = 'siege') {
+  const { cover, uncover } = await import('./transition.js');
+  await cover('gate');
+  openSiege(mode);
+  requestAnimationFrame(() => requestAnimationFrame(() => uncover()));
+}
+
+export function openSiege(startMode = 'siege') {
+  let g = null;   // the mounted game: { dispose() }
+  const root = openLayer('siege', { className: 'gear-layer sg-layer', instant: true, reuse: false, onClose: () => g?.dispose() });
+  const open = (mode) => {
+    g?.dispose();
+    g = mountGame(root, mode, open);
+  };
+  open(startMode);
+  return root;
+}
+
+// ---- the game ------------------------------------------------------------------------------------------
+
+function mountGame(root, mode, switchTo) {
+  const now = Date.now();
+  const war = mode === 'war';
+  const win = war ? S.warWindow(now) : S.siegeWindow(now);
+  const boss = bossOfWeek(now);
+  const seed = war ? `w${Math.floor(win.start / 864e5)}` : boss.id;
+  const board = S.makeBoard(seed, war ? 'war' : 'siege');
+  const saveKey = `${seed}:${win.start}`;
+  const saved = loadSave(mode, saveKey);
+
+  // you: your real Strava workouts since the window opened (moves, terrain), else the practice set
+  const look = loadLook();
+  const mine = S.countedIn(getWorkouts?.() || [], Math.min(win.start, now - 48 * H), now + H);
+  const inWindow = mine.filter((w) => w.at >= win.start);
+  const practice = !inWindow.length;
+  const myLast = mine[mine.length - 1] || { sport: 'run', km: 8, wkm: 8, at: now - 2 * H, min: 42 };
+  const sports = practice ? new Set(['swim', 'bike', 'run']) : S.access(mine, now);
+  const earned = practice ? 6 : S.movesEarned(inWindow);
+  const st = {
+    used: saved?.used || 0,
+    at: saved?.at || (war ? [2, 5] : [2, 5]),
+    hp: null, max: null, shieldUp: false, shieldLeft: S.RULES.shieldKm,
+    selected: false, busy: false,
+  };
+  const movesLeft = () => Math.max(0, earned - st.used);
+
+  // the club on the board
+  const others = DEMO[mode].map((d) => ({ ...d, last: { sport: d.sport, at: now - d.ago * H, km: d.km } }));
+  const me = { id: 'me', name: t('siege.you'), mine: true, last: { sport: myLast.sport, at: myLast.at, km: myLast.km } };
+  const pieces = () => [{ ...me, c: st.at[0], r: st.at[1] }, ...others.map((o) => ({ ...o, c: o.at[0], r: o.at[1] }))];
+  const friends = () => pieces().filter((p) => !p.foe);
+  const foes = () => pieces().filter((p) => p.foe);
+  const seen = war ? S.visible(friends(), 'home') : null;
+
+  // HP: the boss's (7 in the club), or the two forts
+  const members = friends().length;
+  if (war) {
+    st.max = S.fortHp(6, 7); st.hp = saved?.hp ?? Math.round(st.max * 0.71);
+    st.ourMax = S.fortHp(members, 6); st.ourHp = Math.round(st.ourMax * 0.83);
+  } else {
+    st.max = S.bossHp(members); st.hp = saved?.hp ?? Math.round(st.max * 0.62 * 10) / 10;
+  }
+  // the bar's colours: what each sport has done so far (the demo's share, then your hits on top)
+  const dealt = saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 };
+  const stance = S.stanceOf(boss.id, now);
+  const strikes = war ? [] : S.strikesOf(board, boss.id, now);
+  const strikeAt = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate() + 1);
+
+  // ---- the layout ----
+  root.innerHTML = `<div class="fh-screen sg-screen" data-mode="${mode}" role="dialog" aria-modal="true" aria-labelledby="sg-title">
+    ${sheetHead({ lead: 'back', icon: war ? 'flag' : 'trophy', title: t(war ? 'siege.warTitle' : 'siege.title'), id: 'sg-title', action: '' })}
+    <div class="sg-modes" role="tablist" aria-label="${esc(t('siege.modes'))}">
+      <button role="tab" aria-selected="${!war}" data-sg-mode="siege">${esc(t('siege.modeSiege'))}</button>
+      <button role="tab" aria-selected="${war}" data-sg-mode="war">${esc(t('siege.modeWar'))}</button>
+    </div>
+    <section class="sg-top">${war ? fortBars() : bossBar()}</section>
+    <div class="sg-stage-wrap"><div class="sg-stage" data-sg-stage></div></div>
+    <section class="sg-hud" aria-label="${esc(t('siege.yourTurn'))}">
+      <div class="sg-row">
+        <div class="sg-moves" aria-label="${esc(t('siege.movesLeft', { n: movesLeft() }))}"><span class="sg-k">${esc(t('siege.moves'))}</span><span class="sg-pips" data-sg-pips></span></div>
+        <div class="sg-access" aria-label="${esc(t('siege.access'))}">${['swim', 'bike', 'run'].map((sp) => `<span class="sg-sport${sports.has(sp) ? ' is-on' : ''}" style="--c:${S.SPORT_COLOUR[sp]}" title="${esc(t(`siege.terrainOf.${sp}`))}">${svg(SPORT_ICON[sp])}</span>`).join('')}</div>
+      </div>
+      <div class="sg-bonus" data-sg-bonus aria-live="off"></div>
+      <div class="sg-actions">
+        <button class="btn sg-move" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
+        <button class="btn primary sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
+      </div>
+      <p class="sg-note">${practice ? `${svg('info')} ${esc(t('siege.practice'))}` : `${svg('check')} ${esc(t('siege.real', { n: inWindow.length }))}`}</p>
+    </section>
+    <p class="sg-sr" role="status" data-sg-live></p>
+    <details class="cho-rules sg-rules"><summary>${esc(t('siege.how'))}</summary><ul>
+      ${(war ? ['war1', 'war2', 'war3', 'war4', 'war5'] : ['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6']).map((k) => `<li>${esc(t(`siege.${k}`))}</li>`).join('')}
+    </ul></details>
+  </div>`;
+  const $ = (sel) => root.querySelector(sel);
+  const stage = $('[data-sg-stage]');
+  const live = $('[data-sg-live]');
+  const say = (text) => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
+
+  function bossBar() {
+    const weak = BOSS_SPORT[boss.sport];
+    return `<div class="sg-boss">
+      <div class="sg-hp" data-sg-hp>
+        <img class="sg-hp-frame" src="${ART}/hp-frame.webp" width="900" height="159" alt="" draggable="false">
+        <span class="sg-hp-face" style="--c:${weak ? S.SPORT_COLOUR[weak] : '#E9ECF2'}">${weak ? svg(SPORT_ICON[weak]) : `<img src="${icon('stance')}" alt="">`}</span>
+        <span class="sg-hp-track" data-sg-track>${segs()}<i class="sg-hp-ghost" data-sg-ghost></i></span>
+        <b class="sg-hp-num data-num" data-sg-hpnum>${fmtNum(Math.ceil(st.hp))}</b>
+      </div>
+      <div class="sg-boss-line"><b>${esc(boss.name)}</b>
+        <span>${weak ? esc(t('siege.weakTo', { sport: t(`siege.sport.${weak}`) })) : esc(t('siege.noWeak'))}</span>
+</div>
+      <div class="sg-boss-line">
+        <span class="sg-chip-s"><img src="${icon('stance')}" alt=""> ${esc(t('siege.stance', { terrain: t(`siege.terrain.${stance}`) }))}</span>
+        <span class="sg-chip-s is-strike"><img src="${icon('strike')}" alt=""> ${esc(t('siege.strikes', { n: strikes.length }))} <b class="data-num" data-sg-clock>${clock(strikeAt - now)}</b></span></div>
+    </div>`;
+  }
+  function fortBars() {
+    return `<div class="sg-forts">
+      ${fortBar('away', t('siege.theirFort'), st.hp, st.max)}
+      ${fortBar('home', t('siege.ourFort'), st.ourHp, st.ourMax)}
+      <p class="sg-strike-line"><img src="${icon('flag')}" alt=""> ${esc(t('siege.flagsHeld', { n: S.flagsHeld(board, friends()) }))} · ${esc(t('siege.defence', { n: Math.round(S.defence(foes(), 'away') * 100) }))}</p>
+    </div>`;
+  }
+  function fortBar(side, label, hp, max) {
+    return `<div class="sg-fort is-${side}"><span class="sg-k">${esc(label)}</span>
+      <span class="sg-fort-track"${side === 'away' ? ' data-sg-track' : ''}><i style="width:${(hp / max) * 100}%"></i>${side === 'away' ? '<i class="sg-hp-ghost" data-sg-ghost></i>' : ''}</span>
+      <b class="data-num"${side === 'away' ? ' data-sg-hpnum' : ''}>${fmtNum(Math.ceil(hp))}</b></div>`;
+  }
+  function segs() {
+    const done = 1 - st.hp / st.max;
+    const tot = dealt.swim + dealt.bike + dealt.run || 1;
+    return ['swim', 'bike', 'run'].map((sp) => `<i class="sg-seg" data-sp="${sp}" style="--c:${S.SPORT_COLOUR[sp]};width:${(done * dealt[sp] / tot) * 100}%"></i>`).join('');
+  }
+
+  // ---- the board's geometry ----
+  let T = 80, RS = 48, PAD = 64, BW = 320, BH = 480;
+  const centre = (c, r) => [c * 0.75 * T + T / 2, PAD + r * RS + (c % 2) * RS / 2];
+  const layout = () => {
+    const w = Math.min(stage.parentElement.clientWidth || 360, 460);
+    T = w / 4; RS = T * 0.62; PAD = T * (war ? 0.5 : 0.95);
+    BW = w; BH = PAD + (S.ROWS - 1) * RS + RS / 2 + T * 0.75;
+    stage.style.width = `${BW}px`; stage.style.height = `${BH}px`;
+    stage.style.setProperty('--tile', `${T}px`);
+    for (const el of stage.querySelectorAll('[data-tile]')) {
+      const [c, r] = el.dataset.tile.split(',').map(Number);
+      const [x, y] = centre(c, r);
+      const fy = FACE_Y[el.dataset.terrain] || 0.34;
+      el.style.left = `${x - T / 2}px`; el.style.top = `${y - fy * T}px`;
+      el.style.zIndex = String(Math.round(y));
+    }
+    for (const el of stage.querySelectorAll('[data-mark]')) placeMark(el);
+    for (const el of stage.querySelectorAll('[data-hex]')) {
+      const [c, r] = el.dataset.hex.split(',').map(Number);
+      const [x, y] = centre(c, r);
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
+    }
+  };
+  const placeMark = (el) => {
+    const [c, r] = el.dataset.mark.split(',').map(Number);
+    const [x, y] = centre(c, r);
+    el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.zIndex = String(Math.round(y) + 1);
+  };
+
+  // tiles, in drawing order
+  const cells = [...board.cells.values()];
+  stage.innerHTML = `${cells.map((x) => {
+    const k = S.key(x.c, x.r);
+    const fog = seen && !seen.has(k);
+    const need = S.TERRAIN_SPORT[x.terrain];
+    const label = `${t(`siege.terrain.${x.terrain}`)}${need ? ` · ${t(`siege.needs.${need}`)}` : ''}`;
+    return `<span class="sg-tile${fog ? ' is-fog' : ''}" data-tile="${k}" data-terrain="${x.terrain}" aria-hidden="true"><img src="${ART}/hex-${TERRAIN_ART[x.terrain]}.webp" width="360" height="320" alt="""" draggable="false" decoding="async"></span>
+      <button type="button" class="sg-hex" data-hex="${k}" aria-label="${esc(label)}"></button>`;
+  }).join('')}
+    ${strikes.map(([c, r]) => `<span class="sg-mark is-strike" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-strike.webp" alt=""></span>`).join('')}
+    ${war ? ROADBLOCKS.map(([c, r]) => `<span class="sg-mark is-block" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-roadblock.webp" alt=""></span>`).join('') : ''}
+    ${war ? `<span class="sg-fort-flag" data-mark="${S.key(...S.FORT_HEX.away)}" aria-hidden="true"><img src="${icon('flag')}" alt=""></span>` : ''}
+    <div class="sg-fx" data-sg-fx aria-hidden="true"></div>`;
+  layout();
+  const fx = $('[data-sg-fx]');
+
+  // the tiles drop in row by row, a wave from the boss down to the camp (a spring each: a small overshoot)
+  if (!reduced()) {
+    const pop = springEasing(SPRING.pop);
+    for (const el of stage.querySelectorAll('.sg-tile')) {
+      const [c, r] = el.dataset.tile.split(',').map(Number);
+      el.animate([{ transform: 'translateY(-46px) scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: Math.max(pop.duration, 320), easing: pop.easing, delay: 40 + r * 55 + c * 18, fill: 'backwards' });
+    }
+    for (const el of stage.querySelectorAll('.sg-mark')) {
+      el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }],
+        { duration: 300, easing: EASE_OUT, delay: 560, fill: 'backwards' });
+    }
+  }
+
+  // ---- the 3D pieces ----
+  let d3 = null; let gone = false;
+  const ringOf = (p) => (p.foe ? '#ff5a5f' : S.SPORT_COLOUR[p.last?.sport] || '#ffffff');
+  const hidden = (p) => p.foe && seen && !seen.has(S.key(p.at[0], p.at[1]));
+  import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then((v) => {
+    if (gone || !v) { v?.dispose(); return; }
+    d3 = v;
+    const camp = centre(...(war ? S.FORT_HEX.home : S.CAMP_HEX));
+    if (!war) d3.add('boss', { at: centre(...S.BOSS_HEX), model: boss.model, clips: boss.clips, scale: 1.45, base: false });
+    d3.add('me', { at: centre(...st.at), model: modelFor(look, ALL_OUTFITS), clips: clipsFor(look), gear: gearFor(look, ALL_OUTFITS), ring: ringOf(me), hair: hairColour(look.hairColour), tint: { skin: skinTint(look.skin), eye: eyeColour(look.eyes) } });
+    const SKINS = ['warm', 'brown', 'light', 'tan', 'fair', 'deep', 'medium', 'ebony'];
+    others.forEach((o, i) => {
+      const lk = { body: o.body, gear: {}, hairColour: ['black', 'brown', 'blonde', 'dark'][i % 4] };
+      d3.add(o.id, {
+        at: centre(...o.at), model: modelUrl(o.model), clips: BODY_CLIPS[o.body], ring: ringOf(o), hidden: hidden(o),
+        gear: gearFor(lk, ALL_OUTFITS), hair: hairColour(lk.hairColour), tint: { skin: skinTint(SKINS[i % SKINS.length]), eye: eyeColour('brown') },
+      });
+    });
+    if (reduced()) return;
+    // the boss lands, then the club flies in from the camp one by one
+    if (!war) d3.drop('boss', { delay: 520 }).then(() => { shake(); haptic('place'); d3.play('boss', boss.warmup?.[1] || 'taunt1'); });
+    const order = ['me', ...others.filter((o) => !hidden(o)).map((o) => o.id)];
+    order.forEach((id, i) => d3.flyIn(id, camp, { delay: 900 + i * 110 }).then(() => { if (i === order.length - 1) haptic('select'); }));
+  });
+
+  // ---- the foot: moves and bonuses ----
+  const drawPips = (lost = -1) => {
+    const el = $('[data-sg-pips]');
+    el.innerHTML = Array.from({ length: Math.max(earned, 1) }, (_, i) => `<i class="${i < movesLeft() ? 'is-on' : ''}${i === lost ? ' is-lost' : ''}"></i>`).join('')
+      + `<b class="data-num">${movesLeft()}/${earned}</b>`;
+  };
+  const context = () => {
+    const ps = pieces();
+    const meP = ps[0];
+    const dr = S.drafts(friends());
+    const rel = S.relays(friends());
+    const aids = cells.filter((x) => x.terrain === 'aid');
+    const held = aids.filter((a) => friends().some((p) => p.c === a.c && p.r === a.r));
+    return {
+      piece: meP, sport: myLast.sport, wkm: myLast.wkm, board,
+      boss: war ? null : boss, stance: war ? null : stance,
+      drafting: dr.some((d) => d.riders.includes('me')),
+      relay: rel.some((r) => r.includes('me')),
+      nearAid: held.some((a) => S.distance([a.c, a.r], st.at) <= S.RULES.aidRange && !(a.c === st.at[0] && a.r === st.at[1])),
+      onAid: S.cellAt(board, ...st.at)?.terrain === 'aid',
+      clubHour: S.clubHour(others.map((o) => o.last.at), myLast.at),
+      flags: war ? S.flagsHeld(board, friends()) : 0,
+      shieldUp: st.shieldUp,
+      bonked: strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]) && false,
+    };
+  };
+  const drawBonus = (fresh = false) => {
+    const h = S.hit(context());
+    const el = $('[data-sg-bonus]');
+    const capPct = Math.round(h.bonusPct * 100);
+    el.innerHTML = `<div class="sg-chips">${h.bonuses.length ? h.bonuses.map((b) => `<span class="sg-chip" data-b="${b.id}"><img src="${icon(BONUS_ICON[b.id])}" alt=""><b>${esc(t(`siege.bonus.${b.id}`))}</b><em class="data-num">+${Math.round(b.pct * 100)}%</em></span>`).join('') : `<span class="sg-none">${esc(t(war ? 'siege.noBonusWar' : 'siege.noBonus'))}</span>`}</div>
+      <div class="sg-cap" role="meter" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${capPct}" aria-label="${esc(t('siege.capAria', { n: capPct }))}">
+        <i style="width:${(h.bonusPct / S.CAP) * 100}%"></i><span class="data-num">+${capPct}%${h.capped ? ` · ${esc(t('siege.capped'))}` : ''}</span></div>
+      <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHit', { km: fmtNum(Math.round(myLast.km * 10) / 10), sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(h.dmg) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>`;
+    if (fresh && !reduced()) {
+      const pop = springEasing(SPRING.pop);
+      el.querySelectorAll('.sg-chip').forEach((c, i) => c.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: pop.duration, easing: pop.easing, delay: i * 40, fill: 'backwards' }));
+    }
+    return h;
+  };
+  drawPips(); drawBonus();
+
+  // ---- moving ----
+  const blocked = () => new Set([
+    ...pieces().filter((p) => !p.mine).map((p) => S.key(p.c, p.r)),
+    ...(war ? ROADBLOCKS.map(([c, r]) => S.key(c, r)) : []),
+  ]);
+  let reach = new Map();
+  const clearMarks = (animate = true) => {
+    for (const el of stage.querySelectorAll('.sg-mark.is-move')) {
+      if (animate && !reduced()) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }], { duration: 120, easing: EASE_IN, fill: 'forwards' }).finished.then(() => el.remove());
+      else el.remove();
+    }
+    stage.querySelectorAll('.sg-tile.is-reach').forEach((el) => el.classList.remove('is-reach'));
+  };
+  const select = (on) => {
+    st.selected = on;
+    $('[data-sg-select]').setAttribute('aria-pressed', String(on));
+    clearMarks();
+    if (!on) return;
+    if (!movesLeft()) { toast(esc(t('siege.noMoves')), { icon: svg('clock') }); st.selected = false; return; }
+    d3?.pulse('me');
+    haptic('select');
+    reach = S.reachable(board, st.at, movesLeft(), sports, blocked());
+    // war: a foe you could push stands on a hex next to you
+    if (war) for (const f of foes()) if (S.distance(st.at, f.at) === 1 && !hidden(f)) reach.set(S.key(...f.at), { c: f.at[0], r: f.at[1], cost: 1, path: [f.at], push: f });
+    const pop = springEasing(SPRING.pop);
+    for (const v of reach.values()) {
+      const k = S.key(v.c, v.r);
+      const m = document.createElement('span');
+      m.className = `sg-mark is-move${v.push ? ' is-push' : ''}`; m.dataset.mark = k; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = `<img src="${ART}/mark-move.webp" alt=""><b class="data-num">${v.push ? '⇧' : v.cost}</b>`;
+      stage.insertBefore(m, fx);
+      placeMark(m);
+      stage.querySelector(`[data-tile="${k}"]`)?.classList.add('is-reach');
+      if (!reduced()) m.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: pop.duration, easing: pop.easing, delay: (v.cost - 1) * 45, fill: 'backwards' });
+    }
+    say(t('siege.reachSay', { n: reach.size }));
+  };
+  const moveTo = async (k) => {
+    const v = reach.get(k);
+    if (!v || st.busy) return;
+    st.busy = true;
+    clearMarks();
+    st.selected = false;
+    if (v.push) {
+      // only if your last 24 hours weighed more
+      const mine24 = S.countedIn(getWorkouts?.() || [], now - 24 * H, now + H).reduce((s, w) => s + w.wkm, 0) || (practice ? 20 : 0);
+      const f = v.push;
+      if (!S.canPush(mine24, f.km24 || 0)) {
+        d3?.flinch('me', 0.12); haptic('refuse');
+        toast(esc(t('siege.cantPush', { name: f.name })), { icon: svg('warn') });
+        st.busy = false; return;
+      }
+      const back = [f.at[0], Math.max(0, f.at[1] - 1)];
+      const free = !pieces().some((p) => p.c === back[0] && p.r === back[1]) && S.cellAt(board, ...back)?.terrain !== 'fort';
+      if (free) {
+        const o = others.find((x) => x.id === f.id); o.at = back;
+        d3?.hop(f.id, [centre(...back)], { lift: 0.25, ms: 260, squash: 0.2 });
+      }
+    }
+    const lost = movesLeft() - v.cost;
+    st.used += v.cost;
+    st.at = [v.c, v.r];
+    drawPips(lost);
+    haptic('tick');
+    await (d3 ? d3.hop('me', v.path.map((p) => centre(...p))) : Promise.resolve());
+    haptic('place');
+    store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
+    drawBonus(true);
+    if (war) refog();
+    const strike = strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]);
+    say(t('siege.movedSay', { terrain: t(`siege.terrain.${S.cellAt(board, ...st.at).terrain}`), n: movesLeft() }) + (strike ? ` ${t('siege.onStrike')}` : ''));
+    if (strike) toast(esc(t('siege.onStrike')), { icon: `<img src="${icon('strike')}" alt="" width="20" height="20">` });
+    st.busy = false;
+  };
+  const refog = () => {
+    const vis = S.visible(friends(), 'home');
+    for (const el of stage.querySelectorAll('.sg-tile')) {
+      const was = el.classList.contains('is-fog');
+      const now2 = !vis.has(el.dataset.tile);
+      if (was && !now2 && !reduced()) el.animate([{ filter: 'brightness(.4) saturate(.3)' }, { filter: 'none' }], { duration: 420, easing: EASE_OUT });
+      el.classList.toggle('is-fog', now2);
+    }
+    for (const f of foes()) {
+      const show = vis.has(S.key(...f.at));
+      d3?.show(f.id, show);
+    }
+  };
+
+  // ---- the hit ----
+  const hitNow = async () => {
+    if (st.busy) return;
+    if (st.hp <= 0) { toast(esc(t(war ? 'siege.fortDown' : 'siege.bossDown')), { icon: svg('trophy') }); return; }
+    st.busy = true;
+    select(false);
+    const h = S.hit(context());
+    let dmg = h.dmg;
+    if (war) dmg = Math.round(dmg * (1 - S.defence(foes(), 'away')) * 10) / 10;
+    const onRing = !war && S.isArenaRing(board, ...st.at);
+    const weak = !war && BOSS_SPORT[boss.sport] === myLast.sport;
+    const after = war ? { hp: Math.max(0, Math.round((st.hp - dmg) * 10) / 10), taken: Math.min(st.hp, dmg) }
+      : S.applyHit({ hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken }, { ...h, dmg }, { onRing, weak });
+    const target = war ? centre(...S.FORT_HEX.away) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
+    const from = d3?.chest('me') || centre(...st.at);
+    const colour = S.SPORT_COLOUR[myLast.sport];
+    haptic('select');
+    if (!reduced()) {
+      d3?.play('me', 'taunt1');
+      await chipsToOrb(h, from);
+      await orb(from, target, colour, h.bonuses.length);
+      burst(target, colour);
+      shake();
+      if (!war) d3?.flinch('boss', 0.18);
+      haptic('place');
+      number(target, after.taken, h.capped);
+    }
+    st.hp = after.hp; st.shieldUp = !!after.shieldUp; st.shieldLeft = after.shieldLeft ?? st.shieldLeft; st.shieldBroken = after.shieldBroken;
+    dealt[myLast.sport] += (after.taken / st.max) * 3;
+    fillBar();
+    store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
+    const floorHeld = !war && !onRing && after.taken < dmg && st.hp <= st.max * S.RULES.finishShare;
+    say(t('siege.hitSay', { dmg: fmtNum(after.taken), hp: fmtNum(Math.ceil(st.hp)), max: fmtNum(st.max) }));
+    if (floorHeld) toast(esc(t('siege.ringOnly')), { icon: `<img src="${icon('mvp')}" alt="" width="20" height="20">` });
+    else if (st.shieldUp) toast(esc(t('siege.shieldUp')), { icon: `<img src="${icon('shield')}" alt="" width="20" height="20">` });
+    if (st.hp <= 0 && !war) d3?.play('me', 'victory', { hold: true });
+    st.busy = false;
+  };
+
+  // the bonuses pop over your athlete one by one, then fly into the ball's starting point and are gone
+  const chipsToOrb = (h, at) => new Promise((done) => {
+    if (!h.bonuses.length) { done(); return; }
+    const pop = springEasing(SPRING.pop);
+    const els = h.bonuses.map((b, i) => {
+      const el = document.createElement('span');
+      el.className = 'sg-fly-chip';
+      el.innerHTML = `<img src="${icon(BONUS_ICON[b.id])}" alt=""><b class="data-num">+${Math.round(b.pct * 100)}%</b>`;
+      const x = at[0] + (i - (h.bonuses.length - 1) / 2) * T * 0.62; const y = at[1] - T * 0.75 - (i % 2) * T * 0.18;
+      Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+      fx.append(el);
+      el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }],
+        { duration: pop.duration, easing: pop.easing, delay: i * 70, fill: 'backwards' });
+      return { el, x, y };
+    });
+    const hold = 260 + h.bonuses.length * 70;
+    setTimeout(() => {
+      const all = els.map(({ el, x, y }, i) => el.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${at[0] - x}px), calc(-50% + ${at[1] - y}px)) scale(.25)`, opacity: 0.2 },
+      ], { duration: 220, easing: EASE_IN, delay: i * 30, fill: 'forwards' }).finished.then(() => el.remove()));
+      Promise.all(all).then(() => done());
+    }, hold);
+  });
+
+  // a ball of the sport's colour arcs from you to the boss (bigger for each bonus it took in), leaving sparks
+  const orb = (a, b, colour, power) => new Promise((done) => {
+    const el = document.createElement('span');
+    el.className = 'sg-orb'; el.style.setProperty('--c', colour);
+    el.style.setProperty('--s', String(1 + Math.min(4, power) * 0.12));
+    fx.append(el);
+    const apex = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - T * 1.6];
+    const dur = 560; const t0 = performance.now();
+    let lastSpark = 0;
+    const frame = (now2) => {
+      const k = Math.min(1, (now2 - t0) / dur);
+      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      const x = (1 - e) ** 2 * a[0] + 2 * (1 - e) * e * apex[0] + e * e * b[0];
+      const y = (1 - e) ** 2 * a[1] + 2 * (1 - e) * e * apex[1] + e * e * b[1];
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%,-50%)`;
+      if (now2 - lastSpark > 28) { lastSpark = now2; spark(x, y, colour); }
+      if (k < 1) requestAnimationFrame(frame); else { el.remove(); done(); }
+    };
+    el.animate([{ scale: '.3' }, { scale: '1' }], { duration: 160, easing: EASE_OUT });
+    requestAnimationFrame(frame);
+  });
+  const spark = (x, y, colour) => {
+    const s = document.createElement('i');
+    s.className = 'sg-spark'; s.style.setProperty('--c', colour);
+    Object.assign(s.style, { left: `${x}px`, top: `${y}px` });
+    fx.append(s);
+    s.animate([{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 14}px), calc(-50% + ${6 + Math.random() * 10}px)) scale(.2)` }],
+      { duration: 340, easing: EASE_OUT, fill: 'forwards' }).finished.then(() => s.remove());
+  };
+  const burst = ([x, y], colour) => {
+    const ring = document.createElement('i');
+    ring.className = 'sg-ring'; ring.style.setProperty('--c', colour);
+    Object.assign(ring.style, { left: `${x}px`, top: `${y}px` });
+    fx.append(ring);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 420, easing: EASE_OUT, fill: 'forwards' }).finished.then(() => ring.remove());
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('i');
+      p.className = 'sg-bit'; p.style.setProperty('--c', i % 3 ? colour : '#ffffff');
+      Object.assign(p.style, { left: `${x}px`, top: `${y}px` });
+      fx.append(p);
+      const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.4; const dist = T * (0.45 + Math.random() * 0.5);
+      const dx = Math.cos(ang) * dist; const dy = Math.sin(ang) * dist * 0.7;
+      p.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dy + T * 0.35}px)) scale(.3)`, opacity: 0 },
+      ], { duration: 560 + Math.random() * 160, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }).finished.then(() => p.remove());
+    }
+  };
+  const number = ([x, y], dmg, capped) => {
+    const n = document.createElement('b');
+    n.className = `sg-num data-num${capped ? ' is-capped' : ''}`;
+    n.textContent = `-${fmtNum(dmg)}`;
+    Object.assign(n.style, { left: `${x}px`, top: `${y - T * 0.3}px` });
+    fx.append(n);
+    const pop = springEasing(SPRING.press);
+    n.animate([{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: pop.duration, easing: pop.easing });
+    n.animate([{ opacity: 1, translate: '0 0' }, { opacity: 1, translate: '0 -10px', offset: 0.6 }, { opacity: 0, translate: '0 -34px' }], { duration: 1200, easing: EASE_OUT, fill: 'forwards' })
+      .finished.then(() => n.remove());
+  };
+  const shake = () => {
+    if (reduced()) return;
+    stage.animate([{ translate: '0 0' }, { translate: '-3px 2px' }, { translate: '3px -1px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 200, easing: 'linear' });
+  };
+  // the bar: a white lead jumps to the new mark, the colour catches up behind it (and the number rolls)
+  const fillBar = () => {
+    const track = $('[data-sg-track]');
+    const num = $('[data-sg-hpnum]');
+    const ghost = $('[data-sg-ghost]');
+    const done = 1 - st.hp / st.max;
+    if (war) {
+      const fill = track.querySelector('i:not(.sg-hp-ghost)');
+      ghost.style.left = `${(st.hp / st.max) * 100}%`; ghost.style.width = `${parseFloat(fill.style.width) - (st.hp / st.max) * 100}%`;
+      fill.style.width = `${(st.hp / st.max) * 100}%`;
+    } else {
+      const was = [...track.querySelectorAll('.sg-seg')].reduce((s, el) => s + parseFloat(el.style.width || '0'), 0);
+      ghost.style.left = `${was}%`; ghost.style.width = `${Math.max(0, done * 100 - was)}%`;
+      const tot = dealt.swim + dealt.bike + dealt.run;
+      for (const el of track.querySelectorAll('.sg-seg')) el.style.width = `${(done * dealt[el.dataset.sp] / tot) * 100}%`;
+    }
+    if (!reduced()) ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 700, easing: EASE_OUT, fill: 'forwards' });
+    // the number rolls down
+    const from = Number(num.dataset.v || num.textContent.replace(/\D/g, '')) || 0; const to = Math.ceil(st.hp);
+    num.dataset.v = String(to);
+    if (reduced()) { num.textContent = fmtNum(to); return; }
+    const t0 = performance.now();
+    const roll = (n2) => { const k = Math.min(1, (n2 - t0) / 600); const e = 1 - (1 - k) ** 3; num.textContent = fmtNum(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(roll); };
+    requestAnimationFrame(roll);
+    num.animate([{ scale: '1' }, { scale: '1.25' }, { scale: '1' }], { duration: 260, easing: EASE_OUT });
+  };
+
+  // ---- taps ----
+  const sgClick = (e) => {
+    const m = e.target.closest('[data-sg-mode]');
+    if (m && m.dataset.sgMode !== mode) { haptic('select'); switchTo(m.dataset.sgMode); return; }
+    if (e.target.closest('[data-sg-select]')) { select(!st.selected); return; }
+    if (e.target.closest('[data-sg-hit]')) { hitNow(); return; }
+    const hex = e.target.closest('[data-hex]');
+    if (!hex) return;
+    const k = hex.dataset.hex;
+    if (k === S.key(...st.at)) { select(!st.selected); return; }
+    if (st.selected && reach.has(k)) { moveTo(k); return; }
+    const who = pieces().find((p) => S.key(p.c, p.r) === k && !p.mine && !hidden(p));
+    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeInfo' : 'siege.mateInfo', { name: who.name, sport: t(`siege.sport.${who.last.sport}`), km: fmtNum(who.last.km), h: who.ago })), { icon: svg(SPORT_ICON[who.last.sport]), duration: 2400 }); return; }
+    if (st.selected) { select(false); return; }
+    const cell = S.cellAt(board, ...k.split(',').map(Number));
+    const need = S.TERRAIN_SPORT[cell.terrain];
+    toast(esc(`${t(`siege.terrain.${cell.terrain}`)}${need ? ` · ${t(`siege.needs.${need}`)}` : ''}`), { duration: 1800 });
+  };
+  root.onclick = sgClick;
+  const ro = new ResizeObserver(() => { layout(); d3?.relayout(T); });
+  ro.observe(stage.parentElement);
+  const timer = setInterval(() => { const c = $('[data-sg-clock]'); if (c) c.textContent = clock(strikeAt - Date.now()); }, 30e3);
+
+  return {
+    dispose() {
+      gone = true; ro.disconnect(); clearInterval(timer);
+      d3?.dispose(); d3 = null;
+    },
+  };
+}
+
+function clock(ms) {
+  const m = Math.max(1, Math.ceil(ms / 60e3));
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+}

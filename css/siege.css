@@ -1,0 +1,146 @@
+/* siege.css: the club's hex board, the weekend Siege and the midweek Club Wars (js/app/siege-view.js).
+   The tiles, marks and icons are painted (icons/siege, tools/cut-siege.py); the athletes and the boss stand on
+   them in 3D (js/app/siege3d.js). Navy #16264D, cream #F1ECE1, tan #CFC4AE; swim blue, bike yellow, run red. */
+
+.layer.sg-layer > .fh-screen.sg-screen { padding-bottom: 110px; --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE;
+  background: radial-gradient(120% 70% at 50% 38%, #24386a 0%, #16264D 55%, #0d1834 100%); color: #fff; }
+.sg-screen .sheet-head, .sg-screen .sheet-head * { color: #fff; }
+
+/* Siege | Club Wars */
+.sg-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 auto 10px; padding: 4px; width: min(100%, 360px);
+  background: rgba(5, 12, 30, .45); border-radius: 999px; }
+.sg-modes button { min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--sg-tan);
+  font: 700 .9rem/1 var(--font-display, inherit); letter-spacing: .02em; cursor: pointer; transition: background .16s ease-out, color .16s ease-out; }
+.sg-modes button[aria-selected="true"] { background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.sg-modes button:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
+
+/* the boss's HP: the painted frame, the club's damage filling it in sport colours */
+.sg-top { margin: 0 auto 4px; width: min(100%, 460px); }
+.sg-hp { position: relative; width: 100%; aspect-ratio: 900 / 159; }
+.sg-hp-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sg-hp-face { position: absolute; left: 3.6%; top: 18%; width: 9.6%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, #2a3f78, #16264D); color: var(--c); }
+.sg-hp-face .ic, .sg-hp-face img { width: 62%; height: 62%; }
+.sg-hp-track { position: absolute; left: 17.2%; right: 4.4%; top: 30%; height: 40%; display: flex; overflow: hidden; border-radius: 99px;
+  background: linear-gradient(#0b1530, #14224a); }
+.sg-seg { position: relative; height: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 75%, #000) 100%);
+  transition: width .6s cubic-bezier(0.16, 1, 0.3, 1) .18s; }
+.sg-seg + .sg-seg { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .35); }
+.sg-hp-ghost { position: absolute; top: 0; bottom: 0; width: 0; background: #fff; opacity: 0; pointer-events: none; }
+.sg-hp-num { position: absolute; right: 7%; top: 50%; translate: 0 -50%; font-size: clamp(.85rem, 3.6vw, 1rem); color: #fff;
+  text-shadow: 0 1px 0 #0B1A3A, 0 0 6px rgba(0, 0, 0, .5); }
+.sg-boss-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 4px 0 0; font-size: var(--fs-small, .8rem); color: var(--sg-tan); }
+.sg-boss-line b { color: #fff; font-family: var(--font-display, inherit); font-size: .95rem; }
+.sg-chip-s { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: rgba(5, 12, 30, .5); color: #fff; }
+.sg-chip-s img { width: 22px; height: 22px; }
+.sg-chip-s.is-strike { color: #ffb4ae; }
+.sg-chip-s.is-strike b { color: #fff; }
+.sg-strike-line { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 0; font-size: var(--fs-small, .8rem); color: #ffb4ae; }
+.sg-strike-line img { width: 22px; height: 22px; }
+.sg-strike-line b { color: #fff; }
+
+/* Club Wars: both forts */
+.sg-forts { display: grid; gap: 6px; padding: 0 12px; }
+.sg-fort { display: grid; grid-template-columns: 6.5em 1fr 3em; align-items: center; gap: 8px; font-size: var(--fs-small, .8rem); }
+.sg-fort .sg-k { color: var(--sg-tan); }
+.sg-fort b { text-align: right; }
+.sg-fort-track { position: relative; height: 14px; border-radius: 99px; background: #0b1530; box-shadow: inset 0 0 0 2px var(--sg-tan); overflow: hidden; }
+.sg-fort-track > i:first-child { position: absolute; inset: 2px auto 2px 2px; border-radius: 99px; transition: width .6s cubic-bezier(0.16, 1, 0.3, 1) .18s; }
+.sg-fort.is-away .sg-fort-track > i:first-child { background: linear-gradient(#ff8a84, #D9443B); }
+.sg-fort.is-home .sg-fort-track > i:first-child { background: linear-gradient(#8cc2ff, #2F86D6); }
+
+/* the board */
+.sg-stage-wrap { width: min(100%, 460px); margin: 0 auto; }
+.sg-stage { position: relative; margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.sg-tile { position: absolute; width: var(--tile); pointer-events: none; }
+.sg-tile > img { width: 100%; height: auto; display: block; transition: filter .16s ease-out; }
+.sg-tile.is-fog > img { filter: brightness(.42) saturate(.25); }
+.sg-tile.is-reach > img { filter: brightness(1.1); }
+/* the touch target: the tile's top face only, so neighbours never steal a touch (each at least 44 px wide) */
+.sg-hex { position: absolute; z-index: 1000; width: calc(var(--tile) * .74); height: calc(var(--tile) * .5); min-width: 44px; padding: 0; border: 0;
+  background: none; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%); }
+.sg-hex:active { background: rgba(255, 255, 255, .14); }
+.sg-hex:focus-visible { background: rgba(108, 180, 255, .35); outline: none; }
+.sg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2000; }
+
+/* marks on the tiles: reach, strike, roadblock */
+.sg-mark, .sg-fort-flag { position: absolute; width: calc(var(--tile) * .9); translate: 0 0; transform: translate(-50%, -50%); pointer-events: none; }
+.sg-mark > img, .sg-fort-flag > img { width: 100%; height: auto; display: block; }
+.sg-mark.is-move > img { filter: drop-shadow(0 0 6px rgba(108, 180, 255, .7)); }
+.sg-mark.is-move > b { position: absolute; left: 50%; top: 44%; translate: -50% -50%; font-size: calc(var(--tile) * .2); color: #fff;
+  text-shadow: 0 1px 0 #0B1A3A, 0 0 4px #0B1A3A; }
+.sg-mark.is-push > img { filter: hue-rotate(160deg) saturate(1.4) drop-shadow(0 0 6px rgba(255, 120, 100, .8)); }
+.sg-mark.is-strike { opacity: .9; }
+.sg-mark.is-strike > img { animation: sg-throb 1.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+.sg-mark.is-block { width: calc(var(--tile) * .62); transform: translate(-50%, -78%); }
+.sg-fort-flag { width: calc(var(--tile) * .5); transform: translate(-50%, -110%); }
+@keyframes sg-throb { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.02); } }
+
+/* the effects layer: over everything, never in the way of a touch */
+.sg-fx { position: absolute; inset: 0; z-index: 3000; pointer-events: none; }
+.sg-orb { position: absolute; left: 0; top: 0; width: calc(var(--tile) * .34 * var(--s, 1)); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0 18%, color-mix(in srgb, var(--c) 60%, #fff) 30%, var(--c) 62%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--c) 70%, transparent), 0 0 32px 10px color-mix(in srgb, var(--c) 35%, transparent); }
+.sg-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.sg-bit { position: absolute; width: 9px; height: 9px; border-radius: 2px; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.sg-ring { position: absolute; width: calc(var(--tile) * 1.1); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--c);
+  box-shadow: 0 0 18px var(--c), inset 0 0 12px var(--c); }
+.sg-num { position: absolute; font: 900 clamp(1.4rem, 7vw, 2rem)/1 var(--font-display, inherit); color: #fff; white-space: nowrap;
+  -webkit-text-stroke: 2px #0B1A3A; paint-order: stroke fill; text-shadow: 0 3px 0 #0B1A3A; }
+.sg-num.is-capped { color: #FFE08A; }
+.sg-fly-chip { position: absolute; display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px 2px 2px; border-radius: 99px;
+  background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 3px 0 rgba(5, 12, 30, .45); white-space: nowrap; font-size: .8rem; }
+.sg-fly-chip img { width: 26px; height: 26px; }
+
+/* the foot */
+.sg-hud { display: grid; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; padding: 10px 12px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(241, 236, 225, .97), rgba(207, 196, 174, .97)); color: var(--sg-navy); box-shadow: 0 4px 0 rgba(5, 12, 30, .35); }
+.sg-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sg-k { font-size: var(--fs-small, .8rem); font-weight: 700; }
+.sg-moves { display: flex; align-items: center; gap: 8px; }
+.sg-pips { display: inline-flex; align-items: center; gap: 4px; }
+.sg-pips i { width: 12px; height: 12px; border-radius: 50%; background: rgba(22, 38, 77, .18); box-shadow: inset 0 1px 0 rgba(0, 0, 0, .15); }
+.sg-pips i.is-on { background: radial-gradient(circle at 35% 30%, #8cc2ff, #2F86D6); box-shadow: 0 1px 0 #16264D; }
+.sg-pips i.is-lost { animation: sg-pip-out 260ms cubic-bezier(0.7, 0, 0.84, 0); }
+.sg-pips b { margin-left: 4px; font-size: .85rem; }
+@keyframes sg-pip-out { from { transform: scale(1.4); background: #6CB4FF; } to { transform: scale(1); } }
+.sg-access { display: inline-flex; gap: 6px; }
+.sg-sport { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(22, 38, 77, .12); color: rgba(22, 38, 77, .35); }
+.sg-sport.is-on { background: var(--c); color: #fff; box-shadow: 0 2px 0 rgba(5, 12, 30, .35); }
+.sg-sport .ic { width: 20px; height: 20px; }
+.sg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.sg-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: var(--sg-navy); color: #fff; font-size: .78rem; }
+.sg-chip img { width: 26px; height: 26px; }
+.sg-chip em { font-style: normal; color: #9fd0ff; }
+.sg-none { font-size: var(--fs-small, .8rem); color: rgba(22, 38, 77, .65); align-self: center; }
+.sg-cap { position: relative; height: 18px; margin-top: 6px; border-radius: 99px; background: rgba(22, 38, 77, .14); overflow: hidden; }
+.sg-cap > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #2F86D6, #6CB4FF); border-radius: 99px; transition: width .3s cubic-bezier(0.16, 1, 0.3, 1); }
+.sg-cap > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--sg-navy); }
+.sg-hitline { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: var(--fs-small, .8rem); }
+.sg-hitline .ic { width: 16px; height: 16px; }
+.sg-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+.sg-actions .btn { min-height: 48px; }
+.sg-move[aria-pressed="true"] { background: var(--sg-navy); color: #fff; }
+.sg-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .74rem; color: rgba(22, 38, 77, .75); }
+.sg-note .ic { width: 14px; height: 14px; flex: none; }
+.sg-rules { width: min(100%, 460px); margin: 10px auto 24px; color: #fff; }
+.sg-rules summary { color: var(--sg-cream); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-mark.is-strike > img, .sg-pips i.is-lost { animation: none; }
+  .sg-seg, .sg-fort-track > i:first-child, .sg-cap > i { transition: none; }
+}
+body.rm .sg-mark.is-strike > img, body.rm .sg-pips i.is-lost { animation: none; }
+
+/* the way in, on the stadium's Ranked screen */
+.sg-entry { display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: center; margin: 0 0 var(--sp-section, 16px); padding: 12px;
+  border-radius: 18px; background: linear-gradient(135deg, #16264D, #24386a); color: #fff; box-shadow: 0 4px 0 rgba(5, 12, 30, .3); }
+.sg-entry > img { width: 64px; height: 64px; }
+.sg-entry b { display: block; font-family: var(--font-display, inherit); font-size: 1.05rem; }
+.sg-entry small { display: block; color: #CFC4AE; font-size: .78rem; line-height: 1.3; }
+.sg-entry-btns { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sg-entry-btns .btn { min-height: 44px; }
+
+/* read out to a screen reader, never shown */
+.sg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

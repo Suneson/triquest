@@ -2352,17 +2352,17 @@ export const ITEM_FIT = {
   "icons/Items/pool-lv8-b.webp": {
     "w": 0.928,
     "mid": 0.503,
-    "pad": 0.029
+    "pad": 0.031
   },
   "icons/Items/pool-lv9-a.webp": {
     "w": 0.971,
     "mid": 0.492,
-    "pad": 0.033
+    "pad": 0.035
   },
   "icons/Items/pool-lv9-b.webp": {
     "w": 0.949,
     "mid": 0.503,
-    "pad": 0.034
+    "pad": 0.036
   },
   "icons/Items/pool-pace-clock-lv1-a.webp": {
     "w": 0.811,

@@ -1,5 +1,5 @@
 // The stadium race on the server (0043_stadium.sql): your club's race workouts, with only what the race needs,
-// and one cheer per member per race. Runs every migration in PGlite (skips when it isn't installed).
+// Runs every migration in PGlite (skips when it isn't installed).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -32,7 +32,7 @@ async function freshDb(users) {
 const as = (db, n) => db.query(`select set_config('test.uid', $1, false)`, [uid(n)]);
 const code = (p) => p.then(() => 'ok', (e) => String(e.message).replace(/^.*stadium:/, ''));
 
-test('the race board: the club, its members, their race workouts (only what the race needs), the cheers', { skip }, async () => {
+test('the race board: the club, its members, their race workouts (only what the race needs)', { skip }, async () => {
   const db = await freshDb(3);
   // the race on now: a club made a day before it started
   const race = raceAt(Date.now());
@@ -54,7 +54,7 @@ test('the race board: the club, its members, their race workouts (only what the 
   assert.deepEqual(board.workouts.map((w) => w.distance_km).sort(), [10, 5].sort());
   assert.equal(board.workouts[0].title, undefined, 'no activity names');
   assert.ok(!('date' in board.workouts[0]), 'no days');
-  const entries = raceEntries({ ...race, start: race.start, end: race.end }, board.workouts, board.cheers);
+  const entries = raceEntries({ ...race, start: race.start, end: race.end }, board.workouts);
   assert.deepEqual(entries.map((e) => e.raw), [10], 'the trainer ride is refused by the app');
   // a window longer than a race is refused
   assert.equal(await code(db.query('select public.stadium_board($1, $2)', [iso(race.start), iso(race.start + 5 * 864e5)])), 'window');
@@ -62,20 +62,4 @@ test('the race board: the club, its members, their race workouts (only what the 
   await as(db, 2);
   assert.equal((await db.query('select public.stadium_board($1, $2) as b', [iso(race.start), iso(race.end)])).rows[0].b, null);
   void cid; void EPOCH; void WARM_MS; void RACE_MS;
-});
-
-test('a cheer: once a member, once a race, only while it is on, only in a club', { skip }, async () => {
-  const db = await freshDb(2);
-  const iso = (ms) => new Date(ms).toISOString();
-  const now = Date.now();
-  const on = { start: now - 3600e3, end: now - 3600e3 + RACE_MS };
-  await as(db, 2);
-  assert.equal(await code(db.query('select public.stadium_cheer(5, $1, $2)', [iso(on.start), iso(on.end)])), 'noclub');
-  await as(db, 1);
-  await db.query(`select public.create_club('Los Alisios', 'wave')`);
-  assert.equal(await code(db.query('select public.stadium_cheer(5, $1, $2)', [iso(on.start - RACE_MS), iso(on.end - RACE_MS)])), 'not_on');
-  assert.equal(await code(db.query('select public.stadium_cheer(5, $1, $2)', [iso(on.start), iso(on.end)])), 'ok');
-  assert.equal(await code(db.query('select public.stadium_cheer(5, $1, $2)', [iso(on.start), iso(on.end)])), 'already');
-  const board = (await db.query('select public.stadium_board($1, $2) as b', [iso(on.start), iso(on.end)])).rows[0].b;
-  assert.equal(board.cheers.length, 1);
 });

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   raceAt, EPOCH, WARM_MS, RACE_MS, bossShare, halfwayOf, halfwayPhase, HALFWAY, STALL, CATCH_UP, lapOf, raceRefusal,
-  raceEntries, clubKmAt, contributors, raceResult, replayEvents, cheerKm, bossKm,
+  raceEntries, clubKmAt, contributors, raceResult, replayEvents, bossKm,
 } from '../js/core/stadium.js';
 
 const race = raceAt(EPOCH + WARM_MS + 1);
@@ -49,7 +49,7 @@ test('anti-cheat: only outdoor Strava activities with a believable pace count', 
   assert.equal(raceRefusal(run(0, 0.1)), 'distance');
 });
 
-test('the club km: weighted workouts in the race window, a cheer once a member, top contributors', () => {
+test('the club km: weighted workouts in the race window, top contributors', () => {
   const ws = [
     run(10, 0.1),
     run(5, 0.2, { user_id: 'u2', name: 'Bo' }),
@@ -57,16 +57,13 @@ test('the club km: weighted workouts in the race window, a cheer once a member, 
     run(8, -0.1),          // before the race
     run(8, 1.1),           // after it
   ];
-  const cheers = [{ user_id: 'u2', name: 'Bo', at: new Date(at(0.4)).toISOString() }, { user_id: 'u2', at: new Date(at(0.5)).toISOString() }];
-  const e = raceEntries(race, ws, cheers);
-  assert.equal(e.length, 4, 'three workouts in the window and one cheer');
-  assert.equal(e.filter((x) => x.cheer).length, 1, 'one cheer per member per race');
-  assert.equal(cheerKm(200), 0.3);
-  assert.ok(Math.abs(clubKmAt(e, at(1)) - (10 + 5 + 10 + cheerKm(bossKm()))) < 1e-9);
+  const e = raceEntries(race, ws);
+  assert.equal(e.length, 3, 'three workouts in the window');
+  assert.ok(Math.abs(clubKmAt(e, at(1)) - (10 + 5 + 10)) < 1e-9);
   assert.equal(clubKmAt(e, at(0.15)), 10);
   const top = contributors(e);
   assert.equal(top[0].uid, 'u1'); assert.equal(top[0].km, 20); assert.equal(top[0].workouts, 2);
-  assert.ok(top[1].cheered);
+  assert.equal(top[1].uid, 'u2');
 });
 
 test('the result: the boss ahead, the club winning by reaching the distance first, or losing', () => {
@@ -80,9 +77,9 @@ test('the result: the boss ahead, the club winning by reaching the distance firs
   assert.ok(won.won && won.over); assert.equal(won.wonAt, at(0.2));
 });
 
-test('a replay shows the sprints, cheers and the halfway stop between two times', () => {
-  const e = raceEntries(race, [run(10, 0.1), run(4, 0.7)], [{ user_id: 'u3', at: new Date(at(0.6)).toISOString() }]);
+test('a replay shows the sprints and the halfway stop between two times', () => {
+  const e = raceEntries(race, [run(10, 0.1), run(4, 0.7)]);
   const ev = replayEvents(race, e, at(0.2), at(0.8));
-  assert.deepEqual(ev.map((x) => x.kind), ['halfway', 'cheer', 'sprint']);
+  assert.deepEqual(ev.map((x) => x.kind), ['halfway', 'sprint']);
   assert.equal(ev[0].id, halfwayOf(race.n).id);
 });

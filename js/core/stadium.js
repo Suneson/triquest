@@ -134,17 +134,12 @@ const startOf = (w) => {
   return Number.isFinite(t) ? t : NaN;
 };
 
-/** A cheer: a small push, 0.15% of the race (300 m in the 200 km race). Each member has one a race. */
-export const CHEER_SHARE = 0.0015;
-export const cheerKm = (total = bossKm()) => Math.round(total * CHEER_SHARE * 1000) / 1000;
-
 /**
- * The race's entries from a club's workouts (each { user_id, name?, type, actual, ... }) and cheers
- * ({ user_id, name?, at }): every workout that counts and started in the race, as { uid, name, at, km,
- * raw, type }, and each member's first cheer as { uid, name, at, km, cheer: true }, in time order.
- * `total`: the boss's distance.
+ * The race's entries from a club's workouts (each { user_id, name?, type, actual, ... }): every workout
+ * that counts and started in the race, as { uid, name, at, km, raw, type }, in time order. Only real
+ * workouts move the robot: there's no tapping a button for km.
  */
-export function raceEntries(race, workouts = [], cheers = [], total = bossKm()) {
+export function raceEntries(race, workouts = []) {
   const out = [];
   for (const w of workouts) {
     if (raceRefusal(w)) continue;
@@ -153,27 +148,19 @@ export function raceEntries(race, workouts = [], cheers = [], total = bossKm()) 
     const raw = Number(w.actual?.distanceKm ?? w.distance_km ?? w.distanceKm) || 0;
     out.push({ uid: w.user_id || 'me', name: w.name || '', at, raw, km: Math.round(raw * RACE_WEIGHT[w.type] * 100) / 100, type: w.type });
   }
-  const seen = new Set();
-  for (const c of [...cheers].sort((x, y) => Date.parse(x.at) - Date.parse(y.at))) {
-    const at = Date.parse(c.at);
-    const key = c.user_id || 'me';
-    if (seen.has(key) || !(at >= race.start && at < race.end)) continue;   // once a member, once a race
-    seen.add(key);
-    out.push({ uid: key, name: c.name || '', at, raw: 0, km: cheerKm(total), cheer: true });
-  }
   return out.sort((x, y) => x.at - y.at);
 }
 
 /** The club's km at `t` from its entries (never past the race's distance). */
 export const clubKmAt = (entries, t, total = bossKm()) => Math.min(total, entries.reduce((s, e) => (e.at <= t ? s + e.km : s), 0));
 
-/** Who moved the robot most: [{ uid, name, km, workouts, cheered }], most km first. */
+/** Who moved the robot most: [{ uid, name, km, workouts }], most km first. */
 export function contributors(entries) {
   const by = new Map();
   for (const e of entries) {
-    const c = by.get(e.uid) || { uid: e.uid, name: e.name, km: 0, workouts: 0, cheered: false };
+    const c = by.get(e.uid) || { uid: e.uid, name: e.name, km: 0, workouts: 0 };
     c.km += e.km;
-    if (e.cheer) c.cheered = true; else c.workouts++;
+    c.workouts++;
     if (!c.name && e.name) c.name = e.name;
     by.set(e.uid, c);
   }
@@ -199,12 +186,12 @@ export function raceResult(race, entries, t = race.end, total = bossKm()) {
 }
 
 /**
- * What a replay from `from` to `to` shows along the way: each workout as a sprint, each cheer, and the
- * halfway stop. Sorted by time.
+ * What a replay from `from` to `to` shows along the way: each workout as a sprint, and the halfway
+ * stop. Sorted by time.
  */
 export function replayEvents(race, entries, from, to) {
   const ev = [];
-  for (const e of entries) if (e.at > from && e.at <= to) ev.push({ kind: e.cheer ? 'cheer' : 'sprint', at: e.at, uid: e.uid, name: e.name, km: e.km, type: e.type });
+  for (const e of entries) if (e.at > from && e.at <= to) ev.push({ kind: 'sprint', at: e.at, uid: e.uid, name: e.name, km: e.km, type: e.type });
   const half = race.start + 0.5 * RACE_MS;
   if (half > from && half <= to) ev.push({ kind: 'halfway', at: half, id: halfwayOf(race.n).id });
   return ev.sort((a, b) => a.at - b.at);

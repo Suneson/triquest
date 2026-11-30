@@ -54,7 +54,6 @@
 .st-feed.is-out { opacity: 0; }
 .st-feed li { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 9999px; background: rgba(241, 236, 225, .96); color: #16264D;
   font-size: 13px; font-weight: 800; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); animation: st-feed-in 260ms cubic-bezier(.23, 1, .32, 1) both; }
-.st-feed li.is-cheer { background: rgba(220, 235, 255, .96); }
 .st-feed li.is-halfway { background: #fff; border-radius: 14px; }
 .st-feed li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-feed li.is-halfway span { white-space: normal; }
@@ -62,7 +61,7 @@
 @keyframes st-feed-in { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .st-feed li { animation: none; } }
 
-/* Replay and Cheer: round buttons either side of Talk */
+/* Highlights: a round button left of Talk */
 .st-round { position: absolute; bottom: calc(var(--safe-b) + 110px); z-index: 115; margin: 0 !important; width: 66px; padding: 0; border: 0; background: none;
   display: grid; justify-items: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   animation: close-in var(--pop-ms) var(--spring-pop) 300ms both; }
@@ -70,7 +69,6 @@
 .st-round:active img { transform: scale(.92); }
 .st-round small { color: #fff; font-size: 11px; font-weight: 900; -webkit-text-stroke: 3px #0B1E48; paint-order: stroke fill; white-space: nowrap; }
 .st-round.is-replay { left: 14px; }
-.st-round.is-cheer { right: 14px; }
 .st-round.is-off img { filter: grayscale(.85) brightness(.85) drop-shadow(0 5px 6px rgba(4, 10, 28, .45)); }
 
 /* on the track: the finish arch near the end, the km gate flashing at each lap, the boost trails */
@@ -87,13 +85,12 @@
 .st-say::after { content: ''; position: absolute; bottom: -8px; left: 50%; translate: -50% 0; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
 .st-say[hidden] { display: none; }
 
-/* pops: a sprint or a cheer, rising over the robot */
+/* pops: a sprint, rising over the robot */
 .st-pops { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .st-pop { position: absolute; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 9999px; background: #F1ECE1; color: #16264D;
   font-size: 13px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); translate: -50% calc(-100% - var(--n, 0) * 36px);
   animation: st-pop 2200ms cubic-bezier(.23, 1, .32, 1) both; }
 .st-pop img { width: 26px; height: 26px; }
-.st-pop.is-cheer { background: #DCEBFF; }
 @keyframes st-pop { 0% { opacity: 0; transform: translateY(10px) scale(.85); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
 
 /* a runner's card (icons/UI/race/runner-card): the speech-bubble tail points at its head */

@@ -3425,13 +3425,6 @@ en.stadium = {
   "talk": "Talk to {boss}",
   "next": "Tap to go on",
   "go": "Let's race!",
-  "cheer": "Cheer",
-  "cheered": "Cheered",
-  "cheerAria": "Cheer the robot on: +{km} km, once a race",
-  "cheerDone": "You've cheered this race already. Your next workout moves the robot.",
-  "cheerOff": "Cheering opens when the race starts.",
-  "cheerFailed": "Couldn't cheer just now. Try again in a moment.",
-  "cheerPop": "{name} cheered! +{km} km",
   "sprintPop": "+{km} km · {name}",
   "replay": "Replay",
   "replayLabel": "Replay",
@@ -3450,8 +3443,7 @@ en.stadium = {
     "lap": "Laps",
     "pace": "Average pace",
     "now": "Now",
-    "best": "Top runner",
-    "cheers": "Cheers"
+    "best": "Top runner"
   },
   "halfway": {
     "fall": "Ouch! Who put that there?",
@@ -3478,7 +3470,7 @@ en.stadium = {
     "1": "Here's the race: I run {total} km in {hours} hours. Every lap of this track is a km, and the board up top counts them.",
     "2": "Your club races me with its robot. Every km your club logs in real training makes it sprint those laps.",
     "3": "Halfway, I like to take a little break. Don't get used to it: I'm back on pace by three quarters.",
-    "4": "Cheer your robot once a race for +{cheer} km. Get to the line before me and your whole club wins. Ready? Go and train!"
+    "4": "Get to the line before me and your whole club wins. Only real training counts. Ready? Go and train!"
   },
   "highlights": "Highlights",
   "highlightsAll": "The race so far",
@@ -3487,7 +3479,6 @@ en.stadium = {
     "bike": "{name} rode +{km} km",
     "swim": "{name} swam +{km} km",
     "brick": "{name} did a brick +{km} km",
-    "cheer": "{name} cheered +{km} km",
     "halfway": "Halfway, {boss}: “{line}”"
   },
   "replayHour": "Hour {h} of 72"

@@ -39,11 +39,11 @@ Rules in `js/core/stadium.js` (tests: `tests/stadium-race.test.js`), who ran wha
 3. **Workouts make the robot sprint**: the club's km (`raceEntries`, `clubKmAt`) only move when a workout lands; the robot then sprints the laps it earned, with the boost trail. Anti-cheat: Strava proof, not manual, not indoor, believable pace (`raceRefusal`); swims count 3×, rides 1/3, bricks 0.6.
 4. **Gap**: a pill under the board and a ribbon on the track between them while they're under a lap apart (red: the boss leads; blue: the club).
 5. **Halfway moment**: the boss stops at halfway for `STALL` of the race (about 2.9 h) doing a random thing (`HALFWAY`, `halfwayOf(n)`: the same on every phone), then bursts back to his even pace by 3/4 (`bossShare`). Someone first coming in after halfway gets the replay from just before it, once (`moske-stadium-half`). Mixamo clips to add to the boss clips (`Characters/Clips/Halfway/`): fall/stumble, flex, tie-shoe/kneel, cramp/injured, drink; till then the fallbacks show (laugh, victory, stretch, idle, wave).
-6. **Runner card**: tap the boss or the robot: km, laps, pace, now (boss) or top runner and cheers (robot).
-7. **Club cheer**: once a member per race, `CHEER_SHARE` of the race (0.3 km of 200).
+6. **Runner card**: tap the boss or the robot: km, laps, pace, now (boss) or top runner (robot).
+7. **No cheer**: there was a once-a-race Cheer button worth 0.3 km; it was taken out (30 Nov) because free km for a tap is too strong. Only real workouts move the robot.
 8. **Finish**: when the club gets there first, or the race ends: banner, trophy, the result, the top three on the podium, your part, and the whole race to watch again (`moske-stadium-done`).
 
-**Server**: `supabase/migrations/0043_stadium.sql` (`stadium_board`, `stadium_cheer`, `stadium_cheers`). Until it is applied, the robot runs on your own workouts and your cheer is kept on the phone. `?demo=1` makes up a club of five racing.
+**Server**: `supabase/migrations/0043_stadium.sql` (`stadium_board`). Until it is applied, the robot runs on your own workouts. `?demo=1` makes up a club of five racing.
 
 **Transitions** (`js/app/transition.js`): steel gates into the stadium, curtains into the club house; the pictures load on the first tap.
 

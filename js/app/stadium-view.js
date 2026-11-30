@@ -11,8 +11,8 @@
 //     and the club (laps, km, a bar with the halfway flag), and under it the gap;
 //   - a ribbon on the track between them while they're less than a lap apart, the km gate flashing
 //     at the line each time one of them starts a lap;
-//   - at the foot: Replay, Talk to the boss, and Cheer (once a member per race: a small push);
-//   - a tap on a runner: its card (km, laps, pace, top runner, cheers).
+//   - at the foot: Highlights and Talk to the boss;
+//   - a tap on a runner: its card (km, laps, pace, top runner).
 // When you come back, the highlights of what happened since you were last here: the board counts up
 // to now, a feed lists who ran what, and the robot sprints its last stretch (never more than most of a
 // lap: the runners don't whizz round the track). The first time after halfway, the halfway moment
@@ -26,9 +26,9 @@ import { openLayer } from './nav.js';
 import { haptic } from './haptics.js';
 import {
   raceAt, bossKm, bossShare, clock, INTRO_POSES, WARM_MS, RACE_MS, ROBOT, halfwayOf, halfwayPhase, lapOf,
-  clubKmAt, contributors, raceResult, replayEvents, cheerKm, STALL,
+  clubKmAt, contributors, raceResult, replayEvents, STALL,
 } from '../core/stadium.js';
-import { raceBoard, cheer } from './stadium-state.js';
+import { raceBoard } from './stadium-state.js';
 
 const SEEN_KEY = 'moske-stadium-intro';
 const VISIT_KEY = 'moske-stadium-visit';   // { n, at }: the race and the time you last watched it
@@ -52,7 +52,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   let stage = null, talk = null, closed = false, tick = 0, raf = 0, refresh = 0, ready = onReady;
   const total = bossKm(SQUAD);
   let race = raceAt(now());
-  let board = { entries: [], members: [], cheered: false, source: 'local', me: 'me' };
+  let board = { entries: [], members: [], source: 'local', me: 'me' };
   let mounted = null;   // the boss on the stage now
   const root = openLayer('stadium', {
     className: 'st-layer',
@@ -96,7 +96,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     </header>
     <button type="button" class="st-round is-replay" data-st-replay aria-label="${esc(t('stadium.highlights'))}"><img src="${ART('replay-button')}" alt=""><small>${esc(t('stadium.highlights'))}</small></button>
     <button type="button" class="st-talk" data-st-talk><span data-st-talklabel></span></button>
-    <button type="button" class="st-round is-cheer" data-st-cheer><img src="${ART('cheer-button')}" alt=""><small data-st-cheerlabel>${esc(t('stadium.cheer'))}</small></button>
     <div class="sh-footbar" aria-hidden="true"></div>
     <button type="button" class="sh-close" data-layer-close><span>${esc(t('sheet.close'))}</span></button>
   </div>`;
@@ -107,7 +106,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     tag: $('[data-st-tag]'), tagName: $('[data-st-tagname]'), tagKm: $('[data-st-tagkm]'), rtag: $('[data-st-rtag]'), rtagKm: $('[data-st-rtagkm]'),
     say: $('[data-st-say]'), pops: $('[data-st-pops]'), gate: $('[data-st-gate]'), arch: $('[data-st-arch]'),
     trail: { boss: $('[data-st-trail="boss"]'), robot: $('[data-st-trail="robot"]') },
-    replaying: $('[data-st-replaying]'), rtime: $('[data-st-rtime]'), feed: $('[data-st-feed]'), cheer: $('[data-st-cheer]'), cheerLabel: $('[data-st-cheerlabel]'),
+    replaying: $('[data-st-replaying]'), rtime: $('[data-st-rtime]'), feed: $('[data-st-feed]'),
     talkLabel: $('[data-st-talklabel]'), band: $('[data-st-top]'), board: $('[data-st-board]'),
     rows: { boss: $('[data-st-row="boss"]'), club: $('[data-st-row="club"]') },
   };
@@ -275,14 +274,12 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   };
   const nameOf = (uid, name) => (uid === board.me ? t('stadium.you') : name || t('stadium.someone'));
 
-  // ---- pops over the robot: a workout or a cheer landing while you watch ----------------------
+  // ---- pops over the robot: a workout landing while you watch ----------------------
   const showEvent = (ev, quiet = false) => {
     const pop = document.createElement('div');
     pop.className = `st-pop is-${ev.kind}`;
     const who = nameOf(ev.uid, ev.name);
-    pop.innerHTML = ev.kind === 'cheer'
-      ? `<img src="${ART('stat-boost')}" alt=""><span>${esc(t('stadium.cheerPop', { name: who, km: ev.km.toFixed(1) }))}</span>`
-      : `<img src="${ART('stat-km')}" alt=""><span>${esc(t('stadium.sprintPop', { name: who, km: ev.km.toFixed(1) }))}</span>`;
+    pop.innerHTML = `<img src="${ART('stat-km')}" alt=""><span>${esc(t('stadium.sprintPop', { name: who, km: ev.km.toFixed(1) }))}</span>`;
     const h = stage?.bodies().robot?.head;
     pop.style.left = `${Math.max(100, Math.min(root.clientWidth - 100, h ? h.x : root.clientWidth / 2))}px`;
     pop.style.top = `${Math.max(h ? h.y - 34 : 260, el.band.offsetHeight + 60)}px`;
@@ -295,17 +292,16 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
 
   // ---- the highlights --------------------------------------------------------------------------
   // One line in the feed under the board: who, what, how far.
-  const ICON = { sprint: 'stat-km', cheer: 'stat-boost', halfway: 'stat-lap' };
+  const ICON = { sprint: 'stat-km', halfway: 'stat-lap' };
   const feedLine = (ev) => {
     const li = document.createElement('li');
     li.className = `is-${ev.kind}`;
     const text = ev.kind === 'halfway' ? t('stadium.feed.halfway', { boss: short(race.boss), line: t(`stadium.halfway.${ev.id}`) })
-      : ev.kind === 'cheer' ? t('stadium.feed.cheer', { name: nameOf(ev.uid, ev.name), km: ev.km.toFixed(1) })
-        : t(`stadium.feed.${ev.type || 'run'}`, { name: nameOf(ev.uid, ev.name), km: ev.km.toFixed(1) });
+      : t(`stadium.feed.${ev.type || 'run'}`, { name: nameOf(ev.uid, ev.name), km: ev.km.toFixed(1) });
     li.innerHTML = `<img src="${ART(ICON[ev.kind])}" alt=""><span>${esc(text)}</span>`;
     el.feed.append(li);
     while (el.feed.childElementCount > FEED_SHOWN) el.feed.firstElementChild.remove();
-    if (ev.kind !== 'cheer') haptic('tick');
+    haptic('tick');
   };
   // what to show between two times: every event, or with many the biggest ones (and the halfway moment)
   const pickEvents = (from, to) => {
@@ -328,7 +324,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     setText(el.rtime, label);
     screen.classList.add('is-replay');
     stage?.follow(sim.hl.half ? 'boss' : 'both');
-    cheerState();
   };
   function endHighlights() {
     const H = sim.hl;
@@ -341,7 +336,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     screen.classList.remove('is-replay');
     stage?.follow('boss');
     if (!race.warming) set(VISIT_KEY, JSON.stringify({ n: race.n, at: now() }));
-    cheerState();
   }
   el.replaying.addEventListener('click', (e) => {
     if (!e.target.closest('[data-st-skip]') || !sim.hl) return;
@@ -391,16 +385,9 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       load();
     } else race = r;
     setText(el.talkLabel, t('stadium.talk', { boss: short(race.boss) }));
-    cheerState();
     fillCard();
   };
-  const cheerState = () => {
-    const off = race.warming || board.cheered || !!sim.hl;
-    el.cheer.classList.toggle('is-off', off);
-    el.cheer.setAttribute('aria-label', board.cheered ? t('stadium.cheered') : t('stadium.cheerAria', { km: cheerKm(total).toFixed(1) }));
-    setText(el.cheerLabel, board.cheered ? t('stadium.cheered') : t('stadium.cheer'));
-  };
-  const key = (e) => `${e.uid}|${e.at}|${e.km}|${e.cheer ? 1 : 0}`;
+  const key = (e) => `${e.uid}|${e.at}|${e.km}`;
   let loaded = false;
   async function load() {
     const forRace = race;
@@ -410,9 +397,8 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     const had = new Set(sim.entries.map(key));
     const fresh = loaded ? b.entries.filter((e) => !had.has(key(e))) : [];
     board = b; sim.entries = b.entries;
-    cheerState();
     // new since the last look, while you watch: the robot sprints, with who it was
-    if (!sim.hl) for (const e of fresh) showEvent({ kind: e.cheer ? 'cheer' : 'sprint', ...e });
+    if (!sim.hl) for (const e of fresh) showEvent({ kind: 'sprint', ...e });
     if (!loaded) { loaded = true; catchUp(); }
   }
   // what happened since you were last here; the first time after halfway, the halfway moment first
@@ -474,13 +460,11 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
       const km = warming ? 0 : clubKmAt(entries, at, total);
       const top = contributors(entries.filter((e) => e.at <= at));
       const best = top[0];
-      const cheers = entries.filter((e) => e.cheer && e.at <= at).length;
       head = { name: t('stadium.robot'), sub: clubName(), letter: '' };
       list = stat('stat-km', t('stadium.card.km'), `${km.toFixed(1)} / ${total} km`)
         + stat('stat-lap', t('stadium.card.lap'), String(lapOf(km).laps))
         + stat('stat-pace', t('stadium.card.pace'), warming ? '–' : t('stadium.kmh', { v: (km / hours).toFixed(1) }))
-        + stat('stat-best', t('stadium.card.best'), best ? `${esc(best.uid === board.me ? t('stadium.you') : best.name || t('stadium.someone'))} · ${best.km.toFixed(1)}` : '–', best ? `<img class="st-crown" src="${ART('top-crown')}" alt="">` : '')
-        + stat('stat-boost', t('stadium.card.cheers'), String(cheers));
+        + stat('stat-best', t('stadium.card.best'), best ? `${esc(best.uid === board.me ? t('stadium.you') : best.name || t('stadium.someone'))} · ${best.km.toFixed(1)}` : '–', best ? `<img class="st-crown" src="${ART('top-crown')}" alt="">` : '');
     }
     card.setAttribute('aria-label', head.name);
     const html = `<span class="st-ring" style="background-image:url('${ART('portrait-ring')}')">${who === 'robot' ? svg('bolt') : `<b>${esc(head.letter)}</b>`}</span>
@@ -498,25 +482,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
   }
   function closeCard() { card?.remove(); card = null; if (!sim.hl) stage?.follow('boss'); }
 
-  // ---- cheer ---------------------------------------------------------------------------------
-  const doCheer = async () => {
-    if (race.warming || sim.hl) { haptic('refuse'); toastMsg(t('stadium.cheerOff')); return; }
-    if (board.cheered) { haptic('refuse'); toastMsg(t('stadium.cheerDone')); return; }
-    el.cheer.classList.add('is-off');
-    try {
-      await cheer(race);
-      haptic('success');
-      board.cheered = true;
-      showEvent({ kind: 'cheer', uid: board.me, name: t('stadium.you'), km: cheerKm(total) }, true);
-      await load();
-    } catch (e) {
-      haptic('refuse');
-      if (e?.message === 'stadium:cheered') { board.cheered = true; toastMsg(t('stadium.cheerDone')); } else toastMsg(t('stadium.cheerFailed'));
-    }
-    cheerState();
-  };
-  const toastMsg = (s) => import('./effects.js').then(({ toast }) => toast(esc(s), { icon: svg('flag') }));
-
   // ---- the finish ------------------------------------------------------------------------------
   let finishOpen = false;
   function showFinish(R, entries, { again = false } = {}) {
@@ -526,7 +491,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     const res = raceResult(R, entries, Math.min(now(), R.end), total);
     const top = contributors(entries);
     const mine = top.find((c) => c.uid === board.me);
-    const cheers = entries.filter((e) => e.cheer).length;
     const who = (c) => nameOf(c.uid, c.name);
     const podium = [top[1], top[0], top[2]].map((c, i) => `<div class="st-pod is-${['second', 'first', 'third'][i]}">${c
       ? `${i === 1 ? `<img class="st-pod-crown" src="${ART('top-crown')}" alt="">` : ''}<b>${esc(who(c))}</b><small class="data-num">${c.km.toFixed(1)} km</small>`
@@ -544,7 +508,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
           <li><img src="${ART('stat-km')}" alt=""><span>${esc(clubName())}</span><b class="data-num">${res.club.toFixed(1)} km</b></li>
           <li><img src="${ART('stat-lap')}" alt=""><span>${esc(short(R.boss))}</span><b class="data-num">${Math.min(total, res.boss).toFixed(1)} km</b></li>
           <li><img src="${ART('stat-best')}" alt=""><span>${esc(t('stadium.finish.runners'))}</span><b class="data-num">${top.filter((c) => c.workouts).length}</b></li>
-          <li><img src="${ART('stat-boost')}" alt=""><span>${esc(t('stadium.card.cheers'))}</span><b class="data-num">${cheers}</b></li>
         </ul>
         ${top.length ? `<div class="st-podium"><div class="st-pods">${podium}</div><img src="${ART('podium')}" alt=""></div>` : `<p class="st-res-none">${esc(t('stadium.finish.noRunners'))}</p>`}
         <div class="st-mine" style="background-image:url('${ART('contributor-row')}')">
@@ -579,7 +542,7 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
     let i = 0, fig = null, gone = false;
     const line = box.querySelector('[data-st-line]'), next = box.querySelector('[data-st-next]'), dots = box.querySelector('[data-st-dots]');
     const say = () => {
-      line.textContent = t(`stadium.intro.${i}`, { boss: boss.name, total, hours: 72, warm: WARM_MS / 3600e3, cheer: cheerKm(total).toFixed(1) });
+      line.textContent = t(`stadium.intro.${i}`, { boss: boss.name, total, hours: 72, warm: WARM_MS / 3600e3 });
       dots.innerHTML = poses.map((_, k) => `<i class="${k === i ? 'is-on' : ''}"></i>`).join('');
       next.textContent = i === poses.length - 1 ? t('stadium.go') : t('stadium.next');
       line.classList.remove('is-in'); void line.offsetWidth; line.classList.add('is-in');
@@ -603,7 +566,6 @@ export function openStadium({ now = () => Date.now(), onReady = null } = {}) {
 
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-st-talk]')) { haptic('tick'); openTalk(); return; }
-    if (e.target.closest('[data-st-cheer]')) { doCheer(); return; }
     if (e.target.closest('[data-st-replay]')) { haptic('tick'); closeCard(); highlightsAll(); return; }
     if (card && !e.target.closest('.st-rcard')) closeCard();
   });

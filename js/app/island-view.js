@@ -49,7 +49,7 @@ export function mountPlotClub(worldEl, front, club, { workouts, screen }) {
     hit.addEventListener('click', (e) => {
       e.stopPropagation();
       showTag(p);
-      if (p === 'stadium') { haptic('tick'); import('./stadium-view.js').then((m) => m.openStadium()); } else tap(p);
+      if (p === 'stadium') { haptic('tick'); import('./stadium-view.js').then((m) => m.enterStadium()); } else tap(p);
     });
     worldEl.querySelector('.dg-items').before(hit);
   }
@@ -73,8 +73,13 @@ function tap(plot) {
   if (state === 'building') { closeBar(); toast(esc(t('island.building', { name: name(plot), left: clock(left) })), { icon: svg('wrench') }); return; }
   if (state === 'built' && plot === 'club') {
     // the club room opens on its own screen (diorama-view.js); the club's chat is on the Chat tab
+    // behind its curtains: they draw shut, the room comes up behind them, they open
     closeBar();
-    document.dispatchEvent(new CustomEvent('dg-enter-room', { detail: { room: 'club' } }));
+    import('./transition.js').then(async ({ cover, uncover }) => {
+      await cover('curtain');
+      document.dispatchEvent(new CustomEvent('dg-enter-room', { detail: { room: 'club' } }));
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(uncover, 260)));
+    }).catch(() => document.dispatchEvent(new CustomEvent('dg-enter-room', { detail: { room: 'club' } })));
     return;
   }
   if (barPlot === plot && bar?.isConnected) { closeBar(); return; }

@@ -55,8 +55,160 @@ export function raceAt(now = Date.now()) {
   };
 }
 
+// ---- the halfway moment --------------------------------------------------------------------------
+// At halfway the boss stops for a moment, the same for everyone (picked by the race's number): he
+// trips, flexes, ties a shoe... Then he puts on a burst and is back on his even pace at 3/4.
+/** How long he stops at halfway, as a share of the race (about 2.9 hours of the 72). */
+export const STALL = 0.04;
+/** He's back on his even pace here. */
+export const CATCH_UP = 0.75;
+/**
+ * The halfway moments: the clips to try in turn (the first one the boss has), and the one to fall back
+ * on. Each line is in the locales: stadium.halfway.<id>. The Mixamo clips (Characters/Clips/Halfway/)
+ * come in later; till then the fallbacks show.
+ */
+export const HALFWAY = [
+  { id: 'fall', clips: ['fall', 'stumble'], fallback: 'laugh' },
+  { id: 'flex', clips: ['flex', 'taunt1'], fallback: 'victory' },
+  { id: 'shoe', clips: ['tie-shoe', 'kneel'], fallback: 'stretch' },
+  { id: 'cramp', clips: ['cramp', 'injured'], fallback: 'stretch' },
+  { id: 'drink', clips: ['drink'], fallback: 'idle' },
+  { id: 'dance', clips: ['dance2', 'dance'], fallback: 'wave' },
+];
+/** Race n's halfway moment (the same on every phone). */
+export function halfwayOf(n) {
+  let h = (Math.imul(Number(n) | 0, 2654435761) >>> 0) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  return HALFWAY[h % HALFWAY.length];
+}
+/** How far the boss has got (0..1) at `p` of the race: even, a stop at halfway, a burst back to even at 3/4. */
+export function bossShare(p) {
+  const q = Math.min(1, Math.max(0, p));
+  if (q <= 0.5) return q;
+  if (q <= 0.5 + STALL) return 0.5;
+  if (q < CATCH_UP) return 0.5 + ((q - 0.5 - STALL) * (CATCH_UP - 0.5)) / (CATCH_UP - 0.5 - STALL);
+  return q;
+}
+/** Where in the halfway moment he is at `p`: 'before', 'stopped', 'burst' (catching up) or 'after'. */
+export const halfwayPhase = (p) => (p < 0.5 ? 'before' : p <= 0.5 + STALL ? 'stopped' : p < CATCH_UP ? 'burst' : 'after');
+
 /** The boss's km at `now` in a race for `squad` players. */
-export const bossKmAt = (now = Date.now(), squad = 12) => raceAt(now).p * bossKm(squad);
+export const bossKmAt = (now = Date.now(), squad = 12) => bossShare(raceAt(now).p) * bossKm(squad);
+
+// ---- laps and the club's km ------------------------------------------------------------------------
+/** One lap of the track is one km of the race: the lap board counts them. */
+export const LAP_KM = 1;
+/** Laps done and how far round the next one (0..1) for `km`. */
+export const lapOf = (km) => ({ laps: Math.floor(Math.max(0, km) / LAP_KM), f: (Math.max(0, km) % LAP_KM) / LAP_KM });
+
+/**
+ * What a workout's km are worth in the race: a run its own, a swim three times (it's slow going), a ride
+ * a third. Gym and the rest don't move the robot.
+ */
+export const RACE_WEIGHT = { run: 1, swim: 3, bike: 1 / 3, brick: 0.6 };
+/** Paces nobody holds (km/h, the whole activity): a workout faster than these isn't counted. */
+export const MAX_KMH = { run: 22, swim: 6, bike: 60, brick: 45 };
+
+/**
+ * Does a workout count in the race (anti-cheat): a Strava activity, done outdoors with a GPS track (not
+ * typed in by hand, not on a trainer or a treadmill), with a pace somebody can hold. Returns why not:
+ * 'type' | 'proof' | 'manual' | 'indoor' | 'distance' | 'pace', or null when it counts.
+ */
+export function raceRefusal(w) {
+  if (!w || !(w.type in RACE_WEIGHT)) return 'type';
+  const a = w.actual || {};
+  if (!(w.strava_activity_id || w.source === 'strava' || a.stravaId)) return 'proof';
+  if (a.manual === true) return 'manual';
+  if (a.trainer === true) return 'indoor';
+  const km = Number(a.distanceKm ?? w.distance_km ?? w.distanceKm) || 0;
+  if (!(km > 0)) return 'distance';
+  const min = Number(a.movingSec) / 60 || Number(a.durationMin ?? w.duration_min ?? w.durationMin) || 0;
+  if (!(min > 0) || km / (min / 60) > MAX_KMH[w.type]) return 'pace';
+  return null;
+}
+
+/** When a workout started (its real start, else its day), in ms. */
+const startOf = (w) => {
+  const a = w.actual || {};
+  const t = Date.parse(a.startUtc || w.completed_at || a.startedAt || w.date);
+  return Number.isFinite(t) ? t : NaN;
+};
+
+/** A cheer: a small push, 0.15% of the race (300 m in the 200 km race). Each member has one a race. */
+export const CHEER_SHARE = 0.0015;
+export const cheerKm = (total = bossKm()) => Math.round(total * CHEER_SHARE * 1000) / 1000;
+
+/**
+ * The race's entries from a club's workouts (each { user_id, name?, type, actual, ... }) and cheers
+ * ({ user_id, name?, at }): every workout that counts and started in the race, as { uid, name, at, km,
+ * raw, type }, and each member's first cheer as { uid, name, at, km, cheer: true }, in time order.
+ * `total`: the boss's distance.
+ */
+export function raceEntries(race, workouts = [], cheers = [], total = bossKm()) {
+  const out = [];
+  for (const w of workouts) {
+    if (raceRefusal(w)) continue;
+    const at = startOf(w);
+    if (!(at >= race.start && at < race.end)) continue;
+    const raw = Number(w.actual?.distanceKm ?? w.distance_km ?? w.distanceKm) || 0;
+    out.push({ uid: w.user_id || 'me', name: w.name || '', at, raw, km: Math.round(raw * RACE_WEIGHT[w.type] * 100) / 100, type: w.type });
+  }
+  const seen = new Set();
+  for (const c of [...cheers].sort((x, y) => Date.parse(x.at) - Date.parse(y.at))) {
+    const at = Date.parse(c.at);
+    const key = c.user_id || 'me';
+    if (seen.has(key) || !(at >= race.start && at < race.end)) continue;   // once a member, once a race
+    seen.add(key);
+    out.push({ uid: key, name: c.name || '', at, raw: 0, km: cheerKm(total), cheer: true });
+  }
+  return out.sort((x, y) => x.at - y.at);
+}
+
+/** The club's km at `t` from its entries (never past the race's distance). */
+export const clubKmAt = (entries, t, total = bossKm()) => Math.min(total, entries.reduce((s, e) => (e.at <= t ? s + e.km : s), 0));
+
+/** Who moved the robot most: [{ uid, name, km, workouts, cheered }], most km first. */
+export function contributors(entries) {
+  const by = new Map();
+  for (const e of entries) {
+    const c = by.get(e.uid) || { uid: e.uid, name: e.name, km: 0, workouts: 0, cheered: false };
+    c.km += e.km;
+    if (e.cheer) c.cheered = true; else c.workouts++;
+    if (!c.name && e.name) c.name = e.name;
+    by.set(e.uid, c);
+  }
+  return [...by.values()].map((c) => ({ ...c, km: Math.round(c.km * 100) / 100 })).sort((a, b) => b.km - a.km);
+}
+
+/**
+ * How the race stands at `t`: the boss's and the club's km, the gap (more than 0: the boss is ahead),
+ * and whether the club won (its robot reached the distance before the boss: `wonAt`) or lost.
+ */
+export function raceResult(race, entries, t = race.end, total = bossKm()) {
+  const p = Math.min(1, Math.max(0, (t - race.start) / RACE_MS));
+  const boss = bossShare(p) * total;
+  const club = clubKmAt(entries, t, total);
+  let run = 0; let wonAt = null;
+  for (const e of entries) {
+    if (e.at > t) break;
+    run += e.km;
+    if (run >= total) { wonAt = e.at; break; }
+  }
+  const won = wonAt != null && bossShare((wonAt - race.start) / RACE_MS) * total < total;
+  return { boss, club, gap: boss - club, won, wonAt, over: won || p >= 1, lost: !won && p >= 1 };
+}
+
+/**
+ * What a replay from `from` to `to` shows along the way: each workout as a sprint, each cheer, and the
+ * halfway stop. Sorted by time.
+ */
+export function replayEvents(race, entries, from, to) {
+  const ev = [];
+  for (const e of entries) if (e.at > from && e.at <= to) ev.push({ kind: e.cheer ? 'cheer' : 'sprint', at: e.at, uid: e.uid, name: e.name, km: e.km, type: e.type });
+  const half = race.start + 0.5 * RACE_MS;
+  if (half > from && half <= to) ev.push({ kind: 'halfway', at: half, id: halfwayOf(race.n).id });
+  return ev.sort((a, b) => a.at - b.at);
+}
 
 /** hh:mm:ss for what's left (hours can pass 24). */
 export function clock(ms) {

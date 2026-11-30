@@ -3425,13 +3425,6 @@ es.stadium = {
   "talk": "Habla con {boss}",
   "next": "Toca para seguir",
   "go": "¡A correr!",
-  "cheer": "Animar",
-  "cheered": "Animado",
-  "cheerAria": "Anima al robot: +{km} km, una vez por carrera",
-  "cheerDone": "Ya has animado en esta carrera. Tu próximo entreno moverá al robot.",
-  "cheerOff": "Se puede animar cuando empiece la carrera.",
-  "cheerFailed": "No se ha podido animar ahora. Prueba otra vez en un momento.",
-  "cheerPop": "¡{name} ha animado! +{km} km",
   "sprintPop": "+{km} km · {name}",
   "replay": "Repetición",
   "replayLabel": "Repetición",
@@ -3450,8 +3443,7 @@ es.stadium = {
     "lap": "Vueltas",
     "pace": "Ritmo medio",
     "now": "Ahora",
-    "best": "Mejor corredor",
-    "cheers": "Ánimos"
+    "best": "Mejor corredor"
   },
   "halfway": {
     "fall": "¡Ay! ¿Quién ha puesto eso ahí?",
@@ -3478,7 +3470,7 @@ es.stadium = {
     "1": "La carrera es así: corro {total} km en {hours} horas. Cada vuelta a esta pista es un km, y el marcador de arriba las cuenta.",
     "2": "Tu club corre contra mí con su robot. Cada km que tu club registra entrenando de verdad lo hace esprintar esas vueltas.",
     "3": "A mitad de carrera me gusta tomarme un respiro. No te acostumbres: a los tres cuartos vuelvo a mi ritmo.",
-    "4": "Anima a tu robot una vez por carrera: +{cheer} km. Llega a la meta antes que yo y todo tu club gana. ¿Listo? ¡A entrenar!"
+    "4": "Llega a la meta antes que yo y todo tu club gana. Solo cuenta el entrenamiento de verdad. ¿Listo? ¡A entrenar!"
   },
   "highlights": "Resumen",
   "highlightsAll": "La carrera hasta ahora",
@@ -3487,7 +3479,6 @@ es.stadium = {
     "bike": "{name} pedaleó +{km} km",
     "swim": "{name} nadó +{km} km",
     "brick": "{name} hizo un brick +{km} km",
-    "cheer": "{name} animó +{km} km",
     "halfway": "A mitad, {boss}: «{line}»"
   },
   "replayHour": "Hora {h} de 72"

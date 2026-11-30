@@ -15,8 +15,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = r'D:\00_CLAUDE\00_Mokse Sports APP\MOSKE APP\Characters\Photos\Robots\Robots\UI\siege'
 OUT = os.path.join(ROOT, 'icons', 'siege')
 # the longest side each is kept at: a hex is drawn up to ~150 px wide on a phone, an icon up to ~56
-SIZE = {'board-edge': 900, 'hp-frame': 900}
-DEFAULT = {'hex': 360, 'mark': 360, 'icon': 160}
+SIZE = {'board-edge': 900, 'hp-frame': 900, 'hp-frame-red': 900}
+DEFAULT = {'hex': 360, 'mark': 360, 'icon': 160, 'fx': 360, 'banner': 700, 'vs': 240}
+# see-through art (the fog, the shield): the green shows through them, so it is keyed everywhere, not only round the edge
+SEE_THROUGH = {'mark-fog', 'fx-shield'}
 
 
 def cut(path, name):
@@ -35,7 +37,7 @@ def cut(path, name):
     # the screen's edge: a pixel or two of the soft key, so the outline isn't jagged
     from PIL import ImageFilter
     edge = np.asarray(Image.fromarray(screen.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
-    a = np.where(screen, a * 0, np.where(edge, np.minimum(a, 1.0), 1.0))
+    if name not in SEE_THROUGH: a = np.where(screen, a * 0, np.where(edge, np.minimum(a, 1.0), 1.0))
     g2 = np.minimum(g, np.maximum(r, b) + 6)
     im = Image.fromarray(np.dstack([r, g2, b, a * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
     im = im.crop(Image.fromarray((a > 0.1).astype(np.uint8) * 255).getbbox())

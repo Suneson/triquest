@@ -1,7 +1,7 @@
-// island-view.js: the club's two buildings behind the base's lawn (plot-art.js, diorama.js plotEnv).
+// island-view.js: the club's buildings behind the base's lawn (plot-art.js, diorama.js plotEnv).
 //
-// The stadium and the club house stand on the map as pictures. Each gets a button over its picture
-// and a name tag that shows for a moment after a tap. The stadium is Ranked, the 1v1 arena (ranked-view.js);
+// The stadium, the club house and the war fortress stand on the map as pictures. Each gets a button over its picture
+// and a name tag that shows for a moment after a tap. The stadium is Ranked, the 1v1 arena (ranked-view.js); the fortress opens the Siege and Club Wars board (siege-view.js);
 // the club house opens the club room once it's rebuilt, and till then a tap offers the rebuild (a bar
 // with its price), and while it's being rebuilt says how long is left.
 
@@ -29,7 +29,7 @@ const name = (plot) => t(`island.name.${plot}`);
  */
 export function mountPlotClub(worldEl, front, club, { workouts, screen }) {
   ctx = { workouts: workouts || (() => []), screen, world: worldEl, front };
-  const PLOT_OF = { stadium: 'stadium', clubhouse: 'club' };
+  const PLOT_OF = { stadium: 'stadium', clubhouse: 'club', fort: 'fort' };
   for (const c of club) {
     const p = PLOT_OF[c.who]; const a = c.pic;
     if (!p) continue;
@@ -49,7 +49,9 @@ export function mountPlotClub(worldEl, front, club, { workouts, screen }) {
     hit.addEventListener('click', (e) => {
       e.stopPropagation();
       showTag(p);
-      if (p === 'stadium') { haptic('tick'); import('./ranked-view.js').then((m) => m.enterRanked()); } else tap(p);
+      if (p === 'stadium') { haptic('tick'); import('./ranked-view.js').then((m) => m.enterRanked()); }
+      else if (p === 'fort') { haptic('tick'); import('./siege-view.js').then((m) => m.enterSiege()); }
+      else tap(p);
     });
     worldEl.querySelector('.dg-items').before(hit);
   }

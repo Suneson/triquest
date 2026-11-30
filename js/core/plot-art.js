@@ -980,6 +980,16 @@ export const PLOT_ART = {
     "w": 1355.5,
     "h": 961.6
    }
+  },
+  {
+   "who": "fort",
+   "pic": {
+    "src": "icons/Plot/fort-arena.webp",
+    "x": 2035.0,
+    "y": 4703.0,
+    "w": 1850.0,
+    "h": 1418.0
+   }
   }
  ]
 };

@@ -4,8 +4,12 @@ The design is `MOSKE APP/SIEGE-AND-CHALLENGES.md`. This is what is built (PR "Si
 
 ## Where it is
 
+- **The war fortress** on the map's left plaza (the Warfront Arena picture, `icons/Plot/fort-arena.webp`, cut by
+  `tools/cut-war-fort.py`, placed in `js/core/plot-art.js` and `tools/cut-plot.py`'s `FORT`): tap it.
 - In the stadium's **Ranked** screen, a card at the top: **Siege** and **Club Wars**.
 - For testing: `?demo=1&siege=1` (Siege) or `?demo=1&siege=war` (Club Wars).
+- Testers (chest admins, demo) get **Reset practice board** at the bottom of "How it works": full moves, the boss
+  back to where he started.
 
 ## What is built
 
@@ -15,6 +19,13 @@ The design is `MOSKE APP/SIEGE-AND-CHALLENGES.md`. This is what is built (PR "Si
 | The screen: HP bar or forts, the board, the foot (moves, terrain, bonuses, Move, Hit) | `js/app/siege-view.js`, `css/siege.css` |
 | The 3D layer: athletes on navy bases with a sport ring, the boss on his arena | `js/app/siege3d.js` |
 | The art, cut off its green | `tools/cut-siege.py` → `icons/siege/` |
+| The fortress and the two backdrops | `tools/cut-war-fort.py` → `icons/Plot/fort-arena.webp`, `icons/siege/bg-*.webp` |
+
+The second art batch (siege-extras.csv) is in: each club's fort tile, a red flag tile when the other club stands on
+a flag, a painted cloud over fogged hexes, a glass dome over the boss while his shield is up, the arrow over your
+athlete, the push icon on a push mark, the red fort bar and the VS crest in Club Wars, the moves/fort/defence icons,
+and the victory and MVP ribbons when the boss or their fort falls (the defeat ribbon waits for real Club Wars, when
+your fort can fall).
 
 The tiles are pictures laid out in the page. The athletes and the boss are drawn by the app's one WebGL renderer onto a canvas lying over them, with an orthographic camera tilted 45° like the tiles' painter, so a tile's face centre lands under the right piece.
 

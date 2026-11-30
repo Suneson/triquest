@@ -52,6 +52,9 @@ RENDER_TILE = 100 * math.sqrt(2)   # a tile's width in render-base-assets.py's p
 # The stadium moved to the big paving at the top middle on 30 Nov 2026 (the Ranked arena); its old plaza on the left
 # waits for the Siege.
 CLUB = [('stadium', 'stadium-club', 'b', -22, -22, 16), ('clubhouse', 'clubhouse-modern', 'a', 22.5, -22.5, 13)]
+# the war fortress on that old plaza (the Siege and Club Wars board): a painted picture, not a render, cut by
+# tools/cut-war-fort.py and placed by hand in world px (fitted on the map by eye, 30 Nov 2026)
+FORT = {'who': 'fort', 'pic': {'src': 'icons/Plot/fort-arena.webp', 'x': 2035.0, 'y': 4703.0, 'w': 1850.0, 'h': 1418.0}}
 
 
 def lawn_corners(path):
@@ -222,7 +225,7 @@ def main():
     plat['top'] = [P, P, body, body]
     plat['ramp'] = stairs
     club = [{'who': who, 'u': u, 'v': v, 'size': size, 'pic': piece(renders, name, world(u, v), f'club-{who}-{ART_TAG}', size, face)}
-            for who, name, face, u, v, size in CLUB]
+            for who, name, face, u, v, size in CLUB] + [FORT]
     art = {'world': {'w': W, 'h': H}, 'tiles': tiles, 'grid': N, 'lawn': lawn, 'tileW': round(TILE_W, 3),
            'platform': plat, 'blocked': blocked, 'walk': walk, 'club': club}
     with open(ART_JS, 'w', encoding='utf-8') as f:

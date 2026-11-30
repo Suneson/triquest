@@ -33,10 +33,14 @@ Nothing on it is saved on the server, nothing gives or takes anything, and the o
 
 **Next, needs your OK:** migration `0046_siege` (the board per club and weekend, pieces, moves spent, hits from new Strava workouts, the nightly strike, rewards and the boss set for the top 3). Then Club Wars matching.
 
-## Art still missing
+## The 3D props
 
-- **A fort tile** for Club Wars. The arena tile stands in with a flag on it.
-- **The 10 siege props** in 3D (Tripo batch 8). They go on the board when they arrive.
+The 10 Tripo props (batch 8) are built by `node tools/build-siege-props.mjs` into `models/siege/` (about 2 MB each from
+Tripo, about 110 KB each built: 512 WebP texture, matte, ~6000 triangles, smooth normals worked out again because
+Tripo's came out as zeros). On the board now: the boss's round arena (he stands on it), the camp tent, both Club Wars
+forts (red theirs, navy ours) and the roadblock. They drop onto their tiles with the board. Not used yet: aid
+station, finish arch, the two flag posts, piece base (the tiles already paint the aid tables and flags); only the
+five in use are in the repo, the script makes the rest.
 
 ## Kling loops
 

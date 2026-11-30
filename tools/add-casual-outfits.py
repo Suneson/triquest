@@ -1,4 +1,4 @@
-"""add-casual-outfits.py: writes the 28 Nov outfits into the app, for whichever bodies have a built model.
+"""add-casual-outfits.py: writes the 28 Nov and round-2 (30 Nov) outfits into the app, for whichever bodies have a built model.
 
     python tools/add-casual-outfits.py
 
@@ -87,6 +87,37 @@ OUTFITS = {
     'winter-run': ('Winter run', 'Carrera de invierno', '#15171C', '#6EA8FF'),
     'teal-tempo': ('Teal tempo', 'Tempo turquesa', '#1F9A9A', '#15171C'),
     'rain-shell-run': ('Rain shell', 'Chubasquero de running', '#B5D334', '#15171C'),
+    # round 2 (outfits-round2.csv, 30 Nov): smart casual, dresses, and cycling/swim/tri/run kit
+    'club-blazer': ('Club blazer', 'Blazer del club', '#16264D', '#C9BEA0'),
+    'linen-summer': ('Linen summer', 'Lino de verano', '#F4F6FA', '#8FB3D9'),
+    'cable-polo': ('Knitted polo', 'Polo de punto', '#EDE6D3', '#16264D'),
+    'harrington': ('Harrington jacket', 'Chaqueta Harrington', '#C9B48A', '#22304F'),
+    'club-cardigan': ('Shawl cardigan', 'Cárdigan de solapa', '#16264D', '#3B4250'),
+    'grand-tour-leader': ("Leader's jersey", 'Maillot de líder', '#F2D23C', '#15171C'),
+    'climber-polka': ("Climber's polka dots", 'Maillot de lunares', '#F4F6FA', '#15171C'),
+    'aero-skinsuit': ('Time-trial skinsuit', 'Mono de contrarreloj', '#16264D', '#6EA8FF'),
+    'gravel-kit': ('Gravel kit', 'Equipación gravel', '#B5562B', '#5E6B45'),
+    'national-champ': ("Champion's jersey", 'Maillot de campeón', '#F4F6FA', '#15171C'),
+    'rain-cape-kit': ('Rain jersey', 'Maillot de lluvia', '#4F8FD9', '#15171C'),
+    'track-pursuit': ('Track skinsuit', 'Mono de pista', '#6EA8FF', '#16264D'),
+    'retro-wool': ('Retro wool', 'Lana retro', '#EDE6D3', '#15171C'),
+    'sprint-jammers': ('Sprint jammers', 'Jammer de velocidad', '#EEC9B2', '#16264D'),
+    'swim-brief-classic': ('Square-leg trunks', 'Bañador clásico', '#EEC9B2', '#16264D'),
+    'open-water-sleeveless': ('Open-water wetsuit', 'Neopreno de aguas abiertas', '#15171C', '#15171C'),
+    'swim-deck-hoodie': ('Deck jacket', 'Chaqueta de equipo', '#16264D', '#15171C'),
+    'lifeguard': ('Lifeguard', 'Socorrista', '#C8323C', '#C8323C'),
+    'water-polo': ('Water polo', 'Waterpolo', '#EEC9B2', '#16264D'),
+    'coastal-rash': ('Coastal rash guard', 'Licra costera', '#6EA8FF', '#16264D'),
+    'tri-suit-navy': ('Navy tri suit', 'Tritraje marino', '#16264D', '#16264D'),
+    'tri-suit-tropic': ('Tropic tri suit', 'Tritraje tropical', '#1F9A9A', '#1F9A9A'),
+    'ironman-finisher': ('Finisher tri suit', 'Tritraje finisher', '#15171C', '#15171C'),
+    'track-singlet': ('Track singlet', 'Camiseta de pista', '#6EA8FF', '#16264D'),
+    'marathon-mesh': ('Marathon mesh', 'Malla de maratón', '#F07A2A', '#15171C'),
+    'club-blazer-skirt': ('Blazer & skirt', 'Blazer y falda', '#16264D', '#EDE6D3'),
+    'summer-dress': ('Summer dress', 'Vestido de verano', '#6EA8FF', '#6EA8FF'),
+    'tennis-dress': ('Tennis dress', 'Vestido de tenis', '#F4F6FA', '#F4F6FA'),
+    'wrap-dress': ('Wrap dress', 'Vestido cruzado', '#16264D', '#16264D'),
+    'knit-dress': ('Knit dress', 'Vestido de punto', '#EDE6D3', '#EDE6D3'),
 }
 START, END = '  // ---- CASUAL (tools/add-casual-outfits.py) ----', '  // ---- /CASUAL ----'
 

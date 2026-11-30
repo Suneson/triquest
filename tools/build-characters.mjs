@@ -12,7 +12,8 @@
 //   Clips/Female/*.fbx    Mixamo clips for the female skeleton (skin or no skin).
 //   Rigged/…fbx + png     the bodies as they were uploaded to Mixamo, for the textures and, when no
 //                         clip carries the skin, the mesh.
-//   GLB Assets/Outfits/<Male|Female>/<outfit>-<male|female>.glb   a whole dressed character each.
+//   GLB Assets/Outfits/<Male|Female>/<outfit>-<male|female>.glb   a whole dressed character each
+//                         (round 2: Outfits/<Male|Female>/round2/<m|f>-<outfit>.glb).
 //   GLB Assets/Mechanic/Mechanic <n> <colour>/   each builder's OBJ + PNG, and its Mixamo clips "With Skin"
 //
 // What it writes, in models/chars/:
@@ -608,7 +609,9 @@ if (want('male') || want('clips')) await writeClips('male-clips', maleRig, unshr
 
 // ---- the female: the male's skin laid over her skeleton -------------------------------------------
 
-const needFemale = want('female') || want('clips') || want('outfits') || ONLY.some((n) => /-female$/.test(n));
+/** The bosses who are women (js/core/stadium.js BOSSES `body: 'female'`). */
+const FEMALE_BOSSES = new Set(['ledrick', 'barkley', 'kipyeko', 'bellegrand', 'vollenberg', 'sjoberg', 'twomey', 'belmar', 'vlieten', 'charlesworth', 'ruff']);
+const needFemale = want('female') || want('clips') || want('outfits') || want('bosses') || ONLY.some((n) => /-female$/.test(n) || FEMALE_BOSSES.has(n.replace(/^boss-/, '')));
 let femaleRig = null;
 if (needFemale) {
   console.log('female');
@@ -633,8 +636,11 @@ if (needFemale) {
 // ---- outfits: a dressed character each, on its body's skeleton --------------------------------------
 
 for (const [who, rig] of [['male', maleRig], ['female', femaleRig]]) {
-  for (const file of find(path.join(SRC, 'GLB Assets', 'Outfits'), new RegExp(`-${who}\\.glb$`, 'i'))) {
-    const name = path.basename(file, '.glb').toLowerCase();
+  // <outfit>-<male|female>.glb, or round 2's <m|f>-<outfit>.glb in Outfits/<Male|Female>/round2
+  const round2 = find(path.join(SRC, 'GLB Assets', 'Outfits', who === 'male' ? 'Male' : 'Female', 'round2'), new RegExp(`^${who[0]}-.+\\.glb$`, 'i'));
+  for (const file of [...find(path.join(SRC, 'GLB Assets', 'Outfits'), new RegExp(`-${who}\\.glb$`, 'i')), ...round2]) {
+    const stem = path.basename(file, '.glb').toLowerCase();
+    const name = round2.includes(file) ? `${stem.slice(2)}-${who}` : stem;
     if (!rig || (!want(name) && !want('outfits'))) continue;
     console.log(name);
     const g = await meshOfGlb(io, file);
@@ -645,12 +651,13 @@ for (const [who, rig] of [['male', maleRig], ['female', femaleRig]]) {
 }
 
 // ---- the bosses: a whole character each, on the male (or female) skeleton, playing its clips -------
-// GLB Assets/Bosses/<name>.glb → boss-<name>.glb. Its own colours: no skin tint.
+// GLB Assets/Bosses/<name>.glb → boss-<name>.glb. Its own colours: no skin tint. The women (FEMALE_BOSSES,
+// or a file named <name>-female.glb) go on the female skeleton, and female-clips.glb drives them.
 
 for (const file of find(path.join(SRC, 'GLB Assets', 'Bosses'), /\.glb$/i)) {
   const base = path.basename(file, '.glb').toLowerCase();
   const name = `boss-${base.replace(/-(male|female)$/, '')}`;
-  const rig = /-female$/.test(base) ? femaleRig : maleRig;
+  const rig = /-female$/.test(base) || FEMALE_BOSSES.has(base) ? femaleRig : maleRig;
   if (!rig || (!want(name) && !want('bosses'))) continue;
   console.log(name);
   const g = await meshOfGlb(io, file);

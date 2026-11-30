@@ -14,12 +14,13 @@ import * as store from './store.js';
 import * as C from '../core/coffee-shop.js';
 import * as sfx from './gel-sounds.js';
 import { mountCustomer } from './coffee3d.js';
+import { BOSSES } from '../core/stadium.js';
 import { isChestAdmin } from './chests-state.js';
 
 const ART = 'icons/Coffee';
 const KEY = 'coffeeShop';
 const ASPECT = 1600 / 900;          // a scene's height over its width
-const BOSSES = ['blomvelt'];        // the bosses with a model so far (more as their GLBs come)
+const BOSS_IDS = BOSSES.map((b) => b.id);   // every boss can come in for a coffee
 
 // ---- the bar's painted places, in % of the scene (bg-bar.webp) ----
 const GRINDER = { l: 11, r: 30, t: 20, b: 50 };       // hold it to grind
@@ -706,7 +707,7 @@ export function openCoffeeShop({ level = null } = {}) {
       if (C.builderReady(st, builder.dataset.cfBuilder, Date.now())) { haptic('refuse'); sfx.play('refuse'); return; }
       call({ kind: 'builder', id: builder.dataset.cfBuilder }); return;
     }
-    if (b('[data-cf-call]')) { call({ kind: 'boss', id: BOSSES[Math.floor(Math.random() * BOSSES.length)] }); return; }
+    if (b('[data-cf-call]')) { call({ kind: 'boss', id: BOSS_IDS[Math.floor(Math.random() * BOSS_IDS.length)] }); return; }
     if (b('[data-cf-up]')) { sfx.play('ui-tap'); openUpgrade({ target: 'coffee-shop', name: t('coffee.title'), art: shopArt }); return; }
     if (b('[data-cf-make]')) { sfx.play('ui-tap'); drawBar(); drawFinish(); go(1); return; }
     if (b('[data-cf-next]')) {

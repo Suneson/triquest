@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { raceAt, bossKmAt, clock, trackPoint, EPOCH, RACE_MS, WARM_MS, CYCLE_MS, robotLevel, raceXp, BOSS_KM } from '../js/core/stadium.js';
+import { raceAt, bossKmAt, clock, trackPoint, EPOCH, RACE_MS, WARM_MS, CYCLE_MS, robotLevel, raceXp, BOSS_KM, BOSSES, ROSTER_FROM } from '../js/core/stadium.js';
 
 test('a 10-hour warm-up, then a 72-hour race, back to back from the epoch', () => {
   const w = raceAt(EPOCH + 10);
@@ -13,7 +13,9 @@ test('a 10-hour warm-up, then a 72-hour race, back to back from the epoch', () =
   const next = raceAt(EPOCH + CYCLE_MS);
   assert.equal(next.n, 1); assert.ok(next.warming, 'the next warm-up follows the finish');
   assert.equal(raceAt(EPOCH - 1).n, -1, 'before the epoch still works');
-  assert.equal(raceAt(EPOCH + 1).boss.id, 'blomvelt');
+  assert.equal(raceAt(EPOCH + ROSTER_FROM * CYCLE_MS + 1).boss.id, 'blomvelt', 'Blomvelt keeps the race he is running');
+  assert.equal(raceAt(EPOCH + (ROSTER_FROM + 1) * CYCLE_MS + 1).boss.id, BOSSES[1].id, 'then the roster goes in order');
+  assert.equal(new Set(BOSSES.map(b => b.id)).size, BOSSES.length, 'no boss twice');
 });
 
 test('the boss runs his km evenly and the clock counts down', () => {

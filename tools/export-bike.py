@@ -76,15 +76,37 @@ def export(n):
             drop.append(p)
         elif copied_chain: drop.append(p)
         else: keep.append(p)
-    vv = np.vstack([wv(p) for p in ped]); vv = vv[vv[:, 1] < -0.15]; PR = (vv.min(0) + vv.max(0)) / 2
-    front = [p for p, c in other if c[0] < PR[0] - 0.2]
-    if front:
-        fv_ = np.vstack([wv(p) for p in front]); PL = (fv_.min(0) + fv_.max(0)) / 2
-        BB = np.array([(PR[0] + PL[0]) / 2, 0, (PR[2] + PL[2]) / 2])
+    # Bikes whose cranks don't sort out like lv9's (no drive-side arm or pedal found): keep the chainring,
+    # drop the other small pieces round the axle, and make plain crank arms and pedals instead.
+    made = not arm or not ped
+    if made:
+        keep += arm + ped; arm, ped = [], []
+        zone = []
+        for p in list(keep):
+            v = wv(p); lo, hi = v.min(0), v.max(0)
+            if lo[0] > -0.4 and hi[0] < 0.6 and hi[2] < 0.0 and lo[2] > -0.45:
+                zone.append((p, lo, hi))
+        # the chainring: the widest piece round the axle on the drive side
+        ring = max((z for z in zone if z[2][1] < 0.02), key=lambda z: (z[2][0] - z[1][0]) * (z[2][2] - z[1][2]), default=None)
+        if ring is None: raise RuntimeError(f'lv{n}: no chainring found')
+        BB = np.array([(ring[1][0] + ring[2][0]) / 2, 0, (ring[1][2] + ring[2][2]) / 2])
+        for p, lo, hi in zone:
+            small = max(hi[0] - lo[0], hi[2] - lo[2]) < 0.6 * max(ring[2][0] - ring[1][0], ring[2][2] - ring[1][2])
+            outside = max(abs(lo[1]), abs(hi[1])) > 0.09
+            if p is not ring[0] and small and outside:
+                keep.remove(p); drop.append(p)
+        PR = BB + np.array([0, -0.2, -0.2])   # only for sizing below; the made pedal is set after
     else:
-        BB = np.array([PR[0] - 0.2, 0, PR[2]])
+        vv = np.vstack([wv(p) for p in ped]); vv = vv[vv[:, 1] < -0.15]; PR = (vv.min(0) + vv.max(0)) / 2
+        front = [p for p, c in other if c[0] < PR[0] - 0.2]
+        if front:
+            fv_ = np.vstack([wv(p) for p in front]); PL = (fv_.min(0) + fv_.max(0)) / 2
+            BB = np.array([(PR[0] + PL[0]) / 2, 0, (PR[2] + PL[2]) / 2])
+        else:
+            BB = np.array([PR[0] - 0.2, 0, PR[2]])
     for p in drop: bpy.data.objects.remove(p)
-    frame = join(keep, 'frame'); arm = join(arm, 'armR'); ped = join(ped, 'pedR')
+    frame = join(keep, 'frame')
+    if not made: arm = join(arm, 'armR'); ped = join(ped, 'pedR')
     fv = wv(frame)
     s_ = fv[(fv[:, 0] > 0.0) & (fv[:, 0] < 0.5) & (np.abs(fv[:, 1]) < 0.08)]; top = s_[:, 2].max()
     st = s_[s_[:, 2] > top - 0.06]; SAD = np.array([st[:, 0].mean() + 0.03, 0, top])
@@ -96,8 +118,27 @@ def export(n):
     lift = -S * float(fv[:, 2].min())
     M = Matrix.Translation((0, 0, lift)) @ Matrix.Scale(S, 4) @ swap
     P = lambda p: M @ Vector(p)
-    for o in (frame, arm, ped): bake(o, M)
-    bb, pr = P(BB), P(PR)
+    if made:
+        bake(frame, M)
+        bb = P(BB)
+        # a plain dark crank arm (0.17 m, pointing down) and a flat pedal, on the rider's right (-X)
+        CRANK, side = 0.17, -0.075
+        pr = Vector((bb.x + side - 0.03, bb.y, bb.z - CRANK))
+        def box(name, c, size):
+            me = bpy.data.meshes.new(name); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+            bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts); bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
+            bm.to_mesh(me); bm.free()
+            ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+            mat = bpy.data.materials.get('crank-metal') or bpy.data.materials.new('crank-metal')
+            mat.use_nodes = True; bsdf = mat.node_tree.nodes.get('Principled BSDF')
+            if bsdf: bsdf.inputs['Base Color'].default_value = (0.05, 0.06, 0.08, 1); bsdf.inputs['Metallic'].default_value = 0.6; bsdf.inputs['Roughness'].default_value = 0.4
+            me.materials.append(mat)
+            return ob
+        arm = box('armR', (bb.x + side, bb.y, bb.z - CRANK / 2), (0.018, 0.035, CRANK + 0.03))
+        ped = box('pedR', (pr.x, pr.y, pr.z), (0.09, 0.1, 0.022))
+    else:
+        for o in (frame, arm, ped): bake(o, M)
+        bb, pr = P(BB), P(PR)
     # the other side: the arm mirrored across the bike and turned half round the axle; the pedal
     # mirrored and moved to the far end
     mx = Matrix.Diagonal((-1, 1, 1, 1))

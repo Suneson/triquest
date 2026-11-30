@@ -3434,9 +3434,7 @@ en.stadium = {
   "cheerPop": "{name} cheered! +{km} km",
   "sprintPop": "+{km} km · {name}",
   "replay": "Replay",
-  "replayWhole": "The whole race",
   "replayLabel": "Replay",
-  "replayDay": "Day {d}, {time}",
   "catchUp": "Since you were here",
   "skip": "Skip",
   "phase": {
@@ -3473,7 +3471,6 @@ en.stadium = {
     "you": "Your part",
     "yourLine": "{km} km · {n} workouts",
     "noYou": "You didn't run in this race",
-    "watch": "Watch",
     "continue": "Continue"
   },
   "intro": {
@@ -3482,7 +3479,18 @@ en.stadium = {
     "2": "Your club races me with its robot. Every km your club logs in real training makes it sprint those laps.",
     "3": "Halfway, I like to take a little break. Don't get used to it: I'm back on pace by three quarters.",
     "4": "Cheer your robot once a race for +{cheer} km. Get to the line before me and your whole club wins. Ready? Go and train!"
-  }
+  },
+  "highlights": "Highlights",
+  "highlightsAll": "The race so far",
+  "feed": {
+    "run": "{name} ran +{km} km",
+    "bike": "{name} rode +{km} km",
+    "swim": "{name} swam +{km} km",
+    "brick": "{name} did a brick +{km} km",
+    "cheer": "{name} cheered +{km} km",
+    "halfway": "Halfway, {boss}: “{line}”"
+  },
+  "replayHour": "Hour {h} of 72"
 };
 
 en.mkt = {

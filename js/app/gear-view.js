@@ -27,6 +27,7 @@ import { takeFromStash, itemLevels } from './diorama-view.js';
 import { plotMode } from '../core/diorama.js';
 import { featItems } from './feats-state.js';
 import { gearBoost, canUseFuel } from '../core/boosts.js';
+import { kitShopPanel, kitShopClick } from './kit-shop-view.js';
 import { gearState, gearEnabled, refreshGear, buyItem, useFuel, gearError, walletNow, onGear, serverNow, cancelJob, skipJob, markWorkshopSeen, buildBlueprint, buyStall, buyBuilder, buildersOpen } from './gear-state.js';
 import { BUILDERS, builderId, hasBuilder } from '../core/builders.js';
 import { stallFor, stallAhead, stallDay, msToNextStall } from '../core/stall.js';
@@ -635,7 +636,9 @@ export function openShop(ctx, { tab = 'gear', sport = 'bike', focus = '' } = {})
       const owned = new Set(ownedKits(s.inventory).map((k) => k.id));
       const worn = store.getSettings().kit || null;
       const wonItems = new Map(featItems().map((i) => [i.id, i]));
-      panel = `<div class="sc-grid">${KITS.map((k) => kitShopCard(k, owned.has(k.id), worn === k.id, w)).join('')}</div>
+      panel = `${kitShopPanel(s, w, () => { if (root.isConnected) draw(); }, fresh)}
+        <h3 class="sc-row-h">${svg('user')} ${t('kit.classic')}</h3>
+        <div class="sc-grid">${KITS.map((k) => kitShopCard(k, owned.has(k.id), worn === k.id, w)).join('')}</div>
         <h3 class="sc-row-h">${svg('trophy')} ${t('feat.ui.itemsTitle')}</h3>
         <div class="sc-grid">${FEAT_ITEMS.map((it) => featShopCard(it, wonItems.get(it.id), worn === it.id)).join('')}</div>
         <h3 class="sc-row-h">${svg('star')} ${t('season.kitsTitle')}</h3>
@@ -684,6 +687,7 @@ export function openShop(ctx, { tab = 'gear', sport = 'bike', focus = '' } = {})
     if (denyTap(e)) return;
     const tb = e.target.closest('[data-gear-tab]');
     if (tb) { view = tb.dataset.gearTab; draw(); root.querySelector(`[data-gear-tab="${view}"]`)?.focus({ preventScroll: true }); return; }
+    if (view === 'clothes' && kitShopClick(e, gearState(), walletNow(store.getWorkouts()), (id) => { fresh = id; draw(); })) return;
     const info = e.target.closest('[data-shop-info]');
     if (info) {
       cardInfo(info, draw, (buyId) => {

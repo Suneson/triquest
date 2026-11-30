@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Outfit stills</title>
+<!-- outfit-stills.html: a still of every shop outfit (js/core/wardrobe.js kind 'shop') on its body, standing in
+     its idle pose on a clear background, saved through tools/serve.mjs into MOSKE APP Outfits/stills/<id>.png.
+     The kit shop (js/app/kit-shop-view.js) shows these until each outfit's mannequin picture is made
+     (kit-shop-mannequins.csv); tools/cut-kit-shop.py turns either into icons/kit/<id>.webp.
+     Open http://localhost:<port>/tools/outfit-stills.html (?only=id,id to redo some). -->
+<style>body{margin:0;background:#888;font:14px system-ui}canvas{display:block}#log{position:fixed;top:0;left:520px;white-space:pre}</style>
+<pre id="log"></pre>
+<script type="module">
+import { loadThree } from '../js/app/runner3d.js';
+import { spawnChar } from '../js/app/char3d.js';
+import { OUTFITS, BODY_CLIPS } from '../js/core/wardrobe.js';
+
+const W = 512, H = 768;
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+const L = await loadThree();
+const { THREE } = L;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x2a3550, 1.25));
+const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(-1.6, 3, 2.4); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9cc4ff, 1.1); rim.position.set(2, 2.2, -2); scene.add(rim);
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 50);
+const vfov = THREE.MathUtils.degToRad(24);
+camera.position.set(0, 1.0, 1.08 / Math.tan(vfov / 2)); camera.lookAt(0, 0.93, 0);
+
+const only = new URLSearchParams(location.search).get('only')?.split(',');
+const list = OUTFITS.filter((o) => o.kind === 'shop' && (!only || only.includes(o.id)));
+let n = 0;
+for (const o of list) {
+  const body = o.models.male ? 'male' : o.models.female ? 'female' : null;
+  if (!body) { log(`${o.id}: no model`); continue; }
+  try {
+    const fig = await spawnChar(L, { model: o.models[body], clips: BODY_CLIPS[body] });
+    fig.play('idle', { fade: 0 }); fig.update(0.6);
+    fig.root.rotation.y = -0.25;
+    scene.add(fig.root);
+    renderer.render(scene, camera);
+    const blob = await new Promise((r) => renderer.domElement.toBlob(r, 'image/png'));
+    const res = await fetch(`/__bake/kit/${o.id}.png`, { method: 'PUT', body: blob });
+    scene.remove(fig.root); fig.dispose();
+    n++; log(`${o.id} (${body}) ${res.ok ? 'saved' : 'FAILED ' + res.status}`);
+  } catch (e) { log(`${o.id}: ${e.message}`); }
+}
+log(`done: ${n} of ${list.length}`);
+document.title = 'Outfit stills done';
+</script>

@@ -13,7 +13,7 @@ const D2R = Math.PI / 180;
 
 /** A bike, ready to turn: { root, crank, pedals: [right, left], marks: { saddle, hoodL, hoodR }, spin(angle) }. */
 export async function loadBike(L, level) {
-  const gltf = await loadGltf(L, `models/bikes/bike-lv${level}.glb`);
+  const gltf = await loadGltf(L, `models/bikes/bike-lv${level}.glb?v=2`);
   const root = gltf.scene.clone(true);
   const get = (n) => root.getObjectByName(n);
   const crank = get('crank'), pedals = [get('pedalR'), get('pedalL')];

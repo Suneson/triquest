@@ -23,14 +23,24 @@ export const DEFAULT_POSE = {
   rpm: 75,                         // pedalling speed, turns a minute
 };
 
-// Set in the bike fit editor, 26 November 2026 (the female body on lv9; the male is still the default).
+// Set in the bike fit editor, 30 November 2026 (both bodies; every bike's size).
 export const BIKE_FIT = {
   pose: {
-    female: { seatU: 0.14, lean: 54.5, shDown: 0.015, shFwd: 0.055, handW: 0.035, elbowOut: 0.51, elbowDown: 0.08,
+    male: { seatF: 0.05, seatU: 0.12, lean: 52.5, headUp: 40, shDown: 0.035, shFwd: 0.07, handF: -0.115, handU: 0.045, handW: 0.07,
+      elbowOut: 0.23, elbowDown: 0.38, wristB: 8, wristT: -57.5, wristS: 15.5, grip: 0.41, thumb: 0.29, rpm: 70 },
+    female: { seatF: 0.05, seatU: 0.14, lean: 54.5, shDown: 0.015, shFwd: 0.055, handW: 0.035, elbowOut: 0.51, elbowDown: 0.08,
       wristB: -21, wristT: -90, wristS: -22.5, grip: 0.38, thumb: 0.31, rpm: 80 },
   },
   bikes: {
-    9: { x: -0.005 },
+    2: { x: 0.015, z: 0.015, s: 0.995 },
+    3: { s: 0.975 },
+    4: { s: 1.075 },
+    5: { s: 1.03 },
+    6: { s: 1.07 },
+    7: { s: 1.025 },
+    8: { s: 1.02 },
+    9: { x: -0.005, s: 1.04 },
+    10: { s: 1.035 },
   },
 };
 

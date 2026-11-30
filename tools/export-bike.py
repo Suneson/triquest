@@ -22,6 +22,12 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 # lv9's saddle-to-axle distance (0.811 in Tripo units) sized x0.805 for the 1.8 tall athletes
 SADDLE_TO_AXLE = 0.805 * 0.811
 TRIS = 40000
+# where the pedal axle really is (Tripo x, z), for bikes whose chainring can't be told apart
+# (lv2's sits by the rear hub; lv1's is where its own crank turned)
+BB_AT = {1: (0.12, -0.236), 2: (0.09, -0.243)}
+# bikes whose own crank is part of the frame (it would stand still): made cranks instead
+MADE = {1}
+DEBUG = False
 TEX = 1024
 
 def wv(p):
@@ -78,7 +84,7 @@ def export(n):
         else: keep.append(p)
     # Bikes whose cranks don't sort out like lv9's (no drive-side arm or pedal found): keep the chainring,
     # drop the other small pieces round the axle, and make plain crank arms and pedals instead.
-    made = not arm or not ped
+    made = not arm or not ped or n in MADE
     if made:
         keep += arm + ped; arm, ped = [], []
         zone = []
@@ -87,7 +93,8 @@ def export(n):
             if lo[0] > -0.4 and hi[0] < 0.6 and hi[2] < 0.0 and lo[2] > -0.45:
                 zone.append((p, lo, hi))
         # the chainring: the widest piece round the axle on the drive side
-        ring = max((z for z in zone if z[2][1] < 0.02), key=lambda z: (z[2][0] - z[1][0]) * (z[2][2] - z[1][2]), default=None)
+        # (its middle between the wheels, where the seat tube comes down: not the rear hub's discs)
+        ring = max((z for z in zone if z[2][1] < 0.02 and -0.05 < (z[1][0] + z[2][0]) / 2 < 0.25), key=lambda z: (z[2][0] - z[1][0]) * (z[2][2] - z[1][2]), default=None)
         if ring is None: raise RuntimeError(f'lv{n}: no chainring found')
         BB = np.array([(ring[1][0] + ring[2][0]) / 2, 0, (ring[1][2] + ring[2][2]) / 2])
         for p, lo, hi in zone:
@@ -104,6 +111,28 @@ def export(n):
             BB = np.array([(PR[0] + PL[0]) / 2, 0, (PR[2] + PL[2]) / 2])
         else:
             BB = np.array([PR[0] - 0.2, 0, PR[2]])
+    if n in BB_AT: BB[0], BB[2] = BB_AT[n]
+    # On lv1 and lv2, Tripo's own arms and pedals are left in the frame: they'd stay still while
+    # the made ones turn. Drop every piece lying wholly within a crank's reach, bar the chainring (the biggest).
+    near = []
+    for p in (keep if n in BB_AT else []):
+        v = wv(p)
+        lo, hi = v.min(0), v.max(0)
+        arm_fwd = lo[0] > BB[0] - 0.32 and hi[0] < BB[0] + 0.03 and abs(lo[2] - BB[2]) < 0.06 and abs(hi[2] - BB[2]) < 0.06 and min(abs(lo[1]), abs(hi[1])) > 0.03
+        if np.hypot(v[:, 0] - BB[0], v[:, 2] - BB[2]).max() < 0.27 or arm_fwd:
+            near.append((p, np.ptp(v[:, 0]) * np.ptp(v[:, 2])))
+    if near:
+        ring_ = max(near, key=lambda z: z[1])[0]
+        for p, _ in near:
+            if p is not ring_: keep.remove(p); drop.append(p)
+    print(f'lv{n}: dropped {max(0, len(near) - 1)} still pieces round the axle')
+    if DEBUG:
+        for p in keep:
+            v = wv(p); lo, hi = v.min(0), v.max(0)
+            if hi[0] > BB[0] - 0.3 and lo[0] < BB[0] + 0.05 and lo[2] < BB[2] + 0.05 and hi[2] > BB[2] - 0.06 and hi[2] < BB[2] + 0.15:
+                print(f'  keep {p.name} n={len(v)} x {lo[0]:.3f}..{hi[0]:.3f} y {lo[1]:.3f}..{hi[1]:.3f} z {lo[2]:.3f}..{hi[2]:.3f}')
+    allv = np.vstack([wv(p) for p in keep + arm + ped])
+    print(f'TRIPO lv{n} made={made} BB {BB.round(3)} x {allv[:,0].min():.3f}..{allv[:,0].max():.3f} z {allv[:,2].min():.3f}..{allv[:,2].max():.3f}')
     for p in drop: bpy.data.objects.remove(p)
     frame = join(keep, 'frame')
     if not made: arm = join(arm, 'armR'); ped = join(ped, 'pedR')

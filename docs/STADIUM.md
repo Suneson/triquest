@@ -30,6 +30,23 @@ The stadium on the island opens a race against a boss (BUILD-PLAN.md sections 2 
 
 `GLB Assets/Bosses/<name>.glb` → `tools/build-characters.mjs bosses` → `models/chars/boss-<name>.glb`, bound to the male skeleton, so `male-clips.glb` drives it (run, wave, taunts, victory).
 
+## The race (PR: stadium race features)
+
+Rules in `js/core/stadium.js` (tests: `tests/stadium-race.test.js`), who ran what in `js/app/stadium-state.js`, the screen in `js/app/stadium-view.js`, the track in `js/app/stadium3d.js`. Art: `icons/UI/race/*` (cut by `tools/cut-race-ui.py` from `Characters/Photos/Robots/Robots/UI/{stadium-race,round3}`).
+
+1. **A lap is a km** (`lapOf`). The lap board at the top counts laps and km for the boss and the club, with the halfway flag on each bar; the km gate flashes at the line each lap (a tick on the phone for the club's).
+2. **Catch-up replay**: the last look is kept on the phone (`moske-stadium-visit`); what happened since plays in 3 to 10 seconds, with a pop for each workout and cheer.
+3. **Workouts make the robot sprint**: the club's km (`raceEntries`, `clubKmAt`) only move when a workout lands; the robot then sprints the laps it earned, with the boost trail. Anti-cheat: Strava proof, not manual, not indoor, believable pace (`raceRefusal`); swims count 3×, rides 1/3, bricks 0.6.
+4. **Gap**: a pill under the board and a ribbon on the track between them while they're under a lap apart (red: the boss leads; blue: the club).
+5. **Halfway moment**: the boss stops at halfway for `STALL` of the race (about 2.9 h) doing a random thing (`HALFWAY`, `halfwayOf(n)`: the same on every phone), then bursts back to his even pace by 3/4 (`bossShare`). Someone first coming in after halfway gets the replay from just before it, once (`moske-stadium-half`). Mixamo clips to add to the boss clips (`Characters/Clips/Halfway/`): fall/stumble, flex, tie-shoe/kneel, cramp/injured, drink; till then the fallbacks show (laugh, victory, stretch, idle, wave).
+6. **Runner card**: tap the boss or the robot: km, laps, pace, now (boss) or top runner and cheers (robot).
+7. **Club cheer**: once a member per race, `CHEER_SHARE` of the race (0.3 km of 200).
+8. **Finish**: when the club gets there first, or the race ends: banner, trophy, the result, the top three on the podium, your part, and the whole race to watch again (`moske-stadium-done`).
+
+**Server**: `supabase/migrations/0043_stadium.sql` (`stadium_board`, `stadium_cheer`, `stadium_cheers`). Until it is applied, the robot runs on your own workouts and your cheer is kept on the phone. `?demo=1` makes up a club of five racing.
+
+**Transitions** (`js/app/transition.js`): steel gates into the stadium, curtains into the club house; the pictures load on the first tap.
+
 ## Next: the robot moves
 
 Each clan races with its robot, moved by the km its members log. It has 10 levels from clan XP (`ROBOT_XP`, `robotLevel`), and clan XP comes from clan PVP (Clan Games) and this race (`raceXp`). The robot's art: `MOSKE APP/PromptQueue Prompts/clan-robot-levels.csv`. Needs the server: each clan's km since the race started, queueing in squads of 3, 6, 9 or 12, one attempt per race, the world ranking.

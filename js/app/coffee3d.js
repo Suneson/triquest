@@ -4,6 +4,7 @@
 import { loadThree, webglOk } from './runner3d.js';
 import { spawnChar, letGo } from './char3d.js';
 import { addView, ratio } from './gl-shared.js';
+import { BOSSES } from '../core/stadium.js';
 
 /**
  * Each customer's model and what they do. idle / talk / happy / sad / wave / walk: clip names, the first one
@@ -17,8 +18,9 @@ export const CUSTOMERS = {
   red: mech('red'),
   green: mech('green', 'blue'),
   gold: mech('gold'),
-  blomvelt: { model: 'models/chars/boss-blomvelt.glb', clips: 'models/chars/boss-blomvelt-clips.glb',
-    idle: ['Idle', 'idle'], talk: ['Talking', 'laugh'], happy: ['Happy', 'victory'], sad: ['Disappointed', 'taunt1'], wave: ['Wave', 'wave'], walk: ['walk'] },
+  // every boss (js/core/stadium.js BOSSES), on his own clips or his body's
+  ...Object.fromEntries(BOSSES.map((b) => [b.id, { model: b.model, clips: b.clips,
+    idle: ['Idle', 'idle'], talk: ['Talking', 'laugh', 'taunt2'], happy: ['Happy', 'victory'], sad: ['Disappointed', 'taunt1'], wave: ['Wave', 'wave'], walk: ['walk'] }])),
 };
 
 /** Mount the counter's customer in `host` (a box over the counter). Returns { show(id), act(kind), leave(), dispose() } or null. */

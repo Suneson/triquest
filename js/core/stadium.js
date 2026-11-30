@@ -19,10 +19,22 @@ export const CYCLE_MS = WARM_MS + RACE_MS;
  */
 export const EPOCH = Date.UTC(2026, 10, 13, 1, 30);
 
-/** The bosses, in turn: one a race for now (once a month later). */
+/**
+ * A boss without clips of his own (tools/build-characters.mjs): on the male or female skeleton, played by that
+ * body's clips. What he does on the start line and his pose for each line of his talk come from those clips.
+ */
+const boss = (id, name, sport, body = 'male', reward = null) => ({
+  id, name, sport, body, reward,
+  model: `models/chars/boss-${id}.glb`, clips: `models/chars/${body}-clips.glb`,
+  warmup: ['idle', 'taunt1', 'squat', 'idle', 'taunt2'],
+  poses: ['wave', 'taunt1', 'idle', 'taunt2', 'victory'],
+});
+
+/** The bosses, in turn: one a race (once a month later). Names nod to the greats; they're made up. */
+// i18n-ignore-start (names)
 export const BOSSES = [
   {
-    id: 'blomvelt', name: 'Kristoff Blomvelt', sport: 'triathlon', // i18n-ignore (a name)
+    id: 'blomvelt', name: 'Kristoff Blomvelt', sport: 'triathlon', body: 'male',
     // his own skeleton and clips (made on him in Mixamo); the male's fill in wave, victory and walk
     model: 'models/chars/boss-blomvelt.glb', clips: 'models/chars/boss-blomvelt-clips.glb',
     reward: 'blomvelt-set',
@@ -31,7 +43,39 @@ export const BOSSES = [
     /** His pose for each line of his talk (stadium.intro.<i>). */
     poses: ['stretch', 'laugh', 'stretch', 'laugh', 'dance'],
   },
+  boss('kipchomba', 'Eliah Kipchomba', 'running', 'male', 'kipchomba-set'),
+  boss('pogaro', 'Tadeo Pogaro', 'cycling'),
+  boss('ledrick', 'Kate Ledrick', 'swimming', 'female', 'ledrick-set'),
+  boss('mcintosh', 'Hank McIntosh', 'hybrid', 'male', 'mcintosh-set'),
+  boss('barkley', 'Lucia Barkley', 'triathlon', 'female'),
+  boss('ingebrecht', 'Jakub Ingebrecht', 'running'),
+  boss('vanderpool', 'Mathis Vanderpool', 'cycling'),
+  boss('sjoberg', 'Sara Sjoberg', 'swimming', 'female'),
+  boss('iden', 'Theo Iden', 'triathlon'),
+  boss('kipyeko', 'Fay Kipyeko', 'running', 'female'),
+  boss('cantador', 'Alonso Cantador', 'cycling'),
+  boss('marchetti', 'Leon Marchetti', 'swimming'),
+  boss('bellegrand', 'Cassie Bellegrand', 'triathlon', 'female'),
+  boss('twomey', 'Tia Twomey', 'hybrid', 'female'),
+  boss('jornada', 'Kilan Jornada', 'running'),
+  boss('vollenberg', 'Dema Vollenberg', 'cycling', 'female'),
+  boss('phelpman', 'Mitch Phelpman', 'swimming'),
+  boss('frodemann', 'Jann Frodemann', 'triathlon'),
+  boss('volt', 'Osain Volt', 'running'),
+  boss('vingeby', 'Jonah Vingeby', 'cycling'),
+  boss('belmar', 'Mireia Belmar', 'swimming', 'female'),
+  boss('charlesworth', 'Leah Charlesworth', 'triathlon', 'female'),
+  boss('haul', 'Teddy Haul', 'hybrid'),
+  boss('vlieten', 'Anneke Vlieten', 'cycling', 'female'),
+  boss('gomera', 'Javier Gomera', 'triathlon'),
+  boss('endurano', 'Miguel Endurano', 'cycling'),
+  boss('ruff', 'Dana Ruff', 'triathlon', 'female'),
+  boss('brownlow', 'Alec Brownlow', 'triathlon'),
+  boss('mula', 'Mario Mula', 'triathlon'),
 ];
+// i18n-ignore-end
+/** The race whose boss is BOSSES[0]: Blomvelt kept the race that was on when the others joined (race 5). */
+export const ROSTER_FROM = 5;
 
 /** The boss's distance, by how many of the clan queue (3, 6, 9 or 12). */
 export const BOSS_KM = { 3: 50, 6: 100, 9: 150, 12: 200 };
@@ -51,7 +95,7 @@ export function raceAt(now = Date.now()) {
   const p = Math.min(1, Math.max(0, (now - start) / RACE_MS));
   return {
     n, warm, start, end, p, warming: now < start, startsIn: Math.max(0, start - now), left: end - now,
-    boss: BOSSES[((n % BOSSES.length) + BOSSES.length) % BOSSES.length],
+    boss: BOSSES[(((n - ROSTER_FROM) % BOSSES.length) + BOSSES.length) % BOSSES.length],
   };
 }
 

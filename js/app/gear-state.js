@@ -16,6 +16,7 @@ import { collectionAwards, sportLevel } from '../core/collections.js';
 import { seasonKitsWon } from '../core/seasons.js';
 import { builderById, hasBuilder } from '../core/builders.js';
 import { stallItemById, stallFor, stallDay } from '../core/stall.js';
+import { kitById, demoShelf, kitDay } from '../core/kit-shop.js';
 import { weekOf, missionsToClaim, MISSION_RULES } from '../core/missions.js';
 import { addDays, todayISO } from '../core/dates.js';
 import { whyNot, startRow as jobRow, abilityWhyNot, useAbility as useAbilityOn } from '../core/jobs.js';
@@ -399,6 +400,18 @@ function demoCall(fn, args) {
     listeners.forEach((f) => f(s));
     return s;
   }
+  if (fn === 'buy_outfit') {
+    const k = kitById(args.p_item);
+    if (!k) throw new Error('gear:unknown_item');
+    if (!demoShelf(args.p_body, kitDay(serverNow())).some((i) => i.id === k.id)) throw new Error('gear:not_today');
+    if (s.inventory.some((r) => r.item_id === k.id)) throw new Error('gear:owned');
+    if (s.wallet.coins < k.cost) throw new Error('gear:insufficient');
+    s.spends.push({ item_id: k.id, coins: k.cost, currency: 'coins', created_at: new Date().toISOString() });
+    s.inventory.push({ item_id: k.id, acquired_at: new Date().toISOString() });
+    s.wallet = { ...s.wallet, coins: s.wallet.coins - k.cost };
+    listeners.forEach((f) => f(s));
+    return s;
+  }
   if (fn === 'buy_stall') {
     const it = stallItemById(args.p_item);
     if (!it) throw new Error('gear:unknown_item');
@@ -598,6 +611,23 @@ export const buildBlueprint = (id) => call('build_blueprint', { p_item: id });
 export const buildersOpen = () => isDemo() || gearEnabled();
 /** Hire a builder (builders.js). Throws with a `gear:` code. */
 export const buyBuilder = (id) => call('buy_builder', { p_item: id });
+/** Buy an outfit off today's kit shop shelf, for this body (0045_kit_shop.sql). Throws with a `gear:` code. */
+export const buyOutfit = (id, body) => call('buy_outfit', { p_item: id, p_body: body });
+/**
+ * Today's kit shop shelf for this body: { day, items: [{ id, section, cost }], live }. The server picks it
+ * (kit_shop_today), the same for everyone; the demo, and a server without 0045 yet, pick it the same way
+ * here (live false: buying then fails on the server).
+ */
+export async function kitShelf(body) {
+  const local = { day: kitDay(serverNow()), items: demoShelf(body, kitDay(serverNow())), live: isDemo() };
+  if (isDemo() || !gearEnabled()) return local;
+  try {
+    const c = await client();
+    const { data, error } = await c.rpc('kit_shop_today', { p_body: body });
+    if (error || !data?.items) return local;
+    return { day: data.day, items: data.items, live: true };
+  } catch { return local; }
+}
 /** Buy today's item from the stall (docs/LOOP.md §5.3). */
 export const buyStall = (id) => call('buy_stall', { p_item: id });
 

@@ -1,0 +1,52 @@
+/* kit-shop.css: the kit shop at the top of the shop's Kit tab (js/app/kit-shop-view.js).
+   Painted pieces from icons/kit/ui (tools/cut-kit-shop.py): the sign, each section's shelf and ribbon, and
+   its card plate. The words are the app's, written on top. */
+
+.ks-shop { display: grid; gap: 6px; margin: 0 0 var(--sp-section); }
+
+/* the sign across the top, with the shop's name on its navy plate */
+.ks-sign { position: relative; display: grid; place-items: center; margin: 0 -4px; }
+.ks-sign > img { width: 100%; height: auto; display: block; }
+.ks-sign > h3 { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 18%;
+  font-family: var(--font-display); font-size: clamp(1.2rem, 6vw, 1.7rem); color: #fff; letter-spacing: .02em;
+  text-shadow: 0 2px 0 #0B1A3A; text-align: center; }
+.ks-turn { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-small); }
+.ks-turn .ic { width: 16px; height: 16px; }
+.ks-turn b { color: var(--fg); }
+
+/* a section: its shelf as the divider (props at both ends), the ribbon naming it on the empty middle */
+.ks-sec { display: grid; gap: 10px; margin-top: 10px; }
+.ks-divider { position: relative; margin: 0 -4px; }
+.ks-shelf { width: 100%; height: auto; display: block; }
+.ks-banner { position: absolute; left: 50%; top: 42%; translate: -50% -50%; width: 54%; aspect-ratio: 800 / 190;
+  background: center / contain no-repeat; display: grid; place-items: center; }
+.ks-banner > h4 { margin: 0 0 6%; font-family: var(--font-display); font-size: clamp(.95rem, 4.4vw, 1.25rem); color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35); letter-spacing: .03em; }
+.ks-sec[data-sec="casual"] .ks-banner > h4 { color: #16264D; text-shadow: 0 1px 0 #fff; }
+
+/* the outfits, two to a row, each on its section's card plate */
+.ks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 4px; }
+.ks-card { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; aspect-ratio: 350 / 480; padding: 10% 11% 5%;
+  border: 0; background: center / 100% 100% no-repeat; color: #fff; font: inherit; text-align: center;
+  cursor: pointer; transition: transform .14s ease-out, filter .14s ease-out; -webkit-tap-highlight-color: transparent; }
+.ks-card:active { transform: scale(.96); }
+.ks-card:focus-visible { outline: 3px solid var(--focus, #6CB4FF); outline-offset: 2px; border-radius: 14px; }
+.ks-pic { position: relative; min-height: 0; overflow: hidden; border-radius: 8px; }
+.ks-pic > img { position: absolute; inset: 4% 0 0; width: 100%; height: 96%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .28)); }
+.ks-name { margin: 4px 0 0; font-weight: 700; font-size: .8rem; line-height: 1.15; min-height: 2.3em; display: grid; place-items: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45); overflow-wrap: anywhere; }
+.ks-price { display: inline-flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4%; min-height: 26px;
+  font-family: var(--font-data); font-size: 1rem; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+.ks-price img { width: 20px; height: 20px; }
+.ks-price .ic { width: 16px; height: 16px; }
+.ks-card[style*="card-casual"] { color: #16264D; }
+.ks-card[style*="card-casual"] .ks-name, .ks-card[style*="card-casual"] .ks-price { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.ks-card.is-short .ks-price b { color: #FF6B60; }
+.ks-card[style*="card-casual"].is-short .ks-price b { color: #D9443B; }
+.ks-card.is-owned { filter: saturate(.55) brightness(.92); }
+.ks-card.is-sk { cursor: default; opacity: .55; }
+.ks-card.is-shake { animation: sc-shake 320ms steps(6, end); }
+.ks-card.is-fresh .ks-pic > img { animation: sc-pop 420ms cubic-bezier(.3, 1.6, .5, 1); }
+
+@media (prefers-reduced-motion: reduce) { .ks-card, .ks-card.is-fresh .ks-pic > img, .ks-card.is-shake { transition: none; animation: none; } }
+body.rm .ks-card.is-fresh .ks-pic > img, body.rm .ks-card.is-shake { animation: none; }

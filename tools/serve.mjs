@@ -38,6 +38,15 @@ createServer(async (req, res) => {
       await writeFile(join(dir, rp[2]), Buffer.concat(chunks));
       res.writeHead(200).end('ok'); return;
     }
+    // tools/outfit-stills.html: a still of each shop outfit, into MOSKE APP's Outfits/stills (tools/cut-kit-shop.py cuts them)
+    const ks = req.method === 'PUT' && /^\/__bake\/kit\/([a-z0-9-]+\.png)$/.exec(req.url);
+    if (ks) {
+      const dir = join(ROOT, '..', 'MOSKE APP', 'Characters', 'Photos', 'Robots', 'Robots', 'Outfits', 'stills');
+      await mkdir(dir, { recursive: true });
+      const chunks = []; for await (const c of req) chunks.push(c);
+      await writeFile(join(dir, ks[1]), Buffer.concat(chunks));
+      res.writeHead(200).end('ok'); return;
+    }
     if (req.method === 'PUT' && req.url.startsWith('/__bake/')) {
       const name = decodeURIComponent(req.url.slice(8));
       if (!/^walls-[a-z0-9-]+\.(webp|json)$/.test(name)) { res.writeHead(400).end('bad name'); return; }

@@ -2541,6 +2541,11 @@ en.chx = {
   "directSetting": "Let friends challenge me directly",
   "directSettingNote": "Off: nobody can send you a challenge. You can still join the ones in General.",
   "err": {
+    "ranked_active": "You're already in 3 ranked duels. Finish one first.",
+    "ranked_pair": "You two met in the last 7 days. Find someone else.",
+    "ranked_stake": "That's more coins than your board allows.",
+    "ranked_week": "You've reached this week's ranked coin limit.",
+    "ranked_board": "That duel is on another rank's board.",
     "not_signed_in": "Sign in first.",
     "offline": "You're offline. Challenges need a connection.",
     "generic": "Something went wrong. Try again.",
@@ -3072,7 +3077,7 @@ en.city = {"sign": {"title": "DELIVERY", "aria": "Deliveries on their way"}, "de
 en.city.parcel = {"title": "Delivery", "from": "Your parcel has arrived", "hint": "Tap to open", "inside": "Inside", "collect": "Collect", "next": "Next parcel ({n} more)", "aria": {"one": "A parcel at the door. Tap to open it.", "other": "{n} parcels at the door. Tap to open them."}};
 
 en.city.market = {"upgrade": "Upgrade", "upgraded": "Market upgraded to level {n}.", "nextLevel": "Level {n}: {rate} per hour, holds {cap}", "name": "Market", "title": "Market (Level {n})", "level": "Level {n}", "aria": "Market {n}", "collectAria": "Collect {n} coins", "collect": "Collect", "buy": "Buy", "info": "Info", "bought": "Market bought. It makes coins from now on.", "close": "Close", "forSale": "For sale", "rate": "Production rate", "perHour": "{n} per hour", "capacity": "Capacity", "fullIn": "Full in", "full": "Full: collect it", "price": "Price", "about": "Your market makes MOSKE coins on its own. Collect them before it fills up: a full market stops making more.", "aboutBuy": "Buy this market for {cost} coins and it makes MOSKE coins for you on its own, even on rest days.", "maxLevel": "Max level", "hm": "{h} h {m} min", "m": "{m} min"};
-en.island = {"name": {"club": "Club base", "pool": "Pool", "market": "Market", "mall": "MOSKE Mall", "stadium": "Stadium"}, "ruined": "{name}: in ruins", "rebuild": "Rebuild", "takes": "The mechanic takes {h} hours", "soon": "Coming soon", "started": "The mechanic is on it. Ready in {h} hours.", "building": "{name}: the mechanic needs {left} more.", "buildingAria": "{name}: {left} left", "stall": "Stall", "move": "Move", "placeHint": "Tap a spot for your stall", "cancel": "Cancel", "bought": "Stall placed.", "moved": "Stall moved.", "spotAria": "Spot {n}"};
+en.island = {"name": {"club": "Club base", "pool": "Pool", "market": "Market", "mall": "MOSKE Mall", "stadium": "Ranked"}, "ruined": "{name}: in ruins", "rebuild": "Rebuild", "takes": "The mechanic takes {h} hours", "soon": "Coming soon", "started": "The mechanic is on it. Ready in {h} hours.", "building": "{name}: the mechanic needs {left} more.", "buildingAria": "{name}: {left} left", "stall": "Stall", "move": "Move", "placeHint": "Tap a spot for your stall", "cancel": "Cancel", "bought": "Stall placed.", "moved": "Stall moved.", "spotAria": "Spot {n}"};
 en.gear.err["unknown_piece"] = "That building isn't on the island.";
 en.gear.err["unknown_spot"] = "That spot isn't on the market.";
 en.gear.err["not_built"] = "Rebuild the market first.";
@@ -3430,88 +3435,57 @@ en.drill = {
   }
 };
 
-en.stadium = {
-  "title": "{boss}'s race",
-  "left": "Time left",
-  "startsIn": "Race starts in",
-  "warming": "Warming up",
-  "warmToast": "{boss} is on the track, warming up. The race starts in {time}.",
-  "watch": "Watch",
-  "km": "{km} / {total} km",
-  "tagKm": "{km} km",
-  "tagLap": "Lap {lap} · {km} km",
-  "kmAria": "{boss} has run {km} of {total} km",
-  "boardAria": "{name}: lap {lap}, {km} of {total} km",
-  "robotSoon": "Your club's robot is on the start line. Soon every km your club logs will move it.",
-  "robot": "Club robot",
-  "club": "Your club",
-  "you": "You",
-  "someone": "A clubmate",
-  "lap": "Lap",
-  "gapBoss": "{boss} leads by {km} km",
-  "gapClub": "Your club leads by {km} km",
-  "gapEven": "Neck and neck!",
-  "kmh": "{v} km/h",
-  "talk": "Talk to {boss}",
-  "next": "Tap to go on",
-  "go": "Let's race!",
-  "sprintPop": "+{km} km · {name}",
-  "replay": "Replay",
-  "replayLabel": "Replay",
-  "catchUp": "Since you were here",
-  "skip": "Skip",
-  "phase": {
-    "warm": "Warming up",
-    "before": "Running",
-    "stopped": "Stopped!",
-    "burst": "Bursting to catch up",
-    "after": "Running",
-    "done": "Finished"
+en.ranked = {
+  "title": "Ranked",
+  "tier": {
+    "placement": "Placement",
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "platinum": "Platinum",
+    "diamond": "Diamond",
+    "champion": "Champion"
   },
-  "card": {
-    "km": "Distance",
-    "lap": "Laps",
-    "pace": "Average pace",
-    "now": "Now",
-    "best": "Top runner"
+  "trophies": {
+    "one": "{n} trophy",
+    "other": "{n} trophies"
   },
-  "halfway": {
-    "fall": "Ouch! Who put that there?",
-    "flex": "Hold on, the crowd wants to see these.",
-    "shoe": "Wait, my lace!",
-    "cramp": "Argh, my calf! Give me a minute.",
-    "drink": "Time for a drink. You can't rush water.",
-    "dance": "This song is too good. One dance!"
+  "toNext": "{n} more to {tier}",
+  "top": "The top rank",
+  "placementLeft": "Placement: duel {n} of {of}",
+  "placementNote": "Your first {of} duels place you. Till then you play on the Bronze board.",
+  "post": "Post a duel",
+  "yours": "Your duels",
+  "board": "{tier} board",
+  "boardEmpty": "Nobody on your board has posted a duel yet. Post the first one!",
+  "boardNote": "You only see duels from athletes of your rank.",
+  "honest": "Only Strava workouts count: raw kilometres, the longest session or the fastest effort. No boosts, no gear, no bonuses.",
+  "how": "How Ranked works",
+  "term": {
+    "trophies": "Win +{win} trophies, lose −{loss}. A tie changes nothing. Not turning up loses.",
+    "placement": "Your first {n} duels are placement, on the Bronze board.",
+    "pot": "Both put the same coins down. The winner takes them all, less {fee}%.",
+    "cap": "On the {tier} board a duel holds up to {n} coins a side.",
+    "limits": "Up to {max} duels at once, and the same two athletes once a week."
   },
-  "finish": {
-    "won": "You beat {boss}!",
-    "lost": "{boss} wins this one",
-    "wonIn": "Your club got there in {h} hours.",
-    "short": "{km} km short. Next race!",
-    "runners": "Runners",
-    "noRunners": "Nobody in your club ran this race.",
-    "you": "Your part",
-    "yourLine": "{km} km · {n} workouts",
-    "noYou": "You didn't run in this race",
-    "continue": "Continue"
+  "new": "New duel",
+  "f": {
+    "kind": "What",
+    "sport": "Sport",
+    "days": "How long",
+    "stake": "Coins each (up to {max})",
+    "dist": "Distance",
+    "target": "Target (minutes, up to {max})"
   },
-  "intro": {
-    "0": "Welcome to my stadium! I'm {boss}, and nobody beats me on my own track.",
-    "1": "Here's the race: I run {total} km in {hours} hours. Every lap of this track is a km, and the board up top counts them.",
-    "2": "Your club races me with its robot. Every km your club logs in real training makes it sprint those laps.",
-    "3": "Halfway, I like to take a little break. Don't get used to it: I'm back on pace by three quarters.",
-    "4": "Get to the line before me and your whole club wins. Only real training counts. Ready? Go and train!"
+  "days": {
+    "one": "{n} day",
+    "other": "{n} days"
   },
-  "highlights": "Highlights",
-  "highlightsAll": "The race so far",
-  "feed": {
-    "run": "{name} ran +{km} km",
-    "bike": "{name} rode +{km} km",
-    "swim": "{name} swam +{km} km",
-    "brick": "{name} did a brick +{km} km",
-    "halfway": "Halfway, {boss}: “{line}”"
-  },
-  "replayHour": "Hour {h} of 72"
+  "when": "It starts tomorrow and runs {days}.",
+  "postFree": "Post it",
+  "postStake": "Post it for {n} coins",
+  "posted": "Duel posted on the {tier} board.",
+  "stakeNote": "{n} coins leave your wallet now. If nobody takes it before it starts, you get them back."
 };
 
 en.mkt = {

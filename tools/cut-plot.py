@@ -49,7 +49,9 @@ RENDER_TILE = 100 * math.sqrt(2)   # a tile's width in render-base-assets.py's p
 # u < 0 is behind its back-left side, v < 0 behind its back-right), each facing the lawn:
 # (who, render, facing, centre u, centre v, longest footprint side in tiles; the centre is its plaza's, measured on
 # map-navy-navy-upscale-3x_v2: the paved rectangle's four corners, its entry notch left out)
-CLUB = [('stadium', 'stadium-club', 'b', -22.2, 22.4, 16), ('clubhouse', 'clubhouse-modern', 'a', 22.5, -22.5, 13)]
+# The stadium moved to the big paving at the top middle on 30 Nov 2026 (the Ranked arena); its old plaza on the left
+# waits for the Siege.
+CLUB = [('stadium', 'stadium-club', 'b', -22, -22, 16), ('clubhouse', 'clubhouse-modern', 'a', 22.5, -22.5, 13)]
 
 
 def lawn_corners(path):

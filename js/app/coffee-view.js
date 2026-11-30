@@ -14,7 +14,7 @@ import * as store from './store.js';
 import * as C from '../core/coffee-shop.js';
 import * as sfx from './gel-sounds.js';
 import { mountCustomer } from './coffee3d.js';
-import { BOSSES } from '../core/stadium.js';
+import { BOSSES } from '../core/bosses.js';
 import { isChestAdmin } from './chests-state.js';
 
 const ART = 'icons/Coffee';

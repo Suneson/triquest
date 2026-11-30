@@ -1,6 +1,6 @@
 // gl-shared.js: one WebGL renderer for every 3D view in the app: the athletes on the base
 // (runner3d.js, walker.js), the wardrobe (wardrobe3d.js) and
-// the stadium (stadium3d.js).
+// the stadium (stadium3d.js, gone since Ranked).
 //
 // Each view keeps a plain 2D canvas where it sits in the page, so it still pans, zooms and stacks
 // with the art round it. Its scene is drawn by the one renderer, off screen, into a corner of the

@@ -1,7 +1,7 @@
 // island-view.js: the club's two buildings behind the base's lawn (plot-art.js, diorama.js plotEnv).
 //
 // The stadium and the club house stand on the map as pictures. Each gets a button over its picture
-// and a name tag that shows for a moment after a tap. The stadium opens its PVE race (stadium-view.js);
+// and a name tag that shows for a moment after a tap. The stadium is Ranked, the 1v1 arena (ranked-view.js);
 // the club house opens the club room once it's rebuilt, and till then a tap offers the rebuild (a bar
 // with its price), and while it's being rebuilt says how long is left.
 
@@ -49,11 +49,10 @@ export function mountPlotClub(worldEl, front, club, { workouts, screen }) {
     hit.addEventListener('click', (e) => {
       e.stopPropagation();
       showTag(p);
-      if (p === 'stadium') { haptic('tick'); import('./stadium-view.js').then((m) => m.enterStadium()); } else tap(p);
+      if (p === 'stadium') { haptic('tick'); import('./ranked-view.js').then((m) => m.enterRanked()); } else tap(p);
     });
     worldEl.querySelector('.dg-items').before(hit);
   }
-  import('./stadium-view.js').then((m) => m.warmupNotice()).catch(() => {});
   if (!mountPlotClub.watching) { mountPlotClub.watching = true; onGear(() => refreshBar()); }
 }
 

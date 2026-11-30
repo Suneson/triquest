@@ -1,0 +1,46 @@
+/* ranked.css: the stadium's Ranked arena (js/app/ranked-view.js).
+   The screen takes its rank's colour (data-tier) until the board backgrounds of challenge-board.csv arrive. */
+
+.rk-screen { --rk: #8A93A6; --rk-deep: #2B3245; background: linear-gradient(180deg, color-mix(in srgb, var(--rk) 38%, var(--bg)) 0, var(--bg) 340px); }
+.rk-screen[data-tier="bronze"]   { --rk: #B9774A; --rk-deep: #4A2A17; }
+.rk-screen[data-tier="silver"]   { --rk: #A9B6C8; --rk-deep: #39445A; }
+.rk-screen[data-tier="gold"]     { --rk: #D6A84A; --rk-deep: #5A4116; }
+.rk-screen[data-tier="platinum"] { --rk: #57C1B8; --rk-deep: #164743; }
+.rk-screen[data-tier="diamond"]  { --rk: #6C9BFF; --rk-deep: #1B2F6B; }
+.rk-screen[data-tier="champion"] { --rk: #A271E6; --rk-deep: #35195E; }
+
+.rk-screen > .rk-card, .rk-screen > .ch-new-row, .rk-screen > .gw-row, .rk-screen > .gw-note, .rk-screen > .cho-rules,
+.rk-screen > .rk-form { margin: 0 16px var(--sp-section); }
+
+/* your rank: the badge, the tier, trophies and the bar to the next one */
+.rk-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rk) 30%, var(--bg-2)), var(--bg-2));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rk) 70%, transparent), 0 4px 0 var(--rk-deep); border-radius: 14px; }
+.rk-badge { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
+.rk-who { display: grid; gap: 6px; min-width: 0; }
+.rk-tier { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--fg); }
+.rk-trophies { display: flex; gap: 6px; align-items: center; color: var(--fg); }
+.rk-trophies .ic { width: 18px; height: 18px; color: var(--rk); flex: none; }
+.rk-bar { height: 10px; border-radius: 6px; background: var(--rk-deep); overflow: hidden; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25); }
+.rk-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, color-mix(in srgb, var(--rk) 60%, #fff), var(--rk));
+  transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.rk-next { color: var(--muted); font-size: var(--fs-small); }
+.rk-place { margin-top: 0; }
+
+/* posting a duel: chips for what, sport, distance and days; a slider for the coins */
+.rk-form { display: grid; gap: 10px; }
+.rk-form .gw-row-h { margin: 6px 0 0; }
+.rk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rk-chip { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--bg-2); color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--line-soft), 0 3px 0 var(--shade); transition: transform .12s ease-out; }
+.rk-chip .ic { width: 18px; height: 18px; flex: none; }
+.rk-chip:active { transform: translateY(2px); }
+.rk-chip[aria-pressed="true"] { background: var(--rk); color: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rk) 60%, #fff), 0 3px 0 var(--rk-deep);
+  text-shadow: 0 1px 0 var(--rk-deep); }
+.rk-stake { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
+.rk-stake > span { grid-column: 1 / -1; }
+.rk-stake input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--rk); }
+.rk-stake-n { display: inline-flex; gap: 4px; align-items: center; min-width: 64px; justify-content: flex-end; font-family: var(--font-data); }
+.rk-stake-n .ic { width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) { .rk-bar > i, .rk-chip { transition: none; } }

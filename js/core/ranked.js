@@ -1,0 +1,80 @@
+// ranked.js: Ranked 1v1s, the stadium's game (MOSKE APP/SIEGE-AND-CHALLENGES.md §3). Pure.
+//
+// A ranked duel is a challenge (js/core/challenges.js, 0019_challenges.sql) with two people and
+// `visibility: 'ranked'`: you post it on your rank's board, with or without coins on it, and anyone
+// of the same rank can take it by putting the same coins down. The server holds both stakes and the
+// winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: raw km, the longest
+// session or the fastest effort, never bonuses.
+//
+// Trophies come from settled ranked duels, in the order they settled: a win +30, a loss -20 (never
+// below 0), a tie 0; not turning up loses. The first few duels are placement. The server keeps the
+// same rules (0044_ranked.sql, ranked_rules()); tests/ranked-sql.test.js holds the two together.
+
+export const RANKED_RULES = {
+  /** Duels before you have a rank. Till then you play on the Bronze board. */
+  placementDuels: 3,
+  win: 30,
+  loss: 20,
+  /** [tier, trophies it starts at], lowest first */
+  tiers: [['bronze', 0], ['silver', 300], ['gold', 700], ['platinum', 1200], ['diamond', 1800], ['champion', 2500]],
+  /** the most one duel can have on it, by the board it's on */
+  stakeCap: { bronze: 200, silver: 400, gold: 700, platinum: 1200, diamond: 2000, champion: 3000 },
+  /** a week's ranked stakes, at most this many times one duel's cap */
+  weekCapTimes: 2,
+  /** ranked duels you can be in at once (open or running) */
+  maxActive: 3,
+  /** days a duel runs (it starts tomorrow) */
+  windows: [1, 3, 7],
+  /** what a duel can be about */
+  kinds: { distance: ['run', 'bike', 'swim'], longest: ['run', 'bike', 'swim'], fastest: ['run', 'bike', 'swim'] },
+};
+
+export const TIERS = RANKED_RULES.tiers.map(([id]) => id);
+
+/** Your tier: 'placement' for the first duels, then by trophies. */
+export function tierOf(trophies, duels) {
+  if ((Number(duels) || 0) < RANKED_RULES.placementDuels) return 'placement';
+  let tier = TIERS[0];
+  for (const [id, min] of RANKED_RULES.tiers) if ((Number(trophies) || 0) >= min) tier = id;
+  return tier;
+}
+
+/** The board a tier plays on (placement plays on Bronze's). */
+export const boardOf = (tier) => (tier === 'placement' ? TIERS[0] : tier);
+
+/** The next tier up and the trophies it needs, or null at the top (or in placement). */
+export function nextTier(trophies, duels) {
+  const tier = tierOf(trophies, duels);
+  if (tier === 'placement') return null;
+  const i = TIERS.indexOf(tier);
+  return i < TIERS.length - 1 ? { tier: TIERS[i + 1], at: RANKED_RULES.tiers[i + 1][1], from: RANKED_RULES.tiers[i][1] } : null;
+}
+
+/** Trophies for one duel from the two places (null: didn't turn up). */
+export function deltaFor(mine, theirs) {
+  const a = mine == null ? null : Number(mine); const b = theirs == null ? null : Number(theirs);
+  if (a == null && b == null) return 0;
+  if (a == null) return -RANKED_RULES.loss;
+  if (b == null || a < b) return RANKED_RULES.win;
+  if (a > b) return -RANKED_RULES.loss;
+  return 0;
+}
+
+/**
+ * Trophies and duels from settled ranked results ({ rows: [{ user, place }], created_at }), oldest first.
+ * Only two-person settled results count.
+ */
+export function standingFrom(results, me) {
+  let trophies = 0; let duels = 0;
+  const list = [...(results || [])].filter((r) => r.outcome === 'settled' && r.rows?.length === 2 && r.rows.some((x) => x.user === me))
+    .sort((x, y) => String(x.created_at).localeCompare(String(y.created_at)));
+  for (const r of list) {
+    const mine = r.rows.find((x) => x.user === me); const theirs = r.rows.find((x) => x.user !== me);
+    trophies = Math.max(0, trophies + deltaFor(mine.place, theirs.place));
+    duels += 1;
+  }
+  return { trophies, duels, tier: tierOf(trophies, duels) };
+}
+
+/** The most you can put on one duel on this board. */
+export const stakeCapOf = (tier) => RANKED_RULES.stakeCap[boardOf(tier)];

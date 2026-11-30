@@ -13,7 +13,7 @@ import { t } from '../core/i18n.js';
 import { addDays, todayISO } from '../core/dates.js';
 import { refreshGear } from './gear-state.js';
 
-const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), error: null };
+const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), ranked: null, error: null };
 let state = { ...EMPTY, standings: new Map() };
 const listeners = new Set();
 let channel = null;
@@ -52,6 +52,10 @@ export const peopleOf = (id) => state.people.filter((p) => p.challenge_id === id
 export const resultOf = (id) => state.results.find((r) => r.challenge_id === id) || null;
 export const standingsOf = (id) => state.standings.get(id) || null;
 export const myStatus = (id) => peopleOf(id).find((p) => p.user_id === me())?.status || null;
+/** Your Ranked standing ({ trophies, duels, tier, board }), or null till it's read (or the server hasn't Ranked yet). */
+export const myRanked = () => state.ranked;
+/** The most people a challenge takes: a ranked duel is two. */
+export const maxPeopleOf = (c) => (c?.visibility === 'ranked' ? 2 : null);
 
 /** A server error ('ch:share') as words. */
 export function challengeError(e) {
@@ -74,6 +78,11 @@ function demoState() {
     mk('demo-run', { kind: 'distance', sport: 'bike', starts_on: addDays(today, -3), ends_on: addDays(today, 3), stake: 60, payout: 'top3' }),
     mk('demo-done', { creator: 'd-12', kind: 'sessions', sport: 'any', starts_on: addDays(today, -12), ends_on: addDays(today, -6), stake: 30, state: 'settled' }),
     mk('demo-invite', { creator: 'd-12', kind: 'longest', sport: 'bike', params: { targetMin: 180 }, visibility: 'direct', stake: 0 }),
+    // Ranked (the stadium): one of yours running, two on your Silver board, one on Gold you never see
+    mk('demo-rk-run', { kind: 'distance', sport: 'run', starts_on: addDays(today, -1), ends_on: addDays(today, 1), stake: 150, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-a', { creator: 'd-11', kind: 'fastest', sport: 'run', params: { dist: '10k' }, ends_on: addDays(today, 3), stake: 200, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-b', { creator: 'd-14', kind: 'longest', sport: 'bike', params: { targetMin: 120 }, ends_on: addDays(today, 1), stake: 0, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-gold', { creator: 'd-13', kind: 'distance', sport: 'swim', ends_on: addDays(today, 7), stake: 500, visibility: 'ranked', rank_tier: 'gold' }),
   ];
   const p = (challenge_id, user_id, status = 'joined', stake = 0) => ({ challenge_id, user_id, status, stake, display_name: { 'demo-me': t('chx.you'), 'd-11': 'Hannah', 'd-12': 'Yusuf', 'd-13': 'Leire', 'd-14': 'Marco' }[user_id] });
   const people = [
@@ -81,6 +90,8 @@ function demoState() {
     p('demo-run', 'demo-me', 'joined', 60), p('demo-run', 'd-11', 'joined', 60), p('demo-run', 'd-12', 'joined', 60), p('demo-run', 'd-14', 'joined', 60),
     p('demo-done', 'd-12', 'joined', 30), p('demo-done', 'demo-me', 'joined', 30), p('demo-done', 'd-13', 'joined', 30),
     p('demo-invite', 'd-12', 'joined'), p('demo-invite', 'demo-me', 'invited'),
+    p('demo-rk-run', 'demo-me', 'joined', 150), p('demo-rk-run', 'd-12', 'joined', 150),
+    p('demo-rk-a', 'd-11', 'joined', 200), p('demo-rk-b', 'd-14', 'joined', 0), p('demo-rk-gold', 'd-13', 'joined', 500),
   ];
   const results = [{ challenge_id: 'demo-done', outcome: 'settled', pot: 90, fee: 4, prize: 86, burned: 4, rule: {}, rows: [
     { user: 'demo-me', stake: 30, score: 5, place: 1, payout: 86 }, { user: 'd-12', stake: 30, score: 4, place: 2, payout: 0 },
@@ -89,8 +100,12 @@ function demoState() {
     { user_id: 'd-11', display_name: 'Hannah', score: 14230, place: 1, cut: false },
     { user_id: 'demo-me', display_name: t('chx.you'), score: 11850, place: 2, cut: false },
     { user_id: 'd-14', display_name: 'Marco', score: 9020, place: 3, cut: true },
-    { user_id: 'd-12', display_name: 'Yusuf', score: null, place: null, cut: false }]]]);
-  return { ready: true, list, people, results, standings, error: null };
+    { user_id: 'd-12', display_name: 'Yusuf', score: null, place: null, cut: false }]],
+  ['demo-rk-run', [
+    { user_id: 'demo-me', display_name: t('chx.you'), score: 1240, place: 1, cut: false },
+    { user_id: 'd-12', display_name: 'Yusuf', score: 980, place: 2, cut: false }]]]);
+  const ranked = { trophies: 412, duels: 17, tier: 'silver', board: 'silver' };
+  return { ready: true, list, people, results, standings, ranked, error: null };
 }
 
 /** ?demo=1 only: settle the running demo challenge now, as the server would (top 3: 114 / 68 / 45). */
@@ -119,17 +134,21 @@ export async function refreshChallenges({ quiet = false } = {}) {
     const c = await client();
     await c.rpc('resolve_due').catch(() => {});
     const since = addDays(todayISO(), -30);
-    const [ch, pp, rs] = await Promise.all([
-      c.from('challenges').select('*').gte('ends_on', since).order('starts_on', { ascending: true }).limit(60),
+    const [ch, rk, pp, rs, rme] = await Promise.all([
+      c.from('challenges').select('*').neq('visibility', 'ranked').gte('ends_on', since).order('starts_on', { ascending: true }).limit(60),
+      c.from('challenges').select('*').eq('visibility', 'ranked').gte('ends_on', since).order('created_at', { ascending: false }).limit(120),
       c.rpc('challenge_people', { p_since: since }),
       c.from('challenge_results').select('*'),
+      // Ranked (0044): until the server has it, there's simply no standing
+      c.rpc('ranked_me').then((r) => r, () => ({ data: null })),
     ]);
     const err = ch.error || pp.error || rs.error;
     if (err) throw err;
-    const ids = new Set((ch.data || []).map((x) => x.id));
+    const list = [...(ch.data || []), ...(rk.error ? [] : rk.data || [])];
+    const ids = new Set(list.map((x) => x.id));
     const people = (pp.data || []).filter((p) => ids.has(p.challenge_id));
     state = {
-      ...state, ready: true, error: null, list: ch.data || [],
+      ...state, ready: true, error: null, list, ranked: rme.error ? null : rme.data || null,
       people: people.map((p) => ({ ...p, display_name: p.user_id === me() ? t('chx.you') : p.display_name || t('chx.athlete') })),
       results: (rs.data || []).filter((r) => ids.has(r.challenge_id)),
     };
@@ -188,6 +207,8 @@ async function call(fn, args) {
 }
 
 export const createChallenge = (p) => call('create_challenge', { p });
+/** A ranked duel on your board: { kind, sport, days, stake, params } (it starts tomorrow). */
+export const createRanked = (p) => call('create_ranked', { p });
 export const joinChallenge = (id) => call('join_challenge', { p_id: id });
 export const declineChallenge = (id) => call('decline_challenge', { p_id: id });
 export const cancelChallenge = (id) => call('cancel_challenge', { p_id: id });
@@ -198,6 +219,11 @@ function demoCall(fn, args) {
     const id = `demo-${Date.now()}`;
     state.list.push({ ...args.p, id, creator: 'demo-me', state: 'open', created_at: new Date().toISOString() });
     state.people.push({ challenge_id: id, user_id: 'demo-me', status: 'joined', stake: args.p.stake, display_name: t('chx.you') });
+  } else if (fn === 'create_ranked') {
+    const id = `demo-${Date.now()}`; const { days, ...p } = args.p;
+    state.list.push({ ...p, id, creator: 'demo-me', starts_on: addDays(today, 1), ends_on: addDays(today, days), payout: 'winner',
+      visibility: 'ranked', rank_tier: state.ranked?.board || 'bronze', state: 'open', created_at: new Date().toISOString() });
+    state.people.push({ challenge_id: id, user_id: 'demo-me', status: 'joined', stake: p.stake, display_name: t('chx.you') });
   } else {
     const c = challengeById(args.p_id);
     if (!c) throw new Error('ch:not_found');

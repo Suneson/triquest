@@ -1,0 +1,28 @@
+# Ranked: the stadium's 1v1 arena
+
+The stadium race (PVE, 0043) was removed on 30 Nov 2026: the weekend Siege takes its place (MOSKE APP/SIEGE-AND-CHALLENGES.md).
+The stadium moved to the top middle of the base map (js/core/plot-art.js, tools/cut-plot.py) and is now **Ranked**.
+The bosses it used live on in js/core/bosses.js (the coffee shop and the boss outfits use them).
+
+## The game
+
+- A ranked duel is a challenge (0019) with `visibility = 'ranked'`, two people at most, posted on the board of the poster's rank (`challenges.rank_tier`).
+  Only athletes of the same rank see and can take it (`ch:ranked_board` otherwise).
+- What: most km, the longest session or the fastest effort, run, bike or swim. 1, 3 or 7 days, starting tomorrow. Winner takes all, less the 5% fee.
+- Only Strava workouts count (`challenge_score`), raw: no boosts, gear or bonuses.
+- Coins: the same escrow as every challenge (`coin_moves`). Caps per board: Bronze 200, Silver 400, Gold 700, Platinum 1200, Diamond 2000, Champion 3000 a side; a week's ranked stakes at most 2x that.
+- At most 3 ranked duels at once; the same two athletes once per 7 days (`ch:ranked_pair`), so trophies can't be farmed between friends.
+
+## Trophies and ranks
+
+Worked out from settled ranked results, never stored (`ranked_standing`, `standingFrom`):
+a win +30, a loss -20 (never below 0), a tie 0, not turning up loses. The first 3 duels are placement (played on the Bronze board).
+Ranks by trophies: Bronze 0, Silver 300, Gold 700, Platinum 1200, Diamond 1800, Champion 2500.
+
+The rules are in `js/core/ranked.js` and `ranked_rules()` in `supabase/migrations/0044_ranked.sql`; `tests/ranked-sql.test.js` holds them together.
+
+## Screens
+
+- `js/app/ranked-view.js`: through the steel gates; the rank card (badge from `icons/UI/ranks`, cut by `tools/cut-ranks.py`), Post a duel, your duels, your board. The screen takes its rank's colour (css/ranked.css).
+- A duel opens the ordinary challenge screen (challenges-view.js); the general challenge list shows only ranked duels you're in.
+- Still to come: the board's art from challenge-board.csv (rank backgrounds, the card, coin pot, seals), random matchmaking into the same rank, local/global boards (needs the athlete's country).

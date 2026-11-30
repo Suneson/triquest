@@ -12,7 +12,7 @@
 // the boss drops onto his arena and lands with a thud.
 
 import { loadThree, webglOk } from './runner3d.js';
-import { spawnChar, letGo } from './char3d.js';
+import { spawnChar, letGo, loadGltf } from './char3d.js';
 import { addView, ratio } from './gl-shared.js';
 import { springAt, SPRING } from '../core/spring.js';
 
@@ -69,11 +69,23 @@ export async function mountSiege3d(host, { tile }) {
   const navy = new THREE.MeshStandardMaterial({ color: 0x16264d, roughness: 0.55, metalness: 0.1 });
 
   const now = () => performance.now();
-  const anyMoving = () => [...pieces.values()].some((p) => p.anim || p.squash != null || p.fig);
+  const props = new Map();   // id -> { g, root, t0, k }
+  const anyMoving = () => [...pieces.values()].some((p) => p.anim || p.squash != null || p.fig) || [...props.values()].some((q) => q.t0);
 
   // ---- each frame ---------------------------------------------------------------------------------
   const tick = (dt) => {
     const t = now();
+    // a prop drops onto its tile (gravity's curve), then squashes from its foot and springs back
+    for (const q of props.values()) {
+      if (!q.t0 || t < q.t0) { if (q.t0) q.g.visible = false; continue; }
+      q.g.visible = true;
+      const s = (t - q.t0) / 1000;
+      if (s < 0.32) { const k = s / 0.32; q.g.position.y = T * 3 * (1 - k * k); continue; }
+      q.g.position.y = 0;
+      const v = springAt(s - 0.32, { from: 0.22, to: 0, ...LAND });
+      q.root.scale.set(q.k * (1 + v * 0.5), q.k * (1 - v), q.k * (1 + v * 0.5));
+      if (s > 1) { q.root.scale.setScalar(q.k); q.t0 = 0; }
+    }
     for (const p of pieces.values()) {
       p.fig?.update(dt);
       if (p.anim) step(p, t);
@@ -130,7 +142,7 @@ export async function mountSiege3d(host, { tile }) {
    * `ring`: its sport colour ('#rrggbb'). `scale`: 1 for an athlete, more for the boss. `base`: false for the
    * boss (he stands on his arena). The figure loads in the background; the base shows at once.
    */
-  const add = (id, { at, model, clips, ring = '#ffffff', scale = 1, base = true, tint = null, gear = [], hair = null, hidden = false }) => {
+  const add = (id, { at, model, clips, ring = '#ffffff', scale = 1, base = true, tint = null, gear = [], hair = null, hidden = false, raise = 0 }) => {
     // your skin and eye colour on your own figure (the wardrobe's tint, char3d.js tintable)
     const uniforms = tint ? { uSkin: { value: new THREE.Vector3(...tint.skin) }, uEye: { value: new THREE.Vector3(...tint.eye) } } : null;
     const group = new THREE.Group();
@@ -147,6 +159,7 @@ export async function mountSiege3d(host, { tile }) {
       body.position.y = r * 0.1;
     }
     const ringScale = ringMesh ? ringMesh.scale.x : 1;
+    if (raise) { body.position.y += raise; shadow.position.y += raise; }
     group.rotation.y = Math.PI;   // facing up the board, at the boss
     group.visible = !hidden;
     group.position.copy(toWorld(at));
@@ -213,13 +226,33 @@ export async function mountSiege3d(host, { tile }) {
     }, delay);
   });
 
+  /**
+   * A prop from models/siege (tools/build-siege-props.mjs) standing on a tile: `at` its face centre, `width` how wide
+   * it stands in px, `turn` radians. It drops in after `delay` ms (none: it's simply there). Resolves with how tall
+   * it stands (px), so something can stand on it.
+   */
+  const addProp = async (id, { url, at, width, turn = 0, delay = null }) => {
+    const gltf = await loadGltf(L, url);
+    if (gone) return 0;
+    const root = gltf.scene.clone(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const k = width / Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+    root.scale.setScalar(k);
+    const g = new THREE.Group(); g.add(root); g.rotation.y = turn;
+    g.position.copy(toWorld(at));
+    scene.add(g);
+    props.set(id, { g, root, k, t0: delay == null ? 0 : now() + delay });
+    view.draw();
+    return k * (box.max.y - box.min.y);
+  };
+
   return {
-    add, hop, flyIn, drop,
+    add, hop, flyIn, drop, addProp,
     /** Where a piece's chest shows, in board px (where an orb leaves it, or hits the boss). */
     chest(id) {
       const p = pieces.get(id);
       if (!p) return null;
-      const h = p.size * (p.tall || 1.8) * 0.62 * COS;
+      const h = (p.size * (p.tall || 1.8) * 0.62 + p.body.position.y) * COS;
       return [p.at[0], p.at[1] - h];
     },
     /** Play a clip on a piece, back to idle after it (unless `hold`). */
@@ -250,6 +283,8 @@ export async function mountSiege3d(host, { tile }) {
     dispose() {
       gone = true;
       for (const id of [...pieces.keys()]) this.remove(id);
+      for (const q of props.values()) scene.remove(q.g);
+      props.clear();
       view.dispose(); ro.disconnect();
       baseGeo.dispose(); ringGeo.dispose(); shadowGeo.dispose(); shadowMat.dispose(); shadowTex.dispose(); navy.dispose();
       canvas.remove();

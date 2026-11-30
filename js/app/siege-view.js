@@ -267,8 +267,6 @@ function mountGame(root, mode, switchTo) {
       <button type="button" class="sg-hex" data-hex="${k}" aria-label="${esc(label)}"></button>`;
   }).join('')}
     ${strikes.map(([c, r]) => `<span class="sg-mark is-strike" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-strike.webp" alt=""></span>`).join('')}
-    ${war ? ROADBLOCKS.map(([c, r]) => `<span class="sg-mark is-block" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-roadblock.webp" alt=""></span>`).join('') : ''}
-    ${war ? `<span class="sg-fort-flag" data-mark="${S.key(...S.FORT_HEX.away)}" aria-hidden="true"><img src="${icon('flag')}" alt=""></span>` : ''}
     <div class="sg-fx" data-sg-fx aria-hidden="true"></div>`;
   layout();
   const fx = $('[data-sg-fx]');
@@ -291,11 +289,24 @@ function mountGame(root, mode, switchTo) {
   let d3 = null; let gone = false;
   const ringOf = (p) => (p.foe ? '#ff5a5f' : S.SPORT_COLOUR[p.last?.sport] || '#ffffff');
   const hidden = (p) => p.foe && seen && !seen.has(S.key(p.at[0], p.at[1]));
-  import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then((v) => {
+  import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then(async (v) => {
     if (gone || !v) { v?.dispose(); return; }
     d3 = v;
     const camp = centre(...(war ? S.FORT_HEX.home : S.CAMP_HEX));
-    if (!war) d3.add('boss', { at: centre(...S.BOSS_HEX), model: boss.model, clips: boss.clips, scale: 1.45, base: false });
+    // the props (tools/build-siege-props.mjs): they drop onto their tiles as the board lands
+    const P = (n) => `models/siege/${n}.glb`;
+    const late = reduced() ? null : 640;
+    if (war) {
+      d3.addProp('fort-them', { url: P('fort-red'), at: centre(...S.FORT_HEX.away), width: T * 0.82, delay: late });
+      d3.addProp('fort-us', { url: P('fort-navy'), at: centre(...S.FORT_HEX.home), width: T * 0.7, turn: Math.PI, delay: late && late + 90 });
+      ROADBLOCKS.forEach(([c, r], i) => d3.addProp(`block${i}`, { url: P('roadblock'), at: centre(c, r), width: T * 0.62, delay: late && late + 180 }));
+    } else {
+      d3.addProp('tent', { url: P('camp-tent'), at: centre(...S.CAMP_HEX), width: T * 0.6, turn: Math.PI, delay: late });
+    }
+    // the boss on his round arena: the pedestal first, he stands on top of it
+    const lift = war ? 0 : await d3.addProp('arena', { url: P('boss-arena'), at: centre(...S.BOSS_HEX), width: T * 0.86 });
+    if (gone) return;
+    if (!war) d3.add('boss', { at: centre(...S.BOSS_HEX), model: boss.model, clips: boss.clips, scale: 1.45, base: false, raise: lift });
     d3.add('me', { at: centre(...st.at), model: modelFor(look, ALL_OUTFITS), clips: clipsFor(look), gear: gearFor(look, ALL_OUTFITS), ring: ringOf(me), hair: hairColour(look.hairColour), tint: { skin: skinTint(look.skin), eye: eyeColour(look.eyes) } });
     const SKINS = ['warm', 'brown', 'light', 'tan', 'fair', 'deep', 'medium', 'ebony'];
     others.forEach((o, i) => {
@@ -455,7 +466,7 @@ function mountGame(root, mode, switchTo) {
     const weak = !war && BOSS_SPORT[boss.sport] === myLast.sport;
     const after = war ? { hp: Math.max(0, Math.round((st.hp - dmg) * 10) / 10), taken: Math.min(st.hp, dmg) }
       : S.applyHit({ hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken }, { ...h, dmg }, { onRing, weak });
-    const target = war ? centre(...S.FORT_HEX.away) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
+    const target = war ? (([x, y]) => [x, y - T * (d3 ? 0.45 : 0)])(centre(...S.FORT_HEX.away)) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
     const from = d3?.chest('me') || centre(...st.at);
     const colour = S.SPORT_COLOUR[myLast.sport];
     haptic('select');

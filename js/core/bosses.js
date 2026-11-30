@@ -4,6 +4,8 @@
 // The stadium's 72-hour race against them was taken out on 30 Nov 2026: the Siege replaces it, and the stadium
 // is the Ranked 1v1 arena now (js/core/ranked.js).
 
+import { siegeWindow } from './siege.js';
+
 /**
  * A boss without clips of his own (tools/build-characters.mjs): on the male or female skeleton, played by that
  * body's clips. What he does while he waits and his pose for each line of his talk come from those clips.
@@ -59,3 +61,9 @@ export const BOSSES = [
   boss('mula', 'Mario Mula', 'triathlon', 'male', 'mula-set'),
 ];
 // i18n-ignore-end
+
+/** This weekend's boss: they come in turn, one a week (the server's siege_bosses keeps the same order: 0046). */
+export function bossOfWeek(ms = Date.now()) {
+  const wk = Math.floor(siegeWindow(ms).start / (7 * 864e5));
+  return BOSSES[((wk % BOSSES.length) + BOSSES.length) % BOSSES.length];
+}

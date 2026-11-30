@@ -957,13 +957,13 @@ export const PLOT_ART = {
  "club": [
   {
    "who": "stadium",
-   "u": -22.2,
-   "v": 22.4,
+   "u": -22,
+   "v": -22,
    "size": 16,
    "pic": {
     "src": "icons/Plot/club-stadium-r9.webp",
-    "x": 2079.6,
-    "y": 4880.7,
+    "x": 4350.6,
+    "y": 3752.0,
     "w": 1557.5,
     "h": 1097.8
    }

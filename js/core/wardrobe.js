@@ -81,7 +81,7 @@ export const OUTFITS = [
   { id: 'forge', kind: 'blueprint', for: CLASSES, models: made('forge') },
   { id: 'first-finisher', kind: 'earned', for: CLASSES, models: made('first-finisher') },
   { id: 'streak-keeper', kind: 'earned', for: CLASSES, models: made('streak-keeper') },
-  // the bosses' sets: beat the boss (js/core/stadium.js BOSSES `reward`)
+  // the bosses' sets: beat the boss (js/core/bosses.js BOSSES `reward`)
   { id: 'blomvelt-set', kind: 'earned', for: CLASSES, models: made('blomvelt-set') },
   { id: 'kipchomba-set', kind: 'earned', for: CLASSES, models: made('kipchomba-set') },
   { id: 'ledrick-set', kind: 'earned', for: CLASSES, models: made('ledrick-set') },

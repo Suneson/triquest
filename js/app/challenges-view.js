@@ -23,7 +23,7 @@ import { featById } from '../core/feats.js';
 import { earnsXp, hasStravaProof } from '../core/xp-rules.js';
 import {
   challengesEnabled, challengesState, challengeById, peopleOf, resultOf, standingsOf, myStatus, me, onChallenges,
-  refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError,
+  refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf,
 } from './challenges-state.js';
 import { walletNow } from './gear-state.js';
 import { accepted } from './social.js';
@@ -65,9 +65,10 @@ export function challengeCard(c, { compact = false } = {}) {
   const mine = myStatus(c.id);
   const res = resultOf(c.id);
   const myRow = res?.rows?.find((r) => r.user === me());
+  const max = maxPeopleOf(c) || CHALLENGE_RULES.maxParticipants;
   let act;
   if (phase === 'open' && mine === 'joined') act = `<span class="chc-state is-in">${svg('check')} ${t('chx.youreIn')}</span>`;
-  else if (phase === 'open' && people.length >= CHALLENGE_RULES.maxParticipants) act = `<span class="chc-state">${t('chx.full')}</span>`;
+  else if (phase === 'open' && people.length >= max) act = `<span class="chc-state">${t('chx.full')}</span>`;
   // the whole card is the button, so its call to action is a look, not a second control inside it
   else if (phase === 'open') act = `<span class="btn tiny primary chc-cta">${c.stake ? t('chx.joinFor', { n: fmtNum(c.stake) }) : t('chx.joinFree')}</span>`;
   else if (phase === 'settled' && myRow) act = `<span class="chc-state ${myRow.payout ? 'is-won' : ''}">${myRow.payout ? t('chx.wonCoins', { n: fmtNum(myRow.payout) }) : t('chx.settled')}</span>`;
@@ -80,7 +81,7 @@ export function challengeCard(c, { compact = false } = {}) {
     <p class="chc-rule">${esc(ruleText(c, fmtDay))}</p>
     <div class="chc-meta">
       ${c.stake ? `<span>${t('chx.stake')} ${coin(c.stake)}</span><span>${t('chx.pot')} ${coin(pot)}</span>` : `<span class="chc-free">${t('chx.free')}</span>`}
-      <span class="chc-faces" aria-label="${esc(t('chx.inN', { n: people.length, max: CHALLENGE_RULES.maxParticipants }))}">${faces}<small>${people.length}/${CHALLENGE_RULES.maxParticipants}</small></span>
+      <span class="chc-faces" aria-label="${esc(t('chx.inN', { n: people.length, max }))}">${faces}<small>${people.length}/${max}</small></span>
     </div>
     <div class="chc-foot">${act}</div>
   </article>`;
@@ -119,9 +120,11 @@ export function openChallenges() {
     } else if (!st.ready) {
       body = `<p class="gw-note">${t('chx.loading')}</p>`;
     } else {
-      const invites = st.list.filter((c) => myStatus(c.id) === 'invited' && phaseOf(c, today) === 'open');
-      const live = st.list.filter((c) => ['open', 'running', 'resolving'].includes(phaseOf(c, today)) && !invites.includes(c));
-      const done = st.list.filter((c) => ['settled', 'cancelled'].includes(phaseOf(c, today))).reverse();
+      // ranked duels live on the stadium's board: here only the ones you're in
+      const list = st.list.filter((c) => c.visibility !== 'ranked' || myStatus(c.id) === 'joined');
+      const invites = list.filter((c) => myStatus(c.id) === 'invited' && phaseOf(c, today) === 'open');
+      const live = list.filter((c) => ['open', 'running', 'resolving'].includes(phaseOf(c, today)) && !invites.includes(c));
+      const done = list.filter((c) => ['settled', 'cancelled'].includes(phaseOf(c, today))).reverse();
       const sec = (key, list) => (list.length ? `<section class="gw-row"><h3 class="gw-row-h">${t(`chx.sec.${key}`)}</h3>
         <div class="chc-list">${list.map((c) => challengeCard(c)).join('')}</div></section>` : '');
       body = sec('invites', invites) + sec('live', live) + sec('done', done)
@@ -186,7 +189,7 @@ export function openChallenge(id) {
     if (phase === 'open') {
       if (mine === 'joined' && c.creator === me()) acts = `<button class="btn ghost danger" data-ch-cancel>${t('chx.cancel')}</button>`;
       else if (mine === 'joined') acts = `<button class="btn ghost" data-ch-leave>${t(c.stake ? 'chx.leaveRefund' : 'chx.leave')}</button>`;
-      else if (people.length < CHALLENGE_RULES.maxParticipants) {
+      else if (people.length < (maxPeopleOf(c) || CHALLENGE_RULES.maxParticipants)) {
         acts = `<button class="btn primary" data-ch-join>${c.stake ? t('chx.joinFor', { n: fmtNum(c.stake) }) : t('chx.joinFree')}</button>
           ${mine === 'invited' ? `<button class="btn ghost" data-ch-decline>${t('chx.decline')}</button>` : ''}`;
       }

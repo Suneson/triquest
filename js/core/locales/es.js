@@ -2541,6 +2541,11 @@ es.chx = {
   "directSetting": "Dejar que mis amigos me reten directamente",
   "directSettingNote": "Desactivado: nadie puede enviarte un reto. Puedes seguir entrando en los de General.",
   "err": {
+    "ranked_active": "Ya estás en 3 duelos clasificatorios. Termina uno primero.",
+    "ranked_pair": "Os habéis enfrentado en los últimos 7 días. Busca a otra persona.",
+    "ranked_stake": "Son más monedas de las que permite tu tablón.",
+    "ranked_week": "Has llegado al límite semanal de monedas en la Clasificatoria.",
+    "ranked_board": "Ese duelo está en el tablón de otro rango.",
     "not_signed_in": "Inicia sesión primero.",
     "offline": "Estás sin conexión. Los retos la necesitan.",
     "generic": "Algo ha fallado. Inténtalo otra vez.",
@@ -3072,7 +3077,7 @@ es.city = {"sign": {"title": "ENTREGA", "aria": "Entregas en camino"}, "delivery
 es.city.parcel = {"title": "Entrega", "from": "Tu paquete ha llegado", "hint": "Toca para abrir", "inside": "Dentro", "collect": "Recoger", "next": "Siguiente paquete (quedan {n})", "aria": {"one": "Un paquete en la puerta. Tócalo para abrirlo.", "other": "{n} paquetes en la puerta. Tócalos para abrirlos."}};
 
 es.city.market = {"upgrade": "Mejorar", "upgraded": "Mercado mejorado al nivel {n}.", "nextLevel": "Nivel {n}: {rate} por hora, guarda {cap}", "name": "Mercado", "title": "Mercado (Nivel {n})", "level": "Nivel {n}", "aria": "Mercado {n}", "collectAria": "Recoger {n} monedas", "collect": "Recoger", "buy": "Comprar", "info": "Info", "bought": "Mercado comprado. Desde ahora genera monedas.", "close": "Cerrar", "forSale": "En venta", "rate": "Producción", "perHour": "{n} por hora", "capacity": "Capacidad", "fullIn": "Lleno en", "full": "Lleno: recógelo", "price": "Precio", "about": "Tu mercado genera monedas MOSKE por sí solo. Recógelas antes de que se llene: un mercado lleno deja de generar.", "aboutBuy": "Compra este mercado por {cost} monedas y generará monedas MOSKE por ti, incluso en días de descanso.", "maxLevel": "Nivel máximo", "hm": "{h} h {m} min", "m": "{m} min"};
-es.island = {"name": {"club": "Sede del club", "pool": "Piscina", "market": "Mercado", "mall": "Centro MOSKE", "stadium": "Estadio"}, "ruined": "{name}: en ruinas", "rebuild": "Reconstruir", "takes": "El mecánico tarda {h} horas", "soon": "Próximamente", "started": "El mecánico ya está en ello. Listo en {h} horas.", "building": "{name}: al mecánico le quedan {left}.", "buildingAria": "{name}: quedan {left}", "stall": "Puesto", "move": "Mover", "placeHint": "Toca un sitio para tu puesto", "cancel": "Cancelar", "bought": "Puesto colocado.", "moved": "Puesto movido.", "spotAria": "Sitio {n}"};
+es.island = {"name": {"club": "Sede del club", "pool": "Piscina", "market": "Mercado", "mall": "Centro MOSKE", "stadium": "Clasificatoria"}, "ruined": "{name}: en ruinas", "rebuild": "Reconstruir", "takes": "El mecánico tarda {h} horas", "soon": "Próximamente", "started": "El mecánico ya está en ello. Listo en {h} horas.", "building": "{name}: al mecánico le quedan {left}.", "buildingAria": "{name}: quedan {left}", "stall": "Puesto", "move": "Mover", "placeHint": "Toca un sitio para tu puesto", "cancel": "Cancelar", "bought": "Puesto colocado.", "moved": "Puesto movido.", "spotAria": "Sitio {n}"};
 es.gear.err["unknown_piece"] = "Ese edificio no está en la isla.";
 es.gear.err["unknown_spot"] = "Ese sitio no está en el mercado.";
 es.gear.err["not_built"] = "Primero reconstruye el mercado.";
@@ -3430,88 +3435,57 @@ es.drill = {
   }
 };
 
-es.stadium = {
-  "title": "La carrera de {boss}",
-  "left": "Tiempo restante",
-  "startsIn": "La carrera empieza en",
-  "warming": "Calentando",
-  "warmToast": "{boss} está en la pista, calentando. La carrera empieza en {time}.",
-  "watch": "Ver",
-  "km": "{km} / {total} km",
-  "tagKm": "{km} km",
-  "tagLap": "Vuelta {lap} · {km} km",
-  "kmAria": "{boss} ha corrido {km} de {total} km",
-  "boardAria": "{name}: vuelta {lap}, {km} de {total} km",
-  "robotSoon": "El robot de tu club está en la salida. Pronto cada km que registre tu club lo moverá.",
-  "robot": "Robot del club",
-  "club": "Tu club",
-  "you": "Tú",
-  "someone": "Un compañero",
-  "lap": "Vuelta",
-  "gapBoss": "{boss} va {km} km por delante",
-  "gapClub": "Tu club va {km} km por delante",
-  "gapEven": "¡Codo con codo!",
-  "kmh": "{v} km/h",
-  "talk": "Habla con {boss}",
-  "next": "Toca para seguir",
-  "go": "¡A correr!",
-  "sprintPop": "+{km} km · {name}",
-  "replay": "Repetición",
-  "replayLabel": "Repetición",
-  "catchUp": "Desde tu última visita",
-  "skip": "Saltar",
-  "phase": {
-    "warm": "Calentando",
-    "before": "Corriendo",
-    "stopped": "¡Parado!",
-    "burst": "Acelerando para recuperar",
-    "after": "Corriendo",
-    "done": "Terminado"
+es.ranked = {
+  "title": "Clasificatoria",
+  "tier": {
+    "placement": "Colocación",
+    "bronze": "Bronce",
+    "silver": "Plata",
+    "gold": "Oro",
+    "platinum": "Platino",
+    "diamond": "Diamante",
+    "champion": "Campeón"
   },
-  "card": {
-    "km": "Distancia",
-    "lap": "Vueltas",
-    "pace": "Ritmo medio",
-    "now": "Ahora",
-    "best": "Mejor corredor"
+  "trophies": {
+    "one": "{n} trofeo",
+    "other": "{n} trofeos"
   },
-  "halfway": {
-    "fall": "¡Ay! ¿Quién ha puesto eso ahí?",
-    "flex": "Un momento, el público quiere ver esto.",
-    "shoe": "¡Espera, mi cordón!",
-    "cramp": "¡Ay, el gemelo! Dame un minuto.",
-    "drink": "Hora de beber. El agua no se toma con prisas.",
-    "dance": "Esta canción es demasiado buena. ¡Un baile!"
+  "toNext": "Faltan {n} para {tier}",
+  "top": "El rango más alto",
+  "placementLeft": "Colocación: duelo {n} de {of}",
+  "placementNote": "Tus primeros {of} duelos te colocan. Hasta entonces juegas en el tablón de Bronce.",
+  "post": "Publicar un duelo",
+  "yours": "Tus duelos",
+  "board": "Tablón {tier}",
+  "boardEmpty": "Nadie de tu rango ha publicado un duelo todavía. ¡Publica el primero!",
+  "boardNote": "Solo ves duelos de deportistas de tu rango.",
+  "honest": "Solo cuentan entrenos de Strava: kilómetros tal cual, la sesión más larga o el esfuerzo más rápido. Sin potenciadores, sin equipo, sin bonus.",
+  "how": "Cómo funciona la Clasificatoria",
+  "term": {
+    "trophies": "Ganar da +{win} trofeos, perder −{loss}. Un empate no cambia nada. No presentarse es perder.",
+    "placement": "Tus primeros {n} duelos son de colocación, en el tablón de Bronce.",
+    "pot": "Los dos ponen las mismas monedas. El ganador se lo lleva todo, menos un {fee}%.",
+    "cap": "En el tablón {tier} un duelo lleva hasta {n} monedas por cabeza.",
+    "limits": "Hasta {max} duelos a la vez, y los mismos dos deportistas una vez por semana."
   },
-  "finish": {
-    "won": "¡Has ganado a {boss}!",
-    "lost": "{boss} gana esta vez",
-    "wonIn": "Tu club llegó en {h} horas.",
-    "short": "Faltaron {km} km. ¡En la próxima!",
-    "runners": "Corredores",
-    "noRunners": "Nadie de tu club corrió esta carrera.",
-    "you": "Tu parte",
-    "yourLine": "{km} km · {n} entrenos",
-    "noYou": "No corriste en esta carrera",
-    "continue": "Seguir"
+  "new": "Nuevo duelo",
+  "f": {
+    "kind": "Qué",
+    "sport": "Deporte",
+    "days": "Duración",
+    "stake": "Monedas cada uno (hasta {max})",
+    "dist": "Distancia",
+    "target": "Objetivo (minutos, hasta {max})"
   },
-  "intro": {
-    "0": "¡Bienvenido a mi estadio! Soy {boss}, y nadie me gana en mi propia pista.",
-    "1": "La carrera es así: corro {total} km en {hours} horas. Cada vuelta a esta pista es un km, y el marcador de arriba las cuenta.",
-    "2": "Tu club corre contra mí con su robot. Cada km que tu club registra entrenando de verdad lo hace esprintar esas vueltas.",
-    "3": "A mitad de carrera me gusta tomarme un respiro. No te acostumbres: a los tres cuartos vuelvo a mi ritmo.",
-    "4": "Llega a la meta antes que yo y todo tu club gana. Solo cuenta el entrenamiento de verdad. ¿Listo? ¡A entrenar!"
+  "days": {
+    "one": "{n} día",
+    "other": "{n} días"
   },
-  "highlights": "Resumen",
-  "highlightsAll": "La carrera hasta ahora",
-  "feed": {
-    "run": "{name} corrió +{km} km",
-    "bike": "{name} pedaleó +{km} km",
-    "swim": "{name} nadó +{km} km",
-    "brick": "{name} hizo un brick +{km} km",
-    "halfway": "A mitad, {boss}: «{line}»"
-  },
-  "replayHour": "Hora {h} de 72"
+  "when": "Empieza mañana y dura {days}.",
+  "postFree": "Publicar",
+  "postStake": "Publicar por {n} monedas",
+  "posted": "Duelo publicado en el tablón {tier}.",
+  "stakeNote": "{n} monedas salen de tu cartera ahora. Si nadie lo acepta antes de que empiece, te las devolvemos."
 };
 
 es.mkt = {

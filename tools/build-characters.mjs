@@ -609,7 +609,7 @@ if (want('male') || want('clips')) await writeClips('male-clips', maleRig, unshr
 
 // ---- the female: the male's skin laid over her skeleton -------------------------------------------
 
-/** The bosses who are women (js/core/stadium.js BOSSES `body: 'female'`). */
+/** The bosses who are women (js/core/bosses.js BOSSES `body: 'female'`). */
 const FEMALE_BOSSES = new Set(['ledrick', 'barkley', 'kipyeko', 'bellegrand', 'vollenberg', 'sjoberg', 'twomey', 'belmar', 'vlieten', 'charlesworth', 'ruff']);
 const needFemale = want('female') || want('clips') || want('outfits') || want('bosses') || ONLY.some((n) => /-female$/.test(n) || FEMALE_BOSSES.has(n.replace(/^boss-/, '')));
 let femaleRig = null;

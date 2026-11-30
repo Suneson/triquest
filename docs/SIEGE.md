@@ -38,11 +38,30 @@ The tiles are pictures laid out in the page. The athletes and the boss are drawn
 - **Hit**: your bonuses pop over your athlete one by one, then get sucked into a ball of your sport's colour. The ball arcs to the boss leaving sparks, bursts into a ring and bits, the boss flinches, the number pops and floats up (gold when capped), and the bar fills: a white lead jumps first and the colour catches up, the HP number rolls down.
 - Reduced motion (the phone's setting or the app's) skips all of it.
 
-## It is a practice board for now
+## The real board (migration 0046)
 
-Nothing on it is saved on the server, nothing gives or takes anything, and the other athletes are a demo club. Your own moves and terrain come from your real Strava workouts this weekend when you have some; otherwise a practice set (6 moves, all terrain).
+`supabase/migrations/0046_siege.sql` (tests: `tests/siege-sql.test.js`, run in PGlite by CI) makes it real.
+**Until 0046 is applied on the server** the app can't reach it and shows the practice board, saying so.
 
-**Next, needs your OK:** migration `0046_siege` (the board per club and weekend, pieces, moves spent, hits from new Strava workouts, the nightly strike, rewards and the boss set for the top 3). Then Club Wars matching.
+| | |
+|---|---|
+| `siege_state(mode, look)` | Your club's board this window (made the first time anyone opens it), your piece (put down by the camp the first time), your moves earned and spent, your workouts not used yet, the club's pieces, the night's strikes; in Club Wars the other club, as far as your pieces can see. |
+| `siege_move(mode, c, r, push)` | Checked on the server: the moves you have, the terrain your last 48 hours open, taken hexes, the roadblock. Or push a foe next to you back a hex (your last 24 hours must weigh more); you take their hex. |
+| `siege_hit(mode, workout, bonus)` | One of your workouts in the window, once per board. Its weighted km × (1 + the bonuses, capped at +60%), halved on an aid station, when bonked, or (shield up) with a sport that isn't his weakness. The last 10% only from the arena ring. Club Wars: their defenders take 5% each off (at most 30%). |
+
+- **The layouts and the boss order** are generated from `js/core/siege.js` and `js/core/bosses.js` by
+  `node tools/siege-sql.mjs` (a test fails if they drift). Club Wars uses 8 layouts in turn (`warSeed`).
+- **No cron.** The first person to open the board on a new day bonks whoever stood on yesterday's strikes and
+  picks today's 5. Club Wars pairs your club with another club still waiting this week, the first time each opens
+  it; a club with nobody to play sees the practice board and "waiting".
+- **Each club sees its own fort at the bottom**: the other club's pieces come with their rows turned over
+  (r -> 6 - r). Odd columns of a hex grid don't mirror exactly that way, so a foe can look one step nearer or
+  farther than on their own screen; pushes and fog are worked out in your view.
+- **The bonuses** (formation, depth, weakness, stance, club hour, flags) are worked out by the app and sent with
+  the hit; the server caps them at +60%. Everything else is the server's.
+- **Rewards**: when the boss falls, the club's top three by damage get his set (a `user_gear` row; the 30 sets are
+  `gear_catalog` kit outfits that can't be bought). No coins move. Club Wars has no prize yet.
+- **Testers**: the Reset practice board button only shows on the practice board.
 
 ## The 3D props
 

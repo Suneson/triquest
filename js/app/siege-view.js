@@ -22,13 +22,14 @@ import { haptic } from './haptics.js';
 import { prefersReducedMotion, toast } from './effects.js';
 import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
-import { BOSSES } from '../core/bosses.js';
+import { BOSSES, bossOfWeek } from '../core/bosses.js';
 import { BODY_CLIPS, ALL_OUTFITS, modelFor, clipsFor, gearFor, skinTint, eyeColour, hairColour } from '../core/wardrobe.js';
 import { loadLook } from './wardrobe-view.js';
 import { getWorkouts } from './store.js';
 import { EASE_OUT, EASE_IN, springEasing, SPRING } from '../core/spring.js';
 import * as S from '../core/siege.js';
 import { isTester } from './level-tester.js';
+import { liveSiege, siegeCall } from './siege-live.js';
 
 const ART = 'icons/siege';
 const TERRAIN_ART = { grass: 'grass', road: 'road', hill: 'hill', water: 'water', aid: 'aid', arena: 'arena', camp: 'camp', flag: 'flag', fort: 'arena' };
@@ -72,11 +73,7 @@ const DEMO = {
 const ROADBLOCKS = [[2, 2]];
 const modelUrl = (m) => `models/chars/${m}.glb`;
 
-/** This weekend's boss: they come in turn, one a week. */
-export function bossOfWeek(ms = Date.now()) {
-  const wk = Math.floor(S.siegeWindow(ms).start / (7 * 864e5));
-  return BOSSES[((wk % BOSSES.length) + BOSSES.length) % BOSSES.length];
-}
+export { bossOfWeek };
 const BOSS_SPORT = { running: 'run', cycling: 'bike', swimming: 'swim' };
 
 // ---- what this phone keeps (the practice board) --------------------------------------------------------
@@ -108,9 +105,14 @@ export async function enterSiege(mode = 'siege') {
 export function openSiege(startMode = 'siege') {
   let g = null;   // the mounted game: { dispose() }
   const root = openLayer('siege', { className: 'gear-layer sg-layer', instant: true, reuse: false, onClose: () => g?.dispose() });
-  const open = (mode) => {
-    g?.dispose();
-    g = mountGame(root, mode, open);
+  let asked = 0;
+  // your club's real board when there is one (siege-live.js), else the practice board
+  const open = async (mode) => {
+    const n = ++asked;
+    g?.dispose(); g = null;
+    const live = await liveSiege(mode, loadLook());
+    if (n !== asked || !root.isConnected) return;
+    g = mountGame(root, mode, open, live);
   };
   open(startMode);
   return root;
@@ -118,34 +120,48 @@ export function openSiege(startMode = 'siege') {
 
 // ---- the game ------------------------------------------------------------------------------------------
 
-function mountGame(root, mode, switchTo) {
+function mountGame(root, mode, switchTo, live = null) {
   const now = Date.now();
   const war = mode === 'war';
   const win = war ? S.warWindow(now) : S.siegeWindow(now);
-  const boss = bossOfWeek(now);
-  const seed = war ? `w${Math.floor(win.start / 864e5)}` : boss.id;
+  // real: your club's board on the server (0046); otherwise the practice board, kept on this phone
+  const real = !!live?.board && (!war || !!live.foe);
+  const off = real ? null : live?.off || null;
+  const boss = (real && !war && BOSSES.find((b) => b.id === live.board.boss)) || bossOfWeek(now);
+  const seed = real ? live.board.seed : war ? S.warSeed(win.start) : boss.id;
   const board = S.makeBoard(seed, war ? 'war' : 'siege');
   const saveKey = `${seed}:${win.start}`;
-  const saved = loadSave(mode, saveKey);
+  const saved = real ? null : loadSave(mode, saveKey);
+  const unused = real ? [...live.unused] : [];
 
   // you: your real Strava workouts since the window opened (moves, terrain), else the practice set
   const look = loadLook();
   const mine = S.countedIn(getWorkouts?.() || [], Math.min(win.start, now - 48 * H), now + H);
   const inWindow = mine.filter((w) => w.at >= win.start);
-  const practice = !inWindow.length;
-  const myLast = mine[mine.length - 1] || { sport: 'run', km: 8, wkm: 8, at: now - 2 * H, min: 42 };
-  const sports = practice ? new Set(['swim', 'bike', 'run']) : S.access(mine, now);
-  const earned = practice ? 6 : S.movesEarned(inWindow);
+  const practice = !real && !inWindow.length;
+  // the workout your next hit uses: on the real board the newest one not used yet
+  const fromServer = (w) => w && { id: w.id, sport: w.sport, km: Number(w.km), wkm: Number(w.wkm), at: Date.parse(w.at) };
+  let myLast = real ? fromServer(unused[0]) || { sport: 'run', km: 0, wkm: 0, at: now, none: true }
+    : mine[mine.length - 1] || { sport: 'run', km: 8, wkm: 8, at: now - 2 * H, min: 42 };
+  const sports = real ? new Set(live.me.sports || []) : practice ? new Set(['swim', 'bike', 'run']) : S.access(mine, now);
+  const earned = real ? live.me.earned : practice ? 6 : S.movesEarned(inWindow);
   const st = {
-    used: saved?.used || 0,
-    at: saved?.at || (war ? [2, 5] : [2, 5]),
+    used: real ? live.me.used : saved?.used || 0,
+    at: real ? [live.me.c, live.me.r] : saved?.at || [2, 5],
     hp: null, max: null, shieldUp: false, shieldLeft: S.RULES.shieldKm,
     selected: false, busy: false,
   };
   const movesLeft = () => Math.max(0, earned - st.used);
 
   // the club on the board
-  const others = DEMO[mode].map((d) => ({ ...d, last: { sport: d.sport, at: now - d.ago * H, km: d.km } }));
+  const fromPiece = (p, foe) => {
+    const lk = { body: p.look?.body === 'female' ? 'female' : 'male', outfit: p.look?.outfit, gear: {} };
+    const last = p.last ? { sport: p.last.sport, at: Date.parse(p.last.at), km: Number(p.last.km) } : { sport: 'run', at: now - 72 * H, km: 0 };
+    return { id: p.user_id, name: p.name, url: modelFor(lk, ALL_OUTFITS), body: lk.body, at: [p.c, p.r], foe, km24: Number(p.km24 || 0),
+      sport: last.sport, km: last.km, ago: Math.max(0, Math.round((now - last.at) / H)), last };
+  };
+  const others = real ? [...live.pieces.map((p) => fromPiece(p, false)), ...(war ? live.foe.pieces.map((p) => fromPiece(p, true)) : [])]
+    : DEMO[mode].map((d) => ({ ...d, last: { sport: d.sport, at: now - d.ago * H, km: d.km } }));
   const me = { id: 'me', name: t('siege.you'), mine: true, last: { sport: myLast.sport, at: myLast.at, km: myLast.km } };
   const pieces = () => [{ ...me, c: st.at[0], r: st.at[1] }, ...others.map((o) => ({ ...o, c: o.at[0], r: o.at[1] }))];
   const friends = () => pieces().filter((p) => !p.foe);
@@ -154,16 +170,23 @@ function mountGame(root, mode, switchTo) {
 
   // HP: the boss's (7 in the club), or the two forts
   const members = friends().length;
-  if (war) {
+  if (real && war) {
+    st.max = Number(live.foe.max); st.hp = Number(live.foe.hp);
+    st.ourMax = Number(live.board.max); st.ourHp = Number(live.board.hp);
+  } else if (real) {
+    st.max = Number(live.board.max); st.hp = Number(live.board.hp);
+    st.shieldUp = live.board.shieldUp; st.shieldLeft = Number(live.board.shieldLeft); st.shieldBroken = live.board.shieldBroken;
+  } else if (war) {
     st.max = S.fortHp(6, 7); st.hp = saved?.hp ?? Math.round(st.max * 0.71);
     st.ourMax = S.fortHp(members, 6); st.ourHp = Math.round(st.ourMax * 0.83);
   } else {
     st.max = S.bossHp(members); st.hp = saved?.hp ?? Math.round(st.max * 0.62 * 10) / 10;
   }
-  // the bar's colours: what each sport has done so far (the demo's share, then your hits on top)
-  const dealt = saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 };
+  // the bar's colours: what each sport has done so far (the club's real damage, or the demo's share; your hits on top)
+  const dealt = real ? { swim: 0, bike: 0, run: 0, ...Object.fromEntries(Object.entries(live.dealt || {}).map(([k, v]) => [k, Number(v)])) }
+    : saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 };
   const stance = S.stanceOf(boss.id, now);
-  const strikes = war ? [] : S.strikesOf(board, boss.id, now);
+  const strikes = war ? [] : real ? (live.board.strikes || []).map((k) => k.split(',').map(Number)) : S.strikesOf(board, boss.id, now);
   const strikeAt = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate() + 1);
 
   // ---- the layout ----
@@ -185,17 +208,18 @@ function mountGame(root, mode, switchTo) {
         <button class="btn sg-move" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
         <button class="btn primary sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
       </div>
-      <p class="sg-note">${practice ? `${svg('info')} ${esc(t('siege.practice'))}` : `${svg('check')} ${esc(t('siege.real', { n: inWindow.length }))}`}</p>
+      <p class="sg-note">${real ? `${svg('check')} ${esc(t('siege.live', { n: unused.length }))}`
+        : `${svg('info')} ${off && off !== 'demo' ? `${esc(t(`siege.off.${off}`))} ` : ''}${esc(t(practice ? 'siege.practice' : 'siege.real', { n: inWindow.length }))}`}</p>
     </section>
     <p class="sg-sr" role="status" data-sg-live></p>
     <details class="cho-rules sg-rules"><summary>${esc(t('siege.how'))}</summary><ul>
       ${(war ? ['war1', 'war2', 'war3', 'war4', 'war5'] : ['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6']).map((k) => `<li>${esc(t(`siege.${k}`))}</li>`).join('')}
-    </ul>${isTester() ? `<button type="button" class="btn sg-reset" data-sg-reset>${svg('sync')} ${esc(t('siege.reset'))}</button>` : ''}</details>
+    </ul>${isTester() && !real ? `<button type="button" class="btn sg-reset" data-sg-reset>${svg('sync')} ${esc(t('siege.reset'))}</button>` : ''}</details>
   </div>`;
   const $ = (sel) => root.querySelector(sel);
   const stage = $('[data-sg-stage]');
-  const live = $('[data-sg-live]');
-  const say = (text) => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
+  const srLive = $('[data-sg-live]');
+  const say = (text) => { srLive.textContent = ''; requestAnimationFrame(() => { srLive.textContent = text; }); };
 
   function bossBar() {
     const weak = BOSS_SPORT[boss.sport];
@@ -350,7 +374,7 @@ function mountGame(root, mode, switchTo) {
     others.forEach((o, i) => {
       const lk = { body: o.body, gear: {}, hairColour: ['black', 'brown', 'blonde', 'dark'][i % 4] };
       d3.add(o.id, {
-        at: centre(...o.at), model: modelUrl(o.model), clips: BODY_CLIPS[o.body], ring: ringOf(o), hidden: hidden(o),
+        at: centre(...o.at), model: o.url || modelUrl(o.model), clips: BODY_CLIPS[o.body], ring: ringOf(o), hidden: hidden(o),
         gear: gearFor(lk, ALL_OUTFITS), hair: hairColour(lk.hairColour), tint: { skin: skinTint(SKINS[i % SKINS.length]), eye: eyeColour('brown') },
       });
     });
@@ -384,7 +408,7 @@ function mountGame(root, mode, switchTo) {
       clubHour: S.clubHour(others.map((o) => o.last.at), myLast.at),
       flags: war ? S.flagsHeld(board, friends()) : 0,
       shieldUp: st.shieldUp,
-      bonked: strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]) && false,
+      bonked: real ? !!live.me.bonked : false,
     };
   };
   const drawBonus = (fresh = false) => {
@@ -446,7 +470,19 @@ function mountGame(root, mode, switchTo) {
     st.busy = true;
     clearMarks();
     st.selected = false;
-    if (v.push) {
+    if (real) {
+      const res = await siegeCall('siege_move', { p_mode: mode, p_c: v.c, p_r: v.r, p_push: v.push ? v.push.id : null });
+      if (res.error) {
+        d3?.flinch('me', 0.12); haptic('refuse');
+        toast(esc(t(`siege.err.${res.error}`, { name: v.push?.name || '' }) || t('siege.err.server')), { icon: svg('warn') });
+        st.busy = false; return;
+      }
+      if (v.push && res.data.pushed) {
+        const o = others.find((x) => x.id === v.push.id); o.at = [res.data.pushed.c, res.data.pushed.r];
+        d3?.hop(o.id, [centre(...o.at)], { lift: 0.25, ms: 260, squash: 0.2 });
+      }
+      st.used = res.data.used - v.cost;   // the pips drop below as usual
+    } else if (v.push) {
       // only if your last 24 hours weighed more
       const mine24 = S.countedIn(getWorkouts?.() || [], now - 24 * H, now + H).reduce((s, w) => s + w.wkm, 0) || (practice ? 20 : 0);
       const f = v.push;
@@ -471,7 +507,7 @@ function mountGame(root, mode, switchTo) {
     await (d3 ? d3.hop('me', v.path.map((p) => centre(...p))) : Promise.resolve());
     placeYou(); you.classList.remove('is-away');
     haptic('place');
-    store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
+    if (!real) store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
     drawBonus(true);
     if (war) refog();
     const strike = strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]);
@@ -504,13 +540,28 @@ function mountGame(root, mode, switchTo) {
     if (st.hp <= 0) { banner('victory', t(WIN[mode]), t('siege.mvpYou')); return; }
     st.busy = true;
     select(false);
+    if (real && myLast.none) { st.busy = false; toast(esc(t('siege.err.no_workout')), { icon: svg('info') }); return; }
     const h = S.hit(context());
     let dmg = h.dmg;
     if (war) dmg = Math.round(dmg * (1 - S.defence(foes(), 'away')) * 10) / 10;
     const onRing = !war && S.isArenaRing(board, ...st.at);
     const weak = !war && BOSS_SPORT[boss.sport] === myLast.sport;
-    const after = war ? { hp: Math.max(0, Math.round((st.hp - dmg) * 10) / 10), taken: Math.min(st.hp, dmg) }
-      : S.applyHit({ hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken }, { ...h, dmg }, { onRing, weak });
+    let after;
+    if (real) {
+      const res = await siegeCall('siege_hit', { p_mode: mode, p_workout: myLast.id, p_bonus: h.bonusPct });
+      if (res.error) {
+        st.busy = false; haptic('refuse');
+        toast(esc(t(`siege.err.${res.error}`, { name: '' }) || t('siege.err.server')), { icon: svg('warn') });
+        return;
+      }
+      const r = res.data;
+      after = { hp: Number(r.hp), taken: Number(r.taken), shieldUp: r.shieldUp, shieldLeft: Number(r.shieldLeft ?? st.shieldLeft), shieldBroken: r.shieldBroken };
+      unused.shift();
+      if (r.reward) import('./gear-state.js').then((m) => m.refreshGear?.()).catch(() => {});
+    } else {
+      after = war ? { hp: Math.max(0, Math.round((st.hp - dmg) * 10) / 10), taken: Math.min(st.hp, dmg) }
+        : S.applyHit({ hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken }, { ...h, dmg }, { onRing, weak });
+    }
     const target = war ? (([x, y]) => [x, y - T * (d3 ? 0.45 : 0)])(centre(...S.FORT_HEX.away)) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
     const from = d3?.chest('me') || centre(...st.at);
     const colour = S.SPORT_COLOUR[myLast.sport];
@@ -526,14 +577,16 @@ function mountGame(root, mode, switchTo) {
       number(target, after.taken, h.capped);
     }
     st.hp = after.hp; st.shieldUp = !!after.shieldUp; st.shieldLeft = after.shieldLeft ?? st.shieldLeft; st.shieldBroken = after.shieldBroken;
-    dealt[myLast.sport] += (after.taken / st.max) * 3;
+    dealt[myLast.sport] += real ? after.taken : (after.taken / st.max) * 3;
     fillBar();
-    store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
+    if (!real) store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
     const floorHeld = !war && !onRing && after.taken < dmg && st.hp <= st.max * S.RULES.finishShare;
     say(t('siege.hitSay', { dmg: fmtNum(after.taken), hp: fmtNum(Math.ceil(st.hp)), max: fmtNum(st.max) }));
     if (floorHeld) toast(esc(t('siege.ringOnly')), { icon: `<img src="${icon('mvp')}" alt="" width="20" height="20">` });
     else if (st.shieldUp) toast(esc(t('siege.shieldUp')), { icon: `<img src="${icon('shield')}" alt="" width="20" height="20">` });
     shieldDome();
+    // the next hit uses your next unused workout (or none till you train again)
+    if (real) { myLast = fromServer(unused[0]) || { ...myLast, none: true }; drawBonus(); }
     if (st.hp <= 0) {
       if (!war) d3?.play('me', 'victory', { hold: true });
       banner('victory', t(WIN[mode]), t('siege.mvpYou'));

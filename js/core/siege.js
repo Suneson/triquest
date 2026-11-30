@@ -78,6 +78,10 @@ export const CAMP_HEX = [2, ROWS - 1];
 /** Where a Club Wars club's fort stands: ours at the bottom, theirs at the top. */
 export const FORT_HEX = { home: [2, ROWS - 1], away: [2, 0] };
 const FLAG_ROW = 3;
+/** Club Wars boards come in this many layouts, one a week in turn (the server holds them all: 0046_siege.sql). */
+export const WAR_SEEDS = 8;
+/** A Club Wars week's layout: `w0` … `w7`, from the window's start (ms). */
+export const warSeed = (startMs) => `w${(((Math.floor(startMs / (7 * 864e5))) % WAR_SEEDS) + WAR_SEEDS) % WAR_SEEDS}`;
 
 /**
  * The board for a Siege against `bossId` (mode 'siege') or a Club Wars week (mode 'war'): { cells: Map key ->

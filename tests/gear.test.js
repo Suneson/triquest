@@ -56,10 +56,10 @@ test('owned tier and the next purchase', () => {
 
 // ---- wallet ----------------------------------------------------------------
 
-test('coins: half the day’s base XP, capped per day, from launch, plus the starter purse', () => {
+test('coins: a share of the day’s base XP, capped per day, from launch, plus the starter purse', () => {
   assert.equal(coinsEarned([]), GEAR_RULES.starterPurse);
-  const r = ride(); // 114 XP → 57 coins
-  assert.equal(coinsEarned([r]), GEAR_RULES.starterPurse + 57);
+  const r = ride(); // 114 XP → 68 coins
+  assert.equal(coinsEarned([r]), GEAR_RULES.starterPurse + Math.floor(114 * GEAR_RULES.coinsPerXp));
   // before launch earns nothing
   assert.equal(coinsEarned([ride({ date: '2026-10-01' })]), GEAR_RULES.starterPurse);
   assert.ok('2026-10-01' < GEAR_SINCE);
@@ -71,7 +71,7 @@ test('coins: half the day’s base XP, capped per day, from launch, plus the sta
   // two sessions on one day share the cap; what each added is reported
   const r2 = ride({ id: 'r2', type: 'run', metrics: { distanceKm: 12 } });
   const day = coinDays([r, r2])[0];
-  assert.equal(day.coins, Math.min(120, Math.floor(day.xp / 2)));
+  assert.equal(day.coins, Math.min(GEAR_RULES.dailyCoinCap, Math.floor(day.xp * GEAR_RULES.coinsPerXp)));
   assert.equal(coinsForSession(r2, [r, r2]) + coinsForSession(r, [r]), day.coins);
 });
 
@@ -164,7 +164,7 @@ test('boosted sport XP is for your own levels; base totals are untouched', () =>
 
 test('carbs come with coins: grams from the day’s base XP, capped per day', () => {
   const r = ride(); // 114 XP → 57 coins, 91 g
-  assert.deepEqual(earnedBySession(r, [r]), { coins: 57, carbs: Math.floor(114 * GEAR_RULES.carbsPerXp) });
+  assert.deepEqual(earnedBySession(r, [r]), { coins: Math.floor(114 * GEAR_RULES.coinsPerXp), carbs: Math.floor(114 * GEAR_RULES.carbsPerXp) });
   const big = ride({ id: 'big', durationMin: 400, metrics: { distanceKm: 160 } });
   assert.equal(coinDays([big])[0].carbs, GEAR_RULES.dailyCarbCap);
 });

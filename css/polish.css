@@ -341,32 +341,3 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 .sh-close:active span { translate: 0 8px; }
 
 
-/* the cover between the map and a place loading (js/app/transition.js) */
-.tr-cover { position: fixed; inset: 0; z-index: 30000; pointer-events: auto; overflow: hidden; }
-.tr-cover i { position: absolute; top: 0; bottom: 0; width: 52%; background-repeat: no-repeat; background-size: auto 100%; will-change: transform; }
-.tr-left { left: 0; background-position: right center; transform: translateX(-102%); }
-.tr-right { right: 0; transform: translateX(102%); }
-/* the right half is the left one's picture, mirrored */
-.tr-right b { position: absolute; inset: 0; background: no-repeat right center / auto 100%; transform: scaleX(-1); }
-.tr-cover.is-gate i.tr-left, .tr-cover.is-gate i.tr-right { background-color: #16264D; }
-.tr-cover.is-shut .tr-left, .tr-cover.is-shut .tr-right { transform: none; transition: transform var(--shut) cubic-bezier(.55, 0, .85, .35); }
-.tr-cover.is-open .tr-left { transform: translateX(-102%); transition: transform var(--open) cubic-bezier(.23, 1, .32, 1); }
-.tr-cover.is-open .tr-right { transform: translateX(102%); transition: transform var(--open) cubic-bezier(.23, 1, .32, 1); }
-/* the gates shudder as they meet, a puff of dust at the seam */
-.tr-cover.is-gate.is-met { animation: tr-thud 260ms ease-out; }
-@keyframes tr-thud { 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } }
-.tr-fx { left: 50% !important; top: auto !important; bottom: 4% !important; width: 90% !important; height: auto !important; aspect-ratio: 900 / 361; translate: -50% 0;
-  background-size: 100% 100% !important; opacity: 0; }
-.tr-cover.is-met .tr-fx { animation: tr-dust 700ms ease-out both; }
-@keyframes tr-dust { 0% { opacity: 0; scale: .6 .4; } 25% { opacity: .95; } 100% { opacity: 0; scale: 1.15 1; } }
-/* the curtains: deep navy behind, the pelmet drops in over them */
-.tr-cover.is-curtain i.tr-left, .tr-cover.is-curtain i.tr-right { background-color: #101C3E; width: 54%; }
-.tr-top { left: 0 !important; right: 0; top: 0; bottom: auto !important; width: 100% !important; height: auto !important; aspect-ratio: 1100 / 441; min-height: 120px;
-  background-size: 100% 100% !important; transform: translateY(-105%); z-index: 1; }
-.tr-cover.is-shut .tr-top { transform: none; transition: transform 300ms cubic-bezier(.23, 1, .32, 1); }
-.tr-cover.is-open .tr-top { transform: translateY(-105%); transition: transform 300ms ease-in calc(var(--open) * .5); }
-.tr-cover.is-calm i { transition: opacity 180ms ease !important; transform: none !important; opacity: 0; }
-.tr-cover.is-calm.is-shut i { opacity: 1; }
-.tr-cover.is-calm.is-open i { opacity: 0; }
-.tr-cover.is-calm .tr-fx { display: none; }
-

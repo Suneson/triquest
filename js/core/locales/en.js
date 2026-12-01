@@ -3706,3 +3706,9 @@ en.siege.intro = {
   l4: "Your hit is your workout's weighted km. Come closer to me and it lands harder, and standing deep, drafting and relays add more, up to +60%.",
   l5: "Mind the red hexes: I strike them every night. At half my HP I raise a shield. Now show me what your club has got.",
 };
+
+// the base's loading screen (diorama-view.js) and the note after a start that crashed (boot-guard.js)
+en.boot = {
+  loading: 'Building your base…',
+  lite: 'Your last visit closed itself, so your base loads in light mode for a few days.',
+};

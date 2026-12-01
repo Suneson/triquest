@@ -3706,3 +3706,9 @@ es.siege.intro = {
   l4: "Tu golpe son los km ponderados de tu entreno. Cuanto más cerca de mí, más fuerte; estar en fondo, ir a rueda y los relevos suman más, hasta +60%.",
   l5: "Cuidado con los hexágonos rojos: los golpeo cada noche. A mitad de vida levanto un escudo. Ahora enséñame lo que vale tu club.",
 };
+
+// the base's loading screen (diorama-view.js) and the note after a start that crashed (boot-guard.js)
+es.boot = {
+  loading: 'Construyendo tu base…',
+  lite: 'Tu última visita se cerró sola, así que tu base carga en modo ligero unos días.',
+};

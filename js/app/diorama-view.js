@@ -55,7 +55,7 @@ import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, stroke
 import { openTrophyDisplay, trophiesShown } from './trophy-display-view.js';
 import { currentUser } from './auth.js';
 import { haptic } from './haptics.js';
-import { playPlace, prefersReducedMotion } from './effects.js';
+import { playPlace, prefersReducedMotion, toast } from './effects.js';
 import { sfxBank } from './sfx-bank.js';
 
 // moving things round the base (audio/base/, chest-base-sounds.csv): a heavy lift and a heavy drop; the old
@@ -66,12 +66,33 @@ import * as store from './store.js';
 import { boardCount, openMissionBoard, BOARD_ART } from './missions-view.js';
 import { mountRunner, webglOk, RUNNER_SPOT } from './runner3d.js';
 import { mountBaseGL } from './base-gl.js';
+import { bootTier, crashedLast } from './boot-guard.js';
 import { isChestAdmin } from './chests-state.js';
 import { isDemo } from './demo.js';
 import { roomCopy } from '../core/room-art.js';
 import { PLOT_ART } from '../core/plot-art.js';
 import { mountPlotClub, closeBar as closeIslandBar } from './island-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
+
+// The base's first pictures come in a few at a time (base-gl.js), behind this screen with its bar, so the
+// phone never decodes them all at once; it lifts once they are in, or after 12 seconds whatever happens.
+function loadingScreen(gl) {
+  const el = document.createElement('div');
+  el.className = 'dg-loading';
+  el.innerHTML = `<div class="dg-loading-box"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
+  document.body.appendChild(el);
+  const bar = el.querySelector('i');
+  const t0 = Date.now(); let seen = false;
+  const tick = () => {
+    const { done, total } = gl.loading();
+    if (total) seen = true;
+    bar.style.transform = `scaleX(${total ? Math.max(0.05, done / total) : seen ? 1 : 0.05})`;
+    const over = (!total && Date.now() - t0 > (seen ? 600 : 2500)) || Date.now() - t0 > 12000 || !gl.on();
+    if (over && Date.now() - t0 > 300) { el.classList.add('is-out'); setTimeout(() => el.remove(), 350); return; }
+    setTimeout(tick, 150);
+  };
+  gl.ready.then((ok) => { if (!ok) { el.remove(); return; } tick(); });
+}
 
 const ROOM_KEY = 'moske-room';
 const roomName = (room) => t(`cp.room.${room}`);
@@ -147,6 +168,8 @@ const threeTest = () => {
   try {
     const q = new URLSearchParams(location.search).get('three');
     if (q != null) localStorage.setItem(THREE_KEY, q === '0' ? '0' : '1');
+    // two starts in a row died loading: the base without three.js this time (boot-guard.js)
+    if (q == null && bootTier >= 2) return false;
     return localStorage.getItem(THREE_KEY) !== '0';
   } catch { return true; }
 };
@@ -533,7 +556,9 @@ export function wireDiorama(root, ctx) {
   // ?three=1: the base is drawn by three.js (base-gl.js); the item buttons stay, see-through, for
   // their tags and keyboard focus, and a finger finds its item by the pixels drawn (itemUnder)
   if (threeTest() && webglOk() && !stage.gl) {
-    const gl = stage.gl = mountBaseGL(worldEl.querySelector('.dg-items'), { reduced: () => prefersReducedMotion() || document.body.classList.contains('rm') });
+    const gl = stage.gl = mountBaseGL(worldEl.querySelector('.dg-items'), { reduced: () => prefersReducedMotion() || document.body.classList.contains('rm'), lite: bootTier >= 1 });
+    loadingScreen(gl);
+    if (crashedLast) setTimeout(() => toast(t('boot.lite')), 1200);
     gl.ready.then((ok) => {
       if (!ok) return;
       walk.w?.dispose(); walk.w = null;   // its own canvas goes; it comes back drawn by three.js
@@ -947,7 +972,8 @@ export function wireDiorama(root, ctx) {
     const x0 = -v.tx / v.s - mx; const x1 = (r.width - v.tx) / v.s + mx;
     const y0 = -v.ty / v.s - my; const y1 = (r.height - v.ty) / v.s + my;
     // the small tiles hold 0.22 px per px of the world: enough till the screen shows more than that
-    const sharp = v.s * (window.devicePixelRatio || 1) > 0.26;
+    // (after a start that crashed, the small tiles only: boot-guard.js)
+    const sharp = bootTier < 1 && v.s * (window.devicePixelRatio || 1) > 0.26;
     for (const el of worldEl.querySelectorAll(CULLED)) {
       const st = el.style;
       const l = parseFloat(st.left); const tp = parseFloat(st.top); const w = parseFloat(st.width);

@@ -67,7 +67,7 @@ const ease = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;   // ea
  * Put the renderer in `layer` (the room's items layer). `reduced`: reduced motion (nothing
  * bounces, the athlete stands). Returns its handle at once; `ready` says whether it started.
  */
-export function mountBaseGL(layer, { reduced = () => false } = {}) {
+export function mountBaseGL(layer, { reduced = () => false, lite = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'dg-gl';
   canvas.setAttribute('aria-hidden', 'true');
@@ -77,7 +77,7 @@ export function mountBaseGL(layer, { reduced = () => false } = {}) {
   const ready = (async () => {
     const L = await loadThree();
     if (gone) return false;
-    api = build(L, canvas, layer, reduced);
+    api = build(L, canvas, layer, reduced, lite);
     layer.prepend(canvas);
     if (pending.room) api.setRoom(...pending.room);
     if (pending.view) api.setView(...pending.view);
@@ -96,11 +96,13 @@ export function mountBaseGL(layer, { reduced = () => false } = {}) {
     machine: (spot, clip, char) => api?.machine(spot, clip, char),
     /** The id of the item drawn at world px (x, y), or null. */
     pick: (x, y, slop) => api?.pick(x, y, slop) ?? null,
+    /** How the pictures are coming in: { done, total } since the last time it was all in. */
+    loading: () => api?.loading() ?? { done: 0, total: 1 },
     dispose() { gone = true; api?.dispose(); canvas.remove(); },
   };
 }
 
-function build(L, canvas, layer, reduced) {
+function build(L, canvas, layer, reduced, lite) {
   const { THREE } = L;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
@@ -184,6 +186,45 @@ function build(L, canvas, layer, reduced) {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
+  // ---- loading, a few pictures at a time ----
+  // Every picture is fetched, decoded and sent to the GPU through this queue, two at a time (one on the light
+  // base, boot-guard.js). Asked all at once, the base's hundred-odd pictures were decoded together on start
+  // and on coming back from the club room, and that burst of memory is what an iPhone kills a page for.
+  const queue = []; let active = 0;
+  const MAX_LOADS = lite ? 1 : 2;
+  const stats = { done: 0, total: 0 };
+  /** Run `start(finish)` when a slot is free; it calls finish() once its picture is in (or failed). */
+  const enqueue = (start) => {
+    stats.total++;
+    queue.push(start); pump();
+  };
+  function pump() {
+    while (active < MAX_LOADS && queue.length) {
+      const start = queue.shift();
+      active++;
+      let over = false;
+      const finish = () => { if (over) return; over = true; clearTimeout(stuck); active--; stats.done++; if (!active && !queue.length) { stats.done = 0; stats.total = 0; } pump(); };
+      const stuck = setTimeout(finish, 15000);   // a load that never answers doesn't hold its slot
+      try { start(finish); } catch { finish(); }
+    }
+  }
+  // A picture let go (its items gone, the club room opened) is kept a while on the GPU, up to a budget, so
+  // coming back draws it at once instead of loading everything again. The oldest go first.
+  const SPARE_MB = lite ? 24 : 160;
+  const spare = new Map();   // key → { bytes, free() }, oldest first
+  let spareBytes = 0;
+  const bytesOf = (tx) => {
+    const im = tx?.image || {};
+    const w = im.width || 0, h = im.height || 0;
+    return w * h * (tx?.isCompressedTexture ? 1 : 4) * 1.33;
+  };
+  const keep = (key, bytes, free) => {
+    spare.delete(key);
+    spare.set(key, { bytes, free }); spareBytes += bytes;
+    for (const [k, v] of spare) { if (spareBytes <= SPARE_MB * 1048576) break; spare.delete(k); spareBytes -= v.bytes; v.free(); }
+  };
+  const unkeep = (key) => { const v = spare.get(key); if (v) { spare.delete(key); spareBytes -= v.bytes; } };
+
   // ---- GPU-compressed copies of the big pictures (tools/make-ktx.mjs, docs/PERFORMANCE.md) ----
   // A plot, map or room picture decoded for the GPU takes 4 bytes a pixel (a room's big picture is
   // 31 MB, more with its mipmaps); its .ktx2 copy stays compressed there, 0.5 to 1 byte a pixel. Its
@@ -199,7 +240,7 @@ function build(L, canvas, layer, reduced) {
   };
   /** The compressed copy of `src` as a texture (`done(tex)`), or `fallback()` when there's none or it fails. */
   const loadKtx = (src, done, fallback) => {
-    const k = ktxOf(src);
+    const k = lite ? null : ktxOf(src);   // the light base: the plain picture (boot-guard.js)
     if (!k) { fallback(); return; }
     // a size that isn't a multiple of 4 can't go up compressed (make-ktx stretches every copy to one)
     const ok = (tex) => { if (tex.image.width % 4 || tex.image.height % 4) { tex.dispose(); fallback(); } else done(tex); };
@@ -215,10 +256,16 @@ function build(L, canvas, layer, reduced) {
   const textures = new Map();   // src → { tex, aspect, n }
   const texOf = (src) => {
     let t = textures.get(src);
+    if (t && !t.n) unkeep(`i:${src}`);   // kept since it was let go: back in use
     if (!t) {
       t = { tex: null, aspect: 1, n: 0 };
       textures.set(src, t);
-      new THREE.TextureLoader().load(src, (tx) => {
+      enqueue((finish) => {
+        if (textures.get(src) !== t) { finish(); return; }
+        new THREE.TextureLoader().load(src, (tx) => { finish(); got(tx); }, undefined, finish);
+      });
+      const got = (tx) => {
+        if (textures.get(src) !== t) { tx.dispose(); return; }
         tx.colorSpace = THREE.SRGBColorSpace;
         t.tex = tx; t.aspect = tx.image.height / tx.image.width;
         // once on the GPU, the page's decoded copy (1.5 MB for a big picture) only served picking: its
@@ -228,14 +275,16 @@ function build(L, canvas, layer, reduced) {
         tx.onUpdate = () => { tx.source.data = { width, height }; tx.onUpdate = null; };
         for (const c of byId.values()) if (c.src === src) { c.mat.map = tx; c.shade.map = tx; c.mat.needsUpdate = true; c.shade.needsUpdate = true; c.mesh.visible = true; place(c); }
         dirty = true; wake();
-      });
+      };
     }
     t.n++;
     return t;
   };
   const dropTex = (src) => {
     const t = textures.get(src);
-    if (t && --t.n <= 0) { t.tex?.dispose(); textures.delete(src); }
+    if (!t || --t.n > 0) return;
+    const free = () => { if (textures.get(src) === t && t.n <= 0) { t.tex?.dispose(); textures.delete(src); } };
+    if (t.tex) keep(`i:${src}`, bytesOf(t.tex), free); else free();
   };
   const byId = new Map();
   function sync(fresh = new Set()) {
@@ -402,7 +451,11 @@ function build(L, canvas, layer, reduced) {
       dirty = true; wake();
     };
     const failed = () => { if (pic.loading === src) pic.loading = ''; };
-    loadKtx(src, got, () => new THREE.TextureLoader().load(src, got, undefined, failed));
+    enqueue((finish) => {
+      if (pic.loading !== src) { finish(); return; }
+      const ok = (tx) => { finish(); got(tx); };
+      loadKtx(src, ok, () => new THREE.TextureLoader().load(src, ok, undefined, () => { finish(); failed(); }));
+    });
   }
   // a line along a polygon's edges, `px` screen px wide at the zoom it's built at
   const strokeGeo = (pts, px) => {
@@ -550,7 +603,7 @@ function build(L, canvas, layer, reduced) {
   const picUV = [0, 0, 1, 0, 1, 1, 0, 1];
   const loadCity = (src) => {
     let t = cityTex.get(src);
-    if (t) { t.n++; clearTimeout(t.drop); return t; }
+    if (t) { if (t.n <= 0) unkeep(`c:${src}`); t.n++; clearTimeout(t.drop); return t; }
     t = { tex: null, n: 1, drop: 0 };
     cityTex.set(src, t);
     const done = (tx) => {
@@ -564,10 +617,14 @@ function build(L, canvas, layer, reduced) {
     };
     // its compressed copy where it has one (rows already top first); else decoded off the main thread
     // where the browser can
-    loadKtx(src, done, () => {
-      if (typeof createImageBitmap === 'function') {
-        new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' }).load(src, (bmp) => done(new THREE.Texture(bmp)), undefined, () => new THREE.TextureLoader().load(src, done));
-      } else new THREE.TextureLoader().load(src, done);
+    enqueue((finish) => {
+      if (cityTex.get(src) !== t) { finish(); return; }
+      const got = (tx) => { finish(); done(tx); };
+      loadKtx(src, got, () => {
+        if (typeof createImageBitmap === 'function') {
+          new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' }).load(src, (bmp) => got(new THREE.Texture(bmp)), undefined, () => new THREE.TextureLoader().load(src, got, undefined, finish));
+        } else new THREE.TextureLoader().load(src, got, undefined, finish);
+      });
     });
     return t;
   };
@@ -588,7 +645,8 @@ function build(L, canvas, layer, reduced) {
     // kept a moment (not long: memory is what an iPhone runs out of): a picture that's just gone
     // off the screen often comes back
     const go = () => { if (cityTex.get(src) === t && t.n <= 0) { t.tex?.source?.data?.close?.(); t.tex?.dispose(); cityTex.delete(src); } };
-    if (now) go(); else t.drop = setTimeout(go, 1500);
+    if (now || !t.tex) go();
+    else keep(`c:${src}`, bytesOf(t.tex), go);   // kept on the GPU a while, up to the budget (above)
   };
   // the stacking level the page paints a picture at: its own z-index, or its nearest layer's
   const zOf = (el) => { for (let e = el; e && e !== world; e = e.parentElement) { const z = getComputedStyle(e).zIndex; if (z !== 'auto') return Number(z) || 0; } return 0; };
@@ -1056,7 +1114,11 @@ function build(L, canvas, layer, reduced) {
 
   return {
     setRoom, setView, body, machine, worker, pick,
+    loading: () => ({ ...stats }),
     dispose() {
+      queue.length = 0;
+      for (const v of spare.values()) v.free();
+      spare.clear(); spareBytes = 0;
       cancelAnimationFrame(raf); unWake(); mo.disconnect(); floorObs.disconnect(); cityObs.disconnect();
       for (const p of pics.values()) p.mesh.material.dispose();
       for (const src of [...cityTex.keys()]) { const t = cityTex.get(src); t.n = 1; dropCity(src, true); }

@@ -88,14 +88,15 @@
 .sh-close:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 22px; }
 /* it lands from below, squashed, and stretches up into shape */
 @keyframes close-in { from { translate: -50% 70px; scale: 1.12 .7; opacity: 0; } }
-/* a navy bar across the foot, gold-edged, that the Close plate stands on (the markets, the shop,
-   the inventory) */
+/* a navy bar across the foot with a cream stripe on top, that the Close plate stands on: every screen
+   with a Close button (sheet.js adds it), like a card battle's bottom board */
 .sh-footbar { position: fixed; left: 0; right: 0; margin: 0 !important; bottom: calc(-1 * var(--sheet-over, 64px)); z-index: 110; pointer-events: none;
   height: calc(var(--safe-b) + 58px + var(--sheet-over, 64px));
-  background: linear-gradient(#24407F, #16264D 40%, #0B1630); border-top: 3px solid #F2C14E;
+  background: linear-gradient(#24407F, #16264D 40%, #0B1630); border-top: 4px solid #F1ECE1;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 -8px 18px rgba(4, 10, 28, .45);
   animation: sh-footbar-in 300ms cubic-bezier(.23, 1, .32, 1) both; }
 .layer:has(.sh-footbar) .sh-close { bottom: calc(var(--safe-b) + 4px); }
+.layer:has(.sh-footbar:not(.is-auto)) .sh-footbar.is-auto { display: none; }
 @keyframes sh-footbar-in { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .sh-footbar { animation: none; } }
 /* room for the last lines to scroll clear of it */

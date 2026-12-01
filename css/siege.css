@@ -2,21 +2,13 @@
    The tiles, marks and icons are painted (icons/siege, tools/cut-siege.py); the athletes and the boss stand on
    them in 3D (js/app/siege3d.js). Navy #16264D, cream #F1ECE1, tan #CFC4AE; swim blue, bike yellow, run red. */
 
-.layer.sg-layer > .fh-screen.sg-screen { padding-bottom: 110px; --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE;
+.layer.sg-layer > .fh-screen.sg-screen { display: flex; flex-direction: column; overflow: hidden; padding: 0; --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE;
   background: radial-gradient(120% 70% at 50% 38%, rgba(36, 56, 106, .55) 0%, rgba(22, 38, 77, .78) 55%, rgba(13, 24, 52, .94) 100%),
     url('../icons/siege/bg-siege.webp') center top / cover no-repeat, #16264D; color: #fff; }
 .layer.sg-layer > .fh-screen.sg-screen[data-mode="war"] {
   background: radial-gradient(120% 70% at 50% 38%, rgba(36, 56, 106, .5) 0%, rgba(22, 38, 77, .78) 55%, rgba(13, 24, 52, .94) 100%),
     url('../icons/siege/bg-war.webp') center top / cover no-repeat, #16264D; }
 .sg-screen .sheet-head, .sg-screen .sheet-head * { color: #fff; }
-
-/* Siege | Club Wars */
-.sg-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 auto 10px; padding: 4px; width: min(100%, 360px);
-  background: rgba(5, 12, 30, .45); border-radius: 999px; }
-.sg-modes button { min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--sg-tan);
-  font: 700 .9rem/1 var(--font-display, inherit); letter-spacing: .02em; cursor: pointer; transition: background .16s ease-out, color .16s ease-out; }
-.sg-modes button[aria-selected="true"] { background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.sg-modes button:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
 
 /* the boss's HP: the painted frame, the club's damage filling it in sport colours */
 .sg-top { margin: 0 auto 4px; width: min(100%, 460px); }
@@ -97,46 +89,66 @@
   background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 3px 0 rgba(5, 12, 30, .45); white-space: nowrap; font-size: .8rem; }
 .sg-fly-chip img { width: 26px; height: 26px; }
 
-/* the foot */
-.sg-hud { display: grid; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; padding: 10px 12px; border-radius: 18px;
-  background: linear-gradient(180deg, rgba(241, 236, 225, .97), rgba(207, 196, 174, .97)); color: var(--sg-navy); box-shadow: 0 4px 0 rgba(5, 12, 30, .35); }
-.sg-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* the scrolling part: top bar, HP, board, notes; children don't get the screen's side margins */
+.sg-screen > .sg-scroll, .sg-screen > .sg-hud, .sg-screen > .sg-intro { margin: 0; }
+.sg-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--safe-t, 0px) + 8px) 12px 16px; }
+.sg-topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; width: min(100%, 460px); margin: 0 auto 4px; }
+.sg-title { margin: 0; text-align: center; font: 800 1.05rem/1.1 var(--font-display, inherit); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(5, 12, 30, .6); }
+.sg-back { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 3px solid var(--sg-cream); border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, #24386a, #16264D); color: var(--sg-cream); box-shadow: 0 3px 0 rgba(5, 12, 30, .55);
+  transition: transform .12s ease-out; -webkit-tap-highlight-color: transparent; }
+.sg-back:active { transform: translateY(2px) scale(.96); box-shadow: 0 1px 0 rgba(5, 12, 30, .55); }
+.sg-back:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
+.sg-back .ic { width: 22px; height: 22px; }
+
+/* your turn: pinned to the bottom like a card battle's hand, navy with a cream stripe on top */
+.sg-hud { flex: none; position: relative; z-index: 5; display: grid; gap: 8px; padding: 12px 12px calc(var(--safe-b, 0px) + 10px);
+  background: linear-gradient(180deg, #24386a 0%, #16264D 40%, #0f1c3d 100%); color: #fff;
+  border-top: 4px solid var(--sg-cream); box-shadow: 0 -6px 18px rgba(5, 12, 30, .45), inset 0 3px 0 rgba(255, 255, 255, .08); }
+.sg-hud > * { width: min(100%, 460px); margin: 0 auto; }
+.sg-row { display: flex; align-items: center; gap: 10px; }
+.sg-row > .sg-bonus { flex: 1 1 auto; min-width: 0; }
 .sg-k { font-size: var(--fs-small, .8rem); font-weight: 700; }
-.sg-moves { display: flex; align-items: center; gap: 8px; }
-.sg-pips { display: inline-flex; align-items: center; gap: 4px; }
-.sg-pips i { width: 12px; height: 12px; border-radius: 50%; background: rgba(22, 38, 77, .18); box-shadow: inset 0 1px 0 rgba(0, 0, 0, .15); }
-.sg-pips i.is-on { background: radial-gradient(circle at 35% 30%, #8cc2ff, #2F86D6); box-shadow: 0 1px 0 #16264D; }
-.sg-pips i.is-lost { animation: sg-pip-out 260ms cubic-bezier(0.7, 0, 0.84, 0); }
-.sg-pips b { margin-left: 4px; font-size: .85rem; }
-@keyframes sg-pip-out { from { transform: scale(1.4); background: #6CB4FF; } to { transform: scale(1); } }
+
+/* the steps bar (an elixir bar for moves) */
+.sg-steps { display: flex; align-items: center; gap: 8px; }
+.sg-steps-badge { position: relative; flex: none; width: 46px; height: 46px; display: grid; place-items: center; margin: -6px 0; border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #8cc2ff, #2F86D6 60%, #1b5ea3); border: 3px solid var(--sg-cream); box-shadow: 0 3px 0 rgba(5, 12, 30, .5); }
+.sg-steps-badge img { position: absolute; width: 70%; height: 70%; opacity: .35; }
+.sg-steps-badge b { position: relative; font: 900 1.3rem/1 var(--font-display, inherit); color: #fff; -webkit-text-stroke: 1.5px #0B1A3A; paint-order: stroke fill; }
+.sg-steps-bar { flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; height: 22px; padding: 3px; border-radius: 8px;
+  background: #0b1530; box-shadow: inset 0 0 0 2px rgba(241, 236, 225, .55); }
+.sg-steps-bar i { border-radius: 4px; background: rgba(255, 255, 255, .06); }
+.sg-steps-bar i.is-on { background: linear-gradient(180deg, #b6dcff 0%, #4fa3f0 45%, #2F86D6 100%); box-shadow: inset 0 -2px 0 rgba(5, 12, 30, .3); }
+.sg-steps-bar i.is-lost { animation: sg-pip-out 420ms cubic-bezier(0.7, 0, 0.84, 0) forwards; }
+@keyframes sg-pip-out { from { background: #b6dcff; transform: scaleY(1.25); } to { background: rgba(255, 255, 255, .06); transform: none; } }
+.sg-steps-of { flex: none; min-width: 3em; text-align: right; font-size: .85rem; font-weight: 700; color: var(--sg-cream); }
 .sg-access { display: inline-flex; gap: 6px; }
-.sg-sport { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(22, 38, 77, .12); color: rgba(22, 38, 77, .35); }
+.sg-sport { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .3); }
 .sg-sport.is-on { background: var(--c); color: #fff; box-shadow: 0 2px 0 rgba(5, 12, 30, .35); }
 .sg-sport .ic { width: 20px; height: 20px; }
-.sg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
-.sg-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: var(--sg-navy); color: #fff; font-size: .78rem; }
+.sg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; align-items: center; }
+.sg-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: var(--sg-cream); color: var(--sg-navy); font-size: .78rem; }
 .sg-chip img { width: 26px; height: 26px; }
-.sg-chip em { font-style: normal; color: #9fd0ff; }
-.sg-none { font-size: var(--fs-small, .8rem); color: rgba(22, 38, 77, .65); align-self: center; }
-.sg-cap { position: relative; height: 18px; margin-top: 6px; border-radius: 99px; background: rgba(22, 38, 77, .14); overflow: hidden; }
+.sg-chip em { font-style: normal; color: #1b5ea3; font-weight: 700; }
+.sg-none { font-size: var(--fs-small, .8rem); color: var(--sg-tan); align-self: center; }
+.sg-cap { position: relative; height: 18px; margin-top: 6px; border-radius: 99px; background: #0b1530; box-shadow: inset 0 0 0 1px rgba(241, 236, 225, .3); overflow: hidden; }
 .sg-cap > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #2F86D6, #6CB4FF); border-radius: 99px; transition: width .3s cubic-bezier(0.16, 1, 0.3, 1); }
-.sg-cap > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--sg-navy); }
+.sg-cap > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #0B1A3A; }
 .sg-hitline { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: var(--fs-small, .8rem); }
 .sg-hitline .ic { width: 16px; height: 16px; }
 .sg-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
 .sg-actions .btn { min-height: 48px; }
-.sg-move[aria-pressed="true"] { background: var(--sg-navy); color: #fff; }
-.sg-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .74rem; color: rgba(22, 38, 77, .75); }
+.sg-move[aria-pressed="true"] { background: var(--sg-cream); color: var(--sg-navy); }
+.sg-note { display: flex; align-items: center; gap: 6px; width: min(100%, 460px); margin: 8px auto 0; font-size: .74rem; color: var(--sg-tan); }
 .sg-note .ic { width: 14px; height: 14px; flex: none; }
 .sg-rules { width: min(100%, 460px); margin: 10px auto 24px; color: #fff; }
 .sg-rules summary { color: var(--sg-cream); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-mark.is-strike > img, .sg-pips i.is-lost { animation: none; }
-  .sg-seg, .sg-fort-track > i:first-child, .sg-cap > i { transition: none; }
+  .sg-mark.is-strike > img,   .sg-seg, .sg-fort-track > i:first-child, .sg-cap > i { transition: none; }
 }
-body.rm .sg-mark.is-strike > img, body.rm .sg-pips i.is-lost { animation: none; }
-
+body.rm .sg-mark.is-strike > img, body.rm 
 /* the way in, on the stadium's Ranked screen */
 .sg-entry { display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: center; margin: 0 0 var(--sp-section, 16px); padding: 12px;
   border-radius: 18px; background: linear-gradient(135deg, #16264D, #24386a); color: #fff; box-shadow: 0 4px 0 rgba(5, 12, 30, .3); }
@@ -176,3 +188,44 @@ body.rm .sg-mark.is-strike > img, body.rm .sg-pips i.is-lost { animation: none; 
 @media (prefers-reduced-motion: reduce) { .sg-you { animation: none; } }
 body.rm .sg-you { animation: none; }
 .sg-reset { margin: 10px 0 4px; min-height: 44px; }
+
+/* the lobby: the weekend Siege (PvE) and Club Wars (PvP), each a card with its art, window and button */
+.layer.sg-lobby-layer > .fh-screen.sg-lobby { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; color: #fff;
+  background: radial-gradient(120% 70% at 50% 30%, rgba(36, 56, 106, .6) 0%, rgba(22, 38, 77, .85) 60%, rgba(13, 24, 52, .96) 100%),
+    url('../icons/siege/bg-siege.webp') center top / cover no-repeat, #16264D; }
+.sg-lobby .sheet-head, .sg-lobby .sh-head, .sg-lobby .sh-head * { color: #fff; }
+.sg-lb-card { overflow: hidden; border-radius: 20px; background: var(--sg-cream); color: var(--sg-navy);
+  border: 3px solid var(--sg-cream); box-shadow: 0 5px 0 rgba(5, 12, 30, .5); }
+/* the card's picture (icons/siege/lobby-*.webp from siege-ui.csv); the board's background until it's painted */
+.sg-lb-art { position: relative; height: 132px; background: url('../icons/siege/lobby-siege.webp') center / cover no-repeat,
+  url('../icons/siege/bg-siege.webp') center 30% / cover no-repeat, #24386a; }
+.sg-lb-card.is-war .sg-lb-art { background: url('../icons/siege/lobby-war.webp') center / cover no-repeat,
+  url('../icons/siege/bg-war.webp') center 30% / cover no-repeat, #24386a; }
+.sg-lb-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: var(--sg-navy); color: var(--sg-cream);
+  font: 800 .72rem/1 var(--font-display, inherit); letter-spacing: .06em; text-transform: uppercase; }
+.sg-lb-body { display: grid; gap: 6px; padding: 12px 14px 14px; }
+.sg-lb-body h3 { display: flex; align-items: center; gap: 6px; margin: 0; font: 800 1.15rem/1.1 var(--font-display, inherit); }
+.sg-lb-body h3 .ic { width: 22px; height: 22px; }
+.sg-lb-body p { margin: 0; font-size: var(--fs-small, .85rem); line-height: 1.35; }
+.sg-lb-when { display: flex; align-items: center; gap: 6px; color: rgba(22, 38, 77, .75); font-weight: 700; }
+.sg-lb-when .ic { width: 16px; height: 16px; }
+.sg-lb-when.is-live { color: #1f7a3a; }
+.sg-lb-status { padding: 6px 10px; border-radius: 10px; background: rgba(22, 38, 77, .08); }
+.sg-lb-btn { min-height: 48px; margin-top: 4px; }
+
+/* the boss's first-visit talk: over your turn at the foot, the board dimmed above it */
+.sg-intro { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(180deg, rgba(5, 12, 30, 0) 35%, rgba(5, 12, 30, .7) 100%); }
+.sg-intro-panel { display: grid; gap: 10px; padding: 14px 16px calc(var(--safe-b, 0px) + 14px); min-height: 220px; align-content: start;
+  background: linear-gradient(180deg, #24386a 0%, #16264D 45%, #0f1c3d 100%); border-top: 4px solid var(--sg-cream);
+  box-shadow: 0 -8px 24px rgba(5, 12, 30, .5); }
+.sg-intro-panel > * { width: min(100%, 460px); margin: 0 auto; }
+.sg-intro-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sg-intro-who b { padding: 4px 12px; border-radius: 99px; background: var(--sg-cream); color: var(--sg-navy); font: 800 .95rem/1.1 var(--font-display, inherit); }
+.sg-intro-dots { display: inline-flex; gap: 5px; }
+.sg-intro-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(241, 236, 225, .25); }
+.sg-intro-dots i.is-on { background: var(--sg-cream); }
+.sg-intro .coach-line { min-height: 4.2em; margin: 0; font-size: 1rem; line-height: 1.4; color: #fff; }
+.sg-intro-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.sg-intro-btns .btn { min-height: 48px; }
+.sg-intro-skip { background: transparent; color: var(--sg-cream); box-shadow: inset 0 0 0 2px rgba(241, 236, 225, .45); }

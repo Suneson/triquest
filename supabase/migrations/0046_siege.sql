@@ -1,7 +1,9 @@
 -- 0046_siege.sql: the club's hex board for real, the weekend Siege (PvE) and the midweek Club Wars (PvP)
 -- (js/core/siege.js, js/app/siege-view.js, docs/SIEGE.md).
 --
---   siege_state(mode, look)        your club's board this window (made the first time anyone opens it), your
+--   siege_start(mode)              the club's leader or a co-leader starts this window's fight (the board is
+--                                  made then); club_set_role(user, role) lets the leader name co-leaders
+--   siege_state(mode, look)        your club's board this window (once started: else whether you may start it), your
 --                                  piece (put down at the camp the first time), your moves, your workouts not
 --                                  used yet, the club's pieces, the night's strikes; in Club Wars the other club
 --                                  (paired on first open) as far as your pieces can see
@@ -21,6 +23,27 @@
 --     bottom: the other's pieces are shown with their rows turned over (row r -> 6 - r).
 --   - When the boss falls, the club's top three by damage get his set (a user_gear row, never sold).
 --   - No coins move.
+
+-- ---- who may start a fight: the club's leader (owner) and its co-leaders ------------------------------------
+alter table public.club_members drop constraint if exists club_members_role_check;
+alter table public.club_members add constraint club_members_role_check check (role in ('owner', 'co_leader', 'member'));
+
+create or replace function public.siege_can_start(p_user uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.club_members where user_id = p_user and left_at is null and role in ('owner', 'co_leader'));
+$$;
+
+-- the leader names (or un-names) a co-leader in their club
+create or replace function public.club_set_role(p_user uuid, p_role text)
+returns void language plpgsql security definer set search_path = public as $$
+declare cid bigint := public.my_club_id();
+begin
+  if cid is null or not exists (select 1 from public.club_members where club_id = cid and user_id = auth.uid() and left_at is null and role = 'owner')
+    then raise exception 'siege:not_leader' using errcode = '42501'; end if;
+  if p_role not in ('co_leader', 'member') or p_user = auth.uid() then raise exception 'siege:bad_role'; end if;
+  update public.club_members set role = p_role where club_id = cid and user_id = p_user and left_at is null;
+end;
+$$;
 
 -- ---- the layouts and the bosses (the generated block below) ---------------------------------------------
 
@@ -298,7 +321,7 @@ $$;
 -- ---- the board you're on --------------------------------------------------------------------------------
 
 -- Your club's board for this window, made the first time (null off the window or with no club).
-create or replace function public.siege_board_for(p_mode text)
+create or replace function public.siege_board_for(p_mode text, p_start boolean default false)
 returns public.siege_boards language plpgsql security definer set search_path = public as $$
 declare
   cid bigint := public.my_club_id();
@@ -311,7 +334,7 @@ begin
   if cid is null or p_mode not in ('siege', 'war') then return null; end if;
   if public.siege_now() < st::timestamp at time zone 'utc' or public.siege_now() >= (st + public.siege_window_days(p_mode))::timestamp at time zone 'utc' then return null; end if;
   select * into b from public.siege_boards where club_id = cid and mode = p_mode and window_start = st;
-  if found then return b; end if;
+  if found or not p_start then return b; end if;   -- nobody's board till a leader starts it (siege_start)
   wk := floor((st - date '1970-01-01') / 7.0)::int;
   if p_mode = 'siege' then
     select * into boss from public.siege_bosses where n = mod(wk, (select count(*) from public.siege_bosses)::int);
@@ -400,6 +423,18 @@ $$;
 
 -- ---- what the app calls ---------------------------------------------------------------------------------
 
+create or replace function public.siege_start(p_mode text)
+returns json language plpgsql security definer set search_path = public as $$
+declare b public.siege_boards;
+begin
+  if auth.uid() is null then raise exception 'siege:auth' using errcode = '42501'; end if;
+  if not public.siege_can_start(auth.uid()) then raise exception 'siege:not_leader' using errcode = '42501'; end if;
+  b := public.siege_board_for(p_mode, true);
+  if b.id is null then raise exception 'siege:closed'; end if;
+  return json_build_object('board', b.id);
+end;
+$$;
+
 create or replace function public.siege_state(p_mode text, p_look jsonb default null)
 returns json language plpgsql security definer set search_path = public as $$
 declare
@@ -413,7 +448,13 @@ begin
   if uid is null then raise exception 'siege:auth' using errcode = '42501'; end if;
   if public.my_club_id() is null then return json_build_object('club', false); end if;
   b := public.siege_board_for(p_mode);
-  if b.id is null then return json_build_object('club', true, 'live', false, 'start', public.siege_window_start(p_mode)); end if;
+  if b.id is null then
+    -- in the window but not started yet: whether you may start it
+    return json_build_object('club', true, 'live', false, 'start', public.siege_window_start(p_mode),
+      'open', public.siege_now() >= public.siege_window_start(p_mode)::timestamp at time zone 'utc'
+        and public.siege_now() < (public.siege_window_start(p_mode) + public.siege_window_days(p_mode))::timestamp at time zone 'utc',
+      'canStart', public.siege_can_start(uid));
+  end if;
   if p_mode = 'war' then perform public.siege_pair(b.id); else perform public.siege_roll_day(b.id); end if;
   perform public.siege_place(b.id, uid);
   if p_look is not null and jsonb_typeof(p_look) = 'object' and length(p_look::text) < 400 then
@@ -578,10 +619,12 @@ begin
 end;
 $$;
 
--- only the three the app calls are open; the helpers stay inside
+-- only what the app calls is open; the helpers stay inside
 revoke all on function public.siege_counted(uuid, timestamptz, timestamptz), public.siege_moves_earned(uuid, timestamptz, timestamptz),
-  public.siege_access(uuid), public.siege_km24(uuid), public.siege_fort_hp(bigint), public.siege_board_for(text),
+  public.siege_access(uuid), public.siege_km24(uuid), public.siege_fort_hp(bigint), public.siege_board_for(text, boolean), public.siege_can_start(uuid),
   public.siege_pair(bigint), public.siege_roll_day(bigint), public.siege_place(bigint, uuid),
   public.siege_pieces_json(bigint, boolean, uuid) from public, anon, authenticated;
-revoke all on function public.siege_state(text, jsonb), public.siege_move(text, int, int, uuid), public.siege_hit(text, text, numeric) from public, anon;
-grant execute on function public.siege_state(text, jsonb), public.siege_move(text, int, int, uuid), public.siege_hit(text, text, numeric) to authenticated;
+revoke all on function public.siege_state(text, jsonb), public.siege_move(text, int, int, uuid), public.siege_hit(text, text, numeric),
+  public.siege_start(text), public.club_set_role(uuid, text) from public, anon;
+grant execute on function public.siege_state(text, jsonb), public.siege_move(text, int, int, uuid), public.siege_hit(text, text, numeric),
+  public.siege_start(text), public.club_set_role(uuid, text) to authenticated;

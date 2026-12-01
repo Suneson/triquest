@@ -4,8 +4,8 @@
 // The way out depends on what it heads:
 //  - a full screen or a sheet over the base (`lead: 'back'`): no arrow up in the
 //    corner, where a thumb can't reach. A wide Close button sits at the bottom
-//    of the screen instead (css/polish.css .sh-close), and a sheet can also be
-//    pulled down;
+//    of the screen instead (css/polish.css .sh-close), standing on a navy bar
+//    across the foot (.sh-footbar), and a sheet can also be pulled down;
 //  - a partial sheet (`lead: 'close'`): a close cross, and it pulls down too;
 //  - a thread inside a tab (`arrow: true`): the back arrow, because the bottom
 //    of that screen is where you type.
@@ -31,6 +31,10 @@ import { t } from '../core/i18n.js';
  * @param {boolean} [o.arrow]   keep the back arrow in the header (a thread inside a tab)
  * @param {boolean} [o.foot]    with `arrow`: the Close button at the foot as well (the markets)
  */
+// the navy board the Close button stands on, across the foot of the screen (css/polish.css .sh-footbar);
+// a screen that draws its own (gear-view.js) hides this one
+const FOOT = '<div class="sh-footbar is-auto" aria-hidden="true"></div>';
+
 export function sheetHead({ title, icon = '', lead = 'close', label, closeAttr = '', before = '', after = '', action = '', id = '', noLead = false, arrow = false, foot = false }) {
   const name = label || (lead === 'back' ? t('sheet.back') : t('sheet.close'));
   // the Close button at the foot of a full screen: in the header's markup so every screen gets
@@ -41,7 +45,7 @@ export function sheetHead({ title, icon = '', lead = 'close', label, closeAttr =
     <h2 class="sh-title"${id ? ` id="${id}"` : ''}>${before}${icon ? svg(icon) : ''}<span class="sh-title-text">${title}</span>${after}</h2>
     <div class="sh-act">${action}</div>
   </header>
-  <button type="button" class="sh-close" data-layer-close ${closeAttr}><span>${t('sheet.close')}</span></button>`;
+  ${FOOT}<button type="button" class="sh-close" data-layer-close ${closeAttr}><span>${t('sheet.close')}</span></button>`;
   }
   return `<header class="sh-head sh-head--${lead}">
     ${noLead ? '<span class="sh-lead-gap" aria-hidden="true"></span>'
@@ -49,5 +53,5 @@ export function sheetHead({ title, icon = '', lead = 'close', label, closeAttr =
     <h2 class="sh-title"${id ? ` id="${id}"` : ''}>${before}${icon ? svg(icon) : ''}<span class="sh-title-text">${title}</span>${after}</h2>
     <div class="sh-act">${action}</div>
   </header>${foot && !noLead ? `
-  <button type="button" class="sh-close" data-layer-close ${closeAttr}><span>${t('sheet.close')}</span></button>` : ''}`;
+  ${FOOT}<button type="button" class="sh-close" data-layer-close ${closeAttr}><span>${t('sheet.close')}</span></button>` : ''}`;
 }

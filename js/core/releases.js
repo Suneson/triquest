@@ -7,9 +7,10 @@
 //   - Outfits, per shop section: the everyday ones in the order they were made, then the standout ones (the
 //     kit shop's STANDOUT list). The launch has 8 casual and 6 of each sport, enough for a different shelf of 4
 //     most days; after that each wave adds 4 casual and 1 of each sport.
-//   - Bosses: the four that open the game (one per sport: triathlon, run, bike, swim), then one more each wave in
-//     the order bosses.js lists them. The Siege goes round only the bosses that are out.
-//   - A wave is two weeks. Wave 0 is out from the start; wave k comes out LAUNCH + 14 k days (Mondays, UTC).
+//   - Bosses: the four that open the game (one per sport: triathlon, run, bike, swim), then one more a MONTH in
+//     the order bosses.js lists them: the new boss comes out on the last Friday of the month and is that month's
+//     last Siege weekend (bossDay). The Siege goes round only the bosses that are out.
+//   - For outfits a wave is two weeks. Wave 0 is out from the start; wave k comes out LAUNCH + 14 k days (Mondays, UTC).
 //
 // Move LAUNCH when the game launches (then rerun tools/releases-sql.mjs and apply the migration it writes).
 
@@ -26,6 +27,16 @@ export const BOSSES_PER_WAVE = 1;
 
 /** The day wave `k` comes out ('YYYY-MM-DD'). */
 export const waveDay = (k) => (k <= 0 ? ALWAYS : addDays(LAUNCH, k * WAVE_DAYS));
+
+/** The day boss wave `k` comes out: the last Friday of the k-th month from the launch month (k = 1 is the launch
+ *  month itself), so each month's last Siege weekend brings a new boss. */
+export function bossDay(k) {
+  if (k <= 0) return ALWAYS;
+  const [y, m] = LAUNCH.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + k, 0));            // the last day of that month
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 2) % 7)); // back to its Friday
+  return d.toISOString().slice(0, 10);
+}
 
 /** Is something of wave `k` out on `day`? */
 export const isOut = (k, day) => waveDay(k) <= day;

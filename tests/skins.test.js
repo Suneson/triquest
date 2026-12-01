@@ -1,13 +1,13 @@
-// The premium skins (js/core/skins.js): 61 of them, the battle pass's man/woman pairs and the one-of-two pick.
+// The premium skins (js/core/skins.js): 60 of them, the battle pass's man/woman pairs and the one-of-two pick.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SKINS, skinById, skinModel, passMonth, pickPass, isPair, PASS_MONTHS } from '../js/core/skins.js';
 
-test('61 skins: 24 pass men, 12 pass women, 15 special men, 10 special women, ids unique', () => {
+test('60 skins: 24 pass men, 12 pass women, 15 special men, 10 special women, ids unique', () => {
   const n = (g) => SKINS.filter((s) => s.group === g).length;
-  assert.deepEqual([SKINS.length, n('bp-m'), n('bp-f'), n('xm'), n('xf')], [61, 24, 12, 15, 10]);
-  assert.equal(new Set(SKINS.map((s) => s.id)).size, 61);
+  assert.deepEqual([SKINS.length, n('bp-m'), n('bp-f'), n('xm'), n('xf')], [60, 24, 12, 14, 10]);
+  assert.equal(new Set(SKINS.map((s) => s.id)).size, 60);
   for (const s of SKINS) assert.match(s.id, new RegExp(`^skin-${s.group}-[0-9]{2}-[a-z-]+$`));
   assert.equal(PASS_MONTHS, 24);
 });

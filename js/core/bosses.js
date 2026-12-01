@@ -5,7 +5,7 @@
 // is the Ranked 1v1 arena now (js/core/ranked.js).
 
 import { siegeWindow } from './siege.js';
-import { BOSS_LAUNCH, BOSSES_PER_WAVE, waveOf, waveDay, isOut, revealAll, releaseDay } from './releases.js';
+import { BOSS_LAUNCH, BOSSES_PER_WAVE, waveOf, bossDay, revealAll, releaseDay } from './releases.js';
 
 /**
  * A boss without clips of his own (tools/build-characters.mjs): on the male or female skeleton, played by that
@@ -63,15 +63,14 @@ export const BOSSES = [
 ];
 // i18n-ignore-end
 
-// when each boss comes out (releases.js): four at the launch, then one a wave, in the order above
-BOSSES.forEach((b, i) => { b.wave = waveOf(i, BOSS_LAUNCH, BOSSES_PER_WAVE); b.releaseOn = waveDay(b.wave); });
+// when each boss comes out (releases.js): four at the launch, then one a month (the last Friday), in the order above
+BOSSES.forEach((b, i) => { b.wave = waveOf(i, BOSS_LAUNCH, BOSSES_PER_WAVE); b.releaseOn = bossDay(b.wave); });
 
 /** The bosses out on `day` (all of them with ?reveal=all). */
-export const bossesOut = (day) => BOSSES.filter((b) => revealAll() || isOut(b.wave, day));
+export const bossesOut = (day) => BOSSES.filter((b) => revealAll() || b.releaseOn <= day);
 
-// The weekend line-up, worked out once from the first Siege weekend: each weekend brings the boss that is out and
-// has waited longest (a boss just out has never come, so their first weekend is the one after they come out),
-// ties in the order above. The server keeps the same list (siege_schedule, 0048), past its end both go round in turn.
+// The weekend line-up, worked out once from the first Siege weekend: a boss coming out that Friday (the month's
+// last weekend) opens it; otherwise the boss that is out and has waited longest, ties in the order above. The server keeps the same list (siege_schedule, 0048), past its end both go round in turn.
 export const SCHEDULE_FROM = Date.UTC(2026, 11, 4);   // a Friday: the first weekend before the launch
 export const SCHEDULE_WEEKS = 160;
 const SCHEDULE = (() => {
@@ -79,8 +78,9 @@ const SCHEDULE = (() => {
   const list = [];
   for (let w = 0; w < SCHEDULE_WEEKS; w++) {
     const start = SCHEDULE_FROM + w * 7 * 864e5;
-    const out = BOSSES.filter((b) => isOut(b.wave, releaseDay(start)));
-    const pick = out.reduce((best, b) => ((seen.get(b.id) ?? -1) < (seen.get(best.id) ?? -1) ? b : best));
+    const out = BOSSES.filter((b) => b.releaseOn <= releaseDay(start));
+    const debut = out.find((b) => b.releaseOn === releaseDay(start));   // a new boss opens its own weekend
+    const pick = debut || out.reduce((best, b) => ((seen.get(b.id) ?? -1) < (seen.get(best.id) ?? -1) ? b : best));
     seen.set(pick.id, w);
     list.push({ start: releaseDay(start), id: pick.id });
   }

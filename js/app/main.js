@@ -2,6 +2,7 @@
 
 // first: remembers a start that crashed, so the next one loads the base lighter (boot-guard.js)
 import './boot-guard.js';
+import './fps-hud.js';
 import * as store from './store.js';
 import { computeStats, xpStatus, earnsXp, levelFromTotalXp } from '../core/scoring.js';
 import { boostedLedger } from '../core/boosts.js';

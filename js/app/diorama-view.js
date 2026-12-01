@@ -558,9 +558,11 @@ export function wireDiorama(root, ctx) {
   if (threeTest() && webglOk() && !stage.gl) {
     const gl = stage.gl = mountBaseGL(worldEl.querySelector('.dg-items'), { reduced: () => prefersReducedMotion() || document.body.classList.contains('rm'), lite: bootTier >= 1 });
     loadingScreen(gl);
+    globalThis.__baseGL = gl;   // for checking the loading from the console
     if (crashedLast) setTimeout(() => toast(t('boot.lite')), 1200);
     gl.ready.then((ok) => {
-      if (!ok) return;
+      // no three.js after all: the map's tiles load in the page
+      if (!ok) { for (const im of worldEl.querySelectorAll('.dg-env img[data-gl-src]:not([src])')) im.src = im.dataset.glSrc; return; }
       walk.w?.dispose(); walk.w = null;   // its own canvas goes; it comes back drawn by three.js
       walk.redraw?.();
     });
@@ -578,7 +580,9 @@ export function wireDiorama(root, ctx) {
   if (envImg.dataset.key !== envKey) {
     envImg.dataset.key = envKey;
     // each tile starts as its small copy; cull() swaps in the full one once zoomed in on it
-    envImg.innerHTML = parts.map((p) => `<img src="${p.small || p.src}" data-full="${p.src}" data-small="${p.small || p.src}" alt="" draggable="false" decoding="async"
+    // with three.js on, the page's copy never loads: three.js loads the picture itself (base-gl.js srcOf)
+    const glSrc = stage.gl ? 'class="gl-on" data-gl-src' : 'src';
+    envImg.innerHTML = parts.map((p) => `<img ${glSrc}="${p.small || p.src}" data-full="${p.src}" data-small="${p.small || p.src}" alt="" draggable="false" decoding="async"
       style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">`).join('');
   }
   // the tower's storeys and its roof slab, stacked on the street floor for this room's floor
@@ -988,14 +992,16 @@ export function wireDiorama(root, ctx) {
       if (el.dataset.full) {
         const seen = !(l > x1 - mx || l + w < x0 + mx || tp > y1 - my || tp + h < y0 + my);   // on the screen itself
         let want = seen && sharp ? el.dataset.full : el.dataset.small;
+        // the picture it shows: its src, or the one three.js drew it from once the page's copy went (base-gl.js)
+        const cur = el.getAttribute('src') || el.dataset.glSrc;
         // a full tile waits till the camera has stood still a moment: a quick zoom out and swipe
         // otherwise starts a dozen big decodes at once, and that burst is what an iPhone can't take
-        if (want !== el.dataset.small && el.getAttribute('src') !== want && !still) {
-          want = el.getAttribute('src');
+        if (want !== el.dataset.small && cur !== want && !still) {
+          want = cur;
           clearTimeout(settle);
           settle = setTimeout(() => { culledAt = null; cull(); }, 300);
         }
-        if (el.getAttribute('src') !== want) el.setAttribute('src', want);
+        if (cur !== want) el.setAttribute('src', want);
       }
     }
   };

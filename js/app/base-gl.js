@@ -98,6 +98,7 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     pick: (x, y, slop) => api?.pick(x, y, slop) ?? null,
     /** How the pictures are coming in: { done, total } since the last time it was all in. */
     loading: () => api?.loading() ?? { done: 0, total: 1 },
+    cost: () => api?.cost() ?? null,
     dispose() { gone = true; api?.dispose(); canvas.remove(); },
   };
 }
@@ -192,10 +193,10 @@ function build(L, canvas, layer, reduced, lite) {
   // and on coming back from the club room, and that burst of memory is what an iPhone kills a page for.
   const queue = []; let active = 0;
   const MAX_LOADS = lite ? 1 : 2;
-  const stats = { done: 0, total: 0 };
+  const stats = { done: 0, total: 0, ever: 0, kept: 0 };   // ever: pictures asked for since the start; kept: found again in the spare cache
   /** Run `start(finish)` when a slot is free; it calls finish() once its picture is in (or failed). */
   const enqueue = (start) => {
-    stats.total++;
+    stats.total++; stats.ever++;
     queue.push(start); pump();
   };
   function pump() {
@@ -223,7 +224,7 @@ function build(L, canvas, layer, reduced, lite) {
     spare.set(key, { bytes, free }); spareBytes += bytes;
     for (const [k, v] of spare) { if (spareBytes <= SPARE_MB * 1048576) break; spare.delete(k); spareBytes -= v.bytes; v.free(); }
   };
-  const unkeep = (key) => { const v = spare.get(key); if (v) { spare.delete(key); spareBytes -= v.bytes; } };
+  const unkeep = (key) => { const v = spare.get(key); if (v) { spare.delete(key); spareBytes -= v.bytes; stats.kept++; } };
 
   // ---- GPU-compressed copies of the big pictures (tools/make-ktx.mjs, docs/PERFORMANCE.md) ----
   // A plot, map or room picture decoded for the GPU takes 4 bytes a pixel (a room's big picture is
@@ -609,10 +610,12 @@ function build(L, canvas, layer, reduced, lite) {
     const done = (tx) => {
       if (cityTex.get(src) !== t) { tx.dispose(); return; }
       tx.colorSpace = THREE.SRGBColorSpace; tx.flipY = false; tx.needsUpdate = true;
+      // its size, kept: the decoded copy goes once it's on the GPU (below), and the page's copy may never load
+      t.w = tx.image?.width || 0; t.h = tx.image?.height || 0; t.bytes = t.w * t.h * (tx.isCompressedTexture ? 1 : 4) * 1.33;
       // once on the GPU the decoded copy in the page's memory isn't needed: let it go at once
       tx.onUpdate = () => { tx.source?.data?.close?.(); tx.onUpdate = null; };
       t.tex = tx;
-      for (const p of pics.values()) if (p.src === src) { p.mesh.material.map = tx; p.mesh.material.needsUpdate = true; p.mesh.visible = !p.off; release(p.img, src); }
+      for (const p of pics.values()) if (p.src === src) { p.mesh.material.map = tx; p.mesh.material.needsUpdate = true; release(p.img, src); placePic(p); }
       dirty = true; wake();
     };
     // its compressed copy where it has one (rows already top first); else decoded off the main thread
@@ -646,7 +649,7 @@ function build(L, canvas, layer, reduced, lite) {
     // off the screen often comes back
     const go = () => { if (cityTex.get(src) === t && t.n <= 0) { t.tex?.source?.data?.close?.(); t.tex?.dispose(); cityTex.delete(src); } };
     if (now || !t.tex) go();
-    else keep(`c:${src}`, bytesOf(t.tex), go);   // kept on the GPU a while, up to the budget (above)
+    else keep(`c:${src}`, t.bytes || bytesOf(t.tex), go);   // kept on the GPU a while, up to the budget (above)
   };
   // the stacking level the page paints a picture at: its own z-index, or its nearest layer's
   const zOf = (el) => { for (let e = el; e && e !== world; e = e.parentElement) { const z = getComputedStyle(e).zIndex; if (z !== 'auto') return Number(z) || 0; } return 0; };
@@ -661,7 +664,8 @@ function build(L, canvas, layer, reduced, lite) {
     const tr = /translate\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(st.transform || '');
     if (tr) { x += Number(tr[1]); y += Number(tr[2]); }
     const w = parseFloat(st.width);
-    const nw = img.naturalWidth || Number(img.dataset.nw), nh = img.naturalHeight || Number(img.dataset.nh);
+    const t = cityTex.get(srcOf(img));
+    const nw = img.naturalWidth || Number(img.dataset.nw) || t?.w, nh = img.naturalHeight || Number(img.dataset.nh) || t?.h;
     const h = parseFloat(st.height) || (nw ? (w * nh) / nw : NaN);
     return Number.isFinite(w) && Number.isFinite(h) ? { x, y, w, h } : null;
   };
@@ -706,10 +710,12 @@ function build(L, canvas, layer, reduced, lite) {
       p.mesh.renderOrder = under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
       const isOff = off(img);
       // a picture on the screen has its texture; one that's off it lets it go (after a moment)
-      if (!isOff && !p.src && src) { p.src = src; const t = loadCity(src); if (t.tex) { p.mesh.material.map = t.tex; p.mesh.material.needsUpdate = true; release(img, src); } }
+      // the page's copy stops loading at once: three.js loads its own, so the phone never decodes a picture twice
+      // (and one kept from before, coming back from the club room, shows at once)
+      if (!isOff && !p.src && src) { p.src = src; const t = loadCity(src); release(img, src); if (t.tex) { p.mesh.material.map = t.tex; p.mesh.material.needsUpdate = true; } }
       else if (isOff && p.src) { dropCity(p.src); p.src = ''; p.mesh.material.map = null; }
       // the page set the same picture again (a redraw): its copy goes again
-      else if (!isOff && p.src && img.getAttribute('src') && cityTex.get(p.src)?.tex) release(img, p.src);
+      else if (!isOff && p.src && img.getAttribute('src')) release(img, p.src);
       placePic(p);
     });
     dirty = true; wake();
@@ -1114,7 +1120,13 @@ function build(L, canvas, layer, reduced, lite) {
 
   return {
     setRoom, setView, body, machine, worker, pick,
-    loading: () => ({ ...stats }),
+    loading: () => ({ ...stats, spareMB: Math.round(spareBytes / 1048576) }),
+    /** What one frame costs (for checking from the console): draw calls, triangles, textures, and a timed redraw. */
+    cost: () => {
+      const t0 = performance.now(); render(); renderer.getContext().finish(); const ms = performance.now() - t0;
+      const { calls, triangles } = renderer.info.render; const { textures, geometries } = renderer.info.memory;
+      return { calls, triangles, textures, geometries, ms: +ms.toFixed(2), px: [canvas.width, canvas.height], pics: pics.size, items: byId.size };
+    },
     dispose() {
       queue.length = 0;
       for (const v of spare.values()) v.free();

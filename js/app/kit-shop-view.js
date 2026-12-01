@@ -16,7 +16,7 @@ import { cardState } from '../core/shop-cards.js';
 import { closeLayer } from './nav.js';
 import { haptic } from './haptics.js';
 import { toast } from './effects.js';
-import { loadLook, openWardrobe } from './wardrobe-view.js';
+import { loadLook, openWardrobe, openTryOn } from './wardrobe-view.js';
 import { clockLeft } from './gear-view.js';
 
 const ART = 'icons/kit';
@@ -45,12 +45,12 @@ function card(item, s, w, fresh) {
     ? `${svg('check')}<b>${esc(t('shop.owned'))}</b>`
     : `<b class="data-num">${priceText(item.cost, 'coins')}</b><img src="${CUR_ART.coins}" width="64" height="64" alt="">`;
   const tone = owned ? 'is-owned' : st.state === 'short' ? 'is-short' : 'is-buy';
-  return `<button type="button" class="ks-card ${tone}${fresh === item.id ? ' is-fresh' : ''}" data-ks-card="${esc(item.id)}"
+  return `<div class="ks-cell"><button type="button" class="ks-card ${tone}${fresh === item.id ? ' is-fresh' : ''}" data-ks-card="${esc(item.id)}"
       style="background-image:url('${ART}/ui/card-gym-cream.webp')" aria-label="${esc(owned ? `${title} · ${t('shop.owned')}` : t('kit.buyAria', { name: title, n: fmtNum(item.cost) }))}">
     <span class="ks-pic"><img src="${esc(kitArt(item.id))}" width="200" height="300" loading="lazy" alt="" draggable="false"></span>
     <span class="ks-name">${esc(title)}</span>
     <span class="ks-price">${price}</span>
-  </button>`;
+  </button><button type="button" class="ks-try" data-ks-try="${esc(item.id)}" aria-label="${esc(t('kit.tryAria', { name: title }))}"></button></div>`;
 }
 
 function skeleton(sec) {
@@ -83,6 +83,8 @@ export function kitShopPanel(s, w, redraw, fresh = null) {
  * handled the click. `onBought(id)` redraws with the card popping.
  */
 export function kitShopClick(e, s, w, onBought) {
+  const tryOn = e.target.closest('[data-ks-try]');
+  if (tryOn) { openTryOn(tryOn.dataset.ksTry); return true; }
   const el = e.target.closest('[data-ks-card]');
   if (!el) return false;
   const id = el.dataset.ksCard;

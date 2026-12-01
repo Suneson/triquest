@@ -248,3 +248,34 @@ export function openWardrobe() {
   }).catch(() => { msg.textContent = t('wardrobe.loadFailed'); });
   return root;
 }
+
+/**
+ * The kit shop's try-on ("i" on an outfit card): your own character (body, skin, hair, shoes and the rest of
+ * what you wear) in that outfit, in the dressing room, before you buy it. Nothing is saved.
+ */
+export function openTryOn(outfitId) {
+  let stage = null, closed = false;
+  const root = openLayer('wardrobe-try', { className: 'wr-try-layer', reuse: false, onClose: () => { closed = true; stage?.dispose(); } });
+  const owned = [...ownedIds(), outfitId];
+  const look = { ...loadLook(), outfit: outfitId, premium: null };
+  const name = t(`wardrobe.outfit.${outfitId}`);
+  root.innerHTML = `<div class="wr-try" role="dialog" aria-modal="true" aria-labelledby="wr-try-h">
+    <div class="wr-try-head">
+      <div style="flex:1"><h2 id="wr-try-h">${esc(name)}</h2><p>${esc(t('wardrobe.tryNote'))}</p></div>
+      <button type="button" class="wr-try-close" data-layer-close aria-label="${esc(t('wardrobe.tryClose'))}">${svg('close')}</button>
+    </div>
+    <div class="wr-stage" data-wr-stage>
+      <p class="wr-stage-msg" data-wr-msg>${esc(t('wardrobe.loading'))}</p>
+      <span class="wr-hint" aria-hidden="true">${esc(t('wardrobe.dragHint'))}</span>
+    </div>
+  </div>`;
+  const msg = root.querySelector('[data-wr-msg]');
+  haptic('select');
+  import('./wardrobe3d.js').then(({ mountWardrobe }) => mountWardrobe(root.querySelector('[data-wr-stage]'))).then((s) => {
+    if (closed) { s?.dispose(); return; }
+    stage = s;
+    if (!stage) { msg.textContent = t('wardrobe.noGl'); return; }
+    return stage.show(modelFor(look, owned), clipsFor(look), look, gearFor(look, owned)).then(() => { msg.hidden = true; });
+  }).catch(() => { msg.hidden = false; msg.textContent = t('wardrobe.loadFailed'); });
+  return root;
+}

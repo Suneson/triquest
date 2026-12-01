@@ -7,6 +7,7 @@
 // Earning is capped at 120 coins a day from training, so the kit is dear: a casual piece is about
 // two weeks of training, a standout one a month.
 
+import { KIT_LAUNCH, KIT_PER_WAVE, waveOf, waveDay, isOut, revealAll } from './releases.js';
 import { OUTFITS, STARTER } from './wardrobe.js';
 
 export const SECTIONS = [
@@ -37,10 +38,22 @@ export const STANDOUT = new Set(['grand-tour-leader', 'national-champ', 'aero-sk
 export const sectionOf = (id) => SECTION_OF[id] || 'casual';
 export const priceOf = (id) => (STANDOUT.has(id) ? PRICES.standout : sectionOf(id) === 'casual' ? PRICES.casual : PRICES.sport);
 
-/** Everything the shop sells: { id, section, bodies, cost }, in wardrobe order. */
-export const KIT_SHOP = OUTFITS
+/**
+ * Everything the shop sells: { id, section, bodies, cost, wave, releaseOn }, in wardrobe order. `wave` is when it
+ * comes out (releases.js): per section, the everyday ones in wardrobe order, then the standout ones.
+ */
+const BASE = OUTFITS
   .filter((o) => o.kind === 'shop' && !STARTER.includes(o.id) && Object.keys(o.models).length)
   .map((o) => ({ id: o.id, section: sectionOf(o.id), bodies: Object.keys(o.models).sort(), cost: priceOf(o.id) }));
+const WAVE = new Map();
+for (const sec of SECTIONS.map((x) => x.id)) {
+  const line = [...BASE.filter((k) => k.section === sec && !STANDOUT.has(k.id)), ...BASE.filter((k) => k.section === sec && STANDOUT.has(k.id))];
+  line.forEach((k, i) => WAVE.set(k.id, waveOf(i, KIT_LAUNCH[sec], KIT_PER_WAVE[sec])));
+}
+export const KIT_SHOP = BASE.map((k) => ({ ...k, wave: WAVE.get(k.id), releaseOn: waveDay(WAVE.get(k.id)) }));
+
+/** The outfits out on `day` (all of them with ?reveal=all). */
+export const kitOut = (day) => KIT_SHOP.filter((k) => revealAll() || isOut(k.wave, day));
 
 export const kitById = (id) => KIT_SHOP.find((k) => k.id === id) || null;
 
@@ -58,7 +71,7 @@ export function shelves(items = []) {
 const fnv = (str) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
 /** The demo's shelf for this body and day, picked like the server does (4 per section that fit the body). */
 export function demoShelf(body, day = kitDay()) {
-  return SECTIONS.flatMap((s) => KIT_SHOP
+  return SECTIONS.flatMap((s) => kitOut(day)
     .filter((k) => k.section === s.id && k.bodies.includes(body))
     .sort((a, b) => fnv(`${day}:${a.id}`) - fnv(`${day}:${b.id}`))
     .slice(0, PER_SECTION)

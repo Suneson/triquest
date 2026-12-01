@@ -46,7 +46,7 @@ function card(item, s, w, fresh) {
     : `<b class="data-num">${priceText(item.cost, 'coins')}</b><img src="${CUR_ART.coins}" width="64" height="64" alt="">`;
   const tone = owned ? 'is-owned' : st.state === 'short' ? 'is-short' : 'is-buy';
   return `<button type="button" class="ks-card ${tone}${fresh === item.id ? ' is-fresh' : ''}" data-ks-card="${esc(item.id)}"
-      style="background-image:url('${ART}/ui/card-${item.section}-cream.webp')" aria-label="${esc(owned ? `${title} · ${t('shop.owned')}` : t('kit.buyAria', { name: title, n: fmtNum(item.cost) }))}">
+      style="background-image:url('${ART}/ui/card-gym-cream.webp')" aria-label="${esc(owned ? `${title} · ${t('shop.owned')}` : t('kit.buyAria', { name: title, n: fmtNum(item.cost) }))}">
     <span class="ks-pic"><img src="${esc(kitArt(item.id))}" width="200" height="300" loading="lazy" alt="" draggable="false"></span>
     <span class="ks-name">${esc(title)}</span>
     <span class="ks-price">${price}</span>
@@ -54,7 +54,7 @@ function card(item, s, w, fresh) {
 }
 
 function skeleton(sec) {
-  return [0, 1, 2, 3].map(() => `<span class="ks-card is-sk" style="background-image:url('${ART}/ui/card-${sec}-cream.webp')" aria-hidden="true"></span>`).join('');
+  return [0, 1, 2, 3].map(() => `<span class="ks-card is-sk" style="background-image:url('${ART}/ui/card-gym-cream.webp')" aria-hidden="true"></span>`).join('');
 }
 
 /** The kit shop's part of the Kit tab. `fresh`: the outfit just bought (its card pops). */

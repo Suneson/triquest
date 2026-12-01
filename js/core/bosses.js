@@ -5,6 +5,7 @@
 // is the Ranked 1v1 arena now (js/core/ranked.js).
 
 import { siegeWindow } from './siege.js';
+import { BOSS_LAUNCH, BOSSES_PER_WAVE, waveOf, waveDay, isOut, revealAll, releaseDay } from './releases.js';
 
 /**
  * A boss without clips of his own (tools/build-characters.mjs): on the male or female skeleton, played by that
@@ -62,8 +63,38 @@ export const BOSSES = [
 ];
 // i18n-ignore-end
 
-/** This weekend's boss: they come in turn, one a week (the server's siege_bosses keeps the same order: 0046). */
+// when each boss comes out (releases.js): four at the launch, then one a wave, in the order above
+BOSSES.forEach((b, i) => { b.wave = waveOf(i, BOSS_LAUNCH, BOSSES_PER_WAVE); b.releaseOn = waveDay(b.wave); });
+
+/** The bosses out on `day` (all of them with ?reveal=all). */
+export const bossesOut = (day) => BOSSES.filter((b) => revealAll() || isOut(b.wave, day));
+
+// The weekend line-up, worked out once from the first Siege weekend: each weekend brings the boss that is out and
+// has waited longest (a boss just out has never come, so their first weekend is the one after they come out),
+// ties in the order above. The server keeps the same list (siege_schedule, 0048), past its end both go round in turn.
+export const SCHEDULE_FROM = Date.UTC(2026, 11, 4);   // a Friday: the first weekend before the launch
+export const SCHEDULE_WEEKS = 160;
+const SCHEDULE = (() => {
+  const seen = new Map();
+  const list = [];
+  for (let w = 0; w < SCHEDULE_WEEKS; w++) {
+    const start = SCHEDULE_FROM + w * 7 * 864e5;
+    const out = BOSSES.filter((b) => isOut(b.wave, releaseDay(start)));
+    const pick = out.reduce((best, b) => ((seen.get(b.id) ?? -1) < (seen.get(best.id) ?? -1) ? b : best));
+    seen.set(pick.id, w);
+    list.push({ start: releaseDay(start), id: pick.id });
+  }
+  return list;
+})();
+/** The weekend line-up: [{ start: 'YYYY-MM-DD' (Friday), id }]. */
+export const bossSchedule = () => SCHEDULE;
+
+/** This weekend's boss (every boss with ?reveal=all, in turn). */
 export function bossOfWeek(ms = Date.now()) {
-  const wk = Math.floor(siegeWindow(ms).start / (7 * 864e5));
-  return BOSSES[((wk % BOSSES.length) + BOSSES.length) % BOSSES.length];
+  const start = siegeWindow(ms).start;
+  const wk = Math.floor(start / (7 * 864e5));
+  const w = Math.round((start - SCHEDULE_FROM) / (7 * 864e5));
+  if (!revealAll() && w >= 0 && w < SCHEDULE.length) return BOSSES.find((b) => b.id === SCHEDULE[w].id);
+  const out = bossesOut(releaseDay(start));
+  return out[((wk % out.length) + out.length) % out.length];
 }

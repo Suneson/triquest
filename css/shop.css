@@ -286,3 +286,19 @@ body.rm .sc-buy { transition: none; }
 .gw-screen.is-shop:not(:has(.ks-shop)) { background: url('../icons/UI/bg/quilt.webp') center top / 100% auto repeat-y, var(--bg-canvas); }
 .gw-screen.is-shop #shop-panel :is(.gw-note, .sc-row-h), .gw-screen.is-shop .ks-turn { width: fit-content; max-width: calc(100% - 24px); margin-inline: auto;
   padding: 6px 14px; border-radius: 12px; background: rgba(11, 22, 48, .82); color: #E6EDFA; box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+
+/* ---- the top (header, wallet, tabs) on warm beige, a shade darker than the tab plates so they stand out ---------
+   The bars are the strategy-game resource bar: a dark sunk groove with its fill, the number in white with a dark
+   outline at the right, and the currency's icon sitting over the bar's right end. */
+.gw-screen.is-shop.has-wallet { --top-bg: linear-gradient(#E8DEC9, #DCCFB4); --top-line: #B9A985; }
+.gw-screen.is-shop.has-wallet > .sh-head { background: #E8DEC9; color: #16264D; box-shadow: none; border-bottom: 1px solid rgba(185, 169, 133, .6); }
+.gw-screen.is-shop.has-wallet > .sh-head :is(.sh-title, .sh-title-text, .sh-title .ic, .sh-lead, .sh-back, .icon-btn) { color: #16264D; }
+.gw-screen.is-shop.has-wallet > .sc-wallet.is-dual { background: #E1D6BF; border-bottom: 0; padding: 8px 14px 6px; }
+.gw-screen.is-shop.has-wallet > .sh-tabs { background: linear-gradient(#E1D6BF, #D6C8AB); box-shadow: inset 0 -2px 0 var(--top-line), 0 6px 10px rgba(4, 10, 28, .35); }
+.sc-wallet.is-dual .sc-wallet-one { grid-template-columns: minmax(0, 1fr) 0; gap: 0; }
+.sc-wallet.is-dual .sc-wallet-one img { order: 2; width: 40px; height: 40px; margin: 0 0 0 -26px; filter: drop-shadow(0 2px 1px rgba(40, 30, 10, .45)); }
+.sc-wallet.is-dual .sc-wallet-track { order: 1; justify-content: flex-end; min-height: 30px; padding: 2px 36px 2px 10px; border-radius: 8px;
+  background: #2A2F3D; box-shadow: inset 0 3px 4px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 1px 0 rgba(255, 255, 255, .7); }
+.sc-wallet.is-dual .sc-wallet-one.is-coins .sc-wallet-track i { background: linear-gradient(#F7D46A, #D99A22); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 6px; inset: 3px auto 3px 3px; width: calc(var(--f) * (100% - 6px)); }
+.sc-wallet.is-dual .sc-wallet-one.is-carbs .sc-wallet-track i { background: linear-gradient(#F3E2BE, #C99D5B); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 6px; inset: 3px auto 3px 3px; width: calc(var(--f) * (100% - 6px)); }
+.sc-wallet.is-dual .sc-wallet-track b { font-size: 18px; color: #fff; -webkit-text-stroke: 3px #1A1D26; paint-order: stroke fill; text-shadow: 0 2px 0 #1A1D26; }

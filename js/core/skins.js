@@ -62,7 +62,6 @@ export const SKINS = [
   {id: 'skin-xm-12-phantom', key: 'phantom', group: 'xm', gender: 'm', theme: 'ghost', style: 'game'},
   {id: 'skin-xm-13-gladiator', key: 'gladiator', group: 'xm', gender: 'm', theme: 'arena', style: 'painted'},
   {id: 'skin-xm-14-streetwear', key: 'streetwear', group: 'xm', gender: 'm', theme: 'streetwear', style: 'game'},
-  {id: 'skin-xm-15-storm-viking', key: 'storm-viking', group: 'xm', gender: 'm', theme: 'thunder', style: 'painted'},
   {id: 'skin-xf-01-valkyrie', key: 'valkyrie', group: 'xf', gender: 'f', theme: 'sky warrior', style: 'painted'},
   {id: 'skin-xf-02-mermaid', key: 'mermaid', group: 'xf', gender: 'f', theme: 'sea champion', style: 'painted'},
   {id: 'skin-xf-03-kunoichi', key: 'kunoichi', group: 'xf', gender: 'f', theme: 'cyber ninja', style: 'anime'},

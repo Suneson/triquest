@@ -45,7 +45,8 @@ test('four bosses at launch, one per sport; the Siege only brings bosses that ar
   for (let w = 0; w < 12; w++) {
     const ms = Date.UTC(2026, 11, 10 + w * 7);
     const b = bossOfWeek(ms);
-    assert.ok(b.releaseOn <= new Date(ms).toISOString().slice(0, 10), `${b.id} week ${w}`);
+    // the week's boss shows from Monday as the coming weekend's, so a new one may be announced before its Friday
+    assert.ok(b.releaseOn <= new Date(ms + 6 * 864e5).toISOString().slice(0, 10), `${b.id} week ${w}`);
   }
   assert.equal(BOSSES.filter((b) => b.wave === 0).length, 4);
 });
@@ -54,7 +55,7 @@ test('0048_releases.sql is what tools/releases-sql.mjs writes', () => {
   assert.equal(readFileSync(MIGRATION, 'utf8'), migration(), 'run node tools/releases-sql.mjs');
 });
 
-test('the weekend line-up: no boss twice in a row, every boss out comes round, a newcomer comes within two weeks', async () => {
+test('the weekend line-up: no boss twice in a row, every boss out comes round, a newcomer debuts on its own weekend (the last of its month)', async () => {
   const { bossSchedule } = await import('../js/core/bosses.js');
   const s = bossSchedule();
   for (let i = 1; i < s.length; i++) assert.notEqual(s[i].id, s[i - 1].id, s[i].start);
@@ -62,6 +63,11 @@ test('the weekend line-up: no boss twice in a row, every boss out comes round, a
     const first = s.find((x) => x.id === b.id);
     assert.ok(first, b.id);
     assert.ok(first.start >= b.releaseOn || b.wave === 0, b.id);
-    if (b.wave > 0) assert.ok(first.start <= new Date(Date.parse(b.releaseOn) + 14 * 864e5).toISOString().slice(0, 10), `${b.id} waited`);
+    if (b.wave > 0) {
+      const day = new Date(Date.parse(b.releaseOn));
+      assert.equal(first.start, b.releaseOn, `${b.id} debuts the weekend it comes out`);
+      assert.equal(day.getUTCDay(), 5, `${b.id} on a Friday`);
+      assert.notEqual(new Date(day.getTime() + 7 * 864e5).getUTCMonth(), day.getUTCMonth(), `${b.id} the month's last Friday`);
+    }
   }
 });

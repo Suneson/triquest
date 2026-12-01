@@ -31,7 +31,8 @@ SOUNDS = {
     # moving things round the base (js/app/diorama-view.js)
     'item-lift': ('base', 'hit', 0.6, 0.4), 'item-drop': ('base', 'hit', 0.8, 0.5),
     'item-drop-small': ('base', 'hit', 0.6, 0.4), 'item-turn': ('base', 'hit', 0.6, 0.4),
-    'item-refuse': ('base', 'hit', 0.6, 0.4),
+    'item-refuse': ('base', 'hit', 0.6, 0.4), 'item-select': ('base', 'hit', 0.7, 0.45),
+    'item-step': ('base', 'hit', 0.3, 0.15), 'item-stash': ('base', 'hit', 0.9, 0.6),
     # the coffee shop (js/app/coffee-view.js)
     'grinder-whirr': ('coffee', 'loop', 3, 3), 'grinder-start': ('coffee', 'hit', 1.0, 0.7),
     'pf-knock': ('coffee', 'hit', 0.6, 0.35), 'tamp-press': ('coffee', 'hit', 0.9, 0.6),

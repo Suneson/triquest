@@ -7,6 +7,8 @@
 // class changes your stats, never your shape. Every outfit is listed so you can see what's coming,
 // and can't be worn until its two models are in (tools/build-characters.mjs makes them).
 
+import { skinById, skinModel } from './skins.js';
+
 export const CLASSES = ['endurance'];
 export const BODY_LOOKS = ['male', 'female'];
 
@@ -258,7 +260,7 @@ export const fitsBody = (item, body) => !hairBody(item) || hairBody(item) === bo
 export const STARTER = ['base', 'tracksuit', 'shoe-starter'];
 
 export const DEFAULT_LOOK = Object.freeze({
-  cls: 'endurance', body: 'male', skin: 'fair', eyes: 'brown', hairColour: 'dark', outfit: 'base',
+  cls: 'endurance', body: 'male', skin: 'fair', eyes: 'brown', hairColour: 'dark', outfit: 'base', premium: null,
   gear: Object.freeze({ hair: null, helmet: null, shoes: null, hat: null, glasses: null, watch: null }),
 });
 
@@ -304,8 +306,11 @@ export function accessoryState(item, owned = []) {
 }
 
 /** What the 3D view loads: the outfit's model if it can be worn, else the plain body. */
-export const modelFor = (look, owned = []) =>
-  (outfitState(look.outfit, look, owned) === 'owned' ? outfitModel(look.outfit, look) : BODY_MODELS[look.body]);
+export const modelFor = (look, owned = []) => (look.premium ? skinModel(look.premium)
+  : outfitState(look.outfit, look, owned) === 'owned' ? outfitModel(look.outfit, look) : BODY_MODELS[look.body]);
+
+/** The body a premium skin is built on (js/core/skins.js): its gender's skeleton and clips. */
+const premiumBody = (id) => (skinById(id)?.gender === 'f' ? 'female' : 'male');
 
 /**
  * The hair a body wears when none is picked. The male needs none: the scalp (a short buzz cut in
@@ -324,6 +329,7 @@ export const hidesHair = (gear = {}) => ['hat', 'helmet'].some((s) => gear[s] &&
 
 /** What the 3D view hangs on the character: [{ id, slot, url, body }], only what can be worn. */
 export function gearFor(look, owned = []) {
+  if (look.premium) return [];   // a skin is the whole character: hair, shoes and all
   const hatOn = hidesHair(look.gear || {});
   return SLOTS
     .map((s) => {
@@ -339,7 +345,7 @@ export function gearFor(look, owned = []) {
 export const hairColour = (id) => hexToLinear((HAIR_COLOURS.find((h) => h.id === id) || HAIR_COLOURS[1]).hex);
 
 /** The clips file for this look's body. */
-export const clipsFor = (look) => BODY_CLIPS[look.body] || BODY_CLIPS.male;
+export const clipsFor = (look) => BODY_CLIPS[look.premium ? premiumBody(look.premium) : look.body] || BODY_CLIPS.male;
 
 /** Every outfit's and accessory's id: what an admin or the demo may try on. */
 export const ALL_OUTFITS = [...OUTFITS.map((o) => o.id), ...SLOTS.flatMap((s) => s.items)];
@@ -356,7 +362,9 @@ export function normaliseLook(raw, owned = []) {
     hairColour: pick(r.hairColour, HAIR_COLOURS.map((h) => h.id), DEFAULT_LOOK.hairColour),
     outfit: 'base',
     gear: { ...DEFAULT_LOOK.gear },
+    premium: null,   // a premium skin's id (js/core/skins.js): worn over everything else while it's on
   };
+  if (skinById(r.premium) && owned.includes(r.premium)) look.premium = r.premium;
   if (outfitState(r.outfit, look, owned) === 'owned') look.outfit = r.outfit;
   for (const slot of SLOTS) {
     const item = r.gear?.[slot.id];

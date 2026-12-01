@@ -291,6 +291,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
     <div class="dg-row"${club ? ' hidden' : ''}>
       ${orb('navy', 'icons/UI/side/side-target.webp', `data-action="open-next" aria-label="${esc(t('loop.base.next'))}"`)}
       ${trophyOrb(room)}
+      ${orb('navy', 'icons/battle-pass/plate-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
       <span class="dg-hall-slot" data-dg-hallslot>${hallOrb()}</span>
     </div>
     <div class="dg-side is-left">

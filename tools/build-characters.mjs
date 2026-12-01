@@ -619,7 +619,7 @@ if (want('male') || want('clips')) await writeClips('male-clips', maleRig, unshr
 
 /** The bosses who are women (js/core/bosses.js BOSSES `body: 'female'`). */
 const FEMALE_BOSSES = new Set(['ledrick', 'barkley', 'kipyeko', 'bellegrand', 'vollenberg', 'sjoberg', 'twomey', 'belmar', 'vlieten', 'charlesworth', 'ruff']);
-const needFemale = want('female') || want('clips') || want('outfits') || want('bosses') || ONLY.some((n) => /-female$/.test(n) || FEMALE_BOSSES.has(n.replace(/^boss-/, '')));
+const needFemale = want('female') || want('clips') || want('outfits') || want('bosses') || want('skins') || ONLY.some((n) => /^skin-(bp-f|xf)-/.test(n)) || ONLY.some((n) => /-female$/.test(n) || FEMALE_BOSSES.has(n.replace(/^boss-/, '')));
 let femaleRig = null;
 if (needFemale) {
   console.log('female');
@@ -702,6 +702,22 @@ for (const file of find(path.join(SRC, 'GLB Assets', 'Bosses'), /\.glb$/i)) {
   }
   const r = bind(rig, rig.bones, rig.quats, g.mesh, name);
   await writeChar(name, r.mesh, r.skin, r, { base: g.base, normal: g.normal });
+}
+
+// ---- the premium skins (js/core/skins.js): a whole character each, its own colours like a boss ------------
+// GLB Assets/Skins/<id>.glb → skins/<id>.glb. skin-bp-f-* and skin-xf-* go on the female skeleton, the rest on
+// the male's; that body's clips drive them. The ones with their own build (tiki, rock-golem, magma, yeti) bind to
+// the base skeleton for now, until their own Mixamo pass.
+
+for (const file of find(path.join(SRC, 'GLB Assets', 'Skins'), /^skin-.+\.glb$/i)) {
+  const id = path.basename(file, '.glb').toLowerCase();
+  const rig = /^skin-(bp-f|xf)-/.test(id) ? femaleRig : maleRig;
+  if (!rig || (!want(id) && !want('skins'))) continue;
+  console.log(id);
+  fs.mkdirSync(path.join(OUT, 'skins'), { recursive: true });
+  const g = await meshOfGlb(io, file);
+  const r = bind(rig, rig.bones, rig.quats, g.mesh, id);
+  await writeChar(`skins/${id}`, r.mesh, r.skin, r, { base: g.base, normal: g.normal });
 }
 
 // ---- the clan robot: ten levels on one skeleton (Clips/ClubRobot, made in Mixamo on level 1) ----

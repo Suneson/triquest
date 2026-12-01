@@ -499,6 +499,7 @@ function onClick(e) {
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
     case 'open-wardrobe': openWardrobe(); break;
+    case 'open-battle-pass': import('./battle-pass-view.js').then((m) => m.openBattlePass()); break;
     case 'open-chests': openChestQueue(); break;
     case 'open-trophies': openTrophyCase(el.dataset.sport); break;
     case 'ai-onboard': startAIPlan(); break;
@@ -1084,6 +1085,7 @@ async function boot() {
   // ?gels=1 (&lvl=1-4): the gel stand's preview, until it stands on the base (docs/KITCHEN.md)
   { const q = new URLSearchParams(location.search); if (q.has('gels')) setTimeout(() => import('./gel-stand-view.js').then((m) => m.openGelStand({ level: Number(q.get('lvl')) || null })), 800); }
   { const q = new URLSearchParams(location.search); if (q.has('siege')) setTimeout(() => import('./siege-view.js').then((m) => (q.get('siege') === 'lobby' ? m.openSiegeLobby() : m.openSiege(q.get('siege') === 'war' ? 'war' : 'siege'))), 800); }
+  { const q = new URLSearchParams(location.search); if (q.has('bp')) setTimeout(() => import('./battle-pass-view.js').then((m) => m.openBattlePass()), 800); }
   { const q = new URLSearchParams(location.search); if (q.has('coffee')) setTimeout(() => import('./coffee-view.js').then((m) => m.openCoffeeShop({ level: Number(q.get('lvl')) || null })), 800); }
   const today = todayISO();
   appState.journalDate = today;

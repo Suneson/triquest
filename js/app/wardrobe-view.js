@@ -23,6 +23,7 @@ import { isDemo } from './demo.js';
 import { kitById } from '../core/kit-shop.js';
 import { BOSSES } from '../core/bosses.js';
 import { revealAll, releaseDay } from '../core/releases.js';
+import { SKINS } from '../core/skins.js';
 
 // an outfit not out yet (releases.js) isn't shown unless you already have it: a shop outfit by its shop wave, a
 // boss's set once that boss is out
@@ -30,14 +31,14 @@ const BOSS_SET_OUT = new Map(BOSSES.filter((b) => b.reward).map((b) => [b.reward
 const outfitOut = (id, day) => revealAll() || (kitById(id)?.releaseOn ?? BOSS_SET_OUT.get(id) ?? '') <= day;
 
 const LOOK_KEY = 'moske-look';
-const TABS = ['look', 'outfits', 'gear'];
+const TABS = ['look', 'outfits', 'skins', 'gear'];
 
 // admins and the demo can try every outfit and accessory on, to check the models
 const everything = () => { try { return isChestAdmin() || isDemo(); } catch { return false; } };
 export const ownedIds = () => {
   let ids = [];
   try { ids = (gearState().inventory || []).map((r) => r.item_id); } catch { /* signed out */ }
-  return everything() ? [...new Set([...ids, ...ALL_OUTFITS])] : ids;
+  return everything() ? [...new Set([...ids, ...ALL_OUTFITS, ...SKINS.map((k) => k.id)])] : ids;
 };
 export function loadLook() {
   try { return normaliseLook(JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'), ownedIds()); } catch { return normaliseLook(null); }
@@ -120,6 +121,23 @@ function outfitsPanel(look, owned) {
   return `<p class="wr-note">${esc(t('wardrobe.outfitsNote'))}</p><div class="wr-grid">${rows.map(card).join('')}</div>`;
 }
 
+/** The premium skins: the ones you own to wear (admins and the demo: all of them, to check the models). */
+function skinsPanel(look, owned) {
+  const mine = SKINS.filter((k) => owned.includes(k.id));
+  const off = `<button type="button" class="wr-card is-owned${look.premium ? '' : ' is-on'}" data-wr-premium="" aria-pressed="${!look.premium}">
+      ${noneSvg}<b>${esc(t('wardrobe.skinsOff'))}</b></button>`;
+  const card = (k) => {
+    const on = look.premium === k.id;
+    return `<button type="button" class="wr-card is-owned${on ? ' is-on' : ''}" data-wr-premium="${k.id}" aria-pressed="${on}">
+      <img class="wr-kit wr-skinpic" src="art/skins/${k.id}.webp" alt="" loading="lazy" decoding="async">
+      <b>${esc(t(`skin.${k.key}`))}</b>
+      <span class="wr-tag is-skin">${esc(k.month ? t('wardrobe.skinPass', { n: k.month }) : t('wardrobe.skinSpecial'))}</span>
+      ${on ? `<small class="wr-state is-on">${svg('check')}${esc(t('wardrobe.state.wearing'))}</small>` : ''}
+    </button>`;
+  };
+  return `<p class="wr-note">${esc(t(mine.length ? 'wardrobe.skinsNote' : 'wardrobe.skinsNone'))}</p><div class="wr-grid">${off}${mine.map(card).join('')}</div>`;
+}
+
 /** A slot's cards: none, then each item. Hairstyles show their picture, the rest an icon in the item's colour. */
 function slotCards(slot, look, owned) {
   const cur = look.gear[slot.id];
@@ -171,7 +189,7 @@ export function openWardrobe() {
       b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
     }
     panelEl.setAttribute('aria-labelledby', `wr-tab-${tab}`);
-    panelEl.innerHTML = tab === 'look' ? lookPanel(look) : tab === 'outfits' ? outfitsPanel(look, owned) : gearPanel(look, owned);
+    panelEl.innerHTML = tab === 'look' ? lookPanel(look) : tab === 'outfits' ? outfitsPanel(look, owned) : tab === 'skins' ? skinsPanel(look, owned) : gearPanel(look, owned);
   };
   // a new tab's panel slides in; a pick only redraws it, so the class comes off again
   let inTimer = 0;
@@ -207,7 +225,8 @@ export function openWardrobe() {
     if (b.dataset.wrSkin) return update({ ...look, skin: b.dataset.wrSkin });
     if (b.dataset.wrEyes) return update({ ...look, eyes: b.dataset.wrEyes });
     if (b.dataset.wrHair) return update({ ...look, hairColour: b.dataset.wrHair });
-    if (b.dataset.wrOutfit && b.getAttribute('aria-disabled') !== 'true') return update({ ...look, outfit: b.dataset.wrOutfit });
+    if (b.dataset.wrOutfit && b.getAttribute('aria-disabled') !== 'true') return update({ ...look, outfit: b.dataset.wrOutfit, premium: null });
+    if (b.dataset.wrPremium !== undefined) return update({ ...look, premium: b.dataset.wrPremium || null });
     if (b.dataset.wrGear && b.getAttribute('aria-disabled') !== 'true') {
       const [slot, id] = b.dataset.wrGear.split(':');
       return update({ ...look, gear: { ...look.gear, [slot]: id || null } });

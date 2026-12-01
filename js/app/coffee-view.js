@@ -14,13 +14,14 @@ import * as store from './store.js';
 import * as C from '../core/coffee-shop.js';
 import * as sfx from './gel-sounds.js';
 import { mountCustomer } from './coffee3d.js';
-import { BOSSES } from '../core/bosses.js';
+import { bossesOut } from '../core/bosses.js';
+import { releaseDay } from '../core/releases.js';
 import { isChestAdmin } from './chests-state.js';
 
 const ART = 'icons/Coffee';
 const KEY = 'coffeeShop';
 const ASPECT = 1600 / 900;          // a scene's height over its width
-const BOSS_IDS = BOSSES.map((b) => b.id);   // every boss can come in for a coffee
+const BOSS_IDS = bossesOut(releaseDay()).map((b) => b.id);   // every boss that is out (releases.js) can come in for a coffee
 
 // ---- the bar's painted places, in % of the scene (bg-bar.webp) ----
 const GRINDER = { l: 11, r: 30, t: 20, b: 50 };       // hold it to grind

@@ -20,6 +20,14 @@ import {
 } from '../core/wardrobe.js';
 import { isChestAdmin } from './chests-state.js';
 import { isDemo } from './demo.js';
+import { kitById } from '../core/kit-shop.js';
+import { BOSSES } from '../core/bosses.js';
+import { revealAll, releaseDay } from '../core/releases.js';
+
+// an outfit not out yet (releases.js) isn't shown unless you already have it: a shop outfit by its shop wave, a
+// boss's set once that boss is out
+const BOSS_SET_OUT = new Map(BOSSES.filter((b) => b.reward).map((b) => [b.reward, b.releaseOn]));
+const outfitOut = (id, day) => revealAll() || (kitById(id)?.releaseOn ?? BOSS_SET_OUT.get(id) ?? '') <= day;
 
 const LOOK_KEY = 'moske-look';
 const TABS = ['look', 'outfits', 'gear'];
@@ -98,6 +106,7 @@ function outfitsPanel(look, owned) {
   // an outfit made only for the other body isn't shown at all (the casual wear is per body)
   const rows = OUTFITS.filter((o) => o.id === 'base' || !o.only || o.models[look.body])
     .map((o) => ({ o, state: outfitState(o.id, look, owned) }))
+    .filter(({ o, state }) => state === 'owned' || outfitOut(o.id, releaseDay()))
     .sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
   const card = ({ o, state }) => {
     const on = look.outfit === o.id;

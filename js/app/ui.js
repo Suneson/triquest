@@ -175,7 +175,8 @@ export function stillCorners(entry) {
 // themed border, past levels scaled down (left), future levels dimmed + locked.
 // `room`: show that room's own level pictures (roomArt) instead of the sport's old scenes.
 export function sportLevelCarousel(type, level, { room = null } = {}) {
-  const frames = sportFrames(type, room);
+  // only the next level is shown ahead of you: the rest stay a surprise
+  const frames = sportFrames(type, room).filter((f) => f.level <= level + 1);
   if (!frames.length) return `<p class="muted">${t('ui.noLevels')}</p>`;
   const d = DISCIPLINES[type] || DISCIPLINES.other;
   const items = frames.map((f) => {

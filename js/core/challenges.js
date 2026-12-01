@@ -116,6 +116,22 @@ function bound(w) {
   return false;
 }
 
+/** A session real enough to count for anything raced: Strava-proven, not typed in, inside the feat bounds. */
+export const provable = (w) => !!w && w.type !== 'gym' && earnsXp(w) && hasStravaProof(w) && A(w).manual !== true && !bound(w);
+
+/**
+ * The time a session puts on a fastest distance (CHALLENGE_RULES.fastest[sport][dist]): Strava's own best effort for
+ * a run, else the session's average pace over the distance when it went that far. null when it can't say.
+ */
+export function effortSec(w, sport, dist) {
+  const d = CHALLENGE_RULES.fastest[sport]?.[dist];
+  if (!d || w?.type !== sport) return null;
+  const be = sport === 'run' ? Number(A(w).bestEfforts?.[dist]) : 0;
+  if (be > 0) return be;
+  const m = distM(w); const mov = movingSec(w);
+  return m >= d && mov > 0 ? Math.round(mov * d / m) : null;
+}
+
 /** Does a session count toward challenge `c` at all? */
 export function qualifies(c, w, planned) {
   if (!w || w.type === 'gym' || !earnsXp(w) || !hasStravaProof(w) || A(w).manual === true) return false;
@@ -190,12 +206,7 @@ export function scoreFor(c, workouts) {
   if (c.kind === 'fastest') {
     const d = R.fastest[c.sport]?.[c.params?.dist];
     if (!d) return { score: null, sessions: [], cut: false };
-    const times = q.map((w) => {
-      const be = c.sport === 'run' ? Number(A(w).bestEfforts?.[c.params.dist]) : 0;
-      if (be > 0) return { w, sec: be };
-      const m = distM(w); const mov = movingSec(w);
-      return m >= d && mov > 0 ? { w, sec: Math.round(mov * d / m) } : null;
-    }).filter(Boolean);
+    const times = q.map((w) => { const sec = effortSec(w, c.sport, c.params.dist); return sec ? { w, sec } : null; }).filter(Boolean);
     if (!times.length) return { score: null, sessions: [], cut: false };
     const best = times.reduce((a, b) => (b.sec < a.sec ? b : a));
     return { score: best.sec, sessions: [best.w.id], cut: false };

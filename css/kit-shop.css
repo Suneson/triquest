@@ -65,3 +65,12 @@
 
 @media (prefers-reduced-motion: reduce) { .ks-card, .ks-card.is-fresh .ks-pic > img, .ks-card.is-shake { transition: none; animation: none; } }
 body.rm .ks-card.is-fresh .ks-pic > img, body.rm .ks-card.is-shake { animation: none; }
+
+/* the "i" on a card: try the outfit on (wardrobe-view.js openTryOn). A sibling of the card button, laid over its corner */
+.ks-cell { position: relative; min-width: 0; }
+.ks-cell > .ks-card { width: 100%; }
+.ks-try { position: absolute; top: 2%; right: 2%; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer;
+  background: url('../icons/siege/ui/info-button.webp') center / 34px 34px no-repeat; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease-out; }
+.ks-try:active { transform: scale(.9); }
+.ks-try:focus-visible { outline: 3px solid var(--focus, #6CB4FF); outline-offset: -2px; border-radius: 12px; }

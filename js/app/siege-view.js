@@ -124,9 +124,9 @@ export function openSiegeLobby() {
     if (!l) btn = `<button type="button" class="btn sg-lb-btn" disabled>…</button>`;
     else if (l.board) {
       if (war && l.foe?.club) status = t('siege.lobby.foe', { club: l.foe.club });
-      btn = `<button type="button" class="btn primary sg-lb-btn" data-sg-open="${mode}">${esc(t('siege.lobby.enter'))}</button>`;
+      btn = `<button type="button" class="btn primary sg-plate sg-lb-btn" data-sg-open="${mode}">${esc(t('siege.lobby.enter'))}</button>`;
     } else if (l.off === 'notStarted' && l.canStart) {
-      btn = `<button type="button" class="btn primary sg-lb-btn" data-sg-start="${mode}"${state.busy === mode ? ' disabled' : ''}>${esc(t(state.busy === mode ? 'siege.lobby.starting' : war ? 'siege.lobby.find' : 'siege.lobby.start'))}</button>`;
+      btn = `<button type="button" class="btn primary sg-plate sg-lb-btn" data-sg-start="${mode}"${state.busy === mode ? ' disabled' : ''}>${esc(t(state.busy === mode ? 'siege.lobby.starting' : war ? 'siege.lobby.find' : 'siege.lobby.start'))}</button>`;
       status = t('siege.lobby.leaderOnly');
     } else {
       status = t({ notStarted: 'siege.lobby.waitLeader', waiting: 'siege.lobby.waitingFoe', closed: 'siege.off.closed', noClub: 'siege.lobby.noClub',
@@ -282,7 +282,7 @@ function mountGame(root, mode, switchTo, live = null) {
       </div>
       <div class="sg-actions">
         <button class="btn sg-move" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
-        <button class="btn primary sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
+        <button class="btn primary sg-plate sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
       </div>
       <div class="sg-steps" data-sg-pips role="meter" aria-valuemin="0"></div>
     </section>
@@ -465,8 +465,8 @@ function mountGame(root, mode, switchTo, live = null) {
     const n = Math.max(earned, 1); const left = movesLeft();
     el.setAttribute('aria-valuemax', String(earned)); el.setAttribute('aria-valuenow', String(left));
     el.setAttribute('aria-label', t('siege.movesLeft', { n: left }));
-    el.innerHTML = `<span class="sg-steps-badge"><img src="${icon('moves')}" alt=""><b class="data-num">${left}</b></span>
-      <span class="sg-steps-bar" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'is-on' : ''}${i >= left && i < left + spent ? ' is-lost' : ''}"></i>`).join('')}</span>
+    el.innerHTML = `<span class="sg-steps-badge"><b class="data-num">${left}</b></span>
+      <span class="sg-steps-bar${n > 9 ? ' is-tall' : ''}" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'is-on' : ''}${i >= left && i < left + spent ? ' is-lost' : ''}"></i>`).join('')}</span>
       <span class="sg-steps-of data-num">${left}/${earned}</span>`;
   };
   const context = () => {
@@ -832,7 +832,7 @@ function mountGame(root, mode, switchTo, live = null) {
         <div class="sg-intro-who"><b>${esc(boss.name)}</b><span class="sg-intro-dots" aria-hidden="true">${lines.map((_, k) => `<i class="${k <= i ? 'is-on' : ''}"></i>`).join('')}</span></div>
         <p class="coach-line" data-type>${esc(lines[i])}</p>
         <div class="sg-intro-btns">${last ? '<span></span>' : `<button type="button" class="btn sg-intro-skip" data-sg-intro-skip>${esc(t('siege.intro.skip'))}</button>`}
-          <button type="button" class="btn primary" data-sg-intro-next>${esc(t(last ? 'siege.intro.go' : 'siege.intro.next'))}</button></div></div>`;
+          <button type="button" class="btn primary sg-plate" data-sg-intro-next>${esc(t(last ? 'siege.intro.go' : 'siege.intro.next'))}</button></div></div>`;
       typeLines(el);
       d3?.play('boss', boss.poses?.[i] || 'idle');
       el.querySelector('[data-sg-intro-next]').focus({ preventScroll: true });

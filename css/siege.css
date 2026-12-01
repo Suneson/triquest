@@ -229,3 +229,35 @@ body.rm .sg-you { animation: none; }
 .sg-intro-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .sg-intro-btns .btn { min-height: 48px; }
 .sg-intro-skip { background: transparent; color: var(--sg-cream); box-shadow: inset 0 0 0 2px rgba(241, 236, 225, .45); }
+
+/* ---- the painted UI (siege-ui.csv, tools/cut-siege-ui.py) ---- */
+/* the round buttons on the board: the arrow and the i are in the art */
+.sg-back { border: 0; border-radius: 0; box-shadow: none; background: url('../icons/siege/ui/back-button.webp') center / 100% 100% no-repeat;
+  width: 46px; height: 46px; }
+.sg-back.sg-intro-btn { background-image: url('../icons/siege/ui/info-button.webp'); }
+.sg-back .ic { display: none; }
+.sg-back:active { transform: translateY(2px) scale(.94); box-shadow: none; }
+/* your turn: the navy panel with the cream edge */
+.sg-hud { background: none; border: 0; border-style: solid; border-width: 0;
+  border-image: url('../icons/siege/ui/hud-panel.webp') 60 60 40 60 fill / 22px 22px 14px 22px stretch;
+  box-shadow: 0 -6px 18px rgba(5, 12, 30, .4); }
+/* the steps bar: the badge, the frame, the glowing segments */
+.sg-steps-badge { background: url('../icons/siege/ui/steps-badge.webp') center / 100% 100% no-repeat; border: 0; box-shadow: none; width: 50px; height: 50px; }
+.sg-steps-badge b { translate: 0 2px; }
+.sg-steps-bar { height: 34px; padding: 8px 13px; gap: 2px; background: none; box-shadow: none; border-radius: 0; border-style: solid; border-width: 0;
+  border-image: url('../icons/siege/ui/steps-frame.webp') 100 130 100 130 fill / 13px 17px stretch; }
+.sg-steps-bar i { border-radius: 99px; background: rgba(255, 255, 255, .05); }
+.sg-steps-bar i.is-on { background: url('../icons/siege/ui/steps-segment-h.webp') center / 100% 100% no-repeat; box-shadow: none; }
+.sg-steps-bar.is-tall i.is-on { background-image: url('../icons/siege/ui/steps-segment.webp'); }
+/* the big buttons (Hit, Next, Start, Enter): the sky-blue plate */
+/* (!important: the polished .btn.primary rule in css/polish.css is more specific) */
+.sg-screen .btn.sg-plate, .sg-lobby .btn.sg-plate, .sg-intro .btn.sg-plate { --b: transparent; --e: transparent; border: 0 !important; border-radius: 0; box-shadow: none !important;
+  background: url('../icons/siege/ui/start-plate.webp') center / 100% 100% no-repeat !important; color: #fff !important; padding-bottom: 6px;
+  font-weight: 900; -webkit-text-stroke: 3px #16264D; paint-order: stroke fill; text-shadow: 0 2px 0 #16264D; }
+.sg-screen .btn.sg-plate:active, .sg-lobby .btn.sg-plate:active, .sg-intro .btn.sg-plate:active { background-image: url('../icons/siege/ui/start-plate-down.webp') !important; transform: translateY(2px); }
+.sg-lobby .btn.sg-plate[disabled] { filter: grayscale(.6) brightness(.9); }
+.sg-actions .btn, .sg-intro-btns .btn, .sg-lb-btn { min-height: 54px; }
+/* the boss's talk: a card with its tab, floating over the foot */
+.sg-intro-panel { margin: 0 10px calc(var(--safe-b, 0px) + 10px); padding: 30px 20px 18px; min-height: 0; background: none; border: 0; box-shadow: none;
+  border-style: solid; border-width: 0; border-image: url('../icons/siege/ui/intro-panel.webp') 150 330 70 70 fill / 34px 74px 16px 16px stretch;
+  filter: drop-shadow(0 8px 16px rgba(5, 12, 30, .5)); }

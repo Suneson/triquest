@@ -331,3 +331,11 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 @media (display-mode: standalone) {
   html { height: min(100lvh, calc(100% + env(safe-area-inset-top))); min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
 }
+/* the painted bar (siege-ui.csv footbar): navy, a light rim, rivets at the ends */
+.sh-footbar { background: none; border: 0; box-shadow: none; border-style: solid; border-width: 0;
+  border-image: url('../icons/siege/ui/footbar.webp') 40 90 40 90 fill / 10px 22px stretch; }
+/* the navy Close plate (siege-ui.csv): its shape is taller than the old one; held, the sunk plate sits on the
+   same bottom edge, at its own height, so the face drops into its base */
+.sh-close { width: 164px; height: 90px; padding: 0 0 16px; }
+.sh-close:active { background-size: 100% auto; background-position: center bottom; }
+.sh-close:active span { translate: 0 8px; }

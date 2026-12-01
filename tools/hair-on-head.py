@@ -110,8 +110,10 @@ for yaw in ((0, 180) if ext[0] > ext[1] else (90, -90)):
     R0 = rotz(yaw)
     P = TW @ R0.T
     S = P[skin_v]
-    # Tripo neck: narrowest skin slice in the top third
-    nz = neck_z(S[np.abs(S[:, 0] - np.median(S[:, 0])) < 0.15 * th], tz0 + 0.62 * th, tz0 + 0.86 * th)
+    # Tripo neck: narrowest skin slice in the top third of a whole body; NECK=lo,hi (fractions of the
+    # model's height) for a bust, where the neck is lower (Tripo v3.1 made the 1 Dec hairs as busts)
+    lo, hi = (float(x) for x in os.environ.get('NECK', '0.62,0.86').split(','))
+    nz = neck_z(S[np.abs(S[:, 0] - np.median(S[:, 0])) < 0.15 * th], tz0 + lo * th, tz0 + hi * th)
     print('T', tz0, tz1, 'skin', len(S), 'grey', int(grey.sum()), 'nz', nz)
     src_pts = S[S[:, 2] > nz]
     # start: match the widths and the necks
@@ -153,7 +155,7 @@ while stack:
         for j in v2f.get(v, ()):
             if not take[j]: take[j] = True; stack.append(j)
 # drop small islands far below the head (trousers that touched by chance): keep faces above the hips
-take &= (fcent @ R0.T)[:, 2] > tz0 + 0.55 * th
+take &= (fcent @ R0.T)[:, 2] > tz0 + min(0.55, lo) * th   # a bust has no hips: only the bottom edge goes
 print('HAIR faces', int(take.sum()), 'of', len(fverts), 'yaw', yaw, 'err', round(err, 4))
 
 # delete the rest, move the hair onto the game head, write in head-box units (glTF axes)

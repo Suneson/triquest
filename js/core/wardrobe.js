@@ -228,8 +228,8 @@ export const OUTFITS = [
  * hair-f-* for the female. Their pictures are art/hair/<id>.webp.
  */
 export const HAIRSTYLES = [
-  ...['fade', 'crew', 'quiff', 'side-part', 'slick-back', 'fringe', 'spiky', 'afro', 'high-top', 'cornrows', 'curly-top', 'waves', 'man-bun', 'mohawk', 'surfer', 'mullet', 'locs'].map((s) => `hair-m-${s}`),
-  ...['high-pony', 'pixie', 'bob', 'afro-puffs', 'dutch-braids', 'space-buns', 'top-knot', 'curls', 'lob'].map((s) => `hair-f-${s}`),
+  ...['fade', 'crew', 'quiff', 'side-part', 'slick-back', 'fringe', 'spiky', 'afro', 'high-top', 'cornrows', 'curly-top', 'waves', 'man-bun', 'mohawk', 'surfer', 'mullet', 'locs', 'twists'].map((s) => `hair-m-${s}`),
+  ...['high-pony', 'pixie', 'bob', 'afro-puffs', 'dutch-braids', 'space-buns', 'top-knot', 'curls', 'lob', 'braid-pony'].map((s) => `hair-f-${s}`),
 ];
 export const SLOTS = [
   { id: 'hair', buff: false, free: true, items: HAIRSTYLES },
@@ -242,6 +242,7 @@ export const SLOTS = [
 /** Accessory models made so far (tools/build-accessories.mjs), by item id. */
 export const ACCESSORY_MODELS = Object.fromEntries([
   ...HAIRSTYLES,
+  'hair-m-hat', 'hair-f-hat',   // the hair under a hat (HAT_HAIR), never picked
   'helmet-road', 'helmet-aero', 'helmet-blue', 'helmet-gold',
   'shoe-starter', 'shoe-runner', 'shoe-racer', 'shoe-trail', 'shoe-lifter', 'shoe-trainer', 'shoe-cycling', 'shoe-gold',
   'hat-cap-navy', 'hat-cap-white', 'hat-visor', 'hat-beanie', 'hat-bucket', 'hat-gold',

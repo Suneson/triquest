@@ -41,9 +41,11 @@ const inHull = (h, x, y) => h.length > 2 && h.every((p, i) => { const q = h[(i +
  * eye's white is a small white patch with a dark pupil inside its outline; its iris is everything
  * dark inside the patch's outline (its convex hull), which leaves out the lids and lashes outside
  * it. Lashes and irises are the same brown, so colour alone can't tell them apart.
+ * `cloth` (from clothOverSkin, at the picture's size): pixels that are clothing on the model, so a pale
+ * piece of a top that sits among skin on the texture sheet is never taken for a blotch.
  * @returns {Promise<{ png: Buffer, mask: Buffer, ref: object, counts: number[] }>}
  */
-export async function skinTexture(png, size = 1024) {
+export async function skinTexture(png, size = 1024, { cloth = null } = {}) {
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const n = info.width * info.height, W = info.width, H = info.height;
   const lab = new Float32Array(n * 3);
@@ -136,6 +138,7 @@ export async function skinTexture(png, size = 1024) {
           edge++;
           if (kind[j] === 1) { edgeSkin++; edgeL += lab[j * 3]; } else keep = true;   // an eye's white or iris
         }
+        if (cloth && cloth[i]) keep = true;   // clothing on the model (clothOverSkin), whatever it's next to on the sheet
       }
       const m = patch.length, L = sumL / m, a = sumA / m, b = sumB / m;
       // a blotch, not a piece of clothing (they're big, or not all in skin)
@@ -171,4 +174,139 @@ export async function skinTexture(png, size = 1024) {
     mask: await sharp(mask, raw).resize(size, size, { kernel: 'mitchell' }).png().toBuffer(),
     ref, counts,
   };
+}
+
+/**
+ * Skin painted onto the clothes, mended on the model itself. Tripo sometimes paints a patch of the
+ * body's skin onto a top or a pair of shorts: in the texture it looks exactly like skin, so `skinTexture`
+ * re-tones it as skin, and on the model it reads as the body showing through. On the mesh it gives itself
+ * away: a small island of skin triangles with clothing all round it. Each such island is painted over
+ * with the colour of the clothing round it (keeping some of its shading), before `skinTexture` runs.
+ * Arms, legs, the neck and the face are big and run into the hands, feet and head, so they stay skin;
+ * the head (its brows, lashes and lips) is left alone.
+ * It also returns `cloth`: the pixels that are clothing on the model, for skinTexture. Its blotch rule
+ * (a pale patch with skin all round it is skin) works on the texture sheet, where a piece of a white top
+ * can sit among the skin's pieces: that's what showed skin through the Road racer's white top.
+ * @param {{ pos: Float32Array, uv: Float32Array, idx: Uint32Array }} mesh
+ * @param {Buffer} png the base colour, as exported
+ * @param {Float32Array | null} head for each vertex, how much the head bone moves it
+ * @returns {Promise<{ png: Buffer, cloth: Uint8Array, islands: number, tris: number }>}
+ */
+export async function clothOverSkin(mesh, png, head = null) {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height, n = W * H;
+  const at = (u, v) => Math.min(H - 1, Math.max(0, (v * H) | 0)) * W + Math.min(W - 1, Math.max(0, (u * W) | 0));
+  const labAt = (i) => toLab(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
+  // the reference skin, as skinTexture finds it
+  const warm = [];
+  for (let i = 0; i < n; i += 7) { const [L, a, b] = labAt(i); if (L > 45 && L < 92 && a > 5 && b > 5 && a < 40 && b < 45) warm.push([L, a, b]); }
+  const med = (k) => { const v = warm.map((x) => x[k]).sort((x, y) => x - y); return v[v.length >> 1]; };
+  const ref = { L: med(0), a: med(1), b: med(2) };
+  const skinPx = (i) => { const [L, a, b] = labAt(i); return Math.hypot(a - ref.a, b - ref.b) < 16 && L > ref.L - 30 && L < ref.L + 18; };
+
+  const { pos, uv, idx } = mesh, F = idx.length / 3;
+  // each triangle: skin when most of five points in it are; its area on the model; its colour
+  const skin = new Uint8Array(F), area = new Float32Array(F), col = new Float32Array(F * 3);
+  const P = (v, k) => pos[v * 3 + k];
+  for (let f = 0; f < F; f++) {
+    const [a, b, c] = [idx[f * 3], idx[f * 3 + 1], idx[f * 3 + 2]];
+    const e1 = [P(b, 0) - P(a, 0), P(b, 1) - P(a, 1), P(b, 2) - P(a, 2)], e2 = [P(c, 0) - P(a, 0), P(c, 1) - P(a, 1), P(c, 2) - P(a, 2)];
+    area[f] = Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) / 2;
+    let s = 0;
+    for (const [wa, wb, wc] of [[1 / 3, 1 / 3, 1 / 3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6], [0.45, 0.45, 0.1]]) {
+      const i = at(uv[a * 2] * wa + uv[b * 2] * wb + uv[c * 2] * wc, uv[a * 2 + 1] * wa + uv[b * 2 + 1] * wb + uv[c * 2 + 1] * wc);
+      if (skinPx(i)) s++;
+      col[f * 3] += data[i * 3] / 5; col[f * 3 + 1] += data[i * 3 + 1] / 5; col[f * 3 + 2] += data[i * 3 + 2] / 5;
+    }
+    skin[f] = s >= 3 ? 1 : 0;
+  }
+  // neighbours across edges, by position (a UV seam splits the vertices, not the surface)
+  const key = new Map(), vid = new Uint32Array(pos.length / 3);
+  for (let v = 0; v < vid.length; v++) {
+    const k = `${Math.round(pos[v * 3] * 1e4)},${Math.round(pos[v * 3 + 1] * 1e4)},${Math.round(pos[v * 3 + 2] * 1e4)}`;
+    if (!key.has(k)) key.set(k, key.size);
+    vid[v] = key.get(k);
+  }
+  const edges = new Map();
+  for (let f = 0; f < F; f++) for (let e = 0; e < 3; e++) {
+    const p = vid[idx[f * 3 + e]], q = vid[idx[f * 3 + (e + 1) % 3]];
+    const k = p < q ? `${p}_${q}` : `${q}_${p}`;
+    if (!edges.has(k)) edges.set(k, []);
+    edges.get(k).push(f);
+  }
+  const nbr = Array.from({ length: F }, () => []);
+  for (const fs of edges.values()) if (fs.length === 2) { nbr[fs[0]].push(fs[1]); nbr[fs[1]].push(fs[0]); }
+
+  const total = area.reduce((t, x) => t + x, 0);
+  // the colour most of a set of triangles have (a white top's own colour, not white and its blue trim mixed)
+  const usual = (fs) => {
+    const pick = fs.length > 160 ? Array.from({ length: 160 }, (_, k) => fs[Math.floor(k * fs.length / 160)]) : fs;
+    let best = pick[0], bestD = Infinity;
+    for (const f of pick) {
+      let d = 0;
+      for (const g of pick) d += Math.min(60, Math.hypot(col[f * 3] - col[g * 3], col[f * 3 + 1] - col[g * 3 + 1], col[f * 3 + 2] - col[g * 3 + 2]));
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    return [col[best * 3], col[best * 3 + 1], col[best * 3 + 2]];
+  };
+  const seen = new Uint8Array(F), paint = [];
+  // the head is left alone: its brows, lashes and lips round bits of skin aren't clothing
+  const onHead = (f) => head && Math.max(head[idx[f * 3]], head[idx[f * 3 + 1]], head[idx[f * 3 + 2]]) > 0.3;
+  for (let f0 = 0; f0 < F; f0++) {
+    if (!skin[f0] || seen[f0] || onHead(f0)) continue;
+    const comp = [f0]; seen[f0] = 1;
+    let A = 0, border = 0;
+    const round = [];
+    for (let k = 0; k < comp.length; k++) {
+      const f = comp[k]; A += area[f];
+      if (nbr[f].length < 3) border += 3 - nbr[f].length;   // an open edge: neither
+      for (const g of nbr[f]) {
+        if (skin[g]) { if (!seen[g]) { seen[g] = 1; comp.push(g); } continue; }
+        border++; round.push(g);
+      }
+    }
+    // small, and clothing nearly all round it
+    if (A > total * 0.02 || !round.length || round.length < border * 0.9) continue;
+    if (comp.some(onHead)) continue;
+    paint.push({ comp, rgb: usual(round), take: skinPx });
+  }
+  // the pixels a triangle covers in the texture, and `grow` pixels round it (for the seams)
+  const raster = (f, grow, each) => {
+    const T = [0, 1, 2].map((e) => [uv[idx[f * 3 + e] * 2] * W, uv[idx[f * 3 + e] * 2 + 1] * H]);
+    const d = (T[1][1] - T[2][1]) * (T[0][0] - T[2][0]) + (T[2][0] - T[1][0]) * (T[0][1] - T[2][1]);
+    if (!d) return;
+    const x0 = Math.max(0, Math.floor(Math.min(T[0][0], T[1][0], T[2][0]) - grow - 1)), x1 = Math.min(W - 1, Math.ceil(Math.max(T[0][0], T[1][0], T[2][0]) + grow + 1));
+    const y0 = Math.max(0, Math.floor(Math.min(T[0][1], T[1][1], T[2][1]) - grow - 1)), y1 = Math.min(H - 1, Math.ceil(Math.max(T[0][1], T[1][1], T[2][1]) + grow + 1));
+    const margin = grow / Math.sqrt(Math.abs(d));   // in barycentric units
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      const l1 = ((T[1][1] - T[2][1]) * (X - T[2][0]) + (T[2][0] - T[1][0]) * (Y - T[2][1])) / d;
+      const l2 = ((T[2][1] - T[0][1]) * (X - T[2][0]) + (T[0][0] - T[2][0]) * (Y - T[2][1])) / d;
+      if (l1 >= -margin && l2 >= -margin && 1 - l1 - l2 >= -margin) each(y * W + x);
+    }
+  };
+  // clothing on the model: a triangle that isn't skin, with no skin next to it on the mesh (a blotch on
+  // an arm has skin all round it), and whatever gets painted over below. skinTexture leaves these be.
+  const cloth = new Uint8Array(n);
+  for (let f = 0; f < F; f++) if (!skin[f] && nbr[f].length && nbr[f].every((g) => !skin[g])) raster(f, 0, (i) => { cloth[i] = 1; });
+  if (!paint.length) return { png, cloth, islands: 0, tris: 0 };
+
+  // paint each island's triangles in the texture (and a pixel and a half round them) the colour of the
+  // clothing round it, with the island's own light and dark kept at half strength
+  const out = Buffer.from(data);
+  let tris = 0;
+  for (const { comp, rgb, take } of paint) {
+    const [cL, ca, cb] = toLab(...rgb);
+    const px = new Set();
+    for (const f of comp) {
+      tris++;
+      raster(f, 1.5, (i) => { if (take(i)) px.add(i); });   // the cloth's own pixels in the margin stay as they are
+    }
+    for (const i of px) cloth[i] = 1;
+    let sumL = 0;
+    for (const i of px) sumL += labAt(i)[0];
+    const mL = sumL / (px.size || 1);
+    for (const i of px) out.set(process.env.SKINPINK ? [255, 0, 255] : fromLab(cL + (labAt(i)[0] - mL) * 0.5, ca, cb), i * 3);   // SKINPINK=1: see what's painted
+  }
+  return { png: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), cloth, islands: paint.length, tris };
 }

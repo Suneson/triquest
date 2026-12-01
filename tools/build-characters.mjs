@@ -43,7 +43,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { weld, dedup, prune, reorder, quantize, simplify, resample } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
-import { skinTexture } from './lib/skin-texture.mjs';
+import { skinTexture, clothOverSkin } from './lib/skin-texture.mjs';
 
 globalThis.self = globalThis;
 globalThis.window = { URL: { createObjectURL: () => 'blob:none' } };
@@ -568,6 +568,14 @@ function sourceFor(rig, bones) {
 }
 
 /** Bind a plain mesh to `bones`, starting from the pose `quats`, by laying `rig` over it. */
+/** For each vertex, how much the head bone moves it (clothOverSkin leaves the head alone). */
+function headOf(bones, skin) {
+  const nv = skin.joints.length / 4, head = new Float32Array(nv);
+  const isHead = bones.map((b) => /(^|:)Head$/.test(b.name));
+  for (let v = 0; v < nv; v++) for (let k = 0; k < 4; k++) if (isHead[skin.joints[v * 4 + k]]) head[v] += skin.weights[v * 4 + k];
+  return head;
+}
+
 function bind(rig, bones, quats, mesh, label) {
   centre(mesh);
   const s = sourceFor(rig, bones);
@@ -645,7 +653,10 @@ for (const [who, rig] of [['male', maleRig], ['female', femaleRig]]) {
     console.log(name);
     const g = await meshOfGlb(io, file);
     const r = bind(rig, rig.bones, rig.quats, g.mesh, name);
-    const t = await skinTexture(g.base, TEX);
+    // skin Tripo painted onto the clothes goes back to being clothes, so it isn't tinted as the body
+    const mended = await clothOverSkin(g.mesh, g.base, headOf(rig.bones, r.skin));
+    if (mended.islands) console.log(`  ${mended.islands} patches of skin on the clothes painted over (${mended.tris} triangles)`);
+    const t = await skinTexture(mended.png, TEX, { cloth: mended.cloth });
     await writeChar(name, r.mesh, r.skin, r, { base: t.png, mask: t.mask, normal: g.normal });
   }
 }

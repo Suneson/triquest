@@ -43,6 +43,8 @@ async function freshDb() {
   const cb = (await db.query(`insert into public.clubs (name, crest) values ('Bravo', 'bolt') returning id`)).rows[0].id;
   for (const u of [A1, A2, A3]) await db.query(`insert into public.club_members (club_id, user_id) values ($1, $2)`, [ca, u]);
   await db.query(`insert into public.club_members (club_id, user_id) values ($1, $2)`, [cb, B1]);
+  // A1 and B1 lead their clubs: only a leader or a co-leader starts a fight
+  await db.query(`update public.club_members set role = 'owner' where user_id in ($1, $2)`, [A1, B1]);
   return db;
 }
 const as = (db, uid) => db.query(`select set_config('test.uid', $1, false)`, [uid]);
@@ -53,7 +55,7 @@ const workout = (db, uid, type, startIso, min, km) => db.query(
    values ($1, $2::uuid, $3::date, $4, true, $5::bigint, 'strava', $6::numeric, $7::int,
      jsonb_build_object('startUtc', $8::text, 'movingSec', $7::int * 60, 'distanceKm', $6::numeric))`,
   [`w${++n}`, uid, startIso, type, 9000 + n, km, min, startIso]).then(() => `w${n}`);
-const TYPES = { siege_state: ['text', 'jsonb'], siege_move: ['text', 'int', 'int', 'uuid'], siege_hit: ['text', 'text', 'numeric'] };
+const TYPES = { siege_start: ['text'], club_set_role: ['uuid', 'text'], siege_state: ['text', 'jsonb'], siege_move: ['text', 'int', 'int', 'uuid'], siege_hit: ['text', 'text', 'numeric'] };
 const rpc = async (db, fn, ...args) => (await db.query(`select public.${fn}(${args.map((_, i) => `$${i + 1}::${TYPES[fn][i]}`).join(', ')}) as j`, args)).rows[0].j;
 const fails = (p, code) => assert.rejects(p, (e) => (e.message || '').includes(code), code);
 
@@ -65,6 +67,18 @@ test('the Siege: moves, terrain, each workout once, the cap, the shield, the rin
   const run = await workout(db, A1, 'run', '2026-12-05T07:00:00Z', 60, 12);
   const ride = await workout(db, A1, 'bike', '2026-12-04T07:00:00Z', 40, 30);
   await workout(db, A1, 'run', '2026-12-03T07:00:00Z', 200, 40);   // Thursday: before the window, no moves
+  // nobody has started it: a member waits, may not start it; the owner makes A2 co-leader, who may
+  await as(db, A2);
+  const w = await rpc(db, 'siege_state', 'siege', null);
+  assert.deepEqual([w.live, w.open, w.canStart], [false, true, false]);
+  await fails(rpc(db, 'siege_start', 'siege'), 'siege:not_leader');
+  await fails(rpc(db, 'club_set_role', A3, 'co_leader'), 'siege:not_leader');   // only the owner sets roles
+  await as(db, A1);
+  await rpc(db, 'club_set_role', A2, 'co_leader');
+  await as(db, A2);
+  assert.equal((await rpc(db, 'siege_state', 'siege', null)).canStart, true);
+  await rpc(db, 'siege_start', 'siege');
+  await as(db, A1);
   const s = await rpc(db, 'siege_state', 'siege', JSON.stringify({ body: 'female', outfit: 'starter-tee' }));
   assert.equal(s.live, true);
   const boss = bossOfWeek(Date.parse(SAT));
@@ -131,11 +145,13 @@ test('Club Wars: pairing, fog, the push and the fort', { skip }, async () => {
   const db = await freshDb();
   await at(db, TUE);
   await as(db, A1);
+  await rpc(db, 'siege_start', 'war');
   const a = await rpc(db, 'siege_state', 'war', null);
   assert.equal(a.live, true);
   assert.equal(a.foe, null, 'nobody to pair with yet');
   assert.equal(a.board.seed, warSeed(warWindow(Date.parse(TUE)).start), 'the same layout as the app');
   await as(db, B1);
+  await rpc(db, 'siege_start', 'war');
   const b = await rpc(db, 'siege_state', 'war', null);
   assert.equal(b.foe.club, 'Alpha');
   await as(db, A1);

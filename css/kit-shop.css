@@ -35,14 +35,17 @@
 .ks-pic > img { position: absolute; inset: 4% 0 0; width: 100%; height: 96%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .28)); }
 .ks-name { margin: 4px 0 0; font-weight: 700; font-size: .8rem; line-height: 1.15; min-height: 2.3em; display: grid; place-items: center;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .45); overflow-wrap: anywhere; }
-.ks-price { display: inline-flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4%; min-height: 26px;
-  font-family: var(--font-data); font-size: 1rem; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
-.ks-price img { width: 20px; height: 20px; }
+/* the price on a navy pill, so it reads on every plate (the casual plate's light strip too), and a price
+   you can't pay yet stays readable: light red on navy, not red on the orange strip */
+.ks-price { display: inline-flex; justify-content: center; justify-self: center; align-items: center; gap: 5px; margin-top: 4%; min-height: 26px;
+  padding: 2px 6px 2px 10px; border-radius: 9999px; background: rgba(11, 26, 58, .78); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  color: #fff; font-family: var(--font-data); font-size: 1rem; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+.ks-price img { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
 .ks-price .ic { width: 16px; height: 16px; }
 .ks-card[style*="card-casual"] { color: #16264D; }
-.ks-card[style*="card-casual"] .ks-name, .ks-card[style*="card-casual"] .ks-price { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
-.ks-card.is-short .ks-price b { color: #FF6B60; }
-.ks-card[style*="card-casual"].is-short .ks-price b { color: #D9443B; }
+.ks-card[style*="card-casual"] .ks-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.ks-card[style*="card-casual"] .ks-price { color: #fff; }
+.ks-card.is-short .ks-price b { color: #FF9C94; }
 .ks-card.is-owned { filter: saturate(.55) brightness(.92); }
 .ks-card.is-sk { cursor: default; opacity: .55; }
 .ks-card.is-shake { animation: sc-shake 320ms steps(6, end); }

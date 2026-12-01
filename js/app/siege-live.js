@@ -8,7 +8,8 @@ import { isDemo } from './demo.js';
 
 /**
  * Your club's board this window: the server's siege_state, or { off: why } where why is
- * 'demo' | 'signedOut' | 'noClub' | 'closed' | 'waiting' (Club Wars, no club to play yet) | 'server'.
+ * 'demo' | 'signedOut' | 'noClub' | 'closed' | 'notStarted' (in the window, but the leader hasn't started it:
+ * `canStart` says whether you may) | 'waiting' (Club Wars, no club to play yet) | 'server'.
  * `look` (body and outfit) is sent so your club sees you in your outfit.
  */
 export async function liveSiege(mode, look) {
@@ -19,7 +20,7 @@ export async function liveSiege(mode, look) {
     const { data, error } = await c.rpc('siege_state', { p_mode: mode, p_look: look ? { body: look.body, outfit: look.outfit } : null });
     if (error || !data) return { off: 'server' };
     if (!data.club) return { off: 'noClub' };
-    if (!data.live) return { off: 'closed' };
+    if (!data.live) return data.open ? { off: 'notStarted', canStart: !!data.canStart } : { off: 'closed' };
     if (mode === 'war' && !data.foe) return { off: 'waiting', data };
     return data;
   } catch { return { off: 'server' }; }
@@ -34,3 +35,6 @@ export async function siegeCall(fn, args) {
     return { data };
   } catch { return { error: 'server' }; }
 }
+
+/** The club's leader or a co-leader starts this window's fight: { data } or { error: 'not_leader' | 'closed' | … }. */
+export const startSiege = (mode) => siegeCall('siege_start', { p_mode: mode });

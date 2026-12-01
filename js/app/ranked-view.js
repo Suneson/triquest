@@ -104,7 +104,7 @@ export function openRanked() {
       <section class="sg-entry" aria-labelledby="sg-entry-h">
         <img src="icons/siege/hex-arena.webp" width="72" height="72" alt="" decoding="async">
         <div><b id="sg-entry-h">${t('siege.enter')}</b><small>${t('siege.enterNote')}</small></div>
-        <div class="sg-entry-btns"><button class="btn primary" data-sg-enter="siege">${t('siege.modeSiege')}</button><button class="btn" data-sg-enter="war">${t('siege.modeWar')}</button></div>
+        <div class="sg-entry-btns"><button class="btn primary" data-sg-enter="lobby">${t('siege.lobby.title')}</button></div>
       </section>
       ${challengesEnabled() ? `<div class="ch-new-row"><button class="btn primary" data-rk-post>${svg('plus')} ${t('ranked.post')}</button></div>` : ''}
       ${body}
@@ -122,7 +122,7 @@ export function openRanked() {
   root.onclick = (e) => {
     if (e.target.closest('[data-rk-post]')) { haptic('tick'); openNewRanked(); return; }
     const sg = e.target.closest('[data-sg-enter]');
-    if (sg) { haptic('tick'); import('./siege-view.js').then((m) => m.openSiege(sg.dataset.sgEnter)); return; }
+    if (sg) { haptic('tick'); import('./siege-view.js').then((m) => m.openSiegeLobby()); return; }
     const o = e.target.closest('[data-ch-open]');
     if (o) openChallenge(o.dataset.chOpen);
   };

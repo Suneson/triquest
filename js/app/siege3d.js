@@ -140,9 +140,9 @@ export async function mountSiege3d(host, { tile }) {
   /**
    * Put a piece on the board. `at`: the face centre in board px. `model`, `clips`: its character (char3d.js).
    * `ring`: its sport colour ('#rrggbb'). `scale`: 1 for an athlete, more for the boss. `base`: false for the
-   * boss (he stands on his arena). The figure loads in the background; the base shows at once.
+   * boss (he stands on his arena). `face`: its turn, up the board by default. The figure loads in the background; the base shows at once.
    */
-  const add = (id, { at, model, clips, ring = '#ffffff', scale = 1, base = true, tint = null, gear = [], hair = null, hidden = false, raise = 0 }) => {
+  const add = (id, { at, model, clips, ring = '#ffffff', scale = 1, base = true, tint = null, gear = [], hair = null, hidden = false, raise = 0, face = Math.PI }) => {
     // your skin and eye colour on your own figure (the wardrobe's tint, char3d.js tintable)
     const uniforms = tint ? { uSkin: { value: new THREE.Vector3(...tint.skin) }, uEye: { value: new THREE.Vector3(...tint.eye) } } : null;
     const group = new THREE.Group();
@@ -160,7 +160,7 @@ export async function mountSiege3d(host, { tile }) {
     }
     const ringScale = ringMesh ? ringMesh.scale.x : 1;
     if (raise) { body.position.y += raise; shadow.position.y += raise; }
-    group.rotation.y = Math.PI;   // facing up the board, at the boss
+    group.rotation.y = face;   // facing up the board, at the boss (the boss: 0, down it at the club)
     group.visible = !hidden;
     group.position.copy(toWorld(at));
     scene.add(group);

@@ -104,3 +104,12 @@ At every zoom tested, no picture that's on screen was culled.
 
 - **Crashes:** use the app for 10 minutes, moving between the island, the markets, the shop, the stadium and the wardrobe. Before, it reloaded by itself. If it still does, item 2 is next.
 - **Lag:** pan the island and open the markets. The first launch after an update still downloads pictures; from the second launch on, nothing should download again. If panning still lags, item 3 is next.
+
+## GPU memory, 2026-12-01 (the crash on iPhone)
+
+What the phone runs out of is memory, and a picture on the GPU takes its full size in pixels (4 bytes each) however small its file is.
+
+- **Compressed copies for the big base pictures.** `tools/make-ktx.mjs` writes a `.ktx2` copy (Basis ETC1S) next to every plot, map and room picture the base draws big: 212 pictures. The phone turns it into ETC2 or ASTC, 0.5 to 1 byte a pixel instead of 4, so a quarter to an eighth of the GPU memory. `js/core/ktx-list.js` lists the pictures with a fresh copy; `loadKtx` in `js/app/base-gl.js` uses it, and falls back to the `.webp` when the phone can't, or when a copy isn't a multiple of 4 pixels on each side (WebGL refuses those; the tool stretches each picture to the next multiple of 4 for that). Rerun the tool after cutting plot, map or room art.
+- **Off-screen pictures let go.** A map or plot picture that leaves the screen (culled) gives its texture back 1.5 s later, and loads again when it comes back (`dropCity`).
+- **No second copy in the page.** Once a picture is on the GPU, the page's own decoded copy is let go: the base's mirrored `<img>` loses its `src` (`release`), and an item card's or front layer's image is swapped for a stand-in of its size (`tx.onUpdate`). Item picking reads a 64 px alpha mask, made when the picture arrives.
+- **Sizes checked.** Every picture shown on the home screen was compared with its shown size × 3: none is far too big (a few 256 px icons shown at 34 px are the worst, and tiny). The club room's 3400 px pictures have compressed copies.

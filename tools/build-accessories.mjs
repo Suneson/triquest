@@ -33,9 +33,9 @@ const MAX_TRIS = 6000;
 const HAIR = [
   'hair-m-fade', 'hair-m-crew', 'hair-m-quiff', 'hair-m-side-part', 'hair-m-slick-back', 'hair-m-fringe',
   'hair-m-spiky', 'hair-m-afro', 'hair-m-high-top', 'hair-m-cornrows', 'hair-m-curly-top', 'hair-m-waves',
-  'hair-m-man-bun', 'hair-m-mohawk', 'hair-m-surfer', 'hair-m-mullet', 'hair-m-locs',
+  'hair-m-man-bun', 'hair-m-mohawk', 'hair-m-surfer', 'hair-m-mullet', 'hair-m-locs', 'hair-m-twists', 'hair-m-hat',
   'hair-f-high-pony', 'hair-f-pixie', 'hair-f-bob', 'hair-f-afro-puffs', 'hair-f-dutch-braids',
-  'hair-f-space-buns', 'hair-f-top-knot', 'hair-f-curls', 'hair-f-lob',
+  'hair-f-space-buns', 'hair-f-top-knot', 'hair-f-curls', 'hair-f-lob', 'hair-f-braid-pony', 'hair-f-hat',
 ];
 export const ITEMS = [
   // hair made on the head (tools/hair-on-head.py): already in head-box units, kept where it is

@@ -12,3 +12,8 @@ on screen (js/app/runner3d.js).
 
 To update: `npm pack three@<version>`, copy the same files, and repeat the
 two import rewrites.
+- `KTX2Loader.js`, `WorkerPool.js`, `ColorSpaces.js`, `ktx-parse.module.js`,
+  `zstddec.module.js`: from `examples/jsm/` (loaders, utils, math, libs), for
+  the GPU-compressed `.ktx2` pictures the base draws (docs/PERFORMANCE.md);
+  their imports point at the files here.
+- `basis/basis_transcoder.js` + `.wasm`: from `examples/jsm/libs/basis/`.

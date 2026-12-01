@@ -11,7 +11,7 @@ const look = (o = {}) => ({ ...DEFAULT_LOOK, gear: { ...DEFAULT_LOOK.gear }, ...
 test('every body and outfit model is in the repo', () => {
   for (const url of Object.values(BODY_MODELS)) assert.ok(existsSync(url), url);
   for (const o of OUTFITS) for (const url of Object.values(o.models)) assert.ok(existsSync(url), url);
-  for (const [id, url] of Object.entries(ACCESSORY_MODELS)) { assert.ok(existsSync(url), url); assert.ok(slotOf(id), `${id} is in a slot`); }
+  for (const [id, url] of Object.entries(ACCESSORY_MODELS)) { assert.ok(existsSync(url), url); assert.ok(slotOf(id) || Object.values(HAT_HAIR).includes(id), `${id} is in a slot`); }
 });
 
 test('ids are unique, and every outfit is for at least one class', () => {

@@ -21,6 +21,10 @@
 
 import { asleep, onWake } from './motion-budget.js';
 import { loadThree } from './runner3d.js';
+import { KTX } from '../core/ktx-list.js';
+import { FRONTS } from '../core/front-list.js';
+
+const VENDOR = '../../vendor/three/';
 
 /** The athlete's size (walker.js SPOT, in the old runner's units). */
 const CHAR_HEIGHT = 1.8 / 1.85;
@@ -180,6 +184,28 @@ function build(L, canvas, layer, reduced) {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
+  // ---- GPU-compressed copies of the big pictures (tools/make-ktx.mjs, docs/PERFORMANCE.md) ----
+  // A plot, map or room picture decoded for the GPU takes 4 bytes a pixel (a room's big picture is
+  // 31 MB, more with its mipmaps); its .ktx2 copy stays compressed there, 0.5 to 1 byte a pixel. Its
+  // rows come top first (a compressed texture can't be flipped as it goes up), and it's decoded off
+  // the main thread. No copy, or a phone that can't use it: the picture itself, as before.
+  let ktx = null;
+  const ktxLoader = () => (ktx ||= import(`${VENDOR}KTX2Loader.js`)
+    .then(({ KTX2Loader }) => new KTX2Loader().setTranscoderPath(new URL(`${VENDOR}basis/`, import.meta.url).href).detectSupport(renderer))
+    .catch(() => null));
+  const ktxOf = (src) => {
+    const path = src.split(/[?#]/)[0].replace(/^\.?\//, '');
+    return KTX.has(path) ? path.replace(/\.webp$/, '.ktx2') : null;
+  };
+  /** The compressed copy of `src` as a texture (`done(tex)`), or `fallback()` when there's none or it fails. */
+  const loadKtx = (src, done, fallback) => {
+    const k = ktxOf(src);
+    if (!k) { fallback(); return; }
+    // a size that isn't a multiple of 4 can't go up compressed (make-ktx stretches every copy to one)
+    const ok = (tex) => { if (tex.image.width % 4 || tex.image.height % 4) { tex.dispose(); fallback(); } else done(tex); };
+    ktxLoader().then((l) => (l ? l.load(k, ok, undefined, fallback) : fallback()));
+  };
+
   // ---- the items: a card for each button in the layer ----
   // a card's shape: x from −½ to ½, y from −1 (its top, the world's y runs down) to 0 (its bottom)
   const cardGeo = new THREE.BufferGeometry();
@@ -195,6 +221,11 @@ function build(L, canvas, layer, reduced) {
       new THREE.TextureLoader().load(src, (tx) => {
         tx.colorSpace = THREE.SRGBColorSpace;
         t.tex = tx; t.aspect = tx.image.height / tx.image.width;
+        // once on the GPU, the page's decoded copy (1.5 MB for a big picture) only served picking: its
+        // small alpha mask is read now and the copy let go (a stand-in of its size, never sent again)
+        maskOf(t);
+        const { width, height } = tx.image;
+        tx.onUpdate = () => { tx.source.data = { width, height }; tx.onUpdate = null; };
         for (const c of byId.values()) if (c.src === src) { c.mat.map = tx; c.shade.map = tx; c.mat.needsUpdate = true; c.shade.needsUpdate = true; c.mesh.visible = true; place(c); }
         dirty = true; wake();
       });
@@ -358,16 +389,20 @@ function build(L, canvas, layer, reduced) {
     if (key !== pic.key) { pic.key = key; if (src !== pic.src) pic.mesh.visible = false; }
     if (src === pic.src || src === pic.loading) return;
     pic.loading = src;
-    new THREE.TextureLoader().load(src, (tx) => {
+    const got = (tx) => {
       if (pic.loading !== src) { tx.dispose(); return; }
       tx.colorSpace = THREE.SRGBColorSpace;
       tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      // the quad's corners expect a picture flipped as it goes up; a compressed one isn't: flip it here
+      if (tx.isCompressedTexture) { tx.repeat.set(1, -1); tx.offset.set(0, 1); }
       pic.tex?.dispose();
       pic.tex = tx; pic.src = src; pic.loading = '';
       pic.mesh.material.map = tx; pic.mesh.material.needsUpdate = true; pic.mesh.visible = true;
       world.classList.add('is-gl');
       dirty = true; wake();
-    }, undefined, () => { if (pic.loading === src) pic.loading = ''; });
+    };
+    const failed = () => { if (pic.loading === src) pic.loading = ''; };
+    loadKtx(src, got, () => new THREE.TextureLoader().load(src, got, undefined, failed));
   }
   // a line along a polygon's edges, `px` screen px wide at the zoom it's built at
   const strokeGeo = (pts, px) => {
@@ -527,10 +562,13 @@ function build(L, canvas, layer, reduced) {
       for (const p of pics.values()) if (p.src === src) { p.mesh.material.map = tx; p.mesh.material.needsUpdate = true; p.mesh.visible = !p.off; release(p.img, src); }
       dirty = true; wake();
     };
-    // decoded off the main thread where the browser can
-    if (typeof createImageBitmap === 'function') {
-      new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' }).load(src, (bmp) => done(new THREE.Texture(bmp)), undefined, () => new THREE.TextureLoader().load(src, done));
-    } else new THREE.TextureLoader().load(src, done);
+    // its compressed copy where it has one (rows already top first); else decoded off the main thread
+    // where the browser can
+    loadKtx(src, done, () => {
+      if (typeof createImageBitmap === 'function') {
+        new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' }).load(src, (bmp) => done(new THREE.Texture(bmp)), undefined, () => new THREE.TextureLoader().load(src, done));
+      } else new THREE.TextureLoader().load(src, done);
+    });
     return t;
   };
   // The page's own copy of a picture drawn here is hidden (.gl-on), but a hidden picture that has loaded
@@ -837,6 +875,52 @@ function build(L, canvas, layer, reduced) {
     putAthlete();
   }
 
+  // ---- the machine's front layer: what's in front of the athlete on it, drawn over them ----
+  // A treadmill's picture is one flat card, so the athlete on it was drawn over all of it, the handrail
+  // and the console in front of them too. Its front layer (tools/cut-fronts.mjs: the picture cut where
+  // the 3D model is nearer the camera than the athlete) goes on the same quad, a little nearer the
+  // camera than the athlete: over them, and still behind whatever stands in front of the machine.
+  // (a room copy of the picture has a room copy of its front next to it)
+  const frontOf = (src) => (FRONTS.has(src.replace(/^icons\/room-items\//, 'icons/')) ? src.replace(/\.webp$/, '-front.webp') : null);
+  let front = null;   // { c, src, mesh, mat }
+  function syncFront() {
+    let c = null;
+    if (mode === 'machine' && figure) {
+      let best = 2.5;   // tiles: the machine the athlete stands on, its middle nearest them
+      for (const k of byId.values()) {
+        if (!k.box || !frontOf(k.src)) continue;
+        const d = Math.hypot(k.box.cu - want.u, k.box.cv - want.v);
+        if (d < best) { best = d; c = k; }
+      }
+    }
+    if (front && (!c || front.src !== frontOf(c.src))) { cards.remove(front.mesh); front.mat.map?.dispose(); front.mat.dispose(); front = null; }
+    if (!c) return;
+    if (!front) {
+      const src = frontOf(c.src);
+      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(cardGeo, mat); mesh.frustumCulled = false; mesh.visible = false;
+      cards.add(mesh);
+      front = { c, src, mesh, mat };
+      const f = front;
+      new THREE.TextureLoader().load(src, (tx) => {
+        if (front !== f) { tx.dispose(); return; }
+        tx.colorSpace = THREE.SRGBColorSpace; mat.map = tx; mat.needsUpdate = true; dirty = true; wake();
+        const { width, height } = tx.image;   // on the GPU: the page's copy let go, as the cards' are
+        tx.onUpdate = () => { tx.source.data = { width, height }; tx.onUpdate = null; };
+      });
+    }
+    front.c = c;
+    const m = c.mesh;
+    // about a tile nearer the camera than the athlete, whichever way the floor runs towards it
+    const z0 = viewOf(want.u, 0, want.v).z;
+    const z = z0 + Math.abs(viewOf(want.u + 1, 0, want.v + 1).z - z0) * 0.7;
+    front.mesh.position.set(m.position.x, m.position.y, z);
+    front.mesh.scale.copy(m.scale);
+    front.mesh.renderOrder = m.renderOrder;
+    front.mesh.visible = m.visible && !!front.mat.map;
+    front.mat.color.copy(c.mat.color); front.mat.opacity = c.mat.opacity;
+  }
+
   // ---- the builders at work (diorama-view.js): more figures on the floor, each walked by walker.js ----
   const workers = new Set();
   // a clip the builder hasn't got: the nearest one they have (the blue builder only has a happy walk)
@@ -893,6 +977,7 @@ function build(L, canvas, layer, reduced) {
     for (const ch of hide) ch.visible = false;
     renderer.render(floorScene, camera);
     for (const ch of hide) ch.visible = true;
+    syncFront();
     if (!lifting) renderer.render(scene, camera);
     renderer.render(overScene, camera);
     dirty = false;

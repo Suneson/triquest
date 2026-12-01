@@ -14,7 +14,9 @@ import { haptic } from './haptics.js';
 const ART = (n) => new URL(`../../icons/UI/race/${n}.webp`, import.meta.url).href;
 const PARTS = {
   // one side's picture, mirrored for the other, so the two halves match
-  gate: { side: 'gate-left', fx: 'gate-dust' },
+  // the door has no logo, so it mirrors cleanly; the MOSKE crest is split down the middle, each door carrying
+  // its half, so the bird meets the right way round when they shut (stadium-gates.csv)
+  gate: { side: 'gate-door', fx: 'gate-dust', crest: 'gate-crest' },
   curtain: { side: 'curtain-left', top: 'curtain-pelmet' },
 };
 const SHUT_MS = { gate: 420, curtain: 520 };
@@ -47,7 +49,8 @@ export async function cover(kind = 'gate') {
   el.setAttribute('aria-hidden', 'true');
   el.style.setProperty('--shut', `${SHUT_MS[kind]}ms`);
   el.style.setProperty('--open', `${OPEN_MS[kind]}ms`);
-  el.innerHTML = `<i class="tr-left" style="background-image:url('${ART(p.side)}')"></i><i class="tr-right"><b style="background-image:url('${ART(p.side)}')"></b></i>`
+  const half = (k) => (p.crest ? `<u class="tr-crest is-${k}" style="background-image:url('${ART(p.crest)}')"></u>` : '');
+  el.innerHTML = `<i class="tr-left" style="background-image:url('${ART(p.side)}')">${half('l')}</i><i class="tr-right"><b style="background-image:url('${ART(p.side)}')"></b>${half('r')}</i>`
     + (p.top ? `<i class="tr-top" style="background-image:url('${ART(p.top)}')"></i>` : '')
     + (p.fx ? `<i class="tr-fx" style="background-image:url('${ART(p.fx)}')"></i>` : '');
   await load(kind);

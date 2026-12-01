@@ -3712,3 +3712,7 @@ es.boot = {
   loading: 'Construyendo tu base…',
   lite: 'Tu última visita se cerró sola, así que tu base carga en modo ligero unos días.',
 };
+
+// the base's walls (item-levels.js 'wall')
+Object.assign(es.cp.item, {"base-wall": "Muro de bloques", "base-wall-corner": "Esquina de muro", "base-pillar": "Poste de muro", "base-gate": "Portal", "base-fence": "Valla metálica", "base-hedge": "Seto de neumáticos", "base-low-kerb": "Bordillo de pista", "base-banner-wall": "Muro con pancarta"});
+es.testLevels.group.wall = "Muros";

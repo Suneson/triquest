@@ -322,7 +322,7 @@ const ITEMS = [
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
   ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
-    levelled: true, ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
+    levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
   // the kitchen's first two (Items/z_GLB MODELS/map assets, tools/render-items/render-grounds.py)

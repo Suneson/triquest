@@ -60,7 +60,8 @@ import { sfxBank } from './sfx-bank.js';
 
 // moving things round the base (audio/base/, chest-base-sounds.csv): a heavy lift and a heavy drop; the old
 // synth blip stands in till the files are there
-const baseSfx = sfxBank('audio/base', { 'item-lift': 0.55, 'item-drop': 0.8, 'item-drop-small': 0.7, 'item-turn': 0.55, 'item-refuse': 0.5 });
+// (base-sfx.csv, 2 Dec: softer and shorter; select, step and stash are new and stay silent till their files are in)
+const baseSfx = sfxBank('audio/base', { 'item-select': 0.45, 'item-lift': 0.45, 'item-step': 0.22, 'item-drop': 0.6, 'item-drop-small': 0.5, 'item-turn': 0.4, 'item-refuse': 0.4, 'item-stash': 0.45 });
 const dropSound = (it) => baseSfx.play(it && it.w * it.h >= 4 ? 'item-drop' : 'item-drop-small', {}, playPlace);
 import * as store from './store.js';
 import { boardCount, openMissionBoard, BOARD_ART } from './missions-view.js';
@@ -1079,7 +1080,7 @@ export function wireDiorama(root, ctx) {
     if (el && !reduced()) { el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
     haptic('select');
     baseSfx.warm();
-    baseSfx.play('item-lift');
+    baseSfx.play('item-select');
     say(t('cp.selHint', { name: itemName(id) }));
     el?.focus({ preventScroll: true });
   };
@@ -1256,7 +1257,10 @@ export function wireDiorama(root, ctx) {
     const c = canPlace(geom, room, d.it, hit.u, hit.v, placements);
     const u = Math.max(0, Math.min(hit.u, (gm.limit ?? gm.cols) - d.it.w));
     const v = Math.max(0, Math.min(hit.v, (gm.limit ?? gm.rows) - d.it.h));
+    const was = d.at;
     d.at = { room, u: c.ok ? hit.u : u, v: c.ok ? hit.v : v };
+    // a soft tick each time it snaps to a new tile
+    if (was && (was.u !== d.at.u || was.v !== d.at.v)) baseSfx.play('item-step');
     d.ok = c.ok; d.why = c.reason;
     d.el.classList.toggle('is-bad', !c.ok);
     moveEl(d.el, d.it, d.at.u, d.at.v);
@@ -1335,7 +1339,7 @@ export function wireDiorama(root, ctx) {
     placements = rest;
     view.sel = null;
     haptic('place');
-    baseSfx.play('item-lift', {}, playPlace);
+    baseSfx.play('item-stash', {}, playPlace);
     draw();
     say(t('cp.stashed', { name: itemName(id) }));
   };

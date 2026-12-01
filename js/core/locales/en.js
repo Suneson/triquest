@@ -3712,3 +3712,7 @@ en.boot = {
   loading: 'Building your base…',
   lite: 'Your last visit closed itself, so your base loads in light mode for a few days.',
 };
+
+// the base's walls (item-levels.js 'wall')
+Object.assign(en.cp.item, {"base-wall": "Breeze-block wall", "base-wall-corner": "Wall corner", "base-pillar": "Wall post", "base-gate": "Gateway", "base-fence": "Chain-link fence", "base-hedge": "Tyre hedge", "base-low-kerb": "Track kerb", "base-banner-wall": "Banner wall"});
+en.testLevels.group.wall = "Walls";

@@ -48,6 +48,16 @@ export const LEVEL_ITEMS = [
   ['water-fountain', 1, 1, 8, 'decor'],
   ['podium', 2, 4, 9, 'decor'],
   ['legend-statue', 2, 2, 10, 'decor'],
+  // the base's walls (Island/make-base-dividers-csv.py): Scrap Yard at level 1, then a theme a level like the
+  // items, as Clash of Clans walls climb. Kept at their drawn size (no GROW), one tile thick, so they join end to end.
+  ['base-wall', 1, 2, 1, 'wall'],
+  ['base-wall-corner', 2, 2, 1, 'wall'],
+  ['base-pillar', 1, 1, 1, 'wall'],
+  ['base-gate', 1, 4, 1, 'wall'],
+  ['base-fence', 1, 2, 1, 'wall'],
+  ['base-hedge', 1, 2, 1, 'wall'],
+  ['base-low-kerb', 1, 2, 1, 'wall'],
+  ['base-banner-wall', 1, 2, 1, 'wall'],
 ];
 
 /** The levels painted so far for each (the rest wait for their repaints). */

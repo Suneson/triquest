@@ -379,16 +379,11 @@ document.addEventListener('visibilitychange', () => {
   document.querySelector('.pg-screen')?.classList.toggle('paused', document.hidden || !!appState.sceneHold);
 });
 
-// Level-up sheet: the previous level's art wipes away to reveal the new one.
+// Level-up sheet: the sport's badge (the new style; the old pixel scenes are no longer shown) and the level rolling up.
 function openLevelUp(sport, level) {
-  // after a prestige reset the scenery stays where it was: no new art to reveal
   const stars = sportLevelOf(sport, buildCtx().boost.sportXp[sport] || 0).stars;
-  const before = sceneFor(sport, stars ? Math.max(level, PRESTIGE.level) : level - 1);
   const after = sceneFor(sport, stars ? Math.max(level, PRESTIGE.level) : level);
   if (!after) return;
-  const art = (s) => (s.kind === 'still' ? s.entry.src : s.entry.char);
-  const ar = after.kind === 'still' ? `${after.entry.w} / ${after.entry.h}` : '768 / 624';
-  const fresh = before && art(before) !== art(after);
   // the Profile scene underneath holds still until this moment is over
   appState.sceneHold = true;
   document.querySelector('.pg-screen')?.classList.add('paused');
@@ -400,13 +395,9 @@ function openLevelUp(sport, level) {
     <div class="modal" role="dialog" aria-modal="true" aria-label="${t('main.levelUp')}">
       ${sheetHead({ icon: 'star', title: t('main.levelUp'), closeAttr: 'data-lu-close' })}
       <div class="modal-body lvlup">
-        <div class="lvlup-art${fresh ? ' has-curtain' : ''}" style="--ar:${ar}">
-          <img class="lvlup-new" src="${esc(art(after))}" alt="${esc(t('main.levelAlt', { sport: after.label, n: level }))}">
-          ${fresh ? `<img src="${esc(art(before))}" alt="" class="lvlup-curtain is-l"><img src="${esc(art(before))}" alt="" class="lvlup-curtain is-r">` : ''}
-          ${after.kind === 'still' ? stillCorners(after.entry) : ''}
-        </div>
+        <div class="lvlup-badge"><img src="icons/UI/sports/sport-${esc(sport)}.webp" alt="${esc(t('main.levelAlt', { sport: after.label, n: level }))}"></div>
         <h2 aria-label="${t('main.levelAria', { n: level })}">LVL <span class="lvl-roll" aria-hidden="true"><i>${level - 1}</i><i>${level}</i></span></h2>
-        ${dialogue({ text: `${MOMENT_LINES.sportLevel(after.label, level)}${after.level > after.maxArt ? t('main.newScenery') : ''}`, portrait: COACH.cheer || COACH.portrait })}
+        ${dialogue({ text: MOMENT_LINES.sportLevel(after.label, level), portrait: COACH.cheer || COACH.portrait })}
         <button class="btn primary" data-lu-close>${t('main.continue')}</button>
       </div>
     </div>`;

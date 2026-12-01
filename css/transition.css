@@ -27,3 +27,11 @@
 .tr-cover.is-calm.is-open i { opacity: 0; }
 .tr-cover.is-calm .tr-fx { display: none; }
 
+/* the gates meet in the middle (no overlap), so the crest's halves line up */
+.tr-cover.is-gate i.tr-left, .tr-cover.is-gate i.tr-right { width: 50.4%; }
+/* each door carries half the crest at its inner edge */
+.tr-crest { position: absolute; top: 50%; width: calc(min(58vw, 300px) / 2); aspect-ratio: 1 / 2; translate: 0 -50%;
+  background-repeat: no-repeat; background-size: 200% 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.tr-crest.is-l { right: 0; background-position: left center; }
+.tr-crest.is-r { left: 0; background-position: right center; }
+.tr-cover.is-calm .tr-crest { display: none; }

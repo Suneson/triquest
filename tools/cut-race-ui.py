@@ -1,12 +1,12 @@
 """cut-race-ui.py: the stadium race's UI art (stadium-race.csv, ui-round3.csv 'stadium') cut off its green
 screen into icons/UI/race/<name>.webp, cropped to the object and sized for a phone.
 
-    python tools/cut-race-ui.py
+    python tools/cut-race-ui.py [name ...]   (only those, else all)
 
 Reads MOSKE APP/Characters/Photos/Robots/Robots/UI/{stadium-race/*,round3/stadium}/<name>.jpg.
 Build-time only (Pillow, numpy).
 """
-import glob, os
+import glob, os, sys
 import numpy as np
 from PIL import Image
 
@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, 'icons', 'UI', 'race')
 # the longest side each is drawn at, in px (about 2.5x its size on screen)
 SIZE = {
     'gate-left': 1400, 'gate-right': 1400, 'curtain-left': 1400, 'curtain-right': 1400, 'curtain-pelmet': 1100,
+    'gate-door': 1400, 'gate-crest': 600,   # stadium-gates.csv (1 Dec): the door with no logo, and its crest
     'gate-dust': 900, 'confetti-burst': 700, 'result-panel': 900, 'contributor-row': 900, 'podium': 800,
     'hud-lap-board': 760, 'km-gate': 700, 'finish-arch': 700, 'runner-card': 600, 'banner-win': 800,
     'banner-lose': 800, 'race-trophy': 420, 'boost-trail': 420, 'halfway-flag': 300, 'top-crown': 160,
@@ -47,6 +48,8 @@ def cut(path, name):
 
 if __name__ == '__main__':
     files = glob.glob(os.path.join(SRC, 'stadium-race', '*', '*.jpg')) + glob.glob(os.path.join(SRC, 'round3', 'stadium', '*.jpg'))
+    files += glob.glob(os.path.join(SRC, 'stadium-gates', '*.jpg'))
+    if len(sys.argv) > 1: files = [f for f in files if os.path.splitext(os.path.basename(f))[0] in sys.argv[1:]]
     total = 0
     for f in sorted(files):
         name = os.path.splitext(os.path.basename(f))[0]

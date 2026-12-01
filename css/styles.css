@@ -1564,7 +1564,12 @@ body.pg-mode .view { padding: 0; max-width: none; }
 @keyframes curtain-l { to { translate: -51% 0; } }
 @keyframes curtain-r { to { translate: 51% 0; } }
 .lvl-roll { display: inline-grid; height: 1em; overflow: hidden; vertical-align: top; }
-.lvl-roll i { font-style: normal; height: 1em; line-height: 1; animation: lvl-roll 300ms steps(3, end) 860ms both; }
+.lvl-roll i { font-style: normal; height: 1em; line-height: 1; animation: lvl-roll 420ms cubic-bezier(.3, 1.4, .5, 1) 500ms both; }
+/* the sport's badge pops in (the level-up sheet, main.js openLevelUp) */
+.lvlup-badge { width: min(56vw, 220px); aspect-ratio: 1; display: grid; place-items: center; }
+.lvlup-badge img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(22, 38, 77, .3)); animation: lvl-badge 520ms cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes lvl-badge { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
+body.rm .lvlup-badge img { animation: none; }
 @keyframes lvl-roll { from { translate: 0 0; } to { translate: 0 -100%; } }
 
 /* ---- record stamp (js/app/stamp.js) -------------------------------------------------------------------- */

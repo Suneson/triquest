@@ -2645,24 +2645,24 @@ export const ITEM_FIT = {
     "pad": 0.012
   },
   "icons/Items/sauna-lv5-a.webp": {
-    "w": 0.845,
-    "mid": 0.429,
-    "pad": 0.064
+    "w": 0.844,
+    "mid": 0.43,
+    "pad": 0.065
   },
   "icons/Items/sauna-lv5-b.webp": {
-    "w": 0.764,
-    "mid": 0.518,
-    "pad": 0.015
+    "w": 0.76,
+    "mid": 0.516,
+    "pad": 0.017
   },
   "icons/Items/sauna-lv5-in-use-a.webp": {
-    "w": 0.836,
-    "mid": 0.425,
-    "pad": 0.062
+    "w": 0.834,
+    "mid": 0.424,
+    "pad": 0.065
   },
   "icons/Items/sauna-lv5-in-use-b.webp": {
-    "w": 0.763,
-    "mid": 0.517,
-    "pad": 0.014
+    "w": 0.705,
+    "mid": 0.492,
+    "pad": 0.018
   },
   "icons/Items/sauna-lv6-a.webp": {
     "w": 0.845,

@@ -270,3 +270,19 @@ body.rm .sc-buy { transition: none; }
 .sc-info-sheet .sc-buy .sc-price { -webkit-text-stroke: 0; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
 .sc-info-sheet .sc-buy.is-short .sc-price { color: #D9443B; }
 .sc-info-sheet .sc-buy.is-max { min-height: 52px; filter: grayscale(1); }
+
+/* ---- every currency at once across the top (walletBars): coins | carbs, each its icon on its bar ---------- */
+.gw-screen > .sc-wallet.is-dual { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 6px 12px; min-height: 50px; }
+.sc-wallet-one { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 4px; min-width: 0; }
+.sc-wallet.is-dual .sc-wallet-one img { width: 34px; height: 34px; position: relative; z-index: 1; margin-right: -14px; }
+.sc-wallet.is-dual .sc-wallet-track { min-height: 28px; padding: 3px 12px 3px 18px; }
+.sc-wallet.is-dual .sc-wallet-track b { font-size: 17px; white-space: nowrap; }
+.sc-wallet-one.is-carbs .sc-wallet-track i { background: linear-gradient(90deg, rgba(196, 138, 52, .6), rgba(246, 214, 150, .6)); }
+/* the tabs pin under the header and the wallet, so the whole top stays put as the shop scrolls */
+.gw-screen.is-shop.has-wallet > .sh-tabs { position: sticky; top: calc(var(--gw-head, 64px) + var(--gw-wallet, 50px)); z-index: 5;
+  margin: 0; padding: 8px 12px 10px; background: linear-gradient(#12204A, #16264D); box-shadow: 0 6px 10px rgba(4, 10, 28, .35); }
+.gw-screen.is-shop.has-wallet > .sc-wallet { margin-bottom: 0; box-shadow: none; }
+/* the tabs without painted sections of their own (stall, base, fuel) sit on the blue quilt */
+.gw-screen.is-shop:not(:has(.ks-shop)) { background: url('../icons/UI/bg/quilt.webp') center top / 100% auto repeat-y, var(--bg-canvas); }
+.gw-screen.is-shop #shop-panel :is(.gw-note, .sc-row-h), .gw-screen.is-shop .ks-turn { width: fit-content; max-width: calc(100% - 24px); margin-inline: auto;
+  padding: 6px 14px; border-radius: 12px; background: rgba(11, 22, 48, .82); color: #E6EDFA; box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }

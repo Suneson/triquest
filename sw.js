@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v262';
+const CACHE = 'triquest-v263';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -64,30 +64,30 @@ const ASSETS = [
 
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
-  './js/dist/c-2EIUVJY6.js',
-  './js/dist/c-6VGVKE7X.js',
-  './js/dist/c-C3CF43N6.js',
-  './js/dist/c-DSY7XKEY.js',
-  './js/dist/c-E4KVYI6A.js',
-  './js/dist/c-GNEHZFAG.js',
-  './js/dist/c-GXS3RIVM.js',
-  './js/dist/c-J6735DLQ.js',
-  './js/dist/c-M5SZOZRX.js',
-  './js/dist/c-MQIUMYEF.js',
+  './js/dist/c-2EUPBCOX.js',
+  './js/dist/c-46HRNIS5.js',
+  './js/dist/c-4LTDL7SP.js',
+  './js/dist/c-6CVJLCIX.js',
+  './js/dist/c-6IZNQXVA.js',
+  './js/dist/c-C6DAZD44.js',
+  './js/dist/c-CABTU52E.js',
+  './js/dist/c-FZHSXOP6.js',
+  './js/dist/c-GCYG4RMT.js',
+  './js/dist/c-H53Q2KZA.js',
+  './js/dist/c-HNWFZIVI.js',
+  './js/dist/c-IAFUKBNN.js',
+  './js/dist/c-J6YZDECF.js',
   './js/dist/c-N5HCU273.js',
   './js/dist/c-NCK5R7YN.js',
+  './js/dist/c-NDOSMFYJ.js',
   './js/dist/c-PX4QEBQL.js',
   './js/dist/c-RFZXABSU.js',
   './js/dist/c-RL77TTD5.js',
   './js/dist/c-TM7KLOOL.js',
-  './js/dist/c-TRNCB7HK.js',
   './js/dist/c-VHNSBD2M.js',
-  './js/dist/c-VUG27YBF.js',
   './js/dist/c-WN7BNM5J.js',
-  './js/dist/c-XMXTKHVR.js',
+  './js/dist/c-XENHABK3.js',
   './js/dist/c-XSZN5HE6.js',
-  './js/dist/c-YRB4HNK7.js',
-  './js/dist/c-ZIG5O2G5.js',
   './js/dist/c-ZQ5H5ZOF.js',
   './js/dist/main.js',
   // dist:end

@@ -40,7 +40,7 @@ import { gelChip, pctBp } from './gel-chip.js';
 import { bottlesSection, bottleInfo, bottleClick, onBottles } from './bottles-view.js';
 import { SWITCH } from './profile-game.js';
 import * as store from './store.js';
-import { shopCard, cardButton, actionButton, tapButton, denyTap, walletBar, openShopInfo, priceText } from './shop-ui.js';
+import { shopCard, cardButton, actionButton, tapButton, denyTap, walletBars, openShopInfo, priceText } from './shop-ui.js';
 import { cardState } from '../core/shop-cards.js';
 
 const CUR_ICON = { coins: 'icons/Pixelart/GEAR/coin.png', carbs: 'icons/Gels/ui-carbs.webp' };
@@ -252,6 +252,9 @@ function shell(root, { title, icon, id, body, workouts, cls = '', bars = true, f
     ${bars ? resourceBars(workouts, { cls: 'in-sheet' }) : ''}${body}${foot ? '<div class="sh-footbar" aria-hidden="true"></div>' : ''}</div>`;
   const hd = root.querySelector('.fh-screen > .sh-head');
   if (hd) root.style.setProperty('--gw-head', `${hd.offsetHeight}px`);
+  // the tabs pin under the header and the wallet, so all three stay at the top as the page scrolls
+  const wl = root.querySelector('.fh-screen > .sc-wallet');
+  if (wl) root.style.setProperty('--gw-wallet', `${wl.offsetHeight}px`);
   if (top) root.querySelector('.fh-screen').scrollTop = top;
   animateIn(root);
 }
@@ -337,7 +340,8 @@ async function handleCommon(e, draw, onBought) {
 
 // ---- the shop --------------------------------------------------------------------------
 
-const SHOP_TABS = [['stall', 'stall'], ['gear', 'wrench'], ['base', 'flag'], ['clothes', 'user'], ['fuel', 'gel']];
+// (the old per-sport gear upgrades and their pixel props left the shop on 1 Dec 2026: nothing on the base uses them)
+const SHOP_TABS = [['stall', 'stall'], ['base', 'flag'], ['clothes', 'user'], ['fuel', 'gel']];
 // each tab's picture (tools/gen-shop-ui.mjs) and the currency it spends
 const TAB_ART = (v) => `icons/UI/tabs/tab-${v}.webp`;
 const TAB_CUR = { stall: 'coins', gear: 'coins', base: 'coins', clothes: 'coins', fuel: 'carbs' };
@@ -513,7 +517,7 @@ function builderCards(s, w) {
     const button = owned || buildersOpen()
       ? cardButton({ id, cost: b.cost }, 'coins', st, { buyAttr: 'data-builder-buy', owned: t('builder.hired'), label: t('builder.buyAria', { name, cost: b.cost }) })
       : actionButton(t('builder.soon'), '', { variant: 'locked' });
-    return shopCard({ id, kind: 'builder', title: name, art: `icons/Items/${id}-a.webp`, st, button, info: false });
+    return shopCard({ id, kind: 'builder', title: name, art: `icons/Items/${id}-2-a.webp`, st, button, info: false });
   });
   return `<section class="bp-row" aria-labelledby="bld-h">
     <h3 id="bld-h" class="sc-row-h">${svg('wrench')} ${t('builder.title')}</h3>
@@ -596,11 +600,11 @@ function cardInfo(btn, draw, stallBuy) {
 // ---- the daily stall (docs/LOOP.md §5.3) --------------------------------------------------
 
 /** Open the shop: tab 'gear' (by discipline), 'base' (props), 'clothes' or 'fuel'. */
-export function openShop(ctx, { tab = 'gear', sport = 'bike', focus = '' } = {}) {
+export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = {}) {
   let off = null;
   const root = openLayer('shop-gear', { className: 'gear-layer', instant: true, onClose: () => { off?.(); clearInterval(tick); } });
   let current = SLOTS[sport] ? sport : 'bike';
-  let view = tab;
+  let view = SHOP_TABS.some(([v]) => v === tab) ? tab : 'clothes';
   let fresh = null;
 
   const draw = () => {
@@ -615,23 +619,9 @@ export function openShop(ctx, { tab = 'gear', sport = 'bike', focus = '' } = {})
     let panel;
     if (view === 'stall') {
       panel = stallCards(s, w);
-    } else if (view === 'gear') {
-      const boost = gearBoost(s.inventory, current);
-      panel = `${sportTabs(current)}
-        <div class="gw-total sc-total"><span>${t('gear.disciplineBoost')}</span><b class="data-num">${pctBp(boost)}</b>
-          <small>${t('gear.ofCap', { cap: pctBp(GEAR_RULES.sportCapBp) })}</small>
-          <span class="gw-cap" style="--f:${(boost / GEAR_RULES.sportCapBp).toFixed(3)}" aria-hidden="true"><i></i></span></div>
-        <div class="sc-grid"${loading ? ' aria-busy="true"' : ''}>${loading ? [0, 1, 2, 3].map(skCard).join('')
-          : SLOTS[current].map((slot) => gearShopCard(current, slot, s, w, fresh === slot)).join('')}</div>`;
     } else if (view === 'base') {
-      const bp = blueprintState(s.quests, s.blueprints, store.getSettings().bpTarget || null);
-      panel = `${plotMode() ? builderCards(s, w) : ''}${sportTabs(current)}${quadHead(current, s.inventory)}
-        <div class="sc-grid">${propsFor(current).map((p) => propShopCard(p, s, w)).join('')}</div>
-        ${collectionRow(current, s.inventory)}
-        <section class="bp-row" id="bp-row" aria-labelledby="bp-h">
-          <h3 id="bp-h" class="sc-row-h">${svg('scroll')} ${t('loop.bp.title')} <small class="bp-have">${t('loop.bp.have', { n: `<b class="data-num">${bp.free}</b>` })}</small></h3>
-          <div class="sc-grid">${RARE_PROPS.map((p) => rareShopCard(p, bp)).join('')}</div>
-        </section>`;
+      // the builders' huts: hire one to build and upgrade faster
+      panel = builderCards(s, w);
     } else if (view === 'clothes') {
       const owned = new Set(ownedKits(s.inventory).map((k) => k.id));
       const worn = store.getSettings().kit || null;
@@ -648,12 +638,11 @@ export function openShop(ctx, { tab = 'gear', sport = 'bike', focus = '' } = {})
       panel = `${gelChip(s.boosts, { cls: 'gw-gel-top' })}
         <div class="sc-grid">${FUELS.map((f) => fuelShopCard(f, w, fresh === f.id)).join('')}</div>`;
     }
-    const cur = TAB_CUR[view] || 'coins';
     shell(root, {
       title: t('gear.shop'), icon: 'stall', id: 'gw-title', workouts, cls: 'is-shop', bars: false,
-      foot: walletBar(cur, w[cur], w.cap),
+      foot: walletBars(w),
       body: `${online() ? '' : `<p class="gw-offline" id="gw-offline" role="status">${svg('cloud')} ${t('gear.offline')}</p>`}
-        ${tabs}<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-${view}">${panel}</div>${['gear', 'base'].includes(view) && (s.jobs || []).some((j) => j.state !== 'cancelled') ? workshopCard(s, w) : ''}<p class="gw-note gw-honest">${svg('trophy')} ${t('gear.honest')}</p>`,
+        ${tabs}<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-${view}">${panel}</div><p class="gw-note gw-honest">${svg('trophy')} ${t('gear.honest')}</p>`,
     });
     fresh = null;
     markWorkshopSeen();
@@ -830,7 +819,7 @@ export function openInventory({ tab = 'fuel', club = false } = {}) {
     const cur = view === 'fuel' ? 'carbs' : 'coins';
     shell(root, {
       title, icon: 'backpack', id: 'inv-title', workouts, cls: 'is-shop is-inv', bars: false,
-      foot: walletBar(cur, w[cur], w.cap),
+      foot: walletBars(w),
       body: `${tabs}<div id="inv-panel" role="tabpanel" aria-labelledby="inv-tab-${view}">${panel}</div>`,
     });
   };

@@ -18,7 +18,7 @@ export const SECTIONS = [
   { id: 'casual', colour: '#E9ECF2' },
 ];
 export const PER_SECTION = 4;
-export const PRICES = { casual: 1500, sport: 2500, standout: 4000 };
+export const PRICES = { casual: 1000, sport: 1800, standout: 3000 };
 
 // which section each sport outfit is in (the same map as PromptQueue Prompts/make-kit-shop.py; the rest are casual)
 const SPORT = {

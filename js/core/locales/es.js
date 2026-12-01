@@ -2391,7 +2391,11 @@ es.ch = {
     "half": "media maratón",
     "20k": "20 km",
     "40k": "40 km",
-    "1k": "1 km"
+    "1k": "1 km",
+    "marathon": "maratón",
+    "100k": "100 km",
+    "400m": "400 m",
+    "2k": "2 km"
   },
   "minutes": "{n} min",
   "payWinner": "el ganador se lo lleva todo",

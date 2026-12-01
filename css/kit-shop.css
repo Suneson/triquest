@@ -10,13 +10,27 @@
 .ks-sign > h3 { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 18%;
   font-family: var(--font-display); font-size: clamp(1.2rem, 6vw, 1.7rem); color: #fff; letter-spacing: .02em;
   text-shadow: 0 2px 0 #0B1A3A; text-align: center; }
-.ks-turn { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: var(--fs-small); }
+.ks-turn { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; color: #C9D6EE; font-size: var(--fs-small); }
 .ks-turn .ic { width: 16px; height: 16px; }
-.ks-turn b { color: var(--fg); }
+.ks-turn b { color: #fff; }
 
 /* a section: its shelf as the divider (props at both ends), the ribbon naming it on the empty middle */
-.ks-sec { display: grid; gap: 10px; margin-top: 10px; }
-.ks-divider { position: relative; margin: 0 -4px; }
+/* each section sits on its own coloured quilt, edge to edge; the quilt starts under the shelf's plank, so the
+   shelf hides where one colour meets the next (--pk: how far down the shelf the plank is solid, measured) */
+.ks-shop { container-type: inline-size; isolation: isolate; }
+.ks-sec { --q: url('../icons/UI/shop/quilt-swim.webp'); --pk: .6; --sh: 376; position: relative; display: grid; gap: 10px; margin-top: 10px; padding-bottom: 18px; }
+.ks-sec[data-sec="cycling"] { --q: url('../icons/UI/shop/quilt-bike.webp'); --pk: .66; --sh: 274; }
+.ks-sec[data-sec="running"] { --q: url('../icons/UI/shop/quilt-run.webp'); --pk: .6; --sh: 308; }
+.ks-sec[data-sec="gym"] { --q: url('../icons/UI/shop/quilt-gym.webp'); --pk: .34; --sh: 395; }
+.ks-sec[data-sec="swimming"] { --q: url('../icons/UI/shop/quilt-swim.webp'); --pk: .58; --sh: 376; }
+.ks-sec[data-sec="casual"] { --q: url('../icons/UI/shop/quilt-casual.webp'); --pk: .64; --sh: 359; }
+.ks-sec::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * var(--ks-out, 16px)); right: calc(-1 * var(--ks-out, 16px)); bottom: -30cqw;
+  top: calc((100cqw + 2 * var(--ks-out, 16px)) * var(--sh) / 1000 * var(--pk));
+  background: var(--q) center top / 100% auto repeat-y; }
+/* (each quilt runs on under the next shelf, whose own quilt covers it from the plank down; the last one stops) */
+.ks-sec:not(:has(~ .ks-sec))::before { bottom: 0; }
+/* the shelf spans the whole screen, a touch wider so its ends don't show */
+.ks-divider { position: relative; z-index: 1; margin: 0 calc(-1 * var(--ks-out, 16px) - 6px); }
 .ks-shelf { width: 100%; height: auto; display: block; }
 .ks-banner { position: absolute; left: 50%; top: 42%; translate: -50% -50%; width: 54%; aspect-ratio: 800 / 190;
   background: center / contain no-repeat; display: grid; place-items: center; }
@@ -27,14 +41,14 @@
 /* the outfits, two to a row, each on its section's card plate */
 .ks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 4px; }
 .ks-card { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; aspect-ratio: 350 / 480; padding: 10% 11% 5%;
-  border: 0; background: center / 100% 100% no-repeat; color: #fff; font: inherit; text-align: center;
+  border: 0; background: center / 100% 100% no-repeat; color: #16264D; font: inherit; text-align: center;
   cursor: pointer; transition: transform .14s ease-out, filter .14s ease-out; -webkit-tap-highlight-color: transparent; }
 .ks-card:active { transform: scale(.96); }
 .ks-card:focus-visible { outline: 3px solid var(--focus, #6CB4FF); outline-offset: 2px; border-radius: 14px; }
 .ks-pic { position: relative; min-height: 0; overflow: hidden; border-radius: 8px; }
 .ks-pic > img { position: absolute; inset: 4% 0 0; width: 100%; height: 96%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .28)); }
 .ks-name { margin: 4px 0 0; font-weight: 700; font-size: .8rem; line-height: 1.15; min-height: 2.3em; display: grid; place-items: center;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .45); overflow-wrap: anywhere; }
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7); overflow-wrap: anywhere; }
 /* the price on a navy pill, so it reads on every plate (the casual plate's light strip too), and a price
    you can't pay yet stays readable: light red on navy, not red on the orange strip */
 .ks-price { display: inline-flex; justify-content: center; justify-self: center; align-items: center; gap: 5px; margin-top: 4%; min-height: 26px;
@@ -42,9 +56,6 @@
   color: #fff; font-family: var(--font-data); font-size: 1rem; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
 .ks-price img { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
 .ks-price .ic { width: 16px; height: 16px; }
-.ks-card[style*="card-casual"] { color: #16264D; }
-.ks-card[style*="card-casual"] .ks-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
-.ks-card[style*="card-casual"] .ks-price { color: #fff; }
 .ks-card.is-short .ks-price b { color: #FF9C94; }
 .ks-card.is-owned { filter: saturate(.55) brightness(.92); }
 .ks-card.is-sk { cursor: default; opacity: .55; }

@@ -32,7 +32,7 @@ import * as store from './store.js';
 
 const KIND_ICON = { distance: 'route', xp: 'xp', sessions: 'calendar', fastest: 'bolt', longest: 'clock', climb: 'flag', segment: 'target' };
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
-const coin = (n) => `<span class="cur-amt is-coins">${svg('coin', 'cur-ico')}<b class="data-num">${fmtNum(n)}</b></span>`;
+const coin = (n) => `<span class="cur-amt is-coins"><img class="cur-ico is-img" src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt=""><b class="data-num">${fmtNum(n)}</b></span>`;
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
 const clock = (sec) => {

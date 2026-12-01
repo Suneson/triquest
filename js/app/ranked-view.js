@@ -170,7 +170,7 @@ function openNewRanked() {
         ${chips('days', RANKED_RULES.windows, f.days, (n) => esc(t('ranked.days', { n })))}
         <label class="field rk-stake"><span>${t('ranked.f.stake', { max: fmtNum(cap) })}</span>
           <input type="range" name="stake" min="0" max="${cap}" step="${cap >= 1000 ? 50 : 10}" value="${d.stake}">
-          <b class="rk-stake-n">${d.stake ? `${svg('coin', 'cur-ico')} <span class="data-num">${fmtNum(d.stake)}</span>` : esc(t('chx.free'))}</b></label>
+          <b class="rk-stake-n">${d.stake ? `<img class="cur-ico is-img" src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt=""> <span class="data-num">${fmtNum(d.stake)}</span>` : esc(t('chx.free'))}</b></label>
         <div class="chn-preview" aria-live="polite">
           <p class="chc-rule">${esc(ruleText(preview, fmtDay))}</p>
           <p class="gw-note">${t('ranked.when', { days: esc(t('ranked.days', { n: d.days })) })}</p>
@@ -199,7 +199,7 @@ function openNewRanked() {
     if (e.target.name !== 'stake') return;
     f.stake = Number(e.target.value) || 0;
     const n = root.querySelector('.rk-stake-n');
-    if (n) n.innerHTML = f.stake ? `${svg('coin', 'cur-ico')} <span class="data-num">${fmtNum(f.stake)}</span>` : esc(t('chx.free'));
+    if (n) n.innerHTML = f.stake ? `<img class="cur-ico is-img" src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt=""> <span class="data-num">${fmtNum(f.stake)}</span>` : esc(t('chx.free'));
   };
   root.onchange = (e) => {
     if (!e.target.name) return;

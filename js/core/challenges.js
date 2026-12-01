@@ -49,7 +49,11 @@ export const CHALLENGE_RULES = {
   // longest: the target can't be set above these (minutes)
   longestMaxMin: { run: 180, bike: 360, swim: 120 },
   // fastest: the distances, in metres
-  fastest: { run: { '5k': 5000, '10k': 10000, half: 21097 }, bike: { '20k': 20000, '40k': 40000 }, swim: { '1k': 1000 } },
+  fastest: {
+    run: { '1k': 1000, '5k': 5000, '10k': 10000, half: 21097, marathon: 42195 },
+    bike: { '10k': 10000, '20k': 20000, '40k': 40000, '100k': 100000 },
+    swim: { '400m': 400, '1k': 1000, '2k': 2000 },
+  },
 };
 
 /** The kinds, and the sports each takes ('any' = run, bike or swim, never gym). */

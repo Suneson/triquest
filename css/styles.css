@@ -1985,6 +1985,8 @@ body.rm .btn[aria-busy="true"]::before { clip-path: none; }
 .cur-amt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--accent); }
 .cur-amt.is-carbs { color: #E8B64C; }
 .cur-amt .cur-ico { width: 16px; height: 16px; }
+img.cur-ico.is-img { width: 1.2em; height: 1.2em; vertical-align: -0.25em; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.cur-amt img.cur-ico.is-img { width: 18px; height: 18px; }
 .cur-amt b { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-d3); }
 .cur-amt small { font-size: 11px; }
 .btn.primary .cur-amt { color: var(--on-accent); }

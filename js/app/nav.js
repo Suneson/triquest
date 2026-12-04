@@ -101,7 +101,18 @@ function openOver(name, { onClose, swipeBack, className, instant = false, sheet 
   }
   document.body.appendChild(el);
   // every sheet header's way back (sheet.js) carries data-layer-close
-  el.addEventListener('click', (e) => { if (e.target.closest('[data-layer-close]')) closeLayer(el); });
+  el.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-layer-close]');
+    if (!c) return;
+    // the Close pill at the foot presses and springs back first (css/polish.css .is-closing), then the screen goes
+    if (c.classList.contains('sh-close') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('rm')) {
+      if (c.classList.contains('is-closing')) return;
+      c.classList.add('is-closing');
+      setTimeout(() => closeLayer(el), 140);
+      return;
+    }
+    closeLayer(el);
+  });
   if (!history.state?.navGuard) history.pushState(GUARD, '');
   // focus moves into the new layer once the caller has rendered into it; the
   // dialog itself takes focus (not a text field: no keyboard popping up)

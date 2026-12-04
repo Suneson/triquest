@@ -331,13 +331,22 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 @media (display-mode: standalone) {
   html { height: min(100lvh, calc(100% + env(safe-area-inset-top))); min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
 }
-/* the painted bar (siege-ui.csv footbar): navy, a light rim, rivets at the ends */
-.sh-footbar { background: none; box-shadow: none; border: 1px solid transparent; /* Safari paints no border-image on a zero-width border */
-  border-image: url('../icons/siege/ui/footbar.webp') 40 90 40 90 fill / 10px 22px stretch; }
-/* the navy Close plate (siege-ui.csv): its shape is taller than the old one; held, the sunk plate sits on the
-   same bottom edge, at its own height, so the face drops into its base */
-.sh-close { width: 164px; height: 90px; padding: 0 0 16px; }
-.sh-close:active { background-size: 100% auto; background-position: center bottom; }
-.sh-close:active span { translate: 0 8px; }
-
-
+/* ---- 7. the Close button (Dec 2026): a calm blue pill instead of the painted glossy plate ---------- */
+/* a soft navy fade under it instead of the riveted bar, so the page reads to the bottom */
+.sh-footbar { background: linear-gradient(rgba(16, 28, 60, 0), rgba(16, 28, 60, .82) 45%, #101C3C); border: 0; box-shadow: none; border-image: none;
+  height: calc(var(--safe-b) + 84px + var(--sheet-over, 64px)); }
+.sh-close { width: 190px; height: 58px; padding: 0; border-radius: 9999px; background: linear-gradient(180deg, #6D9DF6 0%, #4A7BE8 55%, #3D6CDB 100%);
+  border: 0; filter: none; bottom: calc(var(--safe-b) + 16px);
+  box-shadow: 0 0 0 3px #13224A, inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(20, 48, 130, .45), 0 5px 0 3px #13224A, 0 12px 20px rgba(4, 10, 28, .45);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out; }
+.layer:has(.sh-footbar) .sh-close { bottom: calc(var(--safe-b) + 16px); }
+.sh-close span { font: 900 24px/1 var(--font-header); -webkit-text-stroke: 4px #13224A; paint-order: stroke fill; text-shadow: none; translate: 0 -1px; }
+/* held: it sinks into its edge */
+.sh-close:active, .sh-close.is-closing { background-image: linear-gradient(180deg, #5B8DEE 0%, #3F70E0 60%, #3563D2 100%); transform: translateY(4px);
+  box-shadow: 0 0 0 3px #13224A, inset 0 2px 4px rgba(10, 30, 90, .35), 0 1px 0 3px #13224A, 0 4px 8px rgba(4, 10, 28, .4); }
+.sh-close:active span { translate: 0 -1px; }
+.sh-close:focus-visible { outline: 3px solid #fff; outline-offset: 5px; border-radius: 9999px; }
+/* tapped: it presses, then springs back a touch as the screen leaves (js/app/nav.js) */
+.sh-close.is-closing { animation: close-tap 200ms cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes close-tap { 0% { transform: translateY(4px) scale(.97); } 60% { transform: translateY(1px) scale(1.03); } 100% { transform: translateY(0) scale(1); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .sh-close.is-closing { animation: none; } }

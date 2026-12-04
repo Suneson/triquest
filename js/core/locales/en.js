@@ -3675,7 +3675,7 @@ en.wardrobe.skinsNote = "A skin is the whole character: while it's on, your outf
 en.wardrobe.skinsNone = "Skins come with the battle pass, or on their own in the shop.";
 en.wardrobe.skinPass = "Pass · month {n}";
 en.wardrobe.skinSpecial = "Special";
-en.bp = {"title": "Battle pass", "free": "Free", "pass": "Pass", "ok": "OK", "preview": "Preview pass", "previewOff": "Free track", "level": "Level {n}", "bannerAlt": "This month's skins: {name}", "reward": {"coins": "Coins", "carbs": "Carbs", "medals": "Medals", "pb-token": "PB token", "chest": "Chest", "bottle": "Bottle", "xp-boost": "Double XP, 24 hours", "builder-rush": "Builder rush", "coffee-voucher": "Free coffee", "gel-pack": "Gel pack", "kit-token": "Kit shop discount", "frame": "Profile frame", "emote": "Emote", "banner": "Club banner", "decor": "Base decoration"}};
+en.bp = {"bannerOpen": "See this month's skins: {name}", "viewTitle": "This month: {name}", "viewNote": "Buy the pass and pick one of them.", "title": "Battle pass", "free": "Free", "pass": "Pass", "ok": "OK", "preview": "Preview pass", "previewOff": "Free track", "level": "Level {n}", "bannerAlt": "This month's skins: {name}", "reward": {"coins": "Coins", "carbs": "Carbs", "medals": "Medals", "pb-token": "PB token", "chest": "Chest", "bottle": "Bottle", "xp-boost": "Double XP, 24 hours", "builder-rush": "Builder rush", "coffee-voucher": "Free coffee", "gel-pack": "Gel pack", "kit-token": "Kit shop discount", "frame": "Profile frame", "emote": "Emote", "banner": "Club banner", "decor": "Base decoration"}};
 en.skin = Object.assign(en.skin || {}, {"frostbite": "Frostbite", "heartbreaker": "Heartbreaker", "clover": "Clover", "sprout": "Sprout", "ronin": "Ronin", "surf-patrol": "Surf Patrol", "tiki": "Tiki", "solar-flare": "Solar Flare", "varsity": "Varsity", "pumpkin-pacer": "Pumpkin Pacer", "storm-chaser": "Storm Chaser", "gingerbread": "Gingerbread", "aurora": "Aurora", "masquerade": "Masquerade", "neon-ninja": "Neon Ninja", "bunny-bolt": "Bunny Bolt", "desert-wanderer": "Desert Wanderer", "shark-bait": "Shark Bait", "sunset-cruiser": "Sunset Cruiser", "reef-guardian": "Reef Guardian", "rock-golem": "Rock Golem", "bone-sprinter": "Bone Sprinter", "space-cadet": "Space Cadet", "nutcracker": "Nutcracker", "dragon-knight": "Dragon Knight", "mech-pilot": "Mech Pilot", "magma": "Magma", "galaxy": "Galaxy", "jackal": "Jackal", "wolf": "Wolf", "corsair": "Corsair", "street-racer": "Street Racer", "jungle": "Jungle", "yeti": "Yeti", "android": "Android", "phantom": "Phantom", "gladiator": "Gladiator", "streetwear": "Streetwear", "valkyrie": "Valkyrie", "mermaid": "Mermaid", "kunoichi": "Kunoichi", "star-idol": "Star Idol", "moon": "Moon", "lava-empress": "Lava Empress", "panther": "Panther", "kitsune": "Kitsune", "biker-punk": "Biker Punk", "neon-racer": "Neon Racer"});
 
 export default en;
@@ -3710,6 +3710,7 @@ en.siege.lobby = {
   noClub: "Join a club to fight for real. You can still try the practice board.", signedOut: "Sign in and join a club to fight for real. You can still try the practice board.",
   demo: "This is the demo: the practice board only.", server: "Couldn't reach your club. The practice board still works.",
   waitingFoe: "Looking for a club to take on…",
+  info: "What is this?",
 };
 en.siege.intro = {
   replay: "Hear the boss again", next: "Next", go: "Let's go", skip: "Skip",

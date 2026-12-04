@@ -110,7 +110,7 @@ export async function enterSiege() {
 
 export function openSiegeLobby() {
   const root = openLayer('siege-lobby', { className: 'gear-layer sg-lobby-layer', instant: true, reuse: false });
-  const state = { siege: null, war: null, busy: null };
+  const state = { siege: null, war: null, busy: null, info: null };
   const now = Date.now();
   const boss = bossOfWeek(now);
   const left = (ms) => (ms >= 864e5 ? `${Math.floor(ms / 864e5)}d ${Math.floor((ms % 864e5) / 36e5)}h` : clock(ms));
@@ -133,13 +133,19 @@ export function openSiegeLobby() {
         signedOut: 'siege.lobby.signedOut', demo: 'siege.lobby.demo' }[l.off] || 'siege.lobby.server');
       btn = practice;
     }
-    return `<article class="sg-lb-card is-${mode}" aria-labelledby="sg-lb-${mode}">
-      <div class="sg-lb-art" aria-hidden="true"><span class="sg-lb-tag">${esc(t(war ? 'siege.lobby.pvpTag' : 'siege.lobby.pveTag'))}</span></div>
+    const open = state.info === mode;
+    return `<article class="sg-lb-card is-${mode}${open ? ' is-info' : ''}" aria-labelledby="sg-lb-${mode}">
+      <div class="sg-lb-art">
+        <span class="sg-lb-tag" aria-hidden="true">${esc(t(war ? 'siege.lobby.pvpTag' : 'siege.lobby.pveTag'))}</span>
+        <button type="button" class="sg-lb-i" data-sg-info="${mode}" aria-expanded="${open}" aria-controls="sg-lb-info-${mode}" aria-label="${esc(t('siege.lobby.info'))}"><b aria-hidden="true">i</b></button>
+        <div class="sg-lb-info" id="sg-lb-info-${mode}" ${open ? '' : 'hidden'}>
+          <p>${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
+          ${status ? `<p class="sg-lb-status">${esc(status)}</p>` : ''}
+        </div>
+      </div>
       <div class="sg-lb-body">
         <h3 id="sg-lb-${mode}">${svg(war ? 'flag' : 'trophy')} ${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
-        <p>${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
         <p class="sg-lb-when${w.live ? ' is-live' : ''}">${svg('clock')} ${esc(when)}</p>
-        ${status ? `<p class="sg-lb-status">${esc(status)}</p>` : ''}
         ${btn}
       </div>
     </article>`;
@@ -153,6 +159,8 @@ export function openSiegeLobby() {
   const load = () => Promise.all(['siege', 'war'].map((m) => liveSiege(m, loadLook()).then((l) => { state[m] = l; })))
     .then(() => { if (root.isConnected) draw(); });
   root.onclick = async (e) => {
+    const i = e.target.closest('[data-sg-info]');
+    if (i) { haptic('tick'); state.info = state.info === i.dataset.sgInfo ? null : i.dataset.sgInfo; draw(); root.querySelector(`[data-sg-info="${i.dataset.sgInfo}"]`)?.focus(); return; }
     const o = e.target.closest('[data-sg-open]');
     if (o) { haptic('tick'); openSiege(o.dataset.sgOpen); return; }
     const s = e.target.closest('[data-sg-start]');

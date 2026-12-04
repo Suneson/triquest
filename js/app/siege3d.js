@@ -123,8 +123,8 @@ export async function mountSiege3d(host, { tile }) {
     if (a.i >= a.pts.length - 1) {
       p.anim = null;
       p.fig?.play('idle', { fade: 0.25 });
-      // turn back toward the boss (up the board) once it has landed
-      p.group.rotation.y = Math.PI;
+      // turn back to its own facing once it has landed: up the board at the boss, or (the boss) down it at the club
+      p.group.rotation.y = p.face ?? Math.PI;
       a.done?.();
     }
   };
@@ -164,7 +164,7 @@ export async function mountSiege3d(host, { tile }) {
     group.visible = !hidden;
     group.position.copy(toWorld(at));
     scene.add(group);
-    const p = { id, group, body, size, at, ring: ringMesh ? { scale: { setScalar: (v) => ringMesh.scale.setScalar(ringScale * v) } } : { scale: { setScalar() {} } }, fig: null, anim: null, squash: null, pulse: null, ringMat: ringMesh?.material };
+    const p = { id, group, body, size, at, face, ring: ringMesh ? { scale: { setScalar: (v) => ringMesh.scale.setScalar(ringScale * v) } } : { scale: { setScalar() {} } }, fig: null, anim: null, squash: null, pulse: null, ringMat: ringMesh?.material };
     pieces.set(id, p);
     if (model) {
       spawnChar(L, { model, clips, uniforms, gear, hair }).then((fig) => {

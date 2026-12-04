@@ -50,6 +50,15 @@ export function openBattlePass({ now = Date.now() } = {}) {
   const at = passLevel(xp);
   const state = { pass: false };
 
+  const mm = String(pm.month > 12 ? pm.month - 12 : pm.month).padStart(2, '0');
+  const bannerSrc = `${ART}month-${mm}-${key}.webp`;
+  const bannerAlt = t('bp.bannerAlt', { name: t(`skin.${key}`) });
+  // the month's tall backdrop (battle-pass-seasons.csv), scrolled as you climb; the tiled blue until it's painted
+  const season = `${ART}seasons/season-${String(pm.month).padStart(2, '0')}-${key}.webp`;
+  const probe = new Image();
+  probe.onload = () => { root.style.setProperty('--bp-season', `url('${new URL(season, location.href).href}')`); root.classList.add('has-season'); };
+  probe.src = season;
+
   const draw = () => {
     const rows = track.map((row) => {
       const reached = row.level <= at.level;
@@ -62,7 +71,8 @@ export function openBattlePass({ now = Date.now() } = {}) {
     const pct = Math.round((at.into / at.need) * 100);
     root.innerHTML = `<div class="bp-screen" style="--bp-art:url('../${ART}')">
       <header class="bp-top">
-        <img class="bp-banner" src="${ART}month-${String(pm.month > 12 ? pm.month - 12 : pm.month).padStart(2, '0')}-${esc(key)}.webp" alt="${esc(t('bp.bannerAlt', { name: t(`skin.${key}`) }))}" onerror="this.style.visibility='hidden'">
+        <button type="button" class="bp-banner-btn" data-bp-banner aria-label="${esc(t('bp.bannerOpen', { name: t(`skin.${key}`) }))}">
+          <img class="bp-banner" src="${esc(bannerSrc)}" alt="${esc(bannerAlt)}" onerror="this.style.visibility='hidden'"></button>
         <img class="bp-frame" src="${ART}top.webp" alt="">
         <span class="bp-timer">${esc(left(pm.ends - now))}</span>
         <span class="bp-bar"><i style="width:${pct}%"></i><em>${fmtNum(at.into)} / ${fmtNum(at.need)}</em></span>
@@ -79,9 +89,36 @@ export function openBattlePass({ now = Date.now() } = {}) {
     // start at your level: the track climbs, so scroll up to where you are
     const track_ = root.querySelector('.bp-track');
     const mine = root.querySelector('.bp-row.is-next') || root.querySelector('.bp-row.is-reached');
-    requestAnimationFrame(() => { if (mine) track_.scrollTop = mine.offsetTop - track_.clientHeight / 2; else track_.scrollTop = track_.scrollHeight; });
+    // the backdrop climbs with you: 0 at level 1 (the bottom), 1 at the top
+    let bottomAt = 0;
+    const climb = () => {
+      const max = track_.scrollHeight - track_.clientHeight;
+      root.style.setProperty('--bp-climb', max > 0 ? String(Math.min(1, Math.abs(track_.scrollTop - bottomAt) / max)) : '0');
+    };
+    requestAnimationFrame(() => {
+      track_.scrollTop = track_.scrollHeight; bottomAt = track_.scrollTop;   // the bottom, whichever way this browser counts
+      if (mine) track_.scrollTop = mine.offsetTop - track_.clientHeight / 2;
+      climb();
+    });
+    track_.addEventListener('scroll', climb, { passive: true });
+  };
+  // the month's two skins, big, in a frame: tap the banner
+  const openBanner = () => {
+    haptic('select');
+    const box = document.createElement('div');
+    box.className = 'bp-view';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', bannerAlt);
+    box.innerHTML = `<figure class="bp-view-frame"><img src="${esc(bannerSrc)}" alt="${esc(bannerAlt)}">
+      <figcaption>${esc(t('bp.viewTitle', { name: t(`skin.${key}`) }))}<small>${esc(t('bp.viewNote'))}</small></figcaption></figure>
+      <button type="button" class="bp-view-x" data-bp-view-close aria-label="${esc(t('sheet.close'))}">${esc(t('sheet.close'))}</button>`;
+    const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); root.querySelector('[data-bp-banner]')?.focus(); };
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-bp-view-close]')) { haptic('tick'); close(); } });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    root.appendChild(box);
+    box.querySelector('[data-bp-view-close]').focus();
   };
   root.onclick = (e) => {
+    if (e.target.closest('[data-bp-banner]')) { openBanner(); return; }
     if (e.target.closest('[data-bp-ok]')) { haptic('tick'); closeLayer(); return; }
     if (e.target.closest('[data-bp-buy]')) { haptic('select'); state.pass = !state.pass; draw(); }
   };

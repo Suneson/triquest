@@ -8,6 +8,7 @@
     plate-free.webp, plate-pass.webp, node.webp   bp-row cut in three: the blue (free) plate, the gold (pass)
                             plate, and the level diamond (the page draws the rail)
     month-<nn>-<key>.webp   each month's banner (no green)
+    seasons/season-<nn>-<key>.webp  each month's tall backdrop (battle-pass-seasons.csv), scrolled as you climb
     rewards/<name>.webp     the reward icons (PromptQueue Prompts/battle-pass-reward-icons.csv)
 Build-time only (Pillow, numpy).
 """
@@ -51,6 +52,24 @@ def tight(im, keep_height=False):
     return im.crop(box)
 
 
+def diamond(im):
+    """Only the level diamond: the rail stubs above and below it go clear, so the page's rail runs through unbroken.
+    The diamond's rim is near-white and the rail blue, so the rim's top and bottom rows bound what stays."""
+    rgba = np.asarray(im).astype(np.int16)
+    light = (rgba[..., 3] > 100) & (rgba[..., :3].min(2) > 185)
+    ys = np.where(light.any(1))[0]
+    if not len(ys): return im
+    out = np.asarray(im).copy()
+    out[:max(0, ys[0] - 2), :, 3] = 0; out[ys[-1] + 3:, :, 3] = 0
+    im = tight(Image.fromarray(out, 'RGBA'))
+    # what is left of the rail beside the tips: strong blue pixels in the top and bottom eighths
+    out = np.asarray(im).copy(); px = out.astype(np.int16)
+    h = out.shape[0]; band = np.zeros(h, bool); band[:h // 8] = True; band[-h // 8:] = True
+    rail = (px[..., 2] - px[..., 0] > 90) & (px[..., :3].min(2) < 185) & band[:, None]
+    out[rail, 3] = 0
+    return tight(Image.fromarray(out, 'RGBA'))
+
+
 def fit(im, n):
     k = n / max(im.size)
     return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS) if k < 1 else im
@@ -74,10 +93,14 @@ def main():
     save(fit(tight(row.crop((b, 0, w, row.height))), 320), 'plate-pass')
     # the level diamond alone (the rail is drawn by the page, so rows join without a seam)
     h = row.height
-    save(fit(tight(row.crop((round(w * 0.41), round(h * 0.3), round(w * 0.59), round(h * 0.7)))), 200), 'node')
+    save(fit(diamond(tight(row.crop((round(w * 0.41), round(h * 0.3), round(w * 0.59), round(h * 0.7))))), 200), 'node')
     for f in sorted(glob.glob(os.path.join(SRC, 'bp-month-*.jpg'))):
         name = os.path.basename(f)[3:-4]   # month-12-gingerbread
         save(fit(Image.open(f).convert('RGB'), 1000), name, 82)
+    # each month's season backdrop (battle-pass-seasons.csv): the scene the track climbs through
+    os.makedirs(os.path.join(OUT, 'seasons'), exist_ok=True)
+    for f in sorted(glob.glob(os.path.join(SRC, 'seasons', '*.jpg'))):
+        save(fit(Image.open(f).convert('RGB'), 1000), 'seasons/' + os.path.basename(f)[:-4], 78)
     # the reward icons (battle-pass-reward-icons.csv), cut off their green
     os.makedirs(os.path.join(OUT, 'rewards'), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SRC, 'rewards', '*.jpg'))):

@@ -69,3 +69,38 @@
 .bp-ok { left: 59%; top: 17%; width: 25.5%; height: 58%; }
 
 .bp-screen .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- 4 Dec: the rail runs through the diamonds; the season backdrop; the banner opens big ---- */
+/* the month's backdrop (battle-pass-seasons.csv), taller than the screen: it slides up as you climb (--bp-climb 0..1) */
+.layer.bp-layer.has-season { background: #101C3C var(--bp-season) center calc((1 - var(--bp-climb, 0)) * 100%) / cover no-repeat; }
+.layer.bp-layer.has-season { background-size: max(100%, 150vh * 9 / 16) 150%; }
+.layer.bp-layer.has-season::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 18, 40, .15), rgba(10, 18, 40, .45) 50%, rgba(10, 18, 40, .15)); }
+/* the rail sits behind the diamonds now that they carry no rail of their own */
+.bp-node { z-index: 1; }
+/* the banner is a button: it lifts a little under the finger */
+.bp-banner-btn { position: absolute; left: 34.4%; top: 9%; width: 31.2%; height: 66%; padding: 0; border: 0; background: none; cursor: zoom-in;
+  border-radius: 6%/10%; -webkit-tap-highlight-color: transparent; transition: transform .14s ease-out; }
+.bp-banner-btn .bp-banner { position: static; width: 100%; height: 100%; }
+.bp-banner-btn:active { transform: scale(.97); }
+.bp-banner-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.bp-top .bp-frame { z-index: 1; }
+.bp-top .bp-banner-btn { z-index: 0; }
+/* the big view: the month's two skins in a frame */
+.bp-view { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; align-content: center; gap: 18px; padding: 24px 16px;
+  background: rgba(6, 12, 30, .82); animation: bp-view-in 220ms cubic-bezier(.23, 1, .32, 1) both; }
+.bp-view.is-out { animation: bp-view-out 160ms ease-in both; }
+.bp-view-frame { margin: 0; width: min(100%, 560px); padding: 8px; border-radius: 22px; background: linear-gradient(#F7F3EA, #E4DCCB);
+  box-shadow: 0 0 0 3px #13224A, 0 0 0 6px rgba(241, 236, 225, .35), 0 20px 40px rgba(0, 0, 0, .55); animation: bp-view-pop 320ms cubic-bezier(.34, 1.4, .64, 1) both; }
+.bp-view-frame img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 15px; box-shadow: inset 0 0 0 2px rgba(19, 34, 74, .3); }
+.bp-view-frame figcaption { display: grid; gap: 2px; padding: 10px 6px 4px; color: #13224A; text-align: center; font: 900 1.15rem/1.15 var(--font-header); }
+.bp-view-frame small { font: 700 .85rem/1.3 var(--font-body, inherit); color: #4A5878; }
+.bp-view-x { min-width: 160px; height: 54px; border: 0; border-radius: 9999px; cursor: pointer; color: #fff; font: 900 22px/1 var(--font-header);
+  -webkit-text-stroke: 4px #13224A; paint-order: stroke fill; background: linear-gradient(180deg, #6D9DF6, #4A7BE8 55%, #3D6CDB);
+  box-shadow: 0 0 0 3px #13224A, inset 0 1px 0 rgba(255, 255, 255, .35), 0 5px 0 3px #13224A; transition: transform 90ms ease-out, box-shadow 90ms ease-out; }
+.bp-view-x:active { transform: translateY(4px); box-shadow: 0 0 0 3px #13224A, 0 1px 0 3px #13224A; }
+.bp-view-x:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+@keyframes bp-view-in { from { opacity: 0; } }
+@keyframes bp-view-out { to { opacity: 0; } }
+@keyframes bp-view-pop { from { transform: scale(.82); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bp-view, .bp-view.is-out, .bp-view-frame { animation: none; } }

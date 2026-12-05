@@ -72,53 +72,107 @@ function packingList(w) {
     </div>`;
 }
 
-// ---- fuelling reminder ------------------------------------------------------
+// ---- a workout's sheet, in panels (docs/JOURNAL.md) ---------------------------
+// The coach's line, then white panels on the sheet's cream: the session (sport, its
+// numbers as labelled tiles, the pace and fuelling tips), what it earned (XP and how
+// it was built), what you actually did (Strava or logged), and the packing list.
 
-function fuellingChip(w) {
+/** One labelled number: a small label over it, the plan under it when there is one. */
+function wdTile(label, value, sub = '') {
+  return `<div class="wd-tile"><span class="wd-tile-h">${esc(label)}</span><b class="data-num">${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+
+/** A panel's header: an uppercase title and anything on its right. */
+const wdHead = (title, right = '') => `<header class="wd-head"><h4>${title}</h4>${right}</header>`;
+
+function sessionPanel(w, units) {
+  const d = DISCIPLINES[w.type] || DISCIPLINES.other;
+  const pace = paceHint(w.type, w.intensity);
+  const km = w.metrics?.distanceKm;
+  const tags = [
+    `<span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>`,
+    w.intensity ? `<span class="wd-pill">${esc(INTENSITIES[w.intensity] || w.intensity)}</span>` : '',
+    w.hr_zone ? zoneBadge(w.hr_zone) : '',
+    w.isRace ? `<span class="wd-pill is-race">${t('ui.tagRace')}</span>` : '',
+    w.deload ? `<span class="wd-pill">${/taper/i.test(w.title) ? t('ui.tagTaper') : t('ui.tagDeload')}</span>` : '',
+  ].join('');
   const long = (w.durationMin >= 90) && ['run', 'bike', 'brick'].includes(w.type);
-  if (!long) return '';
-  return `<div class="fuel-chip" title="${t('ui.fuelTitle')}">${svg('flame')} ${t('ui.fuelText')}</div>`;
+  return `<section class="wd-panel wd-sum">
+    <div class="wd-tags">${tags}</div>
+    <div class="wd-tiles">
+      ${wdTile(t('ui.actual.time'), formatDuration(w.durationMin))}
+      ${km ? wdTile(t('ui.actual.distance'), fmtKm(km, units)) : ''}
+      ${wdTile(t('ui.wd.kcal'), fmtNum(kcalEst(w)))}
+    </div>
+    ${pace ? `<p class="wd-tip">${svg('spark')}<span>${esc(pace)}</span></p>` : ''}
+    ${long ? `<p class="wd-tip is-fuel" title="${t('ui.fuelTitle')}">${svg('flame')}<span>${t('ui.fuelText')}</span></p>` : ''}
+  </section>`;
 }
 
-// ---- actual vs planned (from Strava or manual logging) ----------------------
-
-function avp(label, actual, planned) {
-  return `<div class="avp">${esc(label)}: <b>${esc(actual)}</b>${planned ? ` <span class="muted">${esc(t('ui.vsPlan', { planned }))}</span>` : ''}</div>`;
+/** What a finished session earned: the XP, what it was built from, and why when it earned less. */
+function rewardPanel(w, workouts) {
+  if (!w.completed) return '';
+  const st = xpStatus(w, workouts || []);
+  const b = sessionXp(w, workouts);
+  const why = st.reason ? `<p class="wd-xp-why ${st.reason === 'cap' ? 'is-cap' : 'is-off'}">${svg('warn')}<span>${esc(t(`xp.reason.${st.reason}`))}</span></p>` : '';
+  if (!b || (st.reason && st.reason !== 'cap')) return why ? `<section class="wd-panel wd-xp is-off">${why}</section>` : '';
+  const parts = [[b.base, t('ui.wd.base')], [b.gear, t('ui.wd.gear')], [b.gel, t('ui.wd.fuel')]].filter(([n], i) => i === 0 || n);
+  return `<section class="wd-panel wd-xp">
+    <div class="wd-xp-top">
+      <span class="wd-xp-ico">${svg('xp')}</span>
+      <b class="data-num">+${fmtNum(b.total)} XP</b>
+      ${proofOf(w) === 'strava' ? `<span class="wd-ok">${svg('check')} ${t('ui.wd.stravaBonus')}</span>` : ''}
+    </div>
+    ${parts.length > 1 ? `<ul class="wd-xp-split">${parts.map(([n, label]) => `<li><b class="data-num">${fmtNum(n)}</b><small>${esc(label)}</small></li>`).join('<li class="wd-plus" aria-hidden="true">+</li>')}</ul>` : ''}
+    ${why}
+  </section>`;
 }
 
-function actualsBlock(w, units) {
+/** What Strava measured, as tiles with the plan under the ones that had one. */
+function actualsPanel(w, units) {
   const a = w.actual;
   if (!a) return '';
   const planKm = w.metrics?.distanceKm;
-  const cells = [];
-  if (a.distanceKm != null) cells.push(avp(t('ui.actual.distance'), fmtKm(a.distanceKm, units), planKm ? fmtKm(planKm, units) : null));
-  if (a.durationMin != null) cells.push(avp(t('ui.actual.time'), formatDuration(a.durationMin), w.durationMin ? formatDuration(w.durationMin) : null));
-  if (a.avgHr) cells.push(avp(t('ui.actual.avgHr'), `${Math.round(a.avgHr)} bpm`));
-  if (a.avgWatts) cells.push(avp(t('ui.actual.avgPower'), `${Math.round(a.avgWatts)} W`));
-  if (a.avgCadence) cells.push(avp(t('ui.actual.cadence'), `${Math.round(a.avgCadence)}`));
-  if (a.elevationGainM) cells.push(avp(t('ui.actual.elevation'), `${Math.round(a.elevationGainM)} m`));
-  if (a.calories) cells.push(avp(t('ui.actual.calories'), `${Math.round(a.calories)}`));
-  if (a.rpe) cells.push(avp(t('ui.actual.rpe'), `${a.rpe}`));
-  const link = a.stravaLink
-    ? `<a class="strava-link" href="${esc(a.stravaLink)}" target="_blank" rel="noopener noreferrer">${t('ui.viewOnStrava')}</a>` : '';
-  return `<div class="block">
-    <h4>${t('ui.actualTitle')} ${a.stravaId ? '· <img class="powered-by-strava is-inline" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">' : ''}</h4>
-    <div class="actual-vs-planned">${cells.join('')}</div>${link}</div>`;
+  const plan = (v) => (v ? t('ui.wd.plan', { v }) : '');
+  const tiles = [];
+  if (a.distanceKm != null) tiles.push(wdTile(t('ui.actual.distance'), fmtKm(a.distanceKm, units), plan(planKm ? fmtKm(planKm, units) : '')));
+  if (a.durationMin != null) tiles.push(wdTile(t('ui.actual.time'), formatDuration(a.durationMin), plan(w.durationMin ? formatDuration(w.durationMin) : '')));
+  if (a.avgHr) tiles.push(wdTile(t('ui.actual.avgHr'), `${Math.round(a.avgHr)} bpm`));
+  if (a.avgWatts) tiles.push(wdTile(t('ui.actual.avgPower'), `${Math.round(a.avgWatts)} W`));
+  if (a.avgCadence) tiles.push(wdTile(t('ui.actual.cadence'), `${Math.round(a.avgCadence)}`));
+  if (a.elevationGainM) tiles.push(wdTile(t('ui.actual.elevation'), `${Math.round(a.elevationGainM)} m`));
+  if (a.calories) tiles.push(wdTile(t('ui.actual.calories'), fmtNum(Math.round(a.calories))));
+  if (a.rpe) tiles.push(wdTile(t('ui.actual.rpe'), `${a.rpe}`));
+  const logo = a.stravaId ? '<img class="powered-by-strava" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">' : '';
+  return `<section class="wd-panel wd-actual">
+    ${wdHead(t('ui.actualTitle'), logo)}
+    <div class="wd-tiles is-grid">${tiles.join('')}</div>
+    ${a.stravaLink ? `<a class="strava-link wd-strava" href="${esc(a.stravaLink)}" target="_blank" rel="noopener noreferrer">${t('ui.viewOnStrava')}</a>` : ''}
+  </section>`;
 }
 
-// Manual result logging (used when a session isn't Strava-linked).
+/** Manual result logging (a session that isn't Strava-linked). */
 function actualEntry(w) {
   const a = w.actual || {};
   const field = (label, key, mode) =>
     `<label>${label}<input inputmode="${mode}" value="${esc(a[key] ?? '')}" placeholder="–"
        data-action="actual-field" data-id="${esc(w.id)}" data-field="${key}"></label>`;
-  return `<div class="block"><h4>${t('ui.logActual')}</h4>
+  return `<section class="wd-panel">${wdHead(t('ui.logActual'))}
     <div class="ex-log actual-entry">
       ${field('km', 'distanceKm', 'decimal')}
       ${field('min', 'durationMin', 'numeric')}
       ${field(t('ui.fieldAvgHr'), 'avgHr', 'numeric')}
       ${field('RPE', 'rpe', 'decimal')}
-    </div></div>`;
+    </div></section>`;
+}
+
+function packingPanel(w, settings) {
+  const preset = settings?.packing?.[w.type] || [];
+  if (!preset.length) return '';
+  const packed = new Set(w.packed || []);
+  return `<section class="wd-panel wd-pack">${wdHead(t('ui.packing'), `<span class="wd-count">${preset.filter((i) => packed.has(i)).length} / ${preset.length}</span>`)}
+    <ul class="pack-items">${preset.map((item) => `
+    <li class="${packed.has(item) ? 'checked' : ''}"><label><input type="checkbox" data-action="toggle-preset-pack" data-id="${esc(w.id)}" data-item="${esc(item)}" ${packed.has(item) ? 'checked' : ''}><span>${esc(planItem(item, w.type))}</span></label></li>`).join('')}</ul></section>`;
 }
 
 // Neon intensity-zone badge (hr_zone 1-5).
@@ -239,31 +293,6 @@ function powerChart(w, ftp) {
 }
 
 // Read-only packing checklist driven by the per-sport preset configured in Settings.
-function packingChecklist(w, settings) {
-  const preset = settings?.packing?.[w.type] || [];
-  if (!preset.length) return '';
-  const packed = new Set(w.packed || []);
-  return `<div class="block"><h4>${t('ui.packing')}</h4><ul class="pack-items">${preset.map((item) => `
-    <li class="${packed.has(item) ? 'checked' : ''}"><label><input type="checkbox" data-action="toggle-preset-pack" data-id="${esc(w.id)}" data-item="${esc(item)}" ${packed.has(item) ? 'checked' : ''}><span>${esc(planItem(item, w.type))}</span></label></li>`).join('')}</ul></div>`;
-}
-
-function metaChips(w, units) {
-  const d = DISCIPLINES[w.type] || DISCIPLINES.other;
-  const pace = paceHint(w.type, w.intensity);
-  const tags = [];
-  if (w.isRace) tags.push(`<span class="tag race">${t('ui.tagRace')}</span>`);
-  if (w.deload) tags.push(`<span class="tag deload">${/taper/i.test(w.title) ? t('ui.tagTaper') : t('ui.tagDeload')}</span>`);
-  if (w.strava_activity_id) tags.push('<span class="tag strava">Strava</span>');
-  return [
-    `<span class="chip type-${w.type}">${svg(w.type)} ${d.label}</span>`,
-    w.hr_zone ? zoneBadge(w.hr_zone) : '',
-    `<span class="chip data">${formatDuration(w.durationMin)}</span>`,
-    w.metrics?.distanceKm ? `<span class="chip data">${fmtKm(w.metrics.distanceKm, units)}</span>` : '',
-    `<span class="chip intensity-${w.intensity}">${INTENSITIES[w.intensity] || w.intensity}</span>`,
-    pace ? `<span class="chip pace">${esc(pace)}</span>` : '',
-  ].filter(Boolean).join('') + tags.join('');
-}
-
 // ---- compact bento card (Home/Week list) ------------------------------------
 
 /** The proof badges on a session: ✓ for Strava, a pin for a gym check-in,
@@ -279,31 +308,22 @@ export function proofBadges(w, workouts) {
   return out.join('');
 }
 
-/** One line under a finished session's chips: why it earned nothing, the cap, or the Strava bonus. */
-function xpLine(w, workouts) {
-  if (!w.completed) return '';
-  const st = xpStatus(w, workouts || []);
-  const b = sessionXp(w, workouts);
-  const split = splitText(b);
-  // your number, with the base it came from whenever gear or a gel added to it
-  const earned = b ? `<p class="xp-line is-earned">${svg('xp')} <b>+${fmtNum(b.total)} XP</b>${split ? ` <small>(${esc(split)})</small>` : ''}</p>` : '';
-  if (st.reason) return `${st.reason === 'cap' ? earned : ''}<p class="xp-line ${st.reason === 'cap' ? 'is-cap' : 'is-off'}">${svg('warn')} ${esc(t(`xp.reason.${st.reason}`))}</p>`;
-  if (proofOf(w) === 'strava') return `${earned}<p class="xp-line is-ok">${svg('check')} ${t('xp.verified')}</p>`;
-  return earned;
-}
-
 export function sessionCard(w, units, { isNext = false, workouts = null } = {}) {
+  const d = DISCIPLINES[w.type] || DISCIPLINES.other;
   const km = w.metrics?.distanceKm;
-  return `<article class="card bento type-${w.type} ${w.completed ? 'completed' : ''} ${isNext ? 'is-next' : ''}" data-action="open-workout" data-id="${esc(w.id)}" role="button" tabindex="0">
-    <div class="bento-top">
-      <span class="status-dot ${w.completed ? 'on' : ''}" title="${w.completed ? t('ui.completed') : t('ui.planned')}"></span>
-      <h3>${esc(planTitle(w.title))}</h3>
-      ${proofBadges(w, workouts)}${isNext ? `<span class="tag next">${t('ui.next')}</span>` : ''}${w.hr_zone ? zoneBadge(w.hr_zone) : ''}
+  const stat = (ico, value, label) => `<div class="jh-stat"><span class="jh-stat-ico">${svg(ico)}</span><b>${value}</b><small>${label}</small></div>`;
+  return `<article class="jr-card sp-${SPORT_TAG[w.type] || 'other'}${w.completed ? ' completed' : ''}${isNext ? ' is-next' : ''}" data-action="open-workout" data-id="${esc(w.id)}" role="button" tabindex="0">
+    <div class="jh-top">
+      <span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>
+      ${proofBadges(w, workouts)}${isNext ? `<span class="tag next">${t('ui.next')}</span>` : ''}
+      <span class="jh-state">${w.completed ? `${svg('check')} ${t('ui.done')}` : esc(INTENSITIES[w.intensity] || '')}</span>
     </div>
-    <div class="bento-metrics">
-      <div class="bm"><span class="bm-ico">${svg('clock')}</span><b>${w.durationMin || 0}</b><small>min</small></div>
-      ${km ? `<div class="bm"><span class="bm-ico">${svg('route')}</span><b>${fmtNum(km, { maximumFractionDigits: 1 })}</b><small>${units === 'imperial' ? 'mi' : 'km'}</small></div>` : ''}
-      <div class="bm"><span class="bm-ico">${svg('flame')}</span><b>${kcalEst(w)}</b><small>kcal</small></div>
+    <h3 class="jr-card-title">${esc(planTitle(w.title))}</h3>
+    <div class="jh-stats">
+      ${stat('clock', `${w.durationMin || 0}`, 'min')}
+      ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
+      ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
+      ${stat('flame', `${kcalEst(w)}`, 'kcal')}
     </div>
     ${bentoXp(w, workouts)}
   </article>`;
@@ -324,19 +344,18 @@ export function renderWorkoutDetail(w, units, ctx) {
   const detail = w.type === 'bike' ? (powerChart(w, ftp) || structuredBlocks(w)) : structuredBlocks(w);
   const segs = segmentBar(w.segments);
   const logger = hasLogger(w) ? renderLogger(w, ctx?.workouts || []) : '';
-  const actuals = w.strava_activity_id ? actualsBlock(w, units) : actualEntry(w);
+  const actuals = w.strava_activity_id ? actualsPanel(w, units) : actualEntry(w);
   // the logger's session bar goes first so it can stick to the top of the sheet
   const [bar, exercises] = logger ? logger.split('<!--gl-split-->') : ['', ''];
   return `${bar}
     ${dialogue({ text: sessionLine(w), cls: 'coach-say', type: true })}
-    <div class="meta">${metaChips(w, units)}</div>
-    ${xpLine(w, ctx?.workouts)}
-    ${fuellingChip(w)}
+    ${sessionPanel(w, units)}
+    ${rewardPanel(w, ctx?.workouts)}
     ${detail}
     ${segs ? `<div class="block">${segs}</div>` : ''}
     ${exercises}
     ${actuals}
-    ${packingChecklist(w, ctx?.settings)}
+    ${packingPanel(w, ctx?.settings)}
     ${w.completed && (w.strava_activity_id || w.source === 'strava')
       ? `<button class="btn primary block" data-action="share-card" data-id="${esc(w.id)}">${svg('upload')} ${t('ui.shareCard')}</button>` : ''}
     <div class="card-foot">
@@ -592,21 +611,21 @@ export function renderJournal(ctx, selectedIso) {
     const sessions = workouts.filter((w) => w.date === iso).sort(sortSessions);
     const cards = sessions.length
       ? sessions.map((w) => sessionCard(w, units, { isNext: false, workouts })).join('')
-      : `<div class="rest-day">${svg('moon')} ${t('ui.restDay')} · <button class="link" data-action="open-editor-new" data-date="${esc(iso)}">${t('ui.addSession')}</button></div>`;
+      : `<div class="rest-day"><span>${svg('moon')} ${t('ui.restDay')}</span><button class="jr-add" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button></div>`;
     return `<div class="jr-row ${isToday ? 'is-today' : ''}">
-      <div class="jr-row-head"><b>${esc(weekdayName(iso))}</b><span>${esc(shortLabel(iso))}</span>${isToday ? `<span class="tag today">${t('ui.today')}</span>` : ''}</div>
+      <div class="jr-row-head"><b>${esc(weekdayName(iso))}</b><span>${esc(shortLabel(iso))}</span>${isToday ? `<span class="jr-today">${t('ui.today')}</span>` : ''}</div>
       ${cards}
     </div>`;
   }).join('');
 
-  return `
+  return `<div class="jh jr">
     <div class="jr-head"><h2>${t('ui.calendar')}</h2><span class="jr-month">${esc(monthLabel)}</span></div>
     <div class="jr-strip">
       <button class="jr-week-nav prev" data-action="jr-week" data-dir="-1" aria-label="${t('ui.prevWeek')}">${svg('chevron')}</button>
       <span class="jr-range">${esc(shortLabel(ws))} – ${esc(shortLabel(addDays(ws, 6)))}</span>
       <button class="jr-week-nav" data-action="jr-week" data-dir="1" aria-label="${t('ui.nextWeek')}">${svg('chevron')}</button>
     </div>
-    ${rows}`;
+    ${rows}</div>`;
 }
 
 // ---- PROGRESS ---------------------------------------------------------------

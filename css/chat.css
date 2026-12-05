@@ -99,3 +99,4 @@ body.chat-mode .rm-ch-btn { --b: transparent; --e: transparent; border-radius: 1
 
 @media (prefers-reduced-motion: reduce) { body.chat-mode .ch-seg-btn, body.chat-mode .ch-send { transition: none; } }
 body.rm.chat-mode .ch-seg-btn, body.rm.chat-mode .ch-send { transition: none; }
+

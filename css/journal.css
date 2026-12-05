@@ -95,3 +95,97 @@ body.jh-mode { --bg: var(--bg-canvas); background: var(--bg-canvas); }
 
 @media (prefers-reduced-motion: reduce) { .jh-day, .jh-go, .jh-track i { transition: none; } }
 body.rm .jh-day, body.rm .jh-go, body.rm .jh-track i { transition: none; }
+
+/* ---- a workout's sheet: white panels on the cream (js/app/ui.js renderWorkoutDetail) ------------------- */
+.wd-modal .modal-body { display: grid; gap: 12px; }
+.wd-panel { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #fff; color: #16264D;
+  box-shadow: 0 1px 0 rgba(22, 38, 77, .06), 0 4px 14px rgba(22, 38, 77, .10); }
+.wd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+.wd-head h4 { margin: 0; font: 900 13px/1 var(--font-header); font-variation-settings: 'wght' 860; letter-spacing: .06em; text-transform: uppercase; color: #5B6A8C; }
+.wd-head .powered-by-strava { width: 110px; height: auto; }
+.wd-count { font: 800 13px/1 var(--font-header); color: #5B6A8C; }
+
+/* the session: sport and intensity pills, then its numbers as tiles */
+.wd-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wd-pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 9999px; background: #EEF3FB; color: #16264D;
+  font: 900 12px/1 var(--font-header); font-variation-settings: 'wght' 860; letter-spacing: .04em; text-transform: uppercase; }
+.wd-pill.is-race { background: #FDE7E5; color: #B3261E; }
+.wd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.wd-tiles.is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wd-tile { display: grid; gap: 3px; align-content: start; padding: 10px 12px; border-radius: 12px; background: #F3F6FB; min-width: 0; }
+.wd-tile-h { font: 800 11px/1.1 var(--font-header); letter-spacing: .06em; text-transform: uppercase; color: #5B6A8C; }
+.wd-tile b { font: 900 22px/1.05 var(--font-header); font-variation-settings: 'wght' 860; color: #16264D; overflow-wrap: anywhere; }
+.wd-tile small { font-size: 12px; color: #5B6A8C; }
+.wd-tip { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #EEF3FB; font-size: 14px; line-height: 1.35; color: #16264D; }
+.wd-tip .ic { flex: none; width: 16px; height: 16px; margin-top: 1px; color: #2F6FD0; }
+.wd-tip.is-fuel { background: #FFF2E3; }
+.wd-tip.is-fuel .ic { color: #E86326; }
+
+/* what it earned: the blue reward card, the XP and the parts it was built from */
+.wd-xp { background: linear-gradient(155deg, #2F78E0 0%, #0C4CAE 60%, #0A3A8A 100%); color: #fff; box-shadow: 0 4px 0 #082E6E, 0 8px 18px rgba(12, 76, 174, .3); }
+.wd-xp-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wd-xp-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .16); }
+.wd-xp-ico .ic { width: 20px; height: 20px; color: #FFD34D; }
+.wd-xp-top > b { font: 900 26px/1 var(--font-header); font-variation-settings: 'wght' 860; color: #FFD34D; text-shadow: 0 2px 0 rgba(4, 20, 52, .45); }
+.wd-ok { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 9999px; background: rgba(255, 255, 255, .16);
+  font: 800 12px/1 var(--font-header); color: #fff; }
+.wd-ok .ic { width: 14px; height: 14px; color: #9BE7B4; }
+.wd-xp-split { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; }
+.wd-xp-split li:not(.wd-plus) { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; background: rgba(4, 20, 52, .3); }
+.wd-xp-split b { font: 900 18px/1 var(--font-header); color: #fff; }
+.wd-xp-split small { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #C8DAF5; }
+.wd-plus { color: #C8DAF5; font-weight: 900; }
+.wd-xp-why { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; line-height: 1.35; }
+.wd-xp-why .ic { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.wd-xp.is-off { background: #fff; color: #B3261E; box-shadow: 0 4px 14px rgba(22, 38, 77, .10); }
+.wd-xp .wd-xp-why.is-cap { color: #FFE3A3; }
+
+/* what you did */
+.wd-strava { justify-self: start; margin: 0; min-height: 32px; display: inline-flex; align-items: center; color: #FC5200; font-weight: 800; }
+.wd-pack .pack-items { gap: 0; }
+.wd-pack .pack-items li + li { border-top: 1px solid #E8EDF5; }
+.wd-pack .pack-items label { padding: 6px 0; }
+.wd-pack input[type="checkbox"] { width: 22px; height: 22px; accent-color: #2F6FD0; }
+.wd-panel .actual-entry { margin: 0; }
+.wd-sum .wd-tile b { font-size: 19px; white-space: nowrap; }
+
+/* ---- the calendar (renderJournal): the Journal's quilt, a day header per row, cream session cards ---- */
+.jr { gap: 12px; }
+.jr .jr-head h2 { color: #fff; text-shadow: 0 3px 8px rgba(8, 25, 60, .5); }
+.jr .jr-month { color: #E4EEFB; }
+.jr .jr-week-nav { --b: transparent; --e: transparent; border-radius: 12px; color: var(--ink-green); background: var(--panel-beige);
+  box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), var(--lift); }
+.jr .jr-range { color: #fff; text-shadow: 0 2px 6px rgba(8, 25, 60, .5); }
+.jr .jr-row { gap: 8px; }
+.jr .jr-row + .jr-row { margin-top: 10px; }
+.jr .jr-row-head { align-items: center; padding: 0 4px; }
+.jr .jr-row-head b { color: #fff; text-shadow: 0 2px 6px rgba(8, 25, 60, .5); }
+.jr .jr-row-head span { color: #E4EEFB; }
+.jr .jr-row.is-today { border-top: 0; padding-top: 0; }
+.jr .jr-row.is-today .jr-row-head b { color: #FFD34D; }
+.jr-today { padding: 4px 10px; border-radius: 9999px; background: var(--act-grad); color: #fff !important; text-shadow: var(--act-ink);
+  font: 900 11px/1 var(--font-header); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 2px 0 var(--act-rim), 0 2px 0 var(--act-edge); }
+.jr-card { display: grid; gap: 8px; padding: 12px 14px 14px; border-radius: 16px; cursor: pointer; color: var(--ink-green);
+  background: var(--panel-beige); box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), var(--deep); transition: transform 100ms ease; -webkit-tap-highlight-color: transparent; }
+.jr-card:active { transform: translateY(2px); }
+.jr-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.jr-row.is-today .jr-card { box-shadow: inset 0 0 0 3px #FFD34D, inset 0 -3px 0 var(--surface-neutral-lo), var(--deep); }
+.jr-card-title { margin: 0; font: 900 18px/1.2 var(--font-header); font-variation-settings: 'wght' 860; color: var(--ink-green); text-shadow: none; text-transform: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jr-card.completed .jr-card-title { color: #4A3B26; }
+.jr-card .bento-xp { margin: 0; }
+.jr-card .bento-xp b { color: #0C4CAE; font: 900 16px/1 var(--font-header); }
+.jr-card .bento-xp small { color: #6B5A3E; }
+.jr .rest-day { justify-content: space-between; padding: 8px 8px 8px 14px; border-radius: 14px; color: #E4EEFB; font-size: 14px;
+  background: rgba(10, 32, 74, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.jr .rest-day > span { display: inline-flex; align-items: center; gap: 8px; }
+.jr .rest-day .ic { width: 16px; height: 16px; }
+.jr-add { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--panel-beige); color: var(--ink-green); font: 900 13px/1 var(--font-header); box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), 0 2px 6px rgba(8, 25, 60, .35); }
+.jr-add .ic { width: 14px; height: 14px; }
+.jr-add:active { transform: translateY(2px); }
+/* the proof marks on a session: round, filled, like the rest of the house look */
+.jh .proof-badge { border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .25); color: #fff; }
+.jh .proof-badge.is-strava { background: #FC5200; }
+.jh .proof-badge.is-checkin { background: #39A672; }
+.jh .proof-badge .ic { width: 12px; height: 12px; }

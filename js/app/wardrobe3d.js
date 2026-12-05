@@ -7,7 +7,7 @@
 // opened when it closes, leaves the GPU unless the athlete on the base is wearing it (letGo).
 
 import { loadThree, webglOk } from './runner3d.js';
-import { skinTint, eyeColour, hairColour } from '../core/wardrobe.js';
+import { skinTint, eyeColour, hairOf } from '../core/wardrobe.js';
 import { spawnChar, letGo } from './char3d.js';
 import { retune, fitFor } from './gear3d.js';
 import { addView, ratio } from './gl-shared.js';
@@ -124,7 +124,7 @@ export async function mountWardrobe(host, { editor = false } = {}) {
     const key = `${model}|${look.hairColour}|${gear.map((g) => g.id).join(',')}`;
     if (key === url) return;
     url = key;
-    const next = await spawnChar(L, { model, clips, uniforms, gear, hair: hairColour(look.hairColour) });
+    const next = await spawnChar(L, { model, clips, uniforms, gear, hair: hairOf(look) });
     if (gone || url !== key) { next.dispose(); letGo(next.urls); return; }
     if (figure) { turn.remove(figure.root); figure.dispose(); letGo(figure.urls); }
     figure = next;

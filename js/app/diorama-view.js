@@ -35,7 +35,7 @@ import { openCoffeeShop, shopLevel } from './coffee-view.js';
 import { openUpgrade, buildingJob, buildingLevel, buildsChanged, timeLeft, face } from './upgrade-sheet.js';
 import { isTarget, HALL } from '../core/jobs.js';
 import { loadLook, ownedIds } from './wardrobe-view.js';
-import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairColour } from '../core/wardrobe.js';
+import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../core/wardrobe.js';
 import { tierFor, TREADMILL_BANDS } from '../core/placement.js';
 import { floorGrid, entryTile, besideItem, freeByDistance } from '../core/walk.js';
 import { builderId, builderById } from '../core/builders.js';
@@ -317,7 +317,7 @@ function athlete() {
   const look = loadLook();
   const owned = ownedIds();
   const model = modelFor(look, owned); const gear = gearFor(look, owned);
-  return { model, clips: clipsFor(look), skin: skinTint(look.skin), eye: eyeColour(look.eyes), gear, hair: hairColour(look.hairColour),
+  return { model, clips: clipsFor(look), skin: skinTint(look.skin), eye: eyeColour(look.eyes), gear, hair: hairOf(look),
     // what makes it a different figure: a change here loads it again
     key: `${model}|${look.hairColour}|${gear.map((g) => g.id).join(',')}` };
 }

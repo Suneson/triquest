@@ -3731,3 +3731,18 @@ en.boot = {
 // the base's walls (item-levels.js 'wall')
 Object.assign(en.cp.item, {"base-wall": "Breeze-block wall", "base-wall-corner": "Wall corner", "base-pillar": "Wall post", "base-gate": "Gateway", "base-fence": "Chain-link fence", "base-hedge": "Tyre hedge", "base-low-kerb": "Track kerb", "base-banner-wall": "Banner wall"});
 en.testLevels.group.wall = "Walls";
+// 5 Dec: the strike chip, short so it sits beside the stance chip; the lobby's i window, a tile per rule
+en.siege.strikesShort = "{n} strikes in";
+en.siege.tiles = {
+  moves: { t: "Moves", d: "Every 20 minutes of moving time is a move, up to 6 a day." },
+  terrain: { t: "Terrain", d: "Water, hills and roads open if you swam, rode or ran in the last 48 h." },
+  hit: { t: "Your hit", d: "Your workout's weighted km: 1 km swum = 3 run = 9 ridden." },
+  bonus: { t: "Bonuses", d: "Stand deep, hit his weak sport, draft or relay: up to +60%." },
+  strike: { t: "Night strikes", d: "Red hexes are hit each night. A piece there counts half next time." },
+  shield: { t: "Shield", d: "At half HP he raises a shield. Only his weak sport breaks it." },
+  when: { t: "Mon–Thu", d: "Your club against one of the same size and pace." },
+  flags: { t: "Flags", d: "Hold flags on the middle row: +8% to every hit, each." },
+  push: { t: "Push", d: "Push an athlete back only if your last 24 h weighed more." },
+  defend: { t: "Defend", d: "Your two home rows guard the fort: 5% each, 30% at most." },
+  fog: { t: "Fog", d: "You only see two hexes round your own athletes." },
+};

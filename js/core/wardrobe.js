@@ -343,6 +343,8 @@ export function gearFor(look, owned = []) {
 
 /** The hair colour as linear RGB, for the 3D view. */
 export const hairColour = (id) => hexToLinear((HAIR_COLOURS.find((h) => h.id === id) || HAIR_COLOURS[1]).hex);
+/** The hair colour a character's 3D view gets: none for a skin, which has its own hair (no scalp under it). */
+export const hairOf = (look) => (look?.premium ? null : hairColour(look?.hairColour));
 
 /** The clips file for this look's body. */
 export const clipsFor = (look) => BODY_CLIPS[look.premium ? premiumBody(look.premium) : look.body] || BODY_CLIPS.male;

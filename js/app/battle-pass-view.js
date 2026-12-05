@@ -81,9 +81,8 @@ export function openBattlePass({ now = Date.now() } = {}) {
       <div class="bp-heads"><span>${esc(t('bp.free'))}</span><span>${esc(t('bp.pass'))}</span></div>
       <ol class="bp-track" aria-label="${esc(t('bp.title'))}">${rows}</ol>
       <footer class="bp-bottom">
-        <img src="${ART}bottom.webp" alt="">
-        <button type="button" class="bp-buy" data-bp-buy>${esc(t(state.pass ? 'bp.previewOff' : 'bp.preview'))}</button>
-        <button type="button" class="bp-ok" data-bp-ok>${esc(t('bp.ok'))}</button>
+        <button type="button" class="b2 is-pass bp-buy" data-bp-buy>${esc(t(state.pass ? 'bp.previewOff' : 'bp.preview'))}</button>
+        <button type="button" class="b2 bp-ok" data-bp-ok>${esc(t('bp.ok'))}</button>
       </footer>
     </div>`;
     // start at your level: the track climbs, so scroll up to where you are

@@ -802,7 +802,8 @@ function build(L, canvas, layer, reduced, lite) {
           continue;
         }
       }
-      // our own release of the page's copy (release above)
+      // our own release of the page's copy (release above), and a picture given the same copy again
+      if (r.type === 'attributes' && r.attributeName === 'data-gl-src' && (r.oldValue === el.dataset.glSrc || !el.dataset.glSrc)) continue;
       if (r.type === 'attributes' && r.attributeName === 'src' && !el.getAttribute('src') && el.dataset?.glSrc) continue;
       if (r.type === 'attributes' && r.attributeName === 'style' && (pics.has(el) || el.classList?.contains('dg-street-sign'))) { moved.add(el); continue; }
       full = true;
@@ -813,7 +814,7 @@ function build(L, canvas, layer, reduced, lite) {
       dirty = true; wake();
     }
   });
-  cityObs.observe(world, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'src', 'hidden'], attributeOldValue: true });
+  cityObs.observe(world, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'src', 'hidden', 'data-gl-src'], attributeOldValue: true });
   // a picture's size can wait on it loading (the markets are as tall as their picture makes them)
   world.addEventListener('load', (e) => { if (pics.has(e.target)) { placePic(pics.get(e.target)); dirty = true; wake(); } }, true);
   const tapping = (dt) => {

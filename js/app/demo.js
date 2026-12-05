@@ -159,8 +159,8 @@ export function demoClubBoard(now = Date.now()) {
   return {
     id: 9, name: 'Los Alisios', crest: 'wave', created_at: new Date(now - 40 * 864e5).toISOString(), me: 'member',
     members: Object.entries(names).map(([user_id, display_name], i) => ({ user_id, display_name, username: null, avatar: null, role: i ? 'member' : 'owner' })),
-    week: mon.toISOString().slice(0, 10), week_minutes: 610, target_minutes: null,
-    relay: { route_id: 'gc-vuelta', started_at: new Date(now - 9 * 864e5).toISOString(), km: 141.5 }, relays_done: 1,
+    week: mon.toISOString().slice(0, 10), week_pct: 0.56, target_minutes: null,
+    relay: { route_id: 'gc-vuelta', started_at: new Date(now - 9 * 864e5).toISOString(), pct: 0.615 }, relays_done: 1,
   };
 }
 

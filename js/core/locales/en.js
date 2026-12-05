@@ -3821,3 +3821,14 @@ en.siege.replay = {
   move: "{name} moved", card: "{name} played {card}", buy: "{name} bought {card}", hit: "{name} hit for {dmg}",
   wager: "{name} made a bet", through: "{name}'s bet pushed through", held: "{name}'s bet was held",
 };
+// Strava: no km, no other player's sport or time (docs/STRAVA-AUDIT.md)
+en.siege.yourHitNoKm = "Your last {sport} hits for {dmg}";
+en.siege.madeDrops = "{n} drops made by your training this weekend";
+en.siege.mateTap = "{name}, your club";
+en.siege.foeTap = "{name}, their club";
+en.club.pctOf = "{n}% of {of} h";
+en.club.relayPct = "{n}% of {of} km";
+en.pg.onStrava = "Your workouts, distances and times are on Strava. Here they turn into XP, drops and coins.";
+en.pg.viewOnStrava = "View on Strava";
+en.pg.questXpShort = "Quest XP";
+en.pp.sportLv = { swim: "Swim level", bike: "Bike level", run: "Run level", gym: "Gym level" };

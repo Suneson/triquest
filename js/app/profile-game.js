@@ -537,10 +537,17 @@ function statRow(ctx) {
   const acct = ctx.acct;
   return `<div class="pc-stats fh-stats">
     ${stat(acct ? `LVL ${acct.level}` : `LVL ${ctx.stats?.level ?? 1}`, acct ? t('pg.questXp', { xp: fmtNum(acct.questXp) }) : t('pg.level'), 'acct')}
-    ${stat(fmtNum(ctx.stats?.completedCount ?? 0), t('pg.workouts'))}
-    ${stat(t('pg.ageDays', { n: ctx.streaks?.current ?? 0 }), t('pg.streak'))}
     ${stat(accountAge(ctx), t('pg.accountAge'))}
   </div>`;
+}
+
+// Your training numbers live on Strava: a link there, not a copy of them here (docs/STRAVA-AUDIT.md)
+function stravaCard() {
+  return `<section class="card fh-block fh-strava">
+    <p>${esc(t('pg.onStrava'))}</p>
+    <a class="btn block fh-strava-btn" href="https://www.strava.com/dashboard" target="_blank" rel="noopener noreferrer">${esc(t('pg.viewOnStrava'))}</a>
+    <div class="powered-by-strava">${t('main.poweredByStrava')}</div>
+  </section>`;
 }
 
 
@@ -583,10 +590,7 @@ export function openFitnessHub(ctx) {
       <input type="file" accept="image/*" data-pc-file hidden>` })}
     ${accountBlock()}
     ${statRow(ctx)}
-    ${calendarGrid(ctx)}
-    ${trendGraph(ctx)}
-    ${strainWave(ctx)}
-    ${cardioCard(ctx)}
+    ${stravaCard()}
     ${gymCardHtml(ctx)}
     ${trophyCabinet(ctx)}
   </div>`;
@@ -595,7 +599,7 @@ export function openFitnessHub(ctx) {
   wireTrophies(root, ctx);
   wireRecords(root);
   wireGymCard(root, ctx);
-  root.querySelector('[data-fh-cardio]').addEventListener('click', () => openCardioDetail(ctx));
+  root.querySelector('[data-fh-cardio]')?.addEventListener('click', () => openCardioDetail(ctx));
   root.querySelector('[data-fh-activity]')?.addEventListener('click', () => openActivityDetail(ctx));
   wireAvatarUpload(root);
 }
@@ -623,7 +627,7 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
   // loading tiles in the shape of the stats, calendar and charts below
   const skStat = (i) => `<div class="pc-stat is-sk" style="--sk-i:${i}"><b><i class="sk-line" style="width:3ch"></i></b><small><i class="sk-line" style="width:60%"></i></small></div>`;
   root.innerHTML = shell(`<span class="sr">${t('pg.loadingAthlete')}</span>
-    <div class="pc-stats fh-stats" aria-hidden="true">${[0, 1, 2, 3].map(skStat).join('')}</div>
+    <div class="pc-stats fh-stats" aria-hidden="true">${[0, 1].map(skStat).join('')}</div>
     <div class="fh-sk-block sk-tile" aria-hidden="true" style="--sk-i:4"></div>
     <div class="fh-sk-block short sk-tile" aria-hidden="true" style="--sk-i:5"></div>`);
   wireBack();
@@ -636,17 +640,6 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
     const p = await fetchPublicUserProfile(uid);
     await landed;
     if (!root.isConnected) return; // closed while loading
-    const today = todayISO();
-    // Expand per-day aggregates into pseudo-workouts the chart helpers understand.
-    const workouts = (p.days || []).flatMap((d) => {
-      const n = Math.max(1, Number(d.n) || 1);
-      const per = Math.round((Number(d.min) || 0) / n);
-      return Array.from({ length: n }, () => ({
-        date: d.date, completed: true, durationMin: per, intensity: 'steady', type: 'other', metrics: {},
-      }));
-    });
-    const ctx = { today, workouts };
-    const streaks = computeStreaks(workouts, today);
     const level = levelFromTotalXp(Number(xp) || 0).level;
     const stat = (v, l) => `<div class="pc-stat"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`;
     // their levels per sport, shown like your own Profile tab; opens on their best sport
@@ -659,14 +652,9 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
       ${sx ? `<div class="ap-scene" role="group" aria-label="${t('pg.theirLevels')}" aria-describedby="ap-hint">${scene()}</div>
       ${swipeHint()}` : ''}
       <div class="pc-stats fh-stats">
-        ${stat(fmtNum(p.completed || 0), t('pg.workouts'))}
-        ${stat(t('pg.ageDays', { n: streaks.current }), t('pg.streak'))}
-        ${stat(fmtNum((Number(p.total_min) || 0) / 60, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), t('pg.hours'))}
         ${stat(xp == null ? '–' : level, t('pg.overallLevel'))}
-      </div>
-      ${calendarGrid(ctx)}
-      ${trendGraph(ctx)}
-      ${strainWave(ctx)}`);
+        ${stat(fmtNum(Number(p.quest_xp) || 0), t('pg.questXpShort'))}
+      </div>`);
     wireBack();
     // this view is read-only: the trend card is not a drill-down here
     root.querySelector('[data-fh-activity]')?.removeAttribute('data-fh-activity');

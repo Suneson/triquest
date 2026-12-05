@@ -110,8 +110,10 @@ test('the board counts verified work only and holds totals, not anyone\'s days',
   await put(2, 'c', 'run', 300, 80, null); // no proof: doesn't count
   await put(1, 'd', 'gym', 60, null, 3);
   const b = (await one(db, 'select public.club_board() as b')).b;
-  assert.equal(b.week_minutes, 120 + 45 + 60);
-  assert.equal(Number(b.relay.km), 69.5);
+  // a share done, never the members' summed minutes or km (their Strava data: 0052_strava_privacy.sql)
+  assert.equal(Number(b.week_pct), Math.round(((120 + 45 + 60) / (2 * 180)) * 1000) / 1000);
+  assert.equal(Number(b.relay.pct), Math.round((69.5 / RELAY_ROUTES[0].km) * 1000) / 1000);
+  assert.equal(b.week_minutes, undefined); assert.equal(b.relay.km, undefined);
   assert.equal(b.members.length, 2);
   // nothing per member beyond a name: no minutes, no days
   for (const m of b.members) assert.deepEqual(Object.keys(m).sort(), ['avatar', 'display_name', 'role', 'user_id', 'username']);

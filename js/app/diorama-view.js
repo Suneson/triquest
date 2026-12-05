@@ -51,7 +51,7 @@ import { featAwards } from './feats-state.js';
 import { clockLeft } from './gear-view.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
-import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, setWallLevel, paintLayer, onFlatWalls, redrawWalls } from './floor-paint-view.js';
+import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, setWallLevel, paintLayer } from './floor-paint-view.js';
 import { openTrophyDisplay, trophiesShown } from './trophy-display-view.js';
 import { currentUser } from './auth.js';
 import { haptic } from './haptics.js';
@@ -161,19 +161,10 @@ const rooms32Preview = () => {
     return localStorage.getItem(ROOMS32_KEY) === '1';
   } catch { return false; }
 };
-// the base is drawn by three.js (base-gl.js), the default since 2026-11-17: one canvas instead of
-// hundreds of big pictures the phone has to keep composited while you pan (an iPhone ran out of
-// memory and closed the app). ?three=0 turns it off on this device, ?three=1 back on.
-const THREE_KEY = 'moske-three';
-const threeTest = () => {
-  try {
-    const q = new URLSearchParams(location.search).get('three');
-    if (q != null) localStorage.setItem(THREE_KEY, q === '0' ? '0' : '1');
-    // two starts in a row died loading: the base without three.js this time (boot-guard.js)
-    if (q == null && bootTier >= 2) return false;
-    return localStorage.getItem(THREE_KEY) !== '0';
-  } catch { return true; }
-};
+// the base is always drawn by three.js (base-gl.js): one canvas instead of hundreds of big pictures the phone
+// has to keep composited while you pan (an iPhone ran out of memory and closed the app). Since 2026-12-05 there's
+// no way back to the old picture-by-picture base: a phone that crashed on start gets the light 3D base
+// (boot-guard.js), and only a phone with no WebGL at all is left with the pictures.
 const bigRoom = (room) => (rooms32Preview() ? ROOM32[room] : null);
 const geomOf = (room) => (room === 'club' ? 'club-32' : plotMode() && room === 'locker' ? 'plot-48' : bigRoom(room) ? `${room}-big` : stageGeom(room, expanded(room) && expansionSize(room), taped(room)));
 // every room, for working out where items stand
@@ -474,7 +465,6 @@ function itemBox(it, p, geom, src) {
 }
 
 // a wall's depth among the items: the world y of its footprint's front corner (items are stacked the same way)
-const base3 = (W2, cu, cv, unit) => [W2(cu + unit / 2, cv + unit / 2)[1]];
 
 /** The world's pictures that aren't drawn while far off the screen (cull, in render). */
 const CULLED = '.dg-env > img, .dg-tower > img, .dg-plots > img:not(.dg-truck)';
@@ -561,62 +551,19 @@ export function wireDiorama(root, ctx) {
   }
   // ?three=1: the base is drawn by three.js (base-gl.js); the item buttons stay, see-through, for
   // their tags and keyboard focus, and a finger finds its item by the pixels drawn (itemUnder)
-  if (threeTest() && webglOk() && !stage.gl) {
+  if (webglOk() && !stage.gl) {
     const gl = stage.gl = mountBaseGL(worldEl.querySelector('.dg-items'), { reduced: () => prefersReducedMotion() || document.body.classList.contains('rm'), lite: bootTier >= 1 });
     loadingScreen(gl);
     globalThis.__baseGL = gl;   // for checking the loading from the console
     if (crashedLast) setTimeout(() => toast(t('boot.lite')), 1200);
     gl.ready.then((ok) => {
-      redrawWalls();   // in 3D, or (no three.js after all) as flat pictures in the page
       // no three.js after all: the map's tiles load in the page
-      if (!ok) { for (const im of worldEl.querySelectorAll('.dg-env img[data-gl-src]:not([src])')) im.src = im.dataset.glSrc; return; }
+      if (!ok) { for (const im of worldEl.querySelectorAll('img[data-gl-src]:not([src])')) im.src = im.dataset.glSrc; return; }
       walk.w?.dispose(); walk.w = null;   // its own canvas goes; it comes back drawn by three.js
       walk.redraw?.();
     });
   }
   const glOn = () => !!stage.gl?.on();
-  // the walls without three.js: a box each (its top and the two faces the camera sees) in the items' layer, stacked
-  // by how far forward it stands like the items' pictures (base-gl.js draws them in 3D otherwise)
-  onFlatWalls((g, parts, unit) => {
-    const items = worldEl.querySelector('.dg-items');
-    for (const el of items.querySelectorAll('.dg-wall2d')) el.remove();
-    if (glOn() || g !== geom || !parts.length) return;
-    const W2 = (u, v, mid) => { const p = tileToPct(g, u, v, mid); return toWorld_(g, p.x, p.y); };
-    // a tile's edges on the screen, and how far up one tile of height goes
-    const o = W2(0, 0), a = W2(1, 0);
-    const ax = a[0] - o[0], ay = a[1] - o[1];
-    const up = Math.SQRT2 * Math.abs(ax) * Math.sqrt(Math.max(0.1, 1 - (ay / (Math.abs(ax) || 1)) ** 2));   // (the camera looks down the diagonal)
-    const hn = unit > 1 ? 1.4 : 1;
-    const C = { brick: ['#B05A40', '#8E4630', '#D9CBB4'], glass: ['#A8DAF5', '#7FB6D6', '#3A4C72'], hedge: ['#4E9440', '#3B7531', '#6FB45A'], panel: ['#2F5D45', '#6E4428', '#6E4428'] };
-    for (const p of parts) {
-      const [front, side, top] = C[p.style] || C.brick;
-      const mid = [p.u + unit / 2, p.v + unit / 2];
-      const boxes = [];
-      const box = (u0, v0, du, dv, h) => boxes.push({ u0, v0, du, dv, h });
-      const post = 0.56 * unit, span = (p.style === 'hedge' ? 0.5 : 0.36) * unit, ph = (p.style === 'hedge' ? 1.52 : 1.7) * hn, sh = 1.4 * hn;
-      const cu = p.u + unit / 2, cv = p.v + unit / 2;
-      if (p.e) box(cu, cv - span / 2, unit, span, sh);
-      if (p.s) box(cu - span / 2, cv, span, unit, sh);
-      box(cu - post / 2, cv - post / 2, post, post, ph);
-      const shapes = boxes.map(({ u0, v0, du, dv, h }) => {
-        const base = [W2(u0, v0, mid), W2(u0 + du, v0, mid), W2(u0 + du, v0 + dv, mid), W2(u0, v0 + dv, mid)];
-        const lift = (q) => [q[0], q[1] - h * up];
-        const t4 = base.map(lift);
-        const face = (q, fill) => `<polygon points="${q.map((z) => z.map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="${fill}"/>`;
-        // seen from the +u, +v side: the face along +v (corners 2, 3) and the one along +u (corners 1, 2)
-        return face([base[3], base[2], t4[2], t4[3]], front) + face([base[1], base[2], t4[2], t4[1]], side) + face(t4, top);
-      });
-      const all = boxes.flatMap(({ u0, v0, du, dv, h }) => [W2(u0, v0, mid), W2(u0 + du, v0 + dv, mid), W2(u0 + du, v0, mid), W2(u0, v0 + dv, mid)].flatMap((q) => [q, [q[0], q[1] - h * up]]));
-      const xs = all.map((q) => q[0]), ys = all.map((q) => q[1]);
-      const x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1, w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1;
-      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      el.setAttribute('class', 'dg-wall2d'); el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('viewBox', `${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-      Object.assign(el.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px`, zIndex: String(Math.round(Math.max(...base3(W2, cu, cv, unit)))) });
-      el.innerHTML = shapes.join('');
-      items.append(el);
-    }
-  });
   stage.gl?.setRoom(`${geom}|${M.join(',')}`, (u, v) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))), ROOM_GEOMETRY[geom].cols, ROOM_GEOMETRY[geom].rows,
     // the ground's height at a tile, in world px (the plot's raised platform), for the 3D athlete
     ROOM_GEOMETRY[geom].raised ? (u, v) => toWorld_(geom, 0, liftPctAt(geom, u, v))[1] - toWorld_(geom, 0, 0)[1] : null);
@@ -641,7 +588,9 @@ export function wireDiorama(root, ctx) {
   const key = pieces.map((p) => `${p.src}@${p.x},${p.y}`).join('|');
   if (towerEl.dataset.key !== key) {
     towerEl.dataset.key = key;
-    towerEl.innerHTML = pieces.map((p) => `<img src="${p.src}" width="${p.w}" height="${p.h}" alt="" draggable="false"
+    // drawn by three.js from its own (GPU) copy: the page's copy is never loaded, or the phone would download both
+    const tSrc = stage.gl ? 'class="gl-on" data-gl-src' : 'src';
+    towerEl.innerHTML = pieces.map((p) => `<img ${tSrc}="${p.src}" width="${p.w}" height="${p.h}" alt="" draggable="false"
       style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${p.w}px;height:${p.h}px">`).join('');
   }
   // the railing round the slab: its back half behind the room, its front half in front of it
@@ -660,7 +609,9 @@ export function wireDiorama(root, ctx) {
         if (prev.length) prev[prev.length - 1].after(el);
         else if (part === 'back') worldEl.querySelector('.dg-room-art').before(el); else worldEl.querySelector('.dg-items').after(el);
       }
-      if (el.getAttribute('src') !== r.src) el.src = r.src;
+      // as the tower's: three.js loads its own copy, so the page's isn't fetched as well
+      if (stage.gl) { if ((el.getAttribute('src') || el.dataset.glSrc) !== r.src) { el.removeAttribute('src'); el.classList.add('gl-on'); el.dataset.glSrc = r.src; } }
+      else if (el.getAttribute('src') !== r.src) el.src = r.src;
       Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     });
   }

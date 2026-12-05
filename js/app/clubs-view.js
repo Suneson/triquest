@@ -28,12 +28,14 @@ let found = null; // the last search's clubs
 
 /** The week as a meter: the club's verified hours against its target. */
 function weekBlock(b) {
+  // a share of the target, never the members' summed hours (their Strava data: docs/STRAVA-AUDIT.md)
   const target = weeklyTargetMin(b.members.length, b.target_minutes);
-  const w = weekStanding(b.week_minutes, target);
+  const w = weekStanding((Number(b.week_pct) || 0) * target, target);
+  const pc = Math.round(w.frac * 100);
   return `<div class="cl-week${w.done ? ' is-done' : ''}">
     <span class="cl-week-h">${t('club.week')}</span>
-    <b class="data-num">${t('club.hoursOf', { n: hours(w.minutes), of: hours(target) })}</b>
-    ${meter(w.frac, { segments: 12, cls: 'cl-meter', label: t('club.weekAria', { n: hours(w.minutes), of: hours(target) }) })}
+    <b class="data-num">${t('club.pctOf', { n: pc, of: hours(target) })}</b>
+    ${meter(w.frac, { segments: 12, cls: 'cl-meter', label: t('club.pctOf', { n: pc, of: hours(target) }) })}
     ${w.done ? `<small>${svg('check')} ${t('club.weekDone')}</small>` : ''}
   </div>`;
 }
@@ -41,7 +43,8 @@ function weekBlock(b) {
 /** The relay: the island, the whole route faint, the part the club has covered bright. */
 export function relayMap(b, { big = false } = {}) {
   const route = routeById(b.relay?.route_id) || RELAY_ROUTES[0];
-  const p = relayProgress(route, b.relay?.km || 0);
+  const p = relayProgress(route, (Number(b.relay?.pct) || 0) * route.km);
+  const pc = Math.round(p.frac * 100);
   const len = routeLength(route).toFixed(2);
   const on = (p.frac * routeLength(route)).toFixed(2);
   const start = relayProgress(route, 0).at;
@@ -56,8 +59,8 @@ export function relayMap(b, { big = false } = {}) {
       </svg>
     </div>
     <figcaption><b>${esc(t(`club.route.${route.id}`))}</b>
-      <span class="data-num">${t('club.kmOf', { n: fmtNum(p.km), of: fmtNum(p.of) })}</span>
-      ${meter(p.frac, { segments: 16, cls: 'cl-meter', label: t('club.relayAria', { n: fmtNum(p.km), of: fmtNum(p.of) }) })}</figcaption>
+      <span class="data-num">${t('club.relayPct', { n: pc, of: fmtNum(p.of) })}</span>
+      ${meter(p.frac, { segments: 16, cls: 'cl-meter', label: t('club.relayPct', { n: pc, of: fmtNum(p.of) }) })}</figcaption>
   </figure>`;
 }
 
@@ -177,7 +180,7 @@ export function openClubBoard() {
     const b = clubState().board;
     if (!b) { closeLayer(root); return; }
     const route = routeById(b.relay?.route_id) || RELAY_ROUTES[0];
-    const done = relayProgress(route, b.relay?.km || 0).done;
+    const done = (Number(b.relay?.pct) || 0) >= 1;
     const target = weeklyTargetMin(b.members.length, b.target_minutes);
     root.innerHTML = `<div class="modal-backdrop" data-cb-close></div>
       <div class="modal cl-modal" role="dialog" aria-modal="true" aria-labelledby="cb-h">

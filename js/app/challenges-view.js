@@ -172,7 +172,7 @@ export function openChallenge(id) {
       const name = (u) => peopleOf(id).find((p) => p.user_id === u)?.display_name || t('chx.athlete');
       board = `<section class="gw-row ch-result" aria-labelledby="chr-h"><h3 id="chr-h" class="gw-row-h">${svg('trophy')} ${t(res.outcome === 'void' ? 'chx.void' : 'chx.result')}</h3>
         <ol class="ch-board">${res.rows.map((r) => `<li class="${r.user === me() ? 'is-me' : ''}"><b class="ch-place">${r.place ?? '–'}</b>
-          <span class="ch-name">${esc(name(r.user))}</span><span class="ch-score data-num">${esc(scoreText(c.kind, r.score))}</span>
+          <span class="ch-name">${esc(name(r.user))}</span><span class="ch-score data-num">${r.user === me() ? esc(scoreText(c.kind, r.score)) : ''}</span>
           <span class="ch-pay">${r.payout ? coin(r.payout) : ''}</span></li>`).join('')}</ol>
         ${res.pot ? `<p class="gw-note">${t('chx.potLine', { pot: fmtNum(res.pot), fee: fmtNum(res.fee), prize: fmtNum(res.prize), burned: fmtNum(res.burned) })}</p>` : ''}</section>`;
     } else if (res?.outcome === 'cancelled') {
@@ -181,7 +181,7 @@ export function openChallenge(id) {
       const s = standingsOf(id);
       board = `<section class="gw-row" aria-labelledby="chs-h"><h3 id="chs-h" class="gw-row-h">${svg('route')} ${t('chx.standings')}</h3>
         ${s ? `<ol class="ch-board">${s.map((r) => `<li class="${r.user_id === me() ? 'is-me' : ''}"><b class="ch-place">${r.place ?? '–'}</b>
-          <span class="ch-name">${esc(r.display_name)}</span><span class="ch-score data-num">${esc(scoreText(c.kind, r.score))}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
+          <span class="ch-name">${esc(r.display_name)}</span><span class="ch-score data-num">${r.user_id === me() ? esc(scoreText(c.kind, r.score)) : ''}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
           : `<p class="gw-note">${t('chx.loading')}</p>`}
         <p class="gw-note">${t(lower ? 'chx.lowerWins' : 'chx.higherWins')} · ${t(phase === 'resolving' ? 'chx.settlesOn' : 'chx.endsOn', { date: esc(fmtDay(phase === 'resolving' ? settlesOn(c) : c.ends_on)) })}</p></section>`;
     }

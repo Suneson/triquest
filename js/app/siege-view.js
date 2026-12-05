@@ -32,6 +32,7 @@ import { isTester } from './level-tester.js';
 import { liveSiege, siegeCall, startSiege } from './siege-live.js';
 import { currentUser } from './auth.js';
 import * as C from '../core/siege-cards.js';
+import { mountCardDemo, hasDemo } from './card-demo.js';
 
 const ART = 'icons/siege';
 const TERRAIN_ART = { grass: 'grass', road: 'road', hill: 'hill', water: 'water', aid: 'aid', arena: 'arena', camp: 'camp', flag: 'flag', fort: 'arena' };
@@ -204,7 +205,7 @@ function rulesWindow(root, mode, { boss, status = '', from = null }) {
     </div>
   </div>
   <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
-  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
+  const close = () => { onClose?.(); box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); } });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   root.append(box);
@@ -212,7 +213,7 @@ function rulesWindow(root, mode, { boss, status = '', from = null }) {
 }
 
 // A window over the board (the shop, a wager's stake): the rules window's look, a Close under it.
-function popUp(root, inner, { from = null, onClick = null, head = '', cls = '' } = {}) {
+function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', onClose = null } = {}) {
   const box = document.createElement('div');
   box.className = `sg-pop${cls ? ` ${cls}` : ''}`;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -954,6 +955,7 @@ function mountGame(root, mode, switchTo, live = null) {
         <span class="sg-cv-back"><img src="${CART}/card-back.webp" alt="" draggable="false"></span></div></div>`;
     const { box } = popUp(root, `<h3>${esc(cardName(id))}</h3>
         <p class="sg-pop-note">${esc(t(`siege.cards.${id}.d`))}</p>
+        ${hasDemo(id) ? '<div class="cd-host" data-sg-demo></div>' : ''}
         <ul class="sg-cv-tiles">
           <li><img src="${CART}/drop.webp" alt=""><b>${esc(t('siege.cards.view.cost'))}</b><span class="data-num">${esc(t('siege.cards.view.drops', { n: c.cost }))}</span></li>
           <li><img src="${ON_ICON[c.on]}" alt=""><b>${esc(t('siege.cards.view.on'))}</b><span>${esc(t(`siege.cards.view.target.${c.on}`))}</span></li>
@@ -961,11 +963,15 @@ function mountGame(root, mode, switchTo, live = null) {
         </ul>
         <p class="sg-pop-status">${esc(how)}</p>
         <button type="button" class="b2 sg-cv-play" data-sg-cv-play${short ? ' disabled' : ''}>${esc(t('siege.cards.view.play'))}</button>`,
-    { from, head, cls: 'is-card', onClick: (e, close) => {
+    { from, head, cls: 'is-card', onClose: () => demo?.dispose(), onClick: (e, close) => {
       if (!e.target.closest('[data-sg-cv-play]')) return;
       close();
       if (c.on === 'none') playCard(id); else pickCard(id);
     } });
+    // how it works: the card acted out on a little board (card-demo.js), once the window has its width
+    let demo = null;
+    const host = box.querySelector('[data-sg-demo]');
+    if (host) requestAnimationFrame(() => { if (box.isConnected) demo = mountCardDemo(host, id); });
     if (reduced()) return;
     // the spin: from its back, two and a half turns, slowing into place with a little overshoot
     box.querySelector('.sg-cv-flip').animate([

@@ -3796,6 +3796,21 @@ en.siege.cards = {
   shove: { t: "Shove", d: "Push a rival next to you back, no bet.", done: "You shoved {name} back!" },
   "flag-grab": { t: "Flag grab", d: "Onto a flag next to you over any terrain. Whoever holds it is pushed back.", done: "Flag grabbed!" },
 };
+en.siege.cards.demo = {
+  sprint: ["Play Sprint on yourself.", "Your next move covers 2 hexes for 1 drop."],
+  shield: ["Drag Shield onto a teammate.", "Tonight's strike bounces off them."],
+  rally: ["Play Rally: teammates within 2 hexes light up.", "Their next hit is 10% harder."],
+  baton: ["Drag Baton onto a teammate.", "2 of your drops go to them."],
+  "aid-drop": ["Drop an aid station on an empty hex.", "It's there for your club till midnight."],
+  "weak-spot": ["Play Weak spot on yourself.", "Your next hit counts as the boss's weak sport."],
+  "draft-line": ["Play Draft line at the front.", "The line behind you hits with double draft today."],
+  "second-wind": ["Play Second wind (free, once a day).", "2 drops come back to you."],
+  "ring-entry": ["Play Ring entry: a free ring hex up to 2 away lights up.", "Jump straight in, over water and hills."],
+  "fort-wall": ["Put a wall on your fort.", "Their next 3 hits take 20% less."],
+  scout: ["Play Scout on yourself.", "The fog lifts 3 hexes round you till midnight."],
+  shove: ["Drag Shove onto a rival next to you.", "They're pushed back a hex, no bet needed."],
+  "flag-grab": ["Drag Flag grab onto a flag next to you.", "You take it; whoever held it is pushed back."],
+};
 en.siege.cards.view = {
   cost: "Cost", drops: "{n} drops", on: "Played on", game: "Game", play: "Play",
   target: { none: "You", mate: "A teammate", hex: "A hex", foe: "A rival next to you" },

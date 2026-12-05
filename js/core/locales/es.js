@@ -3796,6 +3796,21 @@ es.siege.cards = {
   shove: { t: "Empujón", d: "Empuja a un rival a tu lado, sin apuesta.", done: "¡Has empujado a {name}!" },
   "flag-grab": { t: "Robar bandera", d: "A una bandera a tu lado por cualquier terreno. Quien la tenga, atrás.", done: "¡Bandera robada!" },
 };
+es.siege.cards.demo = {
+  sprint: ["Juega Sprint sobre ti.", "Tu próximo movimiento cubre 2 casillas por 1 gota."],
+  shield: ["Arrastra Escudo a un compañero.", "El golpe de esta noche rebota en él."],
+  rally: ["Juega Arenga: se iluminan los compañeros a 2 casillas.", "Su próximo golpe es un 10% más fuerte."],
+  baton: ["Arrastra Relevo a un compañero.", "2 de tus gotas pasan a él."],
+  "aid-drop": ["Pon un avituallamiento en una casilla libre.", "Está ahí para tu club hasta medianoche."],
+  "weak-spot": ["Juega Punto débil sobre ti.", "Tu próximo golpe cuenta como el deporte débil del jefe."],
+  "draft-line": ["Juega Línea de rebufo delante.", "La fila detrás de ti golpea con rebufo doble hoy."],
+  "second-wind": ["Juega Segundo aire (gratis, una vez al día).", "Recuperas 2 gotas."],
+  "ring-entry": ["Juega Entrada al ring: se ilumina una casilla libre del ring a 2.", "Salta directo, sobre agua y colinas."],
+  "fort-wall": ["Pon un muro en tu fuerte.", "Sus próximos 3 golpes quitan un 20% menos."],
+  scout: ["Juega Explorar sobre ti.", "La niebla se levanta 3 casillas a tu alrededor hasta medianoche."],
+  shove: ["Arrastra Empujón a un rival a tu lado.", "Retrocede una casilla, sin apuesta."],
+  "flag-grab": ["Arrastra Tomar bandera a una bandera a tu lado.", "Es tuya; quien la tenía retrocede."],
+};
 es.siege.cards.view = {
   cost: "Coste", drops: "{n} gotas", on: "Se juega en", game: "Modo", play: "Jugar",
   target: { none: "Tú", mate: "Un compañero", hex: "Una casilla", foe: "Un rival a tu lado" },

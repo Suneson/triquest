@@ -3204,7 +3204,10 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .dg-paint-btn img { width: 40px; height: 40px; border-radius: 8px; transform: rotate(45deg) scale(.78); box-shadow: 0 0 0 2px #F1ECE1; }
 .dg-paint-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0B1428; }
 /* the test levels button (admins), above the floor paint one */
-.dg-levels-btn { bottom: calc(176px + env(safe-area-inset-bottom)); }
+.dg-levels-btn { bottom: calc(256px + env(safe-area-inset-bottom)); }
+/* the walls button (walls.js), above the floor one: opens the same tray on its Walls tab */
+.dg-walls-btn { bottom: calc(176px + env(safe-area-inset-bottom)); }
+.dg-walls-btn .wl-sw { width: 40px; height: 40px; }
 .dg-levels-btn b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #F2C14E; color: #16264D; font-size: 17px; font-weight: 900; }
 .tl-note { margin: 0 16px; }
 .tl-row { display: grid; grid-template-columns: 44px 1fr 40px 52px 40px; align-items: center; gap: 8px; min-height: 52px; color: var(--text-white); }
@@ -3240,3 +3243,21 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .dg-loading-title { margin-bottom: 14px; }
 .dg-loading-bar { height: 14px; border-radius: 7px; background: rgba(0,0,0,.35); border: 2px solid #F1ECE1; overflow: hidden; }
 .dg-loading-bar i { display: block; height: 100%; background: #6CB4FF; transform-origin: left; transform: scaleX(.05); transition: transform .25s ease-out; }
+
+/* ---- walls (walls.js, floor-paint-view.js Walls tab, drawn in 3D by base-gl.js) ---- */
+.fp-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .25); }
+.fp-tab { flex: 1; min-height: 36px; border: 0; border-radius: 9px; background: none; color: inherit; font: 800 13px/1 inherit; opacity: .7; cursor: pointer; }
+.fp-tab.is-on { background: #F1ECE1; color: #16264D; opacity: 1; }
+.wl-sw { display: block; width: 52px; height: 52px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0, 0, 0, .35), inset 0 -10px 0 rgba(0, 0, 0, .18); }
+.wl-sw.is-brick { background: linear-gradient(#D9CBB4 0 18%, transparent 18%), repeating-linear-gradient(0deg, #A9553C 0 9px, #7E3A28 9px 10px), #A9553C; }
+.wl-sw.is-glass { background: linear-gradient(90deg, #2B3A5C 0 12%, transparent 12% 88%, #2B3A5C 88%), linear-gradient(#2B3A5C 0 12%, rgba(150, 205, 240, .75) 12%); }
+.wl-sw.is-hedge { background: radial-gradient(circle at 30% 30%, #6FB45A 0 18%, transparent 19%), radial-gradient(circle at 70% 60%, #5AA048 0 20%, transparent 21%), #3E7F36; }
+.wl-sw.is-panel { background: linear-gradient(#7A4E2E 0 14%, #2F5D45 14% 52%, #8A5A35 52%); }
+.wl-count { flex: none; align-self: center; display: grid; justify-items: center; gap: 2px; min-width: 76px; margin: 0 0 0 auto; padding: 4px 8px; font: 700 10px/1.15 inherit; text-align: center; }
+.wl-count span { max-width: 92px; white-space: normal; }
+.wl-count b { font: 900 20px/1 var(--font-header, inherit); color: #F1ECE1; }
+.wl-count.is-full b { color: #FF8A65; }
+.wl-count.is-shake { animation: wl-shake 300ms ease-out; }
+@keyframes wl-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .wl-count.is-shake { animation: none; } }
+.fp-ico.is-wall { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6h9v5H2zM13 6h9v5h-9zM2 13h4v5H2zM8 13h8v5H8zM18 13h4v5h-4z'/%3E%3C/svg%3E"); }

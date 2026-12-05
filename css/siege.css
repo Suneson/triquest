@@ -123,7 +123,9 @@
 .sg-steps-bar i.is-lost { animation: sg-pip-out 420ms cubic-bezier(0.7, 0, 0.84, 0) forwards; }
 @keyframes sg-pip-out { from { background: #b6dcff; transform: scaleY(1.25); } to { background: rgba(255, 255, 255, .06); transform: none; } }
 .sg-steps-of { flex: none; min-width: 3em; text-align: right; font-size: .85rem; font-weight: 700; color: var(--sg-cream); }
-.sg-access { display: inline-flex; gap: 6px; }
+.sg-access { display: inline-flex; gap: 6px; align-self: flex-start; }
+.sg-sport-col { display: grid; justify-items: center; gap: 2px; }
+.sg-mult { font: 800 .72rem/1 var(--font-header, inherit); color: var(--sg-cream); opacity: .85; }
 .sg-sport { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .3); }
 .sg-sport.is-on { background: var(--c); color: #fff; box-shadow: 0 2px 0 rgba(5, 12, 30, .35); }
 .sg-sport .ic { width: 20px; height: 20px; }
@@ -293,7 +295,7 @@ body.rm .sg-you { animation: none; }
 
 /* the lobby's i: the fight's window, its picture on top (a tutorial video later) and a tile per rule */
 .sg-pop { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; position: absolute; inset: 0; z-index: 140; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  padding: calc(var(--safe-t, 0px) + 18px) 14px calc(var(--safe-b, 0px) + 18px); background: rgba(6, 12, 30, .72); animation: sg-pop-fade 180ms ease-out both; }
+  padding: calc(var(--safe-t, 0px) + 18px) 14px calc(var(--safe-b, 0px) + 18px); background: rgba(6, 12, 30, .9); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: sg-pop-fade 180ms ease-out both; }
 .sg-pop.is-out { animation: sg-pop-fade-out 160ms ease-in both; }
 .sg-pop-card { width: min(100%, 460px); max-height: calc(100% - 80px); overflow-y: auto; overscroll-behavior: contain; border-radius: 24px;
   background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 0 0 4px var(--sg-cream), 0 0 0 7px #13224A, 0 18px 40px rgba(0, 0, 0, .5);

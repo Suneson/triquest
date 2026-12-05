@@ -12,22 +12,37 @@ import { esc } from './ui.js';
 import { haptic } from './haptics.js';
 import { ROOM_GEOMETRY, tileToPct } from '../core/placement.js';
 import { MATERIALS, REPEAT, kindOf, texture, swatch, keyOf, paintable, clean, line, rect, shapes } from '../core/floor-paint.js';
+import * as W from '../core/walls.js';
 
 const KEY = 'floorPaint';   // settings: { [geom]: { 'u,v': material } }
 const all = () => store.getSettings()[KEY] || {};
 /** A floor's saved paint, made safe. */
 export const paintOf = (geom) => clean(all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
 
-const mode = { on: false, geom: null, mat: null, tool: 'brush', undo: [] };
+// The walls (walls.js, docs/WALLS.md) are laid from the same tray, on its Walls tab: settings
+// `walls: { [geom]: { 'u,v': style } }`, as many as the floor's level allows (setWallLevel).
+const WKEY = 'walls';
+const allWalls = () => store.getSettings()[WKEY] || {};
+const wallLevel = {};
+export const setWallLevel = (geom, n) => { wallLevel[geom] = n; };
+export const wallBudget = (geom) => W.budget(wallLevel[geom] || 1);
+/** A floor's saved walls, made safe. */
+export const wallsOf = (geom) => W.clean(allWalls()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom));
+
+const mode = { on: false, geom: null, mat: null, tool: 'brush', undo: [], layer: 'floor', style: null, full: false };
 let live = null;      // the paint while a stroke is going: { geom, paint, before }
 let last = null;      // drawPaint's last arguments, to redraw during a stroke
 const rerender = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
 
+/** Which tab the tray is on: 'floor' or 'walls'. */
+export const paintLayer = () => mode.layer;
+
 /** Is the paint tray open (on this floor)? */
 export const painting = (geom) => mode.on && (!geom || mode.geom === geom);
 
-export function openPaint(geom) {
-  Object.assign(mode, { on: true, geom, mat: mode.geom === geom && mode.mat ? mode.mat : MATERIALS[kindOf(geom)][0], tool: 'brush', undo: [] });
+export function openPaint(geom, layer = 'floor') {
+  Object.assign(mode, { on: true, geom, mat: mode.geom === geom && mode.mat ? mode.mat : MATERIALS[kindOf(geom)][0], tool: 'brush', undo: [], layer,
+    style: mode.geom === geom && mode.style ? mode.style : W.STYLES[W.kindOf(geom)][0], full: false });
   rerender();
 }
 export function closePaint() { mode.on = false; live = null; rerender(); }
@@ -35,13 +50,32 @@ export function closePaint() { mode.on = false; live = null; rerender(); }
 /** The tray along the bottom while painting: materials, the tools, undo and done. */
 export function trayHtml(geom) {
   if (!painting(geom)) return '';
+  const tabs = `<div class="fp-tabs" role="tablist">${['floor', 'walls'].map((l) => `<button role="tab" class="fp-tab${mode.layer === l ? ' is-on' : ''}" data-fp-layer="${l}" aria-selected="${mode.layer === l}">${esc(t(`floorPaint.layer.${l}`))}</button>`).join('')}</div>`;
+  if (mode.layer === 'walls') return wallTray(geom, tabs);
   const mats = MATERIALS[kindOf(geom)];
   const tool = (id, ico) => `<button class="fp-tool${mode.tool === id ? ' is-on' : ''}" data-fp-tool="${id}" aria-pressed="${mode.tool === id}" aria-label="${esc(t(`floorPaint.${id}`))}">${ico}<span>${esc(t(`floorPaint.${id}`))}</span></button>`;
-  return `<div class="fp-tray" role="toolbar" aria-label="${esc(t('floorPaint.title'))}">
+  return `<div class="fp-tray" role="toolbar" aria-label="${esc(t('floorPaint.title'))}">${tabs}
     <div class="fp-mats">${mats.map((m) => `<button class="fp-mat${mode.mat === m && mode.tool !== 'erase' ? ' is-on' : ''}" data-fp-mat="${m}" aria-label="${esc(t(`floorPaint.mat.${m}`))}"
       aria-pressed="${mode.mat === m}"><img src="${swatch(m)}" alt="" width="56" height="56" draggable="false"><span>${esc(t(`floorPaint.mat.${m}`))}</span></button>`).join('')}</div>
     <div class="fp-tools">
       ${tool('brush', '<i class="fp-ico is-brush"></i>')}${tool('rect', '<i class="fp-ico is-rect"></i>')}${tool('erase', '<i class="fp-ico is-erase"></i>')}
+      <button class="fp-tool" data-fp-undo ${mode.undo.length ? '' : 'disabled'} aria-label="${esc(t('floorPaint.undo'))}"><i class="fp-ico is-undo"></i><span>${esc(t('floorPaint.undo'))}</span></button>
+      <button class="fp-done" data-fp-done>${esc(t('floorPaint.done'))}</button>
+    </div>
+  </div>`;
+}
+
+// the Walls tab: the styles, the count against the budget, wall / erase / undo / done
+function wallTray(geom, tabs) {
+  const n = Object.keys(live?.geom === geom && live.walls ? live.walls : wallsOf(geom)).length;
+  const max = wallBudget(geom);
+  const tool = (id, ico, label) => `<button class="fp-tool${mode.tool === id ? ' is-on' : ''}" data-fp-tool="${id}" aria-pressed="${mode.tool === id}" aria-label="${esc(label)}">${ico}<span>${esc(label)}</span></button>`;
+  return `<div class="fp-tray is-walls" role="toolbar" aria-label="${esc(t('floorPaint.layer.walls'))}">${tabs}
+    <div class="fp-mats">${W.STYLES[W.kindOf(geom)].map((s) => `<button class="fp-mat${mode.style === s && mode.tool !== 'erase' ? ' is-on' : ''}" data-fp-style="${s}" aria-label="${esc(t(`walls.style.${s}`))}"
+      aria-pressed="${mode.style === s}"><i class="wl-sw is-${s}" aria-hidden="true"></i><span>${esc(t(`walls.style.${s}`))}</span></button>`).join('')}
+      <p class="wl-count${n >= max ? ' is-full' : ''}${mode.full ? ' is-shake' : ''}" aria-live="polite"><b class="data-num">${n}/${max}</b><span>${esc(t(n >= max ? 'walls.full' : 'walls.left', { n: max - n }))}</span></p></div>
+    <div class="fp-tools">
+      ${tool('brush', '<i class="fp-ico is-wall"></i>', t('walls.lay'))}${tool('erase', '<i class="fp-ico is-erase"></i>', t('floorPaint.erase'))}
       <button class="fp-tool" data-fp-undo ${mode.undo.length ? '' : 'disabled'} aria-label="${esc(t('floorPaint.undo'))}"><i class="fp-ico is-undo"></i><span>${esc(t('floorPaint.undo'))}</span></button>
       <button class="fp-done" data-fp-done>${esc(t('floorPaint.done'))}</button>
     </div>
@@ -53,11 +87,15 @@ export function wireTray(root) {
   root.querySelector('.fp-tray')?.addEventListener('click', (e) => {
     const b = (s) => e.target.closest(s);
     if (b('[data-fp-done]')) { haptic('tick'); closePaint(); return; }
+    const tab = b('[data-fp-layer]');
+    if (tab) { if (mode.layer !== tab.dataset.fpLayer) { mode.layer = tab.dataset.fpLayer; mode.tool = 'brush'; mode.full = false; haptic('select'); rerender(); } return; }
     if (b('[data-fp-undo]')) {
       const prev = mode.undo.pop();
-      if (prev) { save(mode.geom, prev); haptic('tick'); }
+      if (prev) { (prev.walls ? saveWalls : save)(mode.geom, prev.data); haptic('tick'); }
       return;
     }
+    const st = b('[data-fp-style]');
+    if (st) { mode.style = st.dataset.fpStyle; if (mode.tool === 'erase') mode.tool = 'brush'; haptic('select'); rerender(); return; }
     const m = b('[data-fp-mat]');
     if (m) { mode.mat = m.dataset.fpMat; if (mode.tool === 'erase') mode.tool = 'brush'; haptic('select'); rerender(); return; }
     const tl = b('[data-fp-tool]');
@@ -66,26 +104,35 @@ export function wireTray(root) {
 }
 
 const save = (geom, paint) => store.setSetting(KEY, { ...all(), [geom]: paint });
+const saveWalls = (geom, walls) => store.setSetting(WKEY, { ...allWalls(), [geom]: walls });
 
 // ---- a stroke (diorama-view.js: the finger's tile, { u, v } whole tiles, or null off the floor) ----
 
 function put(tiles) {
   const g = ROOM_GEOMETRY[live.geom];
+  if (live.walls) {
+    if (mode.tool === 'erase') { live.walls = W.erase(live.walls, tiles); return; }
+    const r = W.lay(live.walls, tiles, mode.style, g, wallBudget(live.geom));
+    live.walls = r.walls;
+    if (r.full && !live.full) { live.full = true; haptic('error'); }
+    return;
+  }
   for (const [u, v] of tiles) {
     if (!paintable(g, u, v)) continue;
     if (mode.tool === 'erase') delete live.paint[keyOf(u, v)]; else live.paint[keyOf(u, v)] = mode.mat;
   }
 }
 export function strokeStart(geom, tile) {
-  const before = paintOf(geom);
-  live = { geom, paint: { ...before }, before, a: tile, at: tile };
+  const walls = mode.layer === 'walls';
+  const before = walls ? wallsOf(geom) : paintOf(geom);
+  live = walls ? { geom, walls: { ...before }, before, a: tile, at: tile, full: false } : { geom, paint: { ...before }, before, a: tile, at: tile };
   if (tile) { put([[tile.u, tile.v]]); haptic('select'); }
   redraw();
 }
 export function strokeMove(tile) {
   if (!live || !tile) return;
   if (live.at && tile.u === live.at.u && tile.v === live.at.v) return;
-  if (mode.tool === 'rect') {
+  if (mode.tool === 'rect' && !live.walls) {
     live.paint = { ...live.before }; live.a ||= tile;
     put(rect(live.a, tile));
   } else put(line(live.at || tile, tile));
@@ -94,11 +141,13 @@ export function strokeMove(tile) {
 }
 export function strokeEnd() {
   if (!live) return;
-  const { geom, paint, before } = live; live = null;
-  if (JSON.stringify(paint) === JSON.stringify(before)) { redraw(); return; }
-  mode.undo.push(before); if (mode.undo.length > 20) mode.undo.shift();
+  const { geom, paint, walls, before, full } = live; live = null;
+  const now = walls || paint;
+  const was = mode.full; mode.full = !!full;
+  if (JSON.stringify(now) === JSON.stringify(before)) { redraw(); if (walls && (full || was)) rerender(); return; }
+  mode.undo.push({ walls: !!walls, data: before }); if (mode.undo.length > 20) mode.undo.shift();
   haptic('place');
-  save(geom, paint);
+  if (walls) saveWalls(geom, walls); else save(geom, paint);
 }
 /** Two fingers came down: the stroke is taken back (they pan and zoom). */
 export function strokeCancel() { live = null; redraw(); }
@@ -111,7 +160,8 @@ const redraw = () => { if (last) drawPaint(...last); };
 export function drawPaint(artEl, geom, rw, rh) {
   last = [artEl, geom, rw, rh];
   const g = ROOM_GEOMETRY[geom];
-  const paint = live?.geom === geom ? live.paint : paintOf(geom);
+  drawWalls(artEl, geom);
+  const paint = live?.geom === geom && live.paint ? live.paint : paintOf(geom);
   const on = painting(geom);
   let el = artEl.querySelector('.dg-paint');
   if (!g || (!Object.keys(paint).length && !on)) { el?.remove(); return; }
@@ -141,4 +191,16 @@ export function drawPaint(artEl, geom, rw, rh) {
   el.dataset.m = m;   // base-gl.js draws the same from these: the matrix, each material's path, the edges, the grid
   el.dataset.repeat = REPEAT;
   el.innerHTML = html;
+}
+
+// The walls are drawn in 3D by base-gl.js (buildWalls), from this list on the room's picture: each wall's
+// tile, style and the neighbours it joins (u,v,style,e,s;...). Without three.js they don't show.
+function drawWalls(artEl, geom) {
+  const walls = live?.geom === geom && live.walls ? live.walls : wallsOf(geom);
+  const list = W.pieces(walls).map((p) => `${p.u},${p.v},${p.style},${p.e ? 1 : 0},${p.s ? 1 : 0}`).join(';');
+  let el = artEl.querySelector('.dg-walls');
+  if (!list) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'dg-walls'; el.hidden = true; artEl.append(el); }
+  if (el.dataset.w !== list) el.dataset.w = list;
+  if (el.dataset.geom !== geom) el.dataset.geom = geom;
 }

@@ -51,7 +51,7 @@ import { featAwards } from './feats-state.js';
 import { clockLeft } from './gear-view.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
-import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel } from './floor-paint-view.js';
+import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, setWallLevel, paintLayer } from './floor-paint-view.js';
 import { openTrophyDisplay, trophiesShown } from './trophy-display-view.js';
 import { currentUser } from './auth.js';
 import { haptic } from './haptics.js';
@@ -302,6 +302,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
     </div>
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
     ${paintOn || club || !isTester() ? '' : `<button class="dg-paint-btn dg-levels-btn" data-dg-levels aria-label="${esc(t('testLevels.title'))}"><b>${esc(t('testLevels.badge'))}</b><span>${esc(t('testLevels.short'))}</span></button>`}
+    ${paintOn ? '' : `<button class="dg-paint-btn dg-walls-btn" data-dg-walls aria-label="${esc(t('walls.open'))}"><i class="wl-sw is-${club ? 'panel' : 'brick'}" aria-hidden="true"></i><span>${esc(t('floorPaint.layer.walls'))}</span></button>`}
     ${paintOn ? '' : `<button class="dg-paint-btn" data-dg-paint aria-label="${esc(t('floorPaint.open'))}"><img src="icons/Tiles/${club ? 'club-parquet' : 'stone-paving'}-s.webp" alt="" width="56" height="56" draggable="false"><span>${esc(t('floorPaint.short'))}</span></button>`}
     ${trayHtml(geomOf(room))}
   </section>`;
@@ -1041,6 +1042,7 @@ export function wireDiorama(root, ctx) {
     artEl.style.width = `${rw}px`; artEl.style.height = `${rh}px`;
     artEl.style.transform = `matrix(${M.map((n) => +n.toFixed(5)).join(',')})`;
     drawTape(artEl, geom, rw, rh);
+    setWallLevel(geom, levelOf(room, ctx));
     drawPaint(artEl, geom, rw, rh);
     roomImg.alt = t('cp.roomAlt', { room: roomName(room), n: levelOf(room, ctx) });
   };
@@ -1051,6 +1053,7 @@ export function wireDiorama(root, ctx) {
     if (!roomImg.getAttribute('src')) swap();
   } else showRoom();
   root.querySelector('[data-dg-paint]')?.addEventListener('click', () => { view.sel = null; openPaint(geom); });
+  root.querySelector('[data-dg-walls]')?.addEventListener('click', () => { view.sel = null; setWallLevel(geom, levelOf(room, ctx)); openPaint(geom, 'walls'); });
   root.querySelector('[data-dg-levels]')?.addEventListener('click', () => { view.sel = null; openTestLevels(); });
   wireTray(root);
 
@@ -1093,7 +1096,8 @@ export function wireDiorama(root, ctx) {
     const p = toWorld(e.clientX, e.clientY);
     const q = worldToRoomPct(geom, p.x, p.y, env);
     const f = pctToTile(geom, q.x, q.y);
-    return f.raised ? null : { u: Math.floor(f.u), v: Math.floor(f.v) };
+    // (walls stand on the platform too: it's where the base is)
+    return f.raised && paintLayer() !== 'walls' ? null : { u: Math.floor(f.u), v: Math.floor(f.v) };
   };
   const tileAt = (cx, cy, it) => {
     const p = toWorld(cx, cy);

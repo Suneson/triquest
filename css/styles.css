@@ -1253,7 +1253,7 @@ body.chat-mode .fab { display: none; }
 
 /* ---- FITNESS HUB (full-screen) --------------------------------------------------------------------------------------- */
 .fh-screen {
-  position: fixed; inset: 0; height: 100%; overflow-y: auto; background: var(--bg);
+  position: fixed; inset: 0; height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--bg);
   padding: 0 0 calc(var(--safe-b) + 32px);
   display: block;
   -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;

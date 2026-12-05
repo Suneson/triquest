@@ -33,6 +33,9 @@ export async function mountSiege3d(host, { tile }) {
   const { THREE } = L;
   const canvas = document.createElement('canvas');
   canvas.className = 'sg-canvas';
+  // the canvas reaches PAD px above the board, so the boss standing on the top row keeps his head
+  const PAD = 90;
+  canvas.style.top = `${-PAD}px`; canvas.style.height = `calc(100% + ${PAD}px)`;
   canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
   const scene = new THREE.Scene();
@@ -46,8 +49,8 @@ export async function mountSiege3d(host, { tile }) {
   const fit = () => {
     W = host.clientWidth || 1; H = host.clientHeight || 1;
     const r = ratio();
-    view.size(W * r, H * r);
-    camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2;
+    view.size(W * r, (H + PAD) * r);
+    camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2 + PAD; camera.bottom = -H / 2;
     camera.position.set(0, SIN * 3000, COS * 3000);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();

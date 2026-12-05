@@ -350,3 +350,24 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 .sh-close.is-closing { animation: close-tap 200ms cubic-bezier(.23, 1, .32, 1) both; }
 @keyframes close-tap { 0% { transform: translateY(4px) scale(.97); } 60% { transform: translateY(1px) scale(1.03); } 100% { transform: translateY(0) scale(1); opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .sh-close.is-closing { animation: none; } }
+
+/* ---- 5 Dec: the calm button set (ui-buttons-v2.csv, tools/cut-buttons-v2.py) ----
+   Matte, a solid lip underneath, no shine. Sliced so the round ends keep their shape at any width: the left and
+   right half-heights of the picture (--sl, its px) become the ends, the middle stretches. --bh: the height. */
+/* (the look sits on a selector that outranks the polished .btn rules above; the variants only set the variables) */
+.b2 { --bh: 52px; --img: url('../icons/UI/buttons/btn-primary.webp'); --sl: 68; --ink: #fff; --ink-sh: rgba(8, 18, 44, .35); }
+.b2, .layer :is(.modal, .fh-screen, .ob-screen) .btn.b2.b2 {
+  height: var(--bh); min-height: 0; padding: 0 calc(var(--bh) * .42) calc(var(--bh) * .1); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: var(--img) 0 var(--sl) fill / 0 calc(var(--bh) / 2) stretch;
+  color: var(--ink); font: 800 1.02rem/1 var(--font-header); letter-spacing: .01em; text-transform: none; -webkit-text-stroke: 0; text-shadow: 0 1px 0 var(--ink-sh);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 90ms ease-out, filter 90ms ease-out; }
+.b2:active, .layer :is(.modal, .fh-screen, .ob-screen) .btn.b2.b2:active { transform: translateY(2px); filter: brightness(.93); }
+.b2:disabled, .layer :is(.modal, .fh-screen, .ob-screen) .btn.b2.b2:disabled { color: var(--ink); background: none; box-shadow: none; filter: grayscale(.65) brightness(.92); opacity: .8; cursor: default; }
+.b2:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 3px; border-radius: 9999px; }
+.b2 .ic { width: 20px; height: 20px; }
+.b2.is-confirm { --img: url('../icons/UI/buttons/btn-confirm.webp'); --sl: 73; }
+.b2.is-cream { --img: url('../icons/UI/buttons/btn-secondary.webp'); --sl: 73; --ink: #16264D; --ink-sh: rgba(255, 255, 255, .6); }
+.b2.is-dark { --img: url('../icons/UI/buttons/btn-dark.webp'); --sl: 72; }
+.b2.is-danger { --img: url('../icons/UI/buttons/btn-danger.webp'); --sl: 65; }
+.b2.is-pass { --img: url('../icons/UI/buttons/btn-pass.webp'); --sl: 57; --ink: #FFE7C2; }

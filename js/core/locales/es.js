@@ -3731,3 +3731,18 @@ es.boot = {
 // the base's walls (item-levels.js 'wall')
 Object.assign(es.cp.item, {"base-wall": "Muro de bloques", "base-wall-corner": "Esquina de muro", "base-pillar": "Poste de muro", "base-gate": "Portal", "base-fence": "Valla metálica", "base-hedge": "Seto de neumáticos", "base-low-kerb": "Bordillo de pista", "base-banner-wall": "Muro con pancarta"});
 es.testLevels.group.wall = "Muros";
+// 5 dic: la ficha de golpes, corta para ir junto a la de terreno; la ventana de la i del lobby, una ficha por regla
+es.siege.strikesShort = "{n} golpes en";
+es.siege.tiles = {
+  moves: { t: "Movimientos", d: "Cada 20 minutos en movimiento es un movimiento, hasta 6 al día." },
+  terrain: { t: "Terreno", d: "Agua, colinas y carreteras se abren si nadaste, rodaste o corriste en las últimas 48 h." },
+  hit: { t: "Tu golpe", d: "Los km ponderados de tu entreno: 1 km nadado = 3 corridos = 9 en bici." },
+  bonus: { t: "Bonus", d: "Ponte en el fondo, usa su deporte débil, rebufo o relevo: hasta +60%." },
+  strike: { t: "Golpes de noche", d: "Las casillas rojas reciben un golpe cada noche. Una pieza allí cuenta la mitad." },
+  shield: { t: "Escudo", d: "A media vida levanta un escudo. Solo su deporte débil lo rompe." },
+  when: { t: "Lun–Jue", d: "Tu club contra otro del mismo tamaño y ritmo." },
+  flags: { t: "Banderas", d: "Controla banderas en la fila central: +8% a cada golpe, por bandera." },
+  push: { t: "Empujar", d: "Empuja a un atleta solo si tus últimas 24 h pesaron más." },
+  defend: { t: "Defender", d: "Tus dos filas de casa protegen el fuerte: 5% cada una, 30% como mucho." },
+  fog: { t: "Niebla", d: "Solo ves dos casillas alrededor de tus atletas." },
+};

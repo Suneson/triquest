@@ -115,7 +115,9 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
     if (!o.isMesh) return;
     o.frustumCulled = false;   // a skinned mesh's bounds don't follow its pose
     o.material = o.material.clone(); mats.push(o.material);
-    o.material.side = THREE.FrontSide;
+    // a skin (one Tripo mesh, models/chars/skins) has thin parts and open seams: drawn from both sides, so you see
+    // its own cloth through them, never the bones and the room behind
+    o.material.side = /\/skins\//.test(model) ? THREE.DoubleSide : THREE.FrontSide;
     o.material.roughness = 0.8; o.material.metalness = 0;
     o.material.emissive?.setRGB(0, 0, 0);   // the emissive map is the recolour mask, never a glow
     if (uniforms && o.material.emissiveMap) tintable(o.material, uniforms);

@@ -12,7 +12,7 @@ import { openLayer } from './nav.js';
 import { sheetHead } from './sheet.js';
 import { haptic } from './haptics.js';
 import { toast } from './effects.js';
-import { BODY_LOOKS, modelFor, skinTint, eyeColour, hairColour } from '../core/wardrobe.js';
+import { BODY_LOOKS, modelFor, skinTint, eyeColour, hairOf } from '../core/wardrobe.js';
 import { BIKE_LEVELS, BIKE_FIT, DEFAULT_POSE, cleanPose, cleanNudge } from '../core/bike-fit.js';
 
 const LOCAL = 'moske-bike-fit';
@@ -228,7 +228,7 @@ async function mountStage(host, look, st) {
     const k = `${model}|${st.level}`;
     if (k === want) return;
     want = k;
-    const [nb, nf] = await Promise.all([loadBike(L, st.level), spawnChar(L, { model, clips: null, uniforms, gear: [], hair: hairColour(look.hairColour) })]);
+    const [nb, nf] = await Promise.all([loadBike(L, st.level), spawnChar(L, { model, clips: null, uniforms, gear: [], hair: hairOf(look) })]);
     if (gone || want !== k) { nf.dispose(); letGo(nf.urls); return; }
     if (bike) hold.remove(bike.root);
     if (figure) { hold.remove(figure.root); figure.dispose(); letGo(figure.urls); }

@@ -104,3 +104,13 @@
 @keyframes bp-view-out { to { opacity: 0; } }
 @keyframes bp-view-pop { from { transform: scale(.82); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bp-view, .bp-view.is-out, .bp-view-frame { animation: none; } }
+
+/* ---- 5 Dec: the plain foot bar and the calm buttons (tools/cut-buttons-v2.py), no longer painted into one picture ---- */
+.bp-bottom { aspect-ratio: auto; display: flex; justify-content: center; align-items: center; gap: 10px;
+  padding: 16px 14px calc(var(--safe-b, 0px) + 14px); background: url('../icons/UI/buttons/bar-bottom.webp') center top / 100% 100% no-repeat, #121E44; }
+.bp-bottom button.b2 { position: static; --bh: 54px; width: auto; height: var(--bh); padding: 0 20px calc(var(--bh) * .1); border-width: 1px; border-style: solid; border-color: transparent;
+  border-image: var(--img) 0 var(--sl) fill / 0 calc(var(--bh) / 2) stretch;
+  font: 800 clamp(14px, 4vw, 17px)/1 var(--font-header); -webkit-text-stroke: 0; }
+.bp-bottom .bp-buy { flex: 1.4; max-width: 240px; }
+.bp-bottom .bp-ok { flex: 1; max-width: 160px; }
+.bp-bottom button.b2:active { translate: none; }

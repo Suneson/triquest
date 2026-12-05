@@ -217,7 +217,7 @@ body.rm .sg-you { animation: none; }
 .sg-lb-btn { min-height: 48px; margin-top: 4px; }
 
 /* the boss's first-visit talk: over your turn at the foot, the board dimmed above it */
-.sg-intro { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;
+.sg-intro { position: absolute; inset: 0; z-index: 3000; display: flex; flex-direction: column; justify-content: flex-end;
   background: linear-gradient(180deg, rgba(5, 12, 30, 0) 35%, rgba(5, 12, 30, .7) 100%); }
 .sg-intro-panel { display: grid; gap: 10px; padding: 14px 16px calc(var(--safe-b, 0px) + 14px); min-height: 220px; align-content: start;
   background: linear-gradient(180deg, #24386a 0%, #16264D 45%, #0f1c3d 100%); border-top: 4px solid var(--sg-cream);
@@ -252,14 +252,8 @@ body.rm .sg-you { animation: none; }
 .sg-steps-bar i { border-radius: 99px; background: rgba(255, 255, 255, .05); }
 .sg-steps-bar i.is-on { background: url('../icons/siege/ui/steps-segment-h.webp') center / 100% 100% no-repeat; box-shadow: none; }
 .sg-steps-bar.is-tall i.is-on { background-image: url('../icons/siege/ui/steps-segment.webp'); }
-/* the big buttons (Hit, Next, Start, Enter): the sky-blue plate */
-/* (!important: the polished .btn.primary rule in css/polish.css is more specific) */
-.sg-screen .btn.sg-plate, .sg-lobby .btn.sg-plate, .sg-intro .btn.sg-plate { --b: transparent; --e: transparent; border: 0 !important; border-radius: 0; box-shadow: none !important;
-  background: url('../icons/siege/ui/start-plate.webp') center / 100% 100% no-repeat !important; color: #fff !important; padding-bottom: 6px;
-  font-weight: 900; -webkit-text-stroke: 3px #16264D; paint-order: stroke fill; text-shadow: 0 2px 0 #16264D; }
-.sg-screen .btn.sg-plate:active, .sg-lobby .btn.sg-plate:active, .sg-intro .btn.sg-plate:active { background-image: url('../icons/siege/ui/start-plate-down.webp') !important; transform: translateY(2px); }
-.sg-lobby .btn.sg-plate[disabled] { filter: grayscale(.6) brightness(.9); }
-.sg-actions .btn, .sg-intro-btns .btn, .sg-lb-btn { min-height: 54px; }
+/* the big buttons (Hit, Next, Start, Enter): the calm blue button (.b2, css/polish.css) */
+.sg-actions .btn, .sg-intro-btns .btn, .sg-lb-btn { --bh: 54px; min-height: 0; width: 100%; }
 /* the boss's talk: a card with its tab, floating over the foot */
 .sg-intro-panel { margin: 0 10px calc(var(--safe-b, 0px) + 10px); padding: 30px 20px 18px; min-height: 0; background: none; border: 0; box-shadow: none;
   border: 1px solid transparent; /* Safari paints no border-image on a zero-width border */ border-image: url('../icons/siege/ui/intro-panel.webp') 150 330 70 70 fill / 34px 74px 16px 16px stretch;
@@ -280,3 +274,45 @@ body.rm .sg-you { animation: none; }
 .sg-lb-info .sg-lb-status { background: rgba(255, 255, 255, .14); color: #fff; }
 @keyframes sg-info-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .sg-lb-info { animation: none; } }
+
+/* ---- 5 Dec ---- */
+/* the boss's two notes side by side on one row, so the board (and his head) keep their room */
+.sg-boss-line.is-chips { flex-wrap: nowrap; gap: 6px; }
+.sg-boss-line.is-chips .sg-chip-s { white-space: nowrap; font-size: .78rem; padding-right: 9px; }
+.sg-boss-line.is-chips .sg-chip-s img { width: 20px; height: 20px; }
+.sg-stage-wrap { margin-top: 28px; }
+.sg-move.b2[aria-pressed="true"] { --img: url('../icons/UI/buttons/btn-dark.webp'); --sl: 72; --ink: #fff; }
+
+/* the boss's talk: he stands big over the dimmed board (boss-stage.js), his words in the card below */
+.sg-intro { background: radial-gradient(90% 55% at 50% 40%, rgba(52, 86, 160, .9), rgba(10, 20, 46, .97) 75%), #0A142E; }
+.sg-intro-stage { position: relative; flex: 1; min-height: 0; }
+.sg-intro-stage::after { content: ''; position: absolute; left: 50%; bottom: 4%; width: 62%; height: 7%; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(5, 12, 30, .55), rgba(5, 12, 30, 0)); pointer-events: none; }
+.bs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.sg-intro-foot { flex: none; }
+
+/* the lobby's i: the fight's window, its picture on top (a tutorial video later) and a tile per rule */
+.sg-pop { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; position: absolute; inset: 0; z-index: 140; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: calc(var(--safe-t, 0px) + 18px) 14px calc(var(--safe-b, 0px) + 18px); background: rgba(6, 12, 30, .72); animation: sg-pop-fade 180ms ease-out both; }
+.sg-pop.is-out { animation: sg-pop-fade-out 160ms ease-in both; }
+.sg-pop-card { width: min(100%, 460px); max-height: calc(100% - 80px); overflow-y: auto; overscroll-behavior: contain; border-radius: 24px;
+  background: var(--sg-cream); color: var(--sg-navy); box-shadow: 0 0 0 4px var(--sg-cream), 0 0 0 7px #13224A, 0 18px 40px rgba(0, 0, 0, .5);
+  animation: sg-pop-in 260ms cubic-bezier(.23, 1, .32, 1) both; }
+.sg-pop-pic { position: relative; aspect-ratio: 16 / 8; background: url('../icons/siege/lobby-siege.webp') center 60% / cover no-repeat, #24386a; }
+.sg-pop-pic.is-war { background-image: url('../icons/siege/lobby-war.webp'); }
+.sg-pop-body { display: grid; gap: 10px; padding: 14px 14px 16px; }
+.sg-pop-body h3 { margin: 0; font: 800 1.3rem/1.1 var(--font-display, inherit); color: var(--sg-navy); text-shadow: none; }
+.sg-pop-note { margin: 0; font-weight: 700; line-height: 1.35; color: rgba(22, 38, 77, .8); }
+.sg-pop-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sg-pop-tiles li { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: start; padding: 10px 10px 11px; border-radius: 14px;
+  background: #fff; box-shadow: 0 0 0 1px rgba(22, 38, 77, .12), 0 2px 0 rgba(22, 38, 77, .12); }
+.sg-pop-tiles img { width: 38px; height: 38px; object-fit: contain; }
+.sg-pop-tiles b { display: block; font: 800 .9rem/1.15 var(--font-display, inherit); }
+.sg-pop-tiles span { display: block; margin-top: 3px; font-size: .76rem; line-height: 1.3; color: rgba(22, 38, 77, .78); }
+.sg-pop-status { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(22, 38, 77, .08); font-size: .85rem; font-weight: 700; }
+.sg-pop-x { --bh: 54px; min-width: 170px; flex: none; }
+@keyframes sg-pop-fade { from { opacity: 0; } }
+@keyframes sg-pop-fade-out { to { opacity: 0; } }
+@keyframes sg-pop-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .sg-pop, .sg-pop.is-out, .sg-pop-card { animation: none; } }
+body.rm .sg-pop, body.rm .sg-pop-card { animation: none; }

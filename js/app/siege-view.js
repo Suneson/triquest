@@ -23,7 +23,7 @@ import { prefersReducedMotion, toast, typeLines } from './effects.js';
 import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import { BOSSES, bossOfWeek } from '../core/bosses.js';
-import { BODY_CLIPS, ALL_OUTFITS, modelFor, clipsFor, gearFor, skinTint, eyeColour, hairColour } from '../core/wardrobe.js';
+import { BODY_CLIPS, ALL_OUTFITS, modelFor, clipsFor, gearFor, skinTint, eyeColour, hairOf } from '../core/wardrobe.js';
 import { loadLook } from './wardrobe-view.js';
 import { getWorkouts } from './store.js';
 import { EASE_OUT, EASE_IN, springEasing, SPRING } from '../core/spring.js';
@@ -110,7 +110,7 @@ export async function enterSiege() {
 
 export function openSiegeLobby() {
   const root = openLayer('siege-lobby', { className: 'gear-layer sg-lobby-layer', instant: true, reuse: false });
-  const state = { siege: null, war: null, busy: null, info: null };
+  const state = { siege: null, war: null, busy: null, status: {} };
   const now = Date.now();
   const boss = bossOfWeek(now);
   const left = (ms) => (ms >= 864e5 ? `${Math.floor(ms / 864e5)}d ${Math.floor((ms % 864e5) / 36e5)}h` : clock(ms));
@@ -120,28 +120,24 @@ export function openSiegeLobby() {
     const w = war ? S.warWindow(now) : S.siegeWindow(now);
     const when = w.live ? t('siege.lobby.live', { t: left(w.end - now) }) : t('siege.lobby.opens', { t: left((w.start > now ? w.start : w.start + 7 * 864e5) - now) });
     let status = ''; let btn = '';
-    const practice = `<button type="button" class="btn sg-lb-btn" data-sg-open="${mode}">${esc(t('siege.lobby.practice'))}</button>`;
-    if (!l) btn = `<button type="button" class="btn sg-lb-btn" disabled>…</button>`;
+    const practice = `<button type="button" class="btn sg-lb-btn b2 is-cream" data-sg-open="${mode}">${esc(t('siege.lobby.practice'))}</button>`;
+    if (!l) btn = `<button type="button" class="btn sg-lb-btn b2 is-cream" disabled>…</button>`;
     else if (l.board) {
       if (war && l.foe?.club) status = t('siege.lobby.foe', { club: l.foe.club });
-      btn = `<button type="button" class="btn primary sg-plate sg-lb-btn" data-sg-open="${mode}">${esc(t('siege.lobby.enter'))}</button>`;
+      btn = `<button type="button" class="btn primary sg-plate b2 sg-lb-btn" data-sg-open="${mode}">${esc(t('siege.lobby.enter'))}</button>`;
     } else if (l.off === 'notStarted' && l.canStart) {
-      btn = `<button type="button" class="btn primary sg-plate sg-lb-btn" data-sg-start="${mode}"${state.busy === mode ? ' disabled' : ''}>${esc(t(state.busy === mode ? 'siege.lobby.starting' : war ? 'siege.lobby.find' : 'siege.lobby.start'))}</button>`;
+      btn = `<button type="button" class="btn primary sg-plate b2 sg-lb-btn" data-sg-start="${mode}"${state.busy === mode ? ' disabled' : ''}>${esc(t(state.busy === mode ? 'siege.lobby.starting' : war ? 'siege.lobby.find' : 'siege.lobby.start'))}</button>`;
       status = t('siege.lobby.leaderOnly');
     } else {
       status = t({ notStarted: 'siege.lobby.waitLeader', waiting: 'siege.lobby.waitingFoe', closed: 'siege.off.closed', noClub: 'siege.lobby.noClub',
         signedOut: 'siege.lobby.signedOut', demo: 'siege.lobby.demo' }[l.off] || 'siege.lobby.server');
       btn = practice;
     }
-    const open = state.info === mode;
-    return `<article class="sg-lb-card is-${mode}${open ? ' is-info' : ''}" aria-labelledby="sg-lb-${mode}">
+    state.status[mode] = status;
+    return `<article class="sg-lb-card is-${mode}" aria-labelledby="sg-lb-${mode}">
       <div class="sg-lb-art">
         <span class="sg-lb-tag" aria-hidden="true">${esc(t(war ? 'siege.lobby.pvpTag' : 'siege.lobby.pveTag'))}</span>
-        <button type="button" class="sg-lb-i" data-sg-info="${mode}" aria-expanded="${open}" aria-controls="sg-lb-info-${mode}" aria-label="${esc(t('siege.lobby.info'))}"><b aria-hidden="true">i</b></button>
-        <div class="sg-lb-info" id="sg-lb-info-${mode}" ${open ? '' : 'hidden'}>
-          <p>${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
-          ${status ? `<p class="sg-lb-status">${esc(status)}</p>` : ''}
-        </div>
+        <button type="button" class="sg-lb-i" data-sg-info="${mode}" aria-haspopup="dialog" aria-label="${esc(t('siege.lobby.info'))}"><b aria-hidden="true">i</b></button>
       </div>
       <div class="sg-lb-body">
         <h3 id="sg-lb-${mode}">${svg(war ? 'flag' : 'trophy')} ${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
@@ -160,7 +156,7 @@ export function openSiegeLobby() {
     .then(() => { if (root.isConnected) draw(); });
   root.onclick = async (e) => {
     const i = e.target.closest('[data-sg-info]');
-    if (i) { haptic('tick'); state.info = state.info === i.dataset.sgInfo ? null : i.dataset.sgInfo; draw(); root.querySelector(`[data-sg-info="${i.dataset.sgInfo}"]`)?.focus(); return; }
+    if (i) { haptic('select'); rulesWindow(root, i.dataset.sgInfo, { boss, status: state.status[i.dataset.sgInfo], from: i }); return; }
     const o = e.target.closest('[data-sg-open]');
     if (o) { haptic('tick'); openSiege(o.dataset.sgOpen); return; }
     const s = e.target.closest('[data-sg-start]');
@@ -176,6 +172,34 @@ export function openSiegeLobby() {
   };
   draw(); load();
   return root;
+}
+
+// The rules, as the lobby's i shows them: a tile each (its picture, a short name, one line). Later the picture
+// on top becomes the fight's tutorial video.
+const RULE_TILES = {
+  siege: [['moves', icon('moves')], ['terrain', `${ART}/hex-water.webp`], ['hit', icon('depth')], ['bonus', icon('relay')], ['strike', icon('strike')], ['shield', icon('shield')]],
+  war: [['when', icon('fort')], ['flags', icon('flag')], ['push', icon('push')], ['defend', icon('defend')], ['fog', icon('fog')]],
+};
+function rulesWindow(root, mode, { boss, status = '', from = null }) {
+  const war = mode === 'war';
+  const box = document.createElement('div');
+  box.className = 'sg-pop';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'sg-pop-t');
+  box.innerHTML = `<div class="sg-pop-card">
+    <div class="sg-pop-pic is-${mode}"><span class="sg-lb-tag">${esc(t(war ? 'siege.lobby.pvpTag' : 'siege.lobby.pveTag'))}</span></div>
+    <div class="sg-pop-body">
+      <h3 id="sg-pop-t">${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
+      <p class="sg-pop-note">${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
+      <ul class="sg-pop-tiles">${RULE_TILES[mode].map(([k, pic]) => `<li><img src="${pic}" alt="" loading="lazy"><div><b>${esc(t(`siege.tiles.${k}.t`))}</b><span>${esc(t(`siege.tiles.${k}.d`))}</span></div></li>`).join('')}</ul>
+      ${status ? `<p class="sg-pop-status">${esc(status)}</p>` : ''}
+    </div>
+  </div>
+  <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
+  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
+  box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); } });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  root.append(box);
+  box.querySelector('[data-sg-pop-close]').focus({ preventScroll: true });
 }
 
 export function openSiege(startMode = 'siege') {
@@ -289,8 +313,8 @@ function mountGame(root, mode, switchTo, live = null) {
         <div class="sg-bonus" data-sg-bonus aria-live="off"></div>
       </div>
       <div class="sg-actions">
-        <button class="btn sg-move" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
-        <button class="btn primary sg-plate sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
+        <button class="btn sg-move b2 is-cream" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
+        <button class="btn primary sg-plate b2 sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
       </div>
       <div class="sg-steps" data-sg-pips role="meter" aria-valuemin="0"></div>
     </section>
@@ -313,9 +337,9 @@ function mountGame(root, mode, switchTo, live = null) {
       <div class="sg-boss-line"><b>${esc(boss.name)}</b>
         <span>${weak ? esc(t('siege.weakTo', { sport: t(`siege.sport.${weak}`) })) : esc(t('siege.noWeak'))}</span>
 </div>
-      <div class="sg-boss-line">
+      <div class="sg-boss-line is-chips">
         <span class="sg-chip-s"><img src="${icon('stance')}" alt=""> ${esc(t('siege.stance', { terrain: t(`siege.terrain.${stance}`) }))}</span>
-        <span class="sg-chip-s is-strike"><img src="${icon('strike')}" alt=""> ${esc(t('siege.strikes', { n: strikes.length }))} <b class="data-num" data-sg-clock>${clock(strikeAt - now)}</b></span></div>
+        <span class="sg-chip-s is-strike" aria-label="${esc(`${t('siege.strikes', { n: strikes.length })} ${clock(strikeAt - now)}`)}"><img src="${icon('strike')}" alt=""> ${esc(t('siege.strikesShort', { n: strikes.length }))} <b class="data-num" data-sg-clock>${clock(strikeAt - now)}</b></span></div>
     </div>`;
   }
   function fortBars() {
@@ -449,13 +473,13 @@ function mountGame(root, mode, switchTo, live = null) {
     const lift = war ? 0 : await d3.addProp('arena', { url: P('boss-arena'), at: centre(...S.BOSS_HEX), width: T * 0.86 });
     if (gone) return;
     if (!war) d3.add('boss', { at: centre(...S.BOSS_HEX), model: boss.model, clips: boss.clips, scale: 1.45, base: false, raise: lift, face: 0 });
-    d3.add('me', { at: centre(...st.at), model: modelFor(look, ALL_OUTFITS), clips: clipsFor(look), gear: gearFor(look, ALL_OUTFITS), ring: ringOf(me), hair: hairColour(look.hairColour), tint: { skin: skinTint(look.skin), eye: eyeColour(look.eyes) } });
+    d3.add('me', { at: centre(...st.at), model: modelFor(look, ALL_OUTFITS), clips: clipsFor(look), gear: gearFor(look, ALL_OUTFITS), ring: ringOf(me), hair: hairOf(look), tint: { skin: skinTint(look.skin), eye: eyeColour(look.eyes) } });
     const SKINS = ['warm', 'brown', 'light', 'tan', 'fair', 'deep', 'medium', 'ebony'];
     others.forEach((o, i) => {
       const lk = { body: o.body, gear: {}, hairColour: ['black', 'brown', 'blonde', 'dark'][i % 4] };
       d3.add(o.id, {
         at: centre(...o.at), model: o.url || modelUrl(o.model), clips: BODY_CLIPS[o.body], ring: ringOf(o), hidden: hidden(o),
-        gear: gearFor(lk, ALL_OUTFITS), hair: hairColour(lk.hairColour), tint: { skin: skinTint(SKINS[i % SKINS.length]), eye: eyeColour('brown') },
+        gear: gearFor(lk, ALL_OUTFITS), hair: hairOf(lk), tint: { skin: skinTint(SKINS[i % SKINS.length]), eye: eyeColour('brown') },
       });
     });
     if (reduced()) return;
@@ -833,23 +857,35 @@ function mountGame(root, mode, switchTo, live = null) {
     let i = 0;
     const el = document.createElement('section');
     el.className = 'sg-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', boss.name);
+    // he stands big over the board on his own canvas (boss-stage.js), his talk in the card below
+    el.innerHTML = '<div class="sg-intro-stage" data-sg-intro-stage></div><div class="sg-intro-foot"></div>';
     scr.append(el);
+    const foot = el.querySelector('.sg-intro-foot');
+    let big = null; let bigGone = false;
+    const pose = () => big?.play(boss.poses?.[i] || 'idle');
+    import('./boss-stage.js').then(({ mountBossStage }) => mountBossStage(el.querySelector('[data-sg-intro-stage]'), { model: boss.model, clips: boss.clips })).then((b) => {
+      if (bigGone) { b?.dispose(); return; }
+      big = b; introStage = b;
+      b?.ready.then(() => { if (!bigGone) pose(); });
+    });
     const show = () => {
       const last = i === lines.length - 1;
-      el.innerHTML = `<div class="sg-intro-panel">
+      foot.innerHTML = `<div class="sg-intro-panel">
         <div class="sg-intro-who"><b>${esc(boss.name)}</b><span class="sg-intro-dots" aria-hidden="true">${lines.map((_, k) => `<i class="${k <= i ? 'is-on' : ''}"></i>`).join('')}</span></div>
         <p class="coach-line" data-type>${esc(lines[i])}</p>
-        <div class="sg-intro-btns">${last ? '<span></span>' : `<button type="button" class="btn sg-intro-skip" data-sg-intro-skip>${esc(t('siege.intro.skip'))}</button>`}
-          <button type="button" class="btn primary sg-plate" data-sg-intro-next>${esc(t(last ? 'siege.intro.go' : 'siege.intro.next'))}</button></div></div>`;
-      typeLines(el);
+        <div class="sg-intro-btns">${last ? '<span></span>' : `<button type="button" class="btn sg-intro-skip b2 is-cream" data-sg-intro-skip>${esc(t('siege.intro.skip'))}</button>`}
+          <button type="button" class="btn primary sg-plate b2" data-sg-intro-next>${esc(t(last ? 'siege.intro.go' : 'siege.intro.next'))}</button></div></div>`;
+      typeLines(foot);
+      pose();
       d3?.play('boss', boss.poses?.[i] || 'idle');
       el.querySelector('[data-sg-intro-next]').focus({ preventScroll: true });
     };
     const close = () => {
       introDone(); haptic('select');
-      if (reduced()) { el.remove(); return; }
+      const end = () => { bigGone = true; big?.dispose(); big = null; introStage = null; el.remove(); };
+      if (reduced()) { end(); return; }
       el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 180, easing: EASE_IN, fill: 'forwards' });
-      setTimeout(() => el.remove(), 190);   // by the clock: an animation in a hidden tab never finishes
+      setTimeout(end, 190);   // by the clock: an animation in a hidden tab never finishes
     };
     el.onclick = (e) => {
       e.stopPropagation();
@@ -859,9 +895,11 @@ function mountGame(root, mode, switchTo, live = null) {
     show();
     if (!reduced()) {
       const pop = springEasing(SPRING.pop);
-      el.firstElementChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: Math.max(pop.duration, 360), easing: pop.easing });
+      foot.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: Math.max(pop.duration, 360), easing: pop.easing });
+      el.querySelector('[data-sg-intro-stage]').animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_OUT });
     }
   };
+  let introStage = null;   // the big boss while he talks
   // after the boss has landed and the club has flown in
   const introTimer = !war && !introSeen() ? setTimeout(() => { if (!gone) intro(); }, reduced() ? 300 : 2200) : 0;
 
@@ -892,6 +930,7 @@ function mountGame(root, mode, switchTo, live = null) {
   return {
     dispose() {
       gone = true; ro.disconnect(); clearInterval(timer); clearTimeout(introTimer);
+      introStage?.dispose(); introStage = null;
       d3?.dispose(); d3 = null;
     },
   };

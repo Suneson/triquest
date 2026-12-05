@@ -252,6 +252,38 @@ export async function clothOverSkin(mesh, png, head = null) {
   const seen = new Uint8Array(F), paint = [];
   // the head is left alone: its brows, lashes and lips round bits of skin aren't clothing
   const onHead = (f) => head && Math.max(head[idx[f * 3]], head[idx[f * 3 + 1]], head[idx[f * 3 + 2]]) > 0.3;
+
+  // The other way round: a pale patch on an arm, a shoulder or a whole hand that Tripo left whitish. On the
+  // texture it's too pale to pass for skin (and its middle has no skin next to it, so it was kept as
+  // clothing); on the model it's a small piece with skin nearly all round it (a hand: skin at the wrist).
+  // It's painted the skin's colour, its own light and dark kept, so the skin tint reaches it.
+  const pale = [];
+  const labF = new Float32Array(F * 3);
+  for (let f = 0; f < F; f++) labF.set(toLab(col[f * 3], col[f * 3 + 1], col[f * 3 + 2]), f * 3);
+  const labDist = (f, g) => Math.hypot(labF[f * 3] - labF[g * 3], labF[f * 3 + 1] - labF[g * 3 + 1], labF[f * 3 + 2] - labF[g * 3 + 2]);
+  const seenP = new Uint8Array(F);
+  for (let f0 = 0; f0 < F; f0++) {
+    if (skin[f0] || seenP[f0] || onHead(f0)) continue;
+    const comp = [f0]; seenP[f0] = 1;
+    let A = 0, toSkin = 0, toOther = 0;
+    for (let k = 0; k < comp.length; k++) {
+      const f = comp[k]; A += area[f];
+      if (nbr[f].length < 3) toOther += 3 - nbr[f].length;
+      for (const g of nbr[f]) {
+        if (skin[g]) { toSkin++; continue; }
+        // the patch ends where the colour changes (a white sleeve next to a pinkish patch is clothing)
+        if (labDist(f, g) > 9) { toOther++; continue; }
+        if (!seenP[g]) { seenP[g] = 1; comp.push(g); }
+      }
+    }
+    if (process.env.SKINDEBUG && A > total * 0.0005) console.log('island', comp.length, (A / total * 100).toFixed(2) + '%', 'skin', (toSkin / (toSkin + toOther || 1)).toFixed(2), toLab(...usual(comp)).map((x) => x | 0).join(' '));
+    if (A > total * 0.04 || toSkin < (toSkin + toOther) * 0.75 || comp.some(onHead)) continue;
+    // pale and nearly grey or pinkish, as Tripo's patches are: a coloured band or a dark glove stays
+    const [L, a, b] = toLab(...usual(comp));
+    if (L < ref.L - 6 || Math.hypot(a, b) > 22) continue;
+    pale.push(comp);
+    for (const f of comp) skin[f] = 1;
+  }
   for (let f0 = 0; f0 < F; f0++) {
     if (!skin[f0] || seen[f0] || onHead(f0)) continue;
     const comp = [f0]; seen[f0] = 1;
@@ -289,12 +321,21 @@ export async function clothOverSkin(mesh, png, head = null) {
   // an arm has skin all round it), and whatever gets painted over below. skinTexture leaves these be.
   const cloth = new Uint8Array(n);
   for (let f = 0; f < F; f++) if (!skin[f] && nbr[f].length && nbr[f].every((g) => !skin[g])) raster(f, 0, (i) => { cloth[i] = 1; });
-  if (!paint.length) return { png, cloth, islands: 0, tris: 0 };
+  if (!paint.length && !pale.length) return { png, cloth, islands: 0, tris: 0 };
 
-  // paint each island's triangles in the texture (and a pixel and a half round them) the colour of the
-  // clothing round it, with the island's own light and dark kept at half strength
   const out = Buffer.from(data);
   let tris = 0;
+  // the pale patches: the skin's colour, their own light and dark kept at half strength
+  for (const comp of pale) {
+    const px = new Set();
+    for (const f of comp) { tris++; raster(f, 1.5, (i) => { if (!skinPx(i)) px.add(i); }); }
+    let sumL = 0;
+    for (const i of px) sumL += labAt(i)[0];
+    const mL = sumL / (px.size || 1);
+    for (const i of px) { cloth[i] = 0; out.set(process.env.SKINPINK ? [0, 255, 0] : fromLab(ref.L + (labAt(i)[0] - mL) * 0.5, ref.a, ref.b), i * 3); }
+  }
+  // paint each island's triangles in the texture (and a pixel and a half round them) the colour of the
+  // clothing round it, with the island's own light and dark kept at half strength
   for (const { comp, rgb, take } of paint) {
     const [cL, ca, cb] = toLab(...rgb);
     const px = new Set();
@@ -308,5 +349,5 @@ export async function clothOverSkin(mesh, png, head = null) {
     const mL = sumL / (px.size || 1);
     for (const i of px) out.set(process.env.SKINPINK ? [255, 0, 255] : fromLab(cL + (labAt(i)[0] - mL) * 0.5, ca, cb), i * 3);   // SKINPINK=1: see what's painted
   }
-  return { png: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), cloth, islands: paint.length, tris };
+  return { png: await sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer(), cloth, islands: paint.length + pale.length, tris };
 }

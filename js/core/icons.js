@@ -1150,6 +1150,11 @@ export const ICON_NAMES = Object.keys(P);
 // Icons drawn smooth rather than on the pixel grid: the newer house look (docs/ART-DIRECTION.md).
 const SMOOTH = {
   more: '<circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/>',
+  // the sport glyphs on the week's day flaps: one colour, smooth (not the pixel set)
+  'g-swim': '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 9.5q2.5-3 5 0t5 0t5 0t5 0"/><path d="M2 16q2.5-3 5 0t5 0t5 0t5 0"/></g>',
+  'g-bike': '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16" r="4"/><circle cx="18.5" cy="16" r="4"/><path d="M5.5 16L9 9h7l2.5 7M9 9l2 7H5.5M11 16l5-7M16 9l-.8-2.6h2.6M7.3 7h3.4"/></g>',
+  'g-run': '<path d="M2 15.5c0-2 .6-6.5 1.5-8.5L7 8.5c1 .5 2 .4 2.6-.6L10.5 6c3 2.6 6.5 4.5 10 5.2 1.3.3 1.9 1.3 1.9 2.6v1.7z"/><path d="M2 17.3h20.4v1.4c0 .7-.6 1.3-1.3 1.3H3.3c-.7 0-1.3-.6-1.3-1.3z"/>',
+  'g-gym': '<rect x="1.5" y="9.5" width="3" height="5" rx="1"/><rect x="4.5" y="6.5" width="4" height="11" rx="1.3"/><rect x="8.5" y="10.6" width="7" height="2.8" rx="1"/><rect x="15.5" y="6.5" width="4" height="11" rx="1.3"/><rect x="19.5" y="9.5" width="3" height="5" rx="1"/>',
 };
 
 export function svg(name, cls = '') {

@@ -314,7 +314,7 @@ const premiumBody = (id) => (skinById(id)?.gender === 'f' ? 'female' : 'male');
 
 /**
  * The hair a body wears when none is picked. The male needs none: the scalp (a short buzz cut in
- * the hair colour, js/app/gear3d.js addScalp) is always there, so no one is ever bald.
+ * the hair colour, js/app/gear3d.js addScalp) is there whenever no hair is worn, so no one is ever bald.
  */
 export const DEFAULT_HAIR = { male: null, female: 'hair-f-high-pony' };
 

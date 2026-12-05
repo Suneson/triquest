@@ -420,8 +420,6 @@ export function renderHome(ctx) {
     + homeChestCard()
     + questsPanel(ctx)
     + (sel === ctx.today ? tomorrowGlance(ctx) : '')
-    + `<section class="ai-row">${coachMini()}<p>${t('ui.aiOffer')}</p>
-        <button class="btn tiny secondary" data-action="ai-onboard">${svg('spark')} ${t('ui.buildPlan')}</button></section>`
     + `</div>`;
 }
 
@@ -438,12 +436,16 @@ function journalWeek(ctx, sel) {
   return `<nav class="jh-week" aria-label="${esc(t('ui.thisWeek'))}">${days.map((iso) => {
     const d = parseISO(iso);
     const done = ctx.workouts.some((w) => w.date === iso && w.completed);
-    const planned = ctx.workouts.some((w) => w.date === iso);
+    const day = ctx.workouts.filter((w) => w.date === iso).sort(sortSessions);
+    const planned = day.length > 0;
+    // the flap under the token: the day's sports, the first still to do in front
+    const sports = [...new Set([...day.filter((w) => !w.completed), ...day.filter((w) => w.completed)].map((w) => SPORT_TAG[w.type]).filter(Boolean))].slice(0, 2);
     const cls = `${iso === sel ? ' is-on' : ''}${iso === ctx.today ? ' is-today' : ''}${done ? ' is-done' : ''}${planned ? ' has-plan' : ''}`;
     const label = `${capFirst(fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }))}${done ? `, ${t('ui.done')}` : ''}${iso === ctx.today ? `, ${t('ui.today')}` : ''}`;
-    return `<button class="jh-day${cls}" data-action="jr-pick-day" data-date="${esc(iso)}" aria-pressed="${iso === sel}" aria-label="${esc(label)}">
+    const flap = sports.length ? `<span class="jh-flap sp-${sports[0]}${sports.length > 1 ? ' is-two' : ''}" aria-hidden="true">${sports.map((s) => svg(`g-${s}`)).join('')}</span>` : '';
+    return `<div class="jh-dwrap">${flap}<button class="jh-day${cls}" data-action="jr-pick-day" data-date="${esc(iso)}" aria-pressed="${iso === sel}" aria-label="${esc(label)}">
       <small>${esc(fmtDate(d, { weekday: 'short' }).replace('.', ''))}</small><b class="data-num">${d.getDate()}</b>
-      ${done ? `<i class="jh-check" aria-hidden="true">${svg('check')}</i>` : ''}</button>`;
+      ${done ? `<i class="jh-check" aria-hidden="true">${svg('check')}</i>` : ''}</button></div>`;
   }).join('')}</nav>`;
 }
 
@@ -613,7 +615,7 @@ export function renderJournal(ctx, selectedIso) {
       ? sessions.map((w) => sessionCard(w, units, { isNext: false, workouts })).join('')
       : `<div class="rest-day"><span>${svg('moon')} ${t('ui.restDay')}</span><button class="jr-add" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button></div>`;
     return `<div class="jr-row ${isToday ? 'is-today' : ''}">
-      <div class="jr-row-head"><b>${esc(weekdayName(iso))}</b><span>${esc(shortLabel(iso))}</span>${isToday ? `<span class="jr-today">${t('ui.today')}</span>` : ''}</div>
+      <div class="jr-row-head"><b>${esc(weekdayName(iso))}</b><span>${esc(shortLabel(iso))}</span>${isToday ? `<span class="jr-today">${t('ui.today')}</span>` : ''}${sessions.length ? `<button class="jr-add-mini" data-action="open-editor-new" data-date="${esc(iso)}" aria-label="${esc(t('ui.addSession'))}">${svg('plus')}</button>` : ''}</div>
       ${cards}
     </div>`;
   }).join('');

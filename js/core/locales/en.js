@@ -23,6 +23,8 @@ en.nav = {
   "accountLevel": "Account level",
   "openProfile": "Open profile",
   "addSession": "Add a session",
+  "aiPlan": "AI plan",
+  "aiPlanAria": "Build my plan with AI",
   "chatUnread": {
     "one": "Chat, {n} unread",
     "other": "Chat, {n} unread"

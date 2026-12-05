@@ -293,6 +293,7 @@ function render() {
   document.body.classList.toggle('pg-mode', appState.tab === 'progress');
   // on the base the page itself is sea-coloured: iPhone paints the strip under the dock in it
   document.documentElement.classList.toggle('city-mode', appState.tab === 'progress' && appState.pgView === 'base');
+  document.body.classList.toggle('home-mode', appState.tab === 'home'); // the AI plan button shows on Home only
   document.body.classList.toggle('jh-mode', appState.tab === 'home' || appState.tab === 'journal'); // the Journal is bottle green, like the shop
   document.body.classList.toggle('chat-mode', appState.tab === 'chat'); // the + button would cover the composer
   // the shop and the ranks sit on the Journal's quilted backdrop too (css/backdrop.css)
@@ -1116,7 +1117,8 @@ async function boot() {
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
   document.addEventListener('submit', onSubmit);
-  document.getElementById('fab').addEventListener('click', () => openEditor(null, todayISO()));
+  // the floating button builds the plan with AI (Home only); a session is added by hand from a day's card
+  document.getElementById('fab').addEventListener('click', () => startAIPlan());
   document.getElementById('settings-btn')?.addEventListener('click', openSettings); // gear now lives in the profile hub
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });

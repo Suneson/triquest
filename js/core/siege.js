@@ -19,7 +19,7 @@ export const SPORT_COLOUR = { swim: '#2F86D6', bike: '#E8B931', run: '#D9443B' }
 export const TERRAIN_SPORT = { water: 'swim', hill: 'bike', road: 'run' };
 export const RULES = Object.freeze({
   minPerMove: 20,        // a move per 20 minutes of moving time
-  movesPerDay: 6,
+  movesPerDay: 6,        // drops a workout (the name stays: 0046's generated rules)
   accessHours: 48,
   draftHours: 12,
   draft: 0.12,
@@ -141,14 +141,10 @@ export function countedIn(workouts, from, to) {
     .sort((a, b) => a.at - b.at);
 }
 
-/** Move points earned in the window: one per 20 minutes, at most 6 a day (UTC). */
+/** Drops (move points) earned in the window: one per 20 minutes, at most 6 a workout (siege-cards.js). */
 export function movesEarned(list) {
-  const byDay = new Map();
-  for (const w of list) {
-    const d = new Date(w.at).toISOString().slice(0, 10);
-    byDay.set(d, (byDay.get(d) || 0) + Math.floor(w.min / RULES.minPerMove));
-  }
-  let n = 0; for (const v of byDay.values()) n += Math.min(RULES.movesPerDay, v);
+  let n = 0;
+  for (const w of list) n += Math.min(RULES.movesPerDay, Math.floor(w.min / RULES.minPerMove));
   return n;
 }
 
@@ -280,7 +276,9 @@ export function hit(ctx) {
   const bonuses = [];
   const depth = depthOf(piece.r);
   if (board.mode === 'siege' && depth > 1) bonuses.push({ id: 'depth', pct: RULES.depthStep * (depth - 1) });
-  if (ctx.boss?.sport && sportMatches(ctx.boss.sport, sport)) bonuses.push({ id: 'weakness', pct: RULES.weakness });
+  // the weak spot card (siege-cards.js) makes any sport count as the boss's weak one
+  const weak = !!ctx.boss && (ctx.weakSpot || (ctx.boss.sport && sportMatches(ctx.boss.sport, sport)));
+  if (weak) bonuses.push({ id: 'weakness', pct: RULES.weakness });
   if (ctx.stance && TERRAIN_SPORT[ctx.stance] === sport) bonuses.push({ id: 'stance', pct: RULES.stance });
   if (ctx.drafting) bonuses.push({ id: 'draft', pct: RULES.draft });
   if (ctx.relay) bonuses.push({ id: 'relay', pct: RULES.relay });
@@ -293,7 +291,7 @@ export function hit(ctx) {
   let mult = 1 + bonusPct;
   if (ctx.onAid) mult *= 0.5;
   if (ctx.bonked) mult *= 0.5;
-  if (ctx.shieldUp && !(ctx.boss?.sport && sportMatches(ctx.boss.sport, sport))) mult *= 0.5;
+  if (ctx.shieldUp && !weak) mult *= 0.5;
   return { dmg: round1(wkm * mult), base: round1(wkm), bonuses, bonusPct, capped: sum > CAP, mult };
 }
 const round1 = (x) => Math.round(x * 10) / 10;

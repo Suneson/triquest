@@ -3749,3 +3749,68 @@ es.siege.tiles = {
   defend: { t: "Defender", d: "Tus dos filas de casa protegen el fuerte: 5% cada una, 30% como mucho." },
   fog: { t: "Niebla", d: "Solo ves dos casillas alrededor de tus atletas." },
 };
+// the drops economy (siege-cards.js, docs/SIEGE-DROPS.md)
+es.siege.rule1 = "Cada 20 minutos en movimiento ganas una gota, 6 como mucho por entreno, y se acumulan. Un hexágono cuesta una; las cartas y los especiales de la tienda, más.";
+es.siege.war3 = "No puedes atravesar a sus atletas. Para empujar a uno, apuesta gotas: tiene 8 horas para apostar las suyas y gana la apuesta más alta.";
+es.siege.noMoves = "No te quedan gotas. Entrena para ganar más: una cada 20 minutos.";
+es.siege.mateInfo = "{name}: {sport}, hace {h} h";
+es.siege.foeInfo = "{name} (rival): {sport}, hace {h} h";
+es.siege.movedSay = "Ahora en {terrain}. Te quedan {n} gotas.";
+es.siege.hitShort = "Golpe";
+es.siege.dropsLeft = "{n} gotas";
+es.siege.tiles.moves = { t: "Gotas", d: "Cada 20 minutos en movimiento es una gota, 6 como mucho por entreno. Pagan hexágonos y cartas." };
+es.siege.tiles.push = { t: "Apuesta", d: "Apuesta gotas para empujar a un rival. Tiene 8 h para apostar las suyas." };
+Object.assign(es.siege.err, {
+  no_card: "Esa carta no está en esta batalla.",
+  not_in_hand: "Esa carta ya no está en tu mano.",
+  no_drops: "No tienes gotas suficientes: entrena para ganar más (una cada 20 minutos).",
+  no_target: "Ahí no se puede jugar.",
+  once_a_day: "Una vez al día: vuelve mañana.",
+  shielded: "{name} tiene escudo.",
+  wager_open: "Ya hay una apuesta abierta.",
+  no_wager: "Esa apuesta ya terminó.",
+  too_late: "Demasiado tarde: pasaron las 8 horas.",
+  wager: "Ahora empujar es apostar: toca al rival para apostar gotas.",
+});
+es.siege.cards = {
+  hand: "Tus cartas", next: "Siguiente carta: {name}", nextShort: "Sig.", aria: "{name}, {n} gotas",
+  tapAgain: "Tócala otra vez para jugarla.", short: "Te faltan {n} gotas.", noTarget: "Ahora no hay dónde jugarla.",
+  pick: { mate: "Toca a un compañero.", hex: "Toca un hexágono iluminado.", foe: "Toca a un rival a tu lado." },
+  free: "{n} hexágonos gratis", banked: "+{n} guardado", atGuard: "apuntando a un guardia",
+  bankedSay: "{n} guardado para tu próximo golpe: su último 10% solo cae desde el anillo.",
+  targetBoss: "Apuntando al jefe.", targetGuard: "Apuntando a un guardia ({n} PV). Lo que no necesite pasa al jefe.",
+  guardDown: "¡Guardia roto!",
+  sprint: { t: "Sprint", d: "Tu próximo movimiento avanza 2 hexágonos por 1 gota.", done: "Sprint listo: tu próximo movimiento es más barato." },
+  shield: { t: "Escudo", d: "Asedio: el golpe de esta noche no le da. Guerra de clubes: nadie puede empujarle en 24 h.", done: "{name} tiene escudo." },
+  rally: { t: "Arenga", d: "Los compañeros a 2 hexágonos golpean un 10% más la próxima vez.", done: "¡Arenga! Tus compañeros cercanos golpean más fuerte." },
+  baton: { t: "Relevo", d: "Da 2 de tus gotas a un compañero.", done: "Relevo pasado a {name}." },
+  "aid-drop": { t: "Avituallamiento", d: "Un avituallamiento en un hexágono vacío hasta medianoche.", done: "Avituallamiento colocado." },
+  "weak-spot": { t: "Punto débil", d: "Tu próximo golpe cuenta como el deporte débil del jefe.", done: "Punto débil: tu próximo golpe cuenta como su deporte débil." },
+  "draft-line": { t: "Fila a rueda", d: "Hoy el bonus de rueda es doble para la fila detrás de ti.", done: "Fila a rueda lista para hoy." },
+  "second-wind": { t: "Segundo aire", d: "Recupera 2 gotas, una vez al día. Gratis.", done: "Segundo aire: 2 gotas de vuelta." },
+  "ring-entry": { t: "Al anillo", d: "A un hexágono libre de la arena a 2 o menos, por cualquier terreno.", done: "¡Al anillo!" },
+  "fort-wall": { t: "Muralla", d: "Tu fuerte recibe un 20% menos de sus próximos 3 golpes.", done: "Muralla arriba: sus próximos 3 golpes serán más flojos." },
+  scout: { t: "Explorar", d: "Ves 3 hexágonos a tu alrededor hasta medianoche.", done: "Explorando hasta medianoche." },
+  shove: { t: "Empujón", d: "Empuja a un rival a tu lado, sin apuesta.", done: "¡Has empujado a {name}!" },
+  "flag-grab": { t: "Robar bandera", d: "A una bandera a tu lado por cualquier terreno. Quien la tenga, atrás.", done: "¡Bandera robada!" },
+};
+es.siege.specials = {
+  overdrive: { t: "Turbo", d: "Tu próximo golpe ×1,5, por encima del tope del +60%.", done: "Turbo: tu próximo golpe ×1,5." },
+  "guard-breaker": { t: "Rompeguardias", d: "Rompe al guardia con menos PV.", done: "¡Un guardia cae!" },
+  "storm-call": { t: "Tormenta", d: "Esta noche los golpes del jefe no dan a nadie del club.", done: "Tormenta: esta noche sus golpes fallan." },
+  "siege-tower": { t: "Torre de asedio", d: "Tu próximo golpe ignora su defensa y su muralla.", done: "Torre de asedio lista." },
+  "double-time": { t: "Paso doble", d: "Tus próximos 3 hexágonos no cuestan nada.", done: "Paso doble: 3 hexágonos gratis." },
+};
+es.siege.shop = { title: "Tienda de batalla", note: "Dos especiales solo para esta batalla. Cuestan más y pegan más fuerte.", buy: "Comprar {name} por {n} gotas" };
+es.siege.wager = {
+  title: "¿Empujar a {name}?", note: "Apuesta gotas. {name} tiene {h} horas para apostar las suyas: la apuesta más alta pasa, el empate se queda y los dos pagan lo apostado.",
+  lock: "Apostar", less: "Menos", more: "Más", sent: "Sellada. {name} tiene {h} horas para responder.",
+  through: "Apostaste {a}, apostó {b}: ¡has empujado a {name}!", held: "Apostaste {a}, apostó {b}: {name} aguantó.",
+  inTitle: "{name} quiere empujarte", inNote: "Apuesta gotas para mantener tu hexágono: más que las suyas y te quedas. Quedan {h}. Con 0 le dejas pasar.",
+  inPill: "{name} quiere empujarte · {h}", answer: "Responder", youHeld: "¡Has aguantado a {name}!", youLost: "{name} te ha empujado.", someone: "Un rival",
+};
+es.siege.replay = {
+  pill: "Han pasado {n} cosas desde tu última partida", play: "Ver", theirs: "rival",
+  move: "{name} se movió", card: "{name} jugó {card}", buy: "{name} compró {card}", hit: "{name} golpeó por {dmg}",
+  wager: "{name} hizo una apuesta", through: "La apuesta de {name} pasó", held: "La apuesta de {name} fue frenada",
+};

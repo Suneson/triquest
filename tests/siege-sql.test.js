@@ -10,6 +10,14 @@ import { makeBoard, siegeWindow, warWindow, warSeed, reachable, BOSS_HEX } from 
 import { BOSSES } from '../js/core/bosses.js';
 import { bossOfWeek } from '../js/core/bosses.js';
 import { generatedBlock, MIGRATION } from '../tools/siege-sql.mjs';
+import { CARDS, SPECIALS, deckFor, cycle } from '../js/core/siege-cards.js';
+
+test('0051_siege_drops.sql has the same cards and specials as siege-cards.js', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/0051_siege_drops.sql', import.meta.url), 'utf8');
+  const grab = (fn) => { const a = sql.indexOf("select '", sql.indexOf(`function public.${fn}()`)) + 8; return JSON.parse(sql.slice(a, sql.indexOf("'::jsonb", a))); };
+  assert.deepEqual(grab('siege_cards'), CARDS);
+  assert.deepEqual(grab('siege_specials'), SPECIALS);
+});
 
 test('0046_siege.sql holds the generated block from js/core/siege.js and bosses.js', () => {
   assert.ok(readFileSync(MIGRATION, 'utf8').includes(generatedBlock()), 'run node tools/siege-sql.mjs');
@@ -55,7 +63,8 @@ const workout = (db, uid, type, startIso, min, km) => db.query(
    values ($1, $2::uuid, $3::date, $4, true, $5::bigint, 'strava', $6::numeric, $7::int,
      jsonb_build_object('startUtc', $8::text, 'movingSec', $7::int * 60, 'distanceKm', $6::numeric))`,
   [`w${++n}`, uid, startIso, type, 9000 + n, km, min, startIso]).then(() => `w${n}`);
-const TYPES = { siege_start: ['text'], club_set_role: ['uuid', 'text'], siege_state: ['text', 'jsonb'], siege_move: ['text', 'int', 'int', 'uuid'], siege_hit: ['text', 'text', 'numeric'] };
+const TYPES = { siege_start: ['text'], club_set_role: ['uuid', 'text'], siege_state: ['text', 'jsonb'], siege_move: ['text', 'int', 'int', 'uuid'], siege_hit: ['text', 'text', 'numeric', 'text'],
+  siege_card: ['text', 'text', 'uuid', 'int', 'int'], siege_buy: ['text', 'text'], siege_wager: ['text', 'uuid', 'int'], siege_answer: ['bigint', 'int'] };
 const rpc = async (db, fn, ...args) => (await db.query(`select public.${fn}(${args.map((_, i) => `$${i + 1}::${TYPES[fn][i]}`).join(', ')}) as j`, args)).rows[0].j;
 const fails = (p, code) => assert.rejects(p, (e) => (e.message || '').includes(code), code);
 
@@ -164,15 +173,25 @@ test('Club Wars: pairing, fog, the push and the fort', { skip }, async () => {
   const a3 = await rpc(db, 'siege_state', 'war', null);
   assert.equal(a3.foe.pieces.length, 1);
   assert.deepEqual([a3.foe.pieces[0].c, a3.foe.pieces[0].r], [2, 3]);
-  // pushing needs moves and a heavier last 24 hours
+  // pushing is a sealed wager now: A1 stakes 2 of his drops, B1 answers 1, A1 goes through
   await workout(db, A1, 'run', '2026-12-08T07:00:00Z', 60, 15);
-  await workout(db, B1, 'run', '2026-12-08T06:00:00Z', 30, 5);
+  await workout(db, B1, 'run', '2026-12-08T06:00:00Z', 60, 5);
+  await fails(rpc(db, 'siege_move', 'war', 0, 0, B1), 'siege:wager');
+  const wg = await rpc(db, 'siege_wager', 'war', B1, 2);
+  await fails(rpc(db, 'siege_wager', 'war', B1, 1), 'siege:wager_open');
   await as(db, B1);
-  await fails(rpc(db, 'siege_move', 'war', 0, 0, A1), 'siege:cant_push');   // his 5 km weigh less than A1's 15
+  const seen = await rpc(db, 'siege_state', 'war', null);
+  assert.equal(seen.wagers.length, 1);
+  assert.equal(seen.wagers[0].stake, null, 'sealed: he cannot see the stake');
+  const ans = await rpc(db, 'siege_answer', wg.id, 1);
+  assert.equal(ans.result, 'through');
   await as(db, A1);
-  const p = await rpc(db, 'siege_move', 'war', 0, 0, B1);
-  assert.deepEqual([p.c, p.r], [2, 3]);
+  const p = (await db.query(`select c, r from public.siege_pieces where user_id = $1`, [A1])).rows[0];
+  assert.deepEqual([p.c, p.r], [2, 3], 'A1 takes his hex');
   assert.equal((await db.query(`select r from public.siege_pieces where user_id = $1`, [B1])).rows[0].r, 4, 'back one hex toward his fort');
+  const me = (await rpc(db, 'siege_state', 'war', null)).me;
+  assert.equal(me.drops, 3 - 2, 'A1 paid his stake out of 3 drops');
+  assert.ok((await rpc(db, 'siege_state', 'war', null)).events.some((e) => e.kind === 'settle' && e.data.result === 'through'));
   // hitting their fort: their defenders take off 5% each
   await db.query(`update public.siege_pieces set r = 6, c = 1 where user_id = $1`, [B1]);
   const w = (await rpc(db, 'siege_state', 'war', null)).unused[0];
@@ -181,6 +200,40 @@ test('Club Wars: pairing, fog, the push and the fort', { skip }, async () => {
   await db.query(`update public.siege_boards set hp = 1 where club_id = (select id from public.clubs where name = 'Bravo')`);
   const w2 = await workout(db, A1, 'swim', '2026-12-08T08:00:00Z', 20, 1);
   assert.equal((await rpc(db, 'siege_hit', 'war', w2, 0)).won, true);
+});
+
+test('drops, the hand, cards, the shop, guards and the target', { skip }, async () => {
+  const db = await freshDb();
+  await at(db, SAT);
+  await as(db, A1);
+  await rpc(db, 'siege_start', 'siege');
+  // a 200-minute ride is 6 drops, not 10 (6 a workout); a 40-minute run 2 more
+  await workout(db, A1, 'bike', '2026-12-05T06:00:00Z', 200, 60);
+  const run = await workout(db, A1, 'run', '2026-12-05T08:00:00Z', 40, 10);
+  let s = await rpc(db, 'siege_state', 'siege', null);
+  assert.equal(s.me.drops, 8);
+  assert.equal(s.me.queue.length, deckFor('siege').length);
+  assert.equal(Object.keys(s.board.guards).length, 3, 'a guard on each ring hex');
+  assert.equal(s.board.shop.length, 2);
+  // a card not in your hand is refused; one in it is paid and cycles
+  const out = s.me.queue.slice(3).find((c) => CARDS[c]);
+  await fails(rpc(db, 'siege_card', 'siege', out, null, null, null), 'siege:not_in_hand');
+  const play = s.me.queue.slice(0, 3).find((c) => CARDS[c].on === 'none' && c !== 'second-wind') || s.me.queue[0];
+  const before = s.me.queue;
+  const c1 = await rpc(db, 'siege_card', 'siege', play, play === 'shield' ? A1 : null, null, null);
+  assert.deepEqual(c1.queue, cycle(before, play), 'the server cycles the hand as the app does');
+  s = await rpc(db, 'siege_state', 'siege', null);
+  assert.equal(s.me.drops, 8 - CARDS[play].cost);
+  // a hit on a guard: what it didn't need spills on to the boss
+  const gk = Object.keys(s.board.guards)[0];
+  const ghp = Number(s.board.guards[gk]);
+  const h = await rpc(db, 'siege_hit', 'siege', run, 0, gk);
+  assert.equal(h.broke, Number(h.dmg) >= ghp ? gk : null);
+  assert.equal(Number(h.guard), Math.min(ghp, Number(h.dmg)));
+  s = await rpc(db, 'siege_state', 'siege', null);
+  assert.ok(s.events.some((e) => e.kind === 'hit' && e.data.target === gk));
+  assert.ok(s.events.some((e) => e.kind === 'card' && e.data.card === play));
+  assert.equal((await rpc(db, 'siege_state', 'siege', null, )).events.length, s.events.length);
 });
 
 test('the app and the server agree on the windows', () => {

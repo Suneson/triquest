@@ -13,6 +13,8 @@ const files = new Map();   // url -> Promise<gltf>, shared between every view
 // url -> how many figures use it (counted from the moment one starts loading it until it's
 // disposed): a file in use is never let go, even while another view frees what it opened
 const users = new Map();
+/** How far the upper arms of a skin are turned out from its clips (radians): its clothes are wider than the body. */
+const SKIN_ARM_SPREAD = 0.17;
 const use = (urls, by) => { for (const u of urls) { const n = (users.get(u) || 0) + by; if (n > 0) users.set(u, n); else users.delete(u); } };
 
 /** A glTF file, loaded once. `L` is runner3d.js's loadThree(). */
@@ -126,6 +128,21 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
   mats.push(...await dress(THREE, root, gear, { load: (url) => loadGltf(L, url), hair }));
   const mixer = new THREE.AnimationMixer(root);
   const byName = new Map((anim?.animations || []).map((c) => [c.name, c]));
+  // A skin is wider than the body its clips were made on (a jacket, board shorts, a costume): with the clips' arms
+  // the hands sink into the hips. So its upper arms are turned out a little, after each frame of the clip, about
+  // the body's forward axis as their shoulder sees it.
+  const spread = [];
+  if (/\/skins\//.test(model)) {
+    root.updateMatrixWorld(true);
+    const rootQ = root.getWorldQuaternion(new THREE.Quaternion());
+    const pq = new THREE.Quaternion();
+    root.traverse((b) => {
+      const side = !b.isBone ? 0 : /LeftArm$/.test(b.name) ? 1 : /RightArm$/.test(b.name) ? -1 : 0;
+      if (!side || !b.parent) return;
+      const axis = new THREE.Vector3(0, 0, 1).applyQuaternion(rootQ).applyQuaternion(b.parent.getWorldQuaternion(pq).invert());
+      spread.push({ b, q: new THREE.Quaternion().setFromAxisAngle(axis.normalize(), side * SKIN_ARM_SPREAD), was: null });
+    });
+  }
   let now = null; let done = false;
   return {
     root, mixer, urls,
@@ -143,7 +160,14 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
       now = next;
       return true;
     },
-    update: (dt) => mixer.update(dt),
+    update: (dt) => {
+      mixer.update(dt);
+      // only onto a pose the clip has just set: with no clip playing it would turn further every frame
+      for (const s of spread) {
+        if (s.was && s.b.quaternion.equals(s.was)) continue;
+        s.b.quaternion.premultiply(s.q); (s.was ||= s.b.quaternion.clone()).copy(s.b.quaternion);
+      }
+    },
     dispose() {
       if (done) return;
       done = true;

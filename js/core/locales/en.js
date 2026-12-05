@@ -3749,3 +3749,68 @@ en.siege.tiles = {
   defend: { t: "Defend", d: "Your two home rows guard the fort: 5% each, 30% at most." },
   fog: { t: "Fog", d: "You only see two hexes round your own athletes." },
 };
+// the drops economy (siege-cards.js, docs/SIEGE-DROPS.md)
+en.siege.rule1 = "Every 20 minutes of moving earns a drop, 6 at most a workout, and they pile up. A hex costs one; cards and the shop's specials cost more.";
+en.siege.war3 = "You can't walk through their athletes. To push one back, bet drops: they have 8 hours to bet theirs, and the higher bet wins.";
+en.siege.noMoves = "No drops left. Train to earn more: one per 20 minutes.";
+en.siege.mateInfo = "{name}: {sport}, {h} h ago";
+en.siege.foeInfo = "{name} (theirs): {sport}, {h} h ago";
+en.siege.movedSay = "Now on {terrain}. {n} drops left.";
+en.siege.hitShort = "Hit";
+en.siege.dropsLeft = "{n} drops";
+en.siege.tiles.moves = { t: "Drops", d: "Every 20 minutes of moving is a drop, 6 at most a workout. They pay for hexes and cards." };
+en.siege.tiles.push = { t: "Wager", d: "Bet drops to push a rival back. They have 8 h to bet theirs." };
+Object.assign(en.siege.err, {
+  no_card: "That card isn't in this battle.",
+  not_in_hand: "That card isn't in your hand any more.",
+  no_drops: "Not enough drops: train to earn more (one per 20 minutes).",
+  no_target: "Nothing to play it on there.",
+  once_a_day: "Once a day: try again tomorrow.",
+  shielded: "{name} is shielded.",
+  wager_open: "There's already a bet open.",
+  no_wager: "That bet is over.",
+  too_late: "Too late: the 8 hours ran out.",
+  wager: "Pushes are bets now: tap the rival to bet drops.",
+});
+en.siege.cards = {
+  hand: "Your cards", next: "Next card: {name}", nextShort: "Next", aria: "{name}, {n} drops",
+  tapAgain: "Tap it again to play it.", short: "You need {n} more drops.", noTarget: "Nowhere to play it right now.",
+  pick: { mate: "Tap a teammate.", hex: "Tap a lit hex.", foe: "Tap a rival next to you." },
+  free: "{n} free hexes", banked: "+{n} banked", atGuard: "aiming at a guard",
+  bankedSay: "{n} banked for your next hit: his last 10% falls only from the ring.",
+  targetBoss: "Aiming at the boss.", targetGuard: "Aiming at a guard ({n} HP). What it doesn't need goes on to the boss.",
+  guardDown: "Guard broken!",
+  sprint: { t: "Sprint", d: "Your next move goes 2 hexes for 1 drop.", done: "Sprint ready: your next move is cheaper." },
+  shield: { t: "Shield", d: "Siege: tonight's strike misses them. Club Wars: no pushes on them for 24 h.", done: "{name} is shielded." },
+  rally: { t: "Rally", d: "Teammates within 2 hexes hit 10% harder next time.", done: "Rally! Teammates near you hit harder." },
+  baton: { t: "Baton", d: "Give a teammate 2 of your drops.", done: "Baton passed to {name}." },
+  "aid-drop": { t: "Aid drop", d: "An aid station on an empty hex till midnight.", done: "Aid station dropped." },
+  "weak-spot": { t: "Weak spot", d: "Your next hit counts as the boss's weak sport.", done: "Weak spot found: your next hit counts as his weak sport." },
+  "draft-line": { t: "Draft line", d: "Today the draft bonus is doubled for the line behind you.", done: "Draft line set for today." },
+  "second-wind": { t: "Second wind", d: "2 drops back, once a day. Free.", done: "Second wind: 2 drops back." },
+  "ring-entry": { t: "Ring entry", d: "Onto a free arena hex up to 2 away, over any terrain.", done: "Into the ring!" },
+  "fort-wall": { t: "Fort wall", d: "Your fort takes 20% less from their next 3 hits.", done: "Wall up: their next 3 hits are softer." },
+  scout: { t: "Scout", d: "See 3 hexes round you till midnight.", done: "Scouting till midnight." },
+  shove: { t: "Shove", d: "Push a rival next to you back, no bet.", done: "You shoved {name} back!" },
+  "flag-grab": { t: "Flag grab", d: "Onto a flag next to you over any terrain. Whoever holds it is pushed back.", done: "Flag grabbed!" },
+};
+en.siege.specials = {
+  overdrive: { t: "Overdrive", d: "Your next hit ×1.5, past the +60% cap.", done: "Overdrive: your next hit ×1.5." },
+  "guard-breaker": { t: "Guard breaker", d: "Breaks the guard with the least HP left.", done: "A guard is down!" },
+  "storm-call": { t: "Storm call", d: "Tonight the boss's strikes all miss the club.", done: "Storm called: tonight's strikes miss." },
+  "siege-tower": { t: "Siege tower", d: "Your next hit ignores their defence and wall.", done: "Siege tower ready." },
+  "double-time": { t: "Double time", d: "Your next 3 hexes cost nothing.", done: "Double time: 3 free hexes." },
+};
+en.siege.shop = { title: "Battle shop", note: "Two specials for this battle only. They cost more and hit harder.", buy: "Buy {name} for {n} drops" };
+en.siege.wager = {
+  title: "Push {name}?", note: "Bet some drops. {name} has {h} hours to bet theirs: the higher bet pushes through, a tie stays put, and both pay what they bet.",
+  lock: "Lock in", less: "Fewer", more: "More", sent: "Sealed. {name} has {h} hours to answer.",
+  through: "You bet {a}, they bet {b}: you pushed {name} back!", held: "You bet {a}, they bet {b}: {name} held.",
+  inTitle: "{name} wants to push you", inNote: "Bet drops to hold your hex: more than theirs and you stay. {h} left. 0 lets them through.",
+  inPill: "{name} wants to push you · {h}", answer: "Answer", youHeld: "You held off {name}!", youLost: "{name} pushed you back.", someone: "A rival",
+};
+en.siege.replay = {
+  pill: "{n} things happened since you last played", play: "Play", theirs: "theirs",
+  move: "{name} moved", card: "{name} played {card}", buy: "{name} bought {card}", hit: "{name} hit for {dmg}",
+  wager: "{name} made a bet", through: "{name}'s bet pushed through", held: "{name}'s bet was held",
+};

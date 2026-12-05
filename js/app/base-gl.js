@@ -628,11 +628,9 @@ function build(L, canvas, layer, reduced, lite) {
     'club-glass': () => ({
       post: std({ map: tex('club-glass-post', 0), roughness: 0.55 }), span: std({ map: tex('club-glass-face', 0), roughness: 0.3 }),
       cap: std({ map: wallTex('club-glass-cap'), roughness: 0.55 }), tile: { post: 0, span: 0, cap: 1 } }),
-    'club-brick': () => {
-      const marble = wallTex('club-brick-post');
-      return { post: std({ map: marble, roughness: 0.4 }), span: std({ map: wallTex('club-brick-face'), roughness: 0.6 }),
-        cap: std({ map: marble, roughness: 0.4 }), tile: { post: 1, span: [1, 0], cap: 1 } };
-    },
+    'club-brick': () => ({
+      post: std({ map: wallTex('club-brick-post'), roughness: 0.4 }), span: std({ map: wallTex('club-brick-face'), roughness: 0.6 }),
+      cap: std({ map: wallTex('club-brick-cap'), roughness: 0.4 }), tile: { post: 1, span: [1, 0], cap: 1 } }),
   };
   const wallSets = new Map();
   const wallMat = (style, club) => {

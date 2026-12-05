@@ -158,7 +158,10 @@ export function demoClubBoard(now = Date.now()) {
   const d = new Date(now); const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
   return {
     id: 9, name: 'Los Alisios', crest: 'wave', created_at: new Date(now - 40 * 864e5).toISOString(), me: 'member',
-    members: Object.entries(names).map(([user_id, display_name], i) => ({ user_id, display_name, username: null, avatar: null, role: i ? 'member' : 'owner' })),
+    // with their Ranked standing, best first (0054_club_ranks.sql)
+    members: Object.entries(names).map(([user_id, display_name], i) => ({ user_id, display_name, username: null, avatar: null, role: i ? 'member' : 'owner',
+      ...[{ trophies: 1340, duels: 41, tier: 'platinum' }, { trophies: 760, duels: 22, tier: 'gold' }, { trophies: 410, duels: 15, tier: 'silver' }, { trophies: 60, duels: 2, tier: 'placement' }][i] })),
+    trophies: 2570, place: 3, clubs: 41,
     week: mon.toISOString().slice(0, 10), week_pct: 0.56, target_minutes: null,
     relay: { route_id: 'gc-vuelta', started_at: new Date(now - 9 * 864e5).toISOString(), pct: 0.615 }, relays_done: 1,
   };

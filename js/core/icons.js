@@ -1147,7 +1147,13 @@ const P = Object.fromEntries(Object.entries(B).map(([k, v]) => [k, toPath(v)]));
 
 export const ICON_NAMES = Object.keys(P);
 
+// Icons drawn smooth rather than on the pixel grid: the newer house look (docs/ART-DIRECTION.md).
+const SMOOTH = {
+  more: '<circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/>',
+};
+
 export function svg(name, cls = '') {
+  if (SMOOTH[name]) return `<svg viewBox="0 0 24 24" class="ic is-smooth ${cls}" fill="currentColor" aria-hidden="true">${SMOOTH[name]}</svg>`;
   return `<svg viewBox="0 0 16 16" class="ic ${cls}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="${P[name] || P.other}"/></svg>`;
 }
 

@@ -2898,7 +2898,7 @@ es.club = {
   "tab": "Club",
   "roomStart": "Aquí empieza la sala de tu club. Solo la leen sus miembros.",
   "title": "Clubes",
-  "pitch": "Un club es un equipo pequeño, de hasta {n} personas, con un objetivo semanal compartido y un relevo alrededor de la isla. Todo el trabajo verificado suma junto. Nadie ve los días de nadie, y salir no cuesta nada.",
+  "pitch": "Un club es un equipo pequeño, de hasta {n} personas, con su propia sala y su chat. Los trofeos de Ranked de todos suman los del club, y los clubes compiten en una clasificación. Nadie ve los días de los demás, y salir no cuesta nada.",
   "signIn": "Inicia sesión para crear un club o unirte a uno.",
   "loading": "Cargando tu club…",
   "invites": "Invitaciones",
@@ -3832,3 +3832,11 @@ es.pg.onStrava = "Tus entrenamientos, distancias y tiempos están en Strava. Aqu
 es.pg.viewOnStrava = "Ver en Strava";
 es.pg.questXpShort = "XP de misiones";
 es.pp.sportLv = { swim: "Nivel natación", bike: "Nivel bici", run: "Nivel carrera", gym: "Nivel gym" };
+es.ui.wd = { kcal: "Energía", base: "Base", gear: "Material", fuel: "Nutrición", plan: "previsto {v}", stravaBonus: "Strava +10%" };
+es.club.cr = {
+  trophies: "Trofeos del club", place: "Puesto del club", placeOf: "#{n} de {of}", members: "Miembros", membersOf: "{n}/{max}",
+  enter: "Sala del club", enterAria: "Entrar en la sala del club", leave: "Salir",
+  role: { owner: "Líder", member: "Miembro" }, you: "Tú",
+  rankAria: "{name}, {role}: {tier}, {n} trofeos", trophiesN: "{n} trofeos",
+  note: "Los trofeos se ganan en los duelos 1v1 de Ranked, en el estadio. Los del club son la suma de los de sus miembros.",
+};

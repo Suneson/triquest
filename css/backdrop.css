@@ -120,3 +120,116 @@ body.lb-mode .pod-name, body.lb-mode .pod-xp { color: #fff; text-shadow: 0 2px 4
 body.lb-mode .pod-block { background: var(--panel-blue); color: #fff; border-radius: 12px 12px 0 0; box-shadow: var(--deep); }
 .pod-medal { width: 44px; height: 44px; margin-bottom: -6px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); }
 .pod-r1 .pod-medal { width: 56px; height: 56px; }
+
+/* ---- Dec 2026 pass: WhatsApp-sized bubbles, a full-width composer, quiet ⋮ menus --------------------- */
+/* the status bar strip above the header takes the header's navy, not the page's light blue */
+body.jh-mode, body.chat-mode, body.shop-mode, body.lb-mode { background: linear-gradient(#1F3964 0 50%, #4C719E 50% 100%); }
+
+/* messages: smaller, and clearly yours (right, blue) or theirs (left, cream) */
+body.chat-mode .rm-msgs { gap: 6px; }
+body.chat-mode .rm-msg { grid-template-columns: 30px minmax(0, 1fr) 28px; gap: 6px; }
+body.chat-mode .rm-msg.mine { grid-template-columns: minmax(0, 1fr) 28px; }
+body.chat-mode .rm-msg.mine:not(:has(.rm-more)) { grid-template-columns: minmax(0, 1fr); }
+body.chat-mode .rm-msg.mine:not(:has(.rm-more)) .rm-bub { margin-right: 34px; }
+body.chat-mode .rm-msg.cont { margin-top: -3px; }
+body.chat-mode .rm-av .lb-avatar, body.chat-mode .rm-msg .lb-avatar { width: 30px; height: 30px; font-size: 13px; }
+body.chat-mode .rm-av-gap { width: 30px; }
+body.chat-mode .rm-bub { max-width: 86%; gap: 2px; padding: 6px 10px 5px; margin: 0; }
+body.chat-mode .rm-msg.theirs .rm-bub { justify-self: start; }
+body.chat-mode .rm-msg.mine .rm-bub { justify-self: end; max-width: 80%; }
+body.chat-mode .rm-msg.cont .rm-bub { border-radius: 16px; }
+body.chat-mode .rm-msg.mine.cont .rm-bub { border-radius: 16px; }
+body.chat-mode .rm-bub p { font-size: 15px; line-height: 1.35; }
+body.chat-mode .rm-head { gap: 6px; }
+body.chat-mode .rm-name { min-height: 20px; font-size: 13px; color: #0C4CAE; }
+body.chat-mode .rm-lvl { padding: 1px 5px; font-size: 10px; }
+body.chat-mode .rm-head time { font-size: 11px; }
+body.chat-mode .rm-status { font-size: 11px; margin-top: -2px; }
+/* the ⋮: a small round button, quiet until you need it */
+body.chat-mode .rm-more { align-self: center; width: 28px; height: 28px; margin: 0; }
+.gl-more.icon-btn { --b: transparent; --e: transparent; border-radius: 50%; background: rgba(22, 38, 77, .08); color: #16264D; box-shadow: none !important; }
+.gl-more.icon-btn .ic { width: 18px; height: 18px; }
+.gl-more.icon-btn:active { transform: scale(.92); }
+body.chat-mode .rm-more.icon-btn { background: rgba(10, 32, 74, .35); color: #fff; }
+body.chat-mode .rm-more.icon-btn .ic { width: 16px; height: 16px; }
+body.chat-mode .ch-row .gl-more.icon-btn { width: 36px; height: 36px; background: rgba(22, 38, 77, .1); color: #16264D; }
+
+/* the composer: edge to edge under the conversation, never cut off at the sides */
+body.chat-mode .ch-compose { margin: 0 -16px; padding: 10px 16px calc(10px + var(--safe-b, 0px) * 0); gap: 8px; align-items: center;
+  background: rgba(10, 32, 74, .72); box-shadow: 0 -8px 18px rgba(8, 25, 60, .3); }
+body.chat-mode .ch-compose .ch-in { margin: 0; width: 100%; min-height: 44px; }
+body.chat-mode .ch-send, body.chat-mode .rm-ch-btn { margin: 0; height: 44px; min-height: 44px; }
+body.chat-mode .rm-compose { grid-template-columns: 44px minmax(0, 1fr) 48px; }
+body.chat-mode .rm-compose.no-ch, .rm-compose.no-ch { grid-template-columns: minmax(0, 1fr) 48px; }
+
+/* ---- the club (js/app/clubs-view.js): a blue banner over the room, and a clan-screen board --------------- */
+.cl-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+body.chat-mode .cl-head { --b: transparent; --e: transparent; margin: 0; border-radius: 16px; background: var(--panel-blue); color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 4px 0 #082E6E, var(--deep); }
+body.chat-mode .cl-head-txt b { color: #fff; font: 900 18px/1.1 var(--font-header); font-variation-settings: 'wght' 860; text-shadow: 0 2px 0 rgba(4, 20, 52, .4); }
+body.chat-mode .cl-head-txt small { display: inline-flex; align-items: center; gap: 4px; color: #FFD34D; font: 800 13px/1 var(--font-header); }
+body.chat-mode .cl-head-go { color: #DCE9FA; }
+.cl-enter { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 76px; padding: 8px 10px;
+  border: 0; border-radius: 16px; cursor: pointer; background: var(--act-grad); color: #fff; text-shadow: var(--act-ink);
+  font: 900 12px/1.1 var(--font-header); font-variation-settings: 'wght' 860; box-shadow: inset 0 2px 0 var(--act-rim), 0 4px 0 var(--act-edge), var(--lift);
+  -webkit-tap-highlight-color: transparent; }
+.cl-enter .ic { width: 22px; height: 22px; }
+.cl-enter:active { transform: translateY(3px); box-shadow: inset 0 2px 0 var(--act-rim), 0 1px 0 var(--act-edge); }
+.cl-enter.is-big { flex-direction: row; width: 100%; min-height: 52px; font-size: 16px; border-radius: 14px; }
+
+/* the board: white cards on the sheet's cream */
+.cl-modal .modal-body { display: grid; gap: 12px; }
+.cl-card { border-radius: 16px; background: #fff; color: #16264D; box-shadow: 0 1px 0 rgba(22, 38, 77, .06), 0 4px 14px rgba(22, 38, 77, .10); overflow: hidden; }
+.cl-top { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 14px 0 0; }
+.cl-flag { display: grid; place-items: center; height: 118px; background: linear-gradient(#2F78E0, #0C4CAE);
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); }
+.cl-flag img { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); }
+.cl-top-txt { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.cl-top-txt h3 { margin: 0; font: 900 22px/1.1 var(--font-header); font-variation-settings: 'wght' 860; color: #16264D; text-transform: none; overflow-wrap: anywhere; }
+.cl-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 10px; background: #E8EEF7;
+  font: 900 18px/1 var(--font-header); color: #16264D; }
+.cl-pill img { width: 24px; height: 24px; object-fit: contain; }
+.cl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; overflow: hidden;
+  background: linear-gradient(#2F8BEA, #1666C8); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 4px 0 #0B4A9A, 0 6px 14px rgba(12, 76, 174, .25); }
+.cl-stat { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 10px 4px; text-align: center; }
+.cl-stat + .cl-stat { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .22); }
+.cl-stat small { font: 900 11px/1.1 var(--font-header); letter-spacing: .05em; text-transform: uppercase; color: #FFE7A0; }
+.cl-stat b { display: inline-flex; align-items: center; gap: 4px; font: 900 18px/1 var(--font-header); color: #fff; text-shadow: 0 2px 0 rgba(4, 20, 52, .4); }
+.cl-stat b img { width: 22px; height: 22px; object-fit: contain; }
+
+/* who's in, best first */
+.cl-roster-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #E8EDF5; }
+.cl-roster-h > span { display: grid; gap: 2px; }
+.cl-roster-h small { font: 900 11px/1 var(--font-header); letter-spacing: .06em; text-transform: uppercase; color: #5B6A8C; }
+.cl-roster-h b { font: 900 20px/1 var(--font-header); color: #16264D; }
+.cl-leave-btn { min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; cursor: pointer; color: #fff; font: 900 14px/1 var(--font-header);
+  background: linear-gradient(#F06A5F, #D9443B); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 3px 0 #9E2A22; }
+.cl-leave-btn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 1px 0 #9E2A22; }
+.cl-mems { list-style: none; margin: 0; padding: 8px; display: grid; gap: 6px; }
+.cl-mem { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) 40px auto; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; border-radius: 14px;
+  background: #F3F6FB; box-shadow: inset 0 -2px 0 #DCE4F0; }
+.cl-mem.is-me { background: #E3EEFF; box-shadow: inset 0 0 0 2px #6FAEF6, inset 0 -2px 0 #C3D7F5; }
+.cl-mem-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #DCE4F0; color: #16264D;
+  font: 900 16px/1 var(--font-header); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12); }
+.cl-mem.is-top1 .cl-mem-n { background: linear-gradient(#FFE27A, #F2C14E); color: #5A3D00; }
+.cl-mem.is-top2 .cl-mem-n { background: linear-gradient(#EEF2F8, #C4CEDC); color: #33405E; }
+.cl-mem.is-top3 .cl-mem-n { background: linear-gradient(#F4B987, #D9864A); color: #4A2508; }
+.cl-mem .lb-avatar { width: 40px; height: 40px; }
+.cl-mem-txt { display: grid; gap: 2px; min-width: 0; }
+.cl-mem-txt b { font: 900 15px/1.15 var(--font-header); color: #16264D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-mem-txt b i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #6FAEF6; color: #fff; vertical-align: 2px; }
+.cl-mem-txt small { font-size: 12px; color: #5B6A8C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-mem-badge { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.cl-mem-tr { display: inline-flex; align-items: center; gap: 4px; min-width: 64px; justify-content: flex-end; padding: 6px 8px; border-radius: 10px; background: #fff;
+  font: 900 15px/1 var(--font-header); color: #16264D; box-shadow: inset 0 0 0 1px #DCE4F0; }
+.cl-mem-tr .ic { width: 14px; height: 14px; color: #E0A100; }
+@media (max-width: 359px) { .cl-mem { grid-template-columns: 28px 34px minmax(0, 1fr) 32px auto; gap: 6px; } .cl-mem-badge { width: 32px; height: 32px; } }
+body.chat-mode .cl-head-txt small img { width: 16px; height: 16px; object-fit: contain; }
+body.chat-mode .cl-head-txt { justify-items: start; text-align: left; }
+.cl-enter-art { width: 40px; height: 40px; object-fit: contain; margin: -6px 0 -2px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.cl-modal .modal-body, .wd-modal .modal-body { grid-auto-rows: max-content; align-content: start; }
+.cl-mem { grid-template-columns: 30px 36px minmax(0, 1fr) 34px auto; gap: 7px; }
+.cl-mem-n { width: 30px; height: 30px; font-size: 14px; }
+.cl-mem .lb-avatar { width: 36px; height: 36px; }
+.cl-mem-badge { width: 34px; height: 34px; }
+.cl-mem-tr { min-width: 0; padding: 6px 7px; font-size: 14px; }

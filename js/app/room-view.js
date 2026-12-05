@@ -125,7 +125,7 @@ function draw() {
   root.innerHTML = `
     ${R.clubId ? '' : `<div class="rm-ch-bar"><button class="btn tiny ghost" data-rm="challenges">${svg('flag')} ${t('chx.title')}</button></div>`}
     <ol class="rm-msgs" id="rm-msgs" aria-live="polite" aria-label="${t('room.aria')}">${listHtml()}</ol>
-    <form class="ch-compose rm-compose" data-rm-form autocomplete="off">
+    <form class="ch-compose rm-compose${R.clubId ? ' no-ch' : ''}" data-rm-form autocomplete="off">
       ${st.offline ? `<p class="rm-offline" role="status">${svg('cloud')} ${t('room.offline')}</p>` : ''}
       ${R.clubId ? '' : `<button class="btn ghost rm-ch-btn" type="button" data-rm="challenge" aria-label="${t('chx.newAria')}" ${st.offline ? 'disabled' : ''}>${svg('flag')}</button>`}
       <textarea class="ch-in" name="body" rows="1" maxlength="500" placeholder="${t('room.ph')}" aria-label="${t('room.phAria')}" ${st.offline ? 'disabled' : ''}>${esc(draft)}</textarea>

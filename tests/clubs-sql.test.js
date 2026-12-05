@@ -115,8 +115,11 @@ test('the board counts verified work only and holds totals, not anyone\'s days',
   assert.equal(Number(b.relay.pct), Math.round((69.5 / RELAY_ROUTES[0].km) * 1000) / 1000);
   assert.equal(b.week_minutes, undefined); assert.equal(b.relay.km, undefined);
   assert.equal(b.members.length, 2);
-  // nothing per member beyond a name: no minutes, no days
-  for (const m of b.members) assert.deepEqual(Object.keys(m).sort(), ['avatar', 'display_name', 'role', 'user_id', 'username']);
+  // nothing per member beyond a name and their Ranked standing (game numbers): no minutes, no days
+  for (const m of b.members) assert.deepEqual(Object.keys(m).sort(), ['avatar', 'display_name', 'duels', 'role', 'tier', 'trophies', 'user_id', 'username']);
+  for (const m of b.members) { assert.equal(m.trophies, 0); assert.equal(m.tier, 'placement'); }
+  // the club's own rank: its trophies and its place among clubs (0054_club_ranks.sql)
+  assert.equal(Number(b.trophies), 0); assert.equal(b.place, 1); assert.equal(b.clubs, 1);
   // the target: anyone in the club may set it, in hours, inside the bounds
   assert.equal(await code(db.query('select public.set_club_target(0)')), 'target');
   assert.equal(await code(db.query('select public.set_club_target(8)')), 'ok');

@@ -82,3 +82,11 @@ What the first set showed (November 2026):
 - Hair `hair-curls` and `hair-bun-low` have a band of hair under the chin in the model itself; new hair should stop at the jaw line.
 - The navy model in the helmets folder is a baseball cap: it's the Navy cap.
 - One file in the glasses folder was the first female hair again; it isn't used.
+
+## Skins: the pale line down the side (5 Dec 2026)
+
+Tripo paints a skin from views round its sides, so what faces up in the A-pose (the tops of the arms and shoulders)
+comes out pale and grey; with the arms down that reads as a light line down the side of the character. After
+`build-characters.mjs skins`, run `node tools/dehaze-skins.mjs [ids]`: it works the haze out on the mesh (from the
+colour just round each up-facing part) and takes that white back out of the colour texture's smooth layer, keeping its
+hue and fine detail (tools/dehaze-skins.py). All 60 skins have had it.

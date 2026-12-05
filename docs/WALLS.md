@@ -5,14 +5,14 @@ Clash of Clans-style walls on the base (the plot, platform included) and in the 
 ## Playing
 
 - Tap **Walls** (above **Floor**, bottom right). The floor tray opens on its **Walls** tab.
-- Pick a style, then drag over the floor: each tile you pass gets a wall. Walls side by side join up by themselves (a post on each tile, a span to each neighbour), so a line, a corner or a T needs nothing extra.
+- Pick a style, then drag over the floor: a straight line of walls follows the finger, along whichever way it has gone furthest from where it started (lines, not boxes). On the base a wall is 2 x 2 tiles (the plot is 48 tiles a side); in the club room, 1 tile. Walls side by side join up by themselves (a post on each tile, a span to each neighbour), so a line, a corner or a T needs nothing extra.
 - **Erase** takes walls off, **Undo** takes back the last stroke, **Done** closes the tray.
 - Styles: base brick, glass, hedge; club room club panel (wood and green leather), glass, brick. Wood stays in the club room.
 
 ## Budget
 
-- 3 walls at level 1, 3 more each level, 30 at most (`walls.js budget`).
-- The base's level is the locker room's (account level); the club room's is the club house's (4 for now, so 12).
+- 5 walls at level 1, 5 more each level, 50 at most (`walls.js budget`).
+- The base's level is the locker room's (account level); the club room's is the club house's (4 for now, so 20).
 - Restyling a wall that's already there costs nothing. When the budget is used up the count turns red and shakes.
 
 ## Data and drawing

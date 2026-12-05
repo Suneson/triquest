@@ -624,24 +624,28 @@ function build(L, canvas, layer, reduced, lite) {
   const WALL = { h: 1.7, post: 0.56, span: 0.36, spanH: 1.4, cap: 0.12 };
   function buildWalls() {
     const el = artEl?.querySelector('.dg-walls');
-    const key = el ? `${roomKey}|${el.dataset.w}` : '';
+    const key = el ? `${roomKey}|${el.dataset.w}|${el.dataset.unit}` : '';
     if (key === wallKey) return;
     wallKey = key;
     for (const m of [...wallGroup.children]) wallGroup.remove(m);
     if (!el || !G) return;
-    const box = (mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(unitBox, mat); m.position.set(x, y + sy / 2, z); m.scale.set(sx, sy, sz); wallGroup.add(m); };
+    // a wall is `n` tiles on a side (2 on the base, 1 in the club room): everything below is in walls, scaled by n
+    // (and a little taller: about the athlete's height and a half, not twice his height)
+    const n = Number(el.dataset.unit) || 1;
+    const hn = n > 1 ? 1.4 : 1;
+    const box = (mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(unitBox, mat); m.position.set(x, y + (sy * hn) / 2, z); m.scale.set(sx * n, sy * hn, sz * n); wallGroup.add(m); };
     for (const w of el.dataset.w.split(';')) {
       const [u, v, style, e, s] = w.split(',');
       const mats = wallMat()[style] || wallMat().brick;
-      const cu = +u + 0.5, cv = +v + 0.5;
+      const cu = +u + n / 2, cv = +v + n / 2;
       const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
       const hedge = style === 'hedge';
       const ph = hedge ? WALL.spanH + WALL.cap : WALL.h;
       box(mats.post, cu, y0, cv, WALL.post, ph, WALL.post);
-      if (!hedge) box(mats.cap, cu, y0 + ph, cv, WALL.post + 0.08, WALL.cap, WALL.post + 0.08);
+      if (!hedge) box(mats.cap, cu, y0 + ph * hn, cv, WALL.post + 0.08, WALL.cap, WALL.post + 0.08);
       const t = hedge ? 0.5 : WALL.span;
-      if (e === '1') { box(mats.span, cu + 0.5, y0, cv, 1 - WALL.post, WALL.spanH, t); box(mats.cap, cu + 0.5, y0 + WALL.spanH, cv, 1 - WALL.post, WALL.cap, t + 0.06); }
-      if (s === '1') { box(mats.span, cu, y0, cv + 0.5, t, WALL.spanH, 1 - WALL.post); box(mats.cap, cu, y0 + WALL.spanH, cv + 0.5, t + 0.06, WALL.cap, 1 - WALL.post); }
+      if (e === '1') { box(mats.span, cu + n / 2, y0, cv, 1 - WALL.post, WALL.spanH, t); box(mats.cap, cu + n / 2, y0 + WALL.spanH * hn, cv, 1 - WALL.post, WALL.cap, t + 0.06); }
+      if (s === '1') { box(mats.span, cu, y0, cv + n / 2, t, WALL.spanH, 1 - WALL.post); box(mats.cap, cu, y0 + WALL.spanH * hn, cv + n / 2, t + 0.06, WALL.cap, 1 - WALL.post); }
     }
     dirty = true; wake();
   }

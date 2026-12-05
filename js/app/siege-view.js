@@ -176,6 +176,9 @@ export function openSiegeLobby() {
 
 // The rules, as the lobby's i shows them: a tile each (its picture, a short name, one line). Later the picture
 // on top becomes the fight's tutorial video.
+// what one km of each sport hits for (S.WEIGHT), as the HUD prints it under the sport icons
+const MULT = { swim: '3', bike: '⅓', run: '1' };
+
 const RULE_TILES = {
   siege: [['moves', icon('moves')], ['terrain', `${ART}/hex-water.webp`], ['hit', icon('depth')], ['bonus', icon('relay')], ['strike', icon('strike')], ['shield', icon('shield')]],
   war: [['when', icon('fort')], ['flags', icon('flag')], ['push', icon('push')], ['defend', icon('defend')], ['fog', icon('fog')]],
@@ -309,7 +312,7 @@ function mountGame(root, mode, switchTo, live = null) {
     </div>
     <section class="sg-hud" aria-label="${esc(t('siege.yourTurn'))}">
       <div class="sg-row">
-        <div class="sg-access" aria-label="${esc(t('siege.access'))}">${['swim', 'bike', 'run'].map((sp) => `<span class="sg-sport${sports.has(sp) ? ' is-on' : ''}" style="--c:${S.SPORT_COLOUR[sp]}" title="${esc(t(`siege.terrainOf.${sp}`))}">${svg(SPORT_ICON[sp])}</span>`).join('')}</div>
+        <div class="sg-access" aria-label="${esc(t('siege.access'))}">${['swim', 'bike', 'run'].map((sp) => `<span class="sg-sport-col"><span class="sg-sport${sports.has(sp) ? ' is-on' : ''}" style="--c:${S.SPORT_COLOUR[sp]}" title="${esc(t(`siege.terrainOf.${sp}`))}">${svg(SPORT_ICON[sp])}</span><small class="sg-mult data-num" aria-label="${esc(t('siege.multAria', { x: MULT[sp] }))}">×${MULT[sp]}</small></span>`).join('')}</div>
         <div class="sg-bonus" data-sg-bonus aria-live="off"></div>
       </div>
       <div class="sg-actions">
@@ -525,7 +528,7 @@ function mountGame(root, mode, switchTo, live = null) {
     const h = S.hit(context());
     const el = $('[data-sg-bonus]');
     const capPct = Math.round(h.bonusPct * 100);
-    el.innerHTML = `<div class="sg-chips">${h.bonuses.length ? h.bonuses.map((b) => `<span class="sg-chip" data-b="${b.id}"><img src="${icon(BONUS_ICON[b.id])}" alt=""><b>${esc(t(`siege.bonus.${b.id}`))}</b><em class="data-num">+${Math.round(b.pct * 100)}%</em></span>`).join('') : `<span class="sg-none">${esc(t(war ? 'siege.noBonusWar' : 'siege.noBonus'))}</span>`}</div>
+    el.innerHTML = `<div class="sg-chips">${h.bonuses.length ? h.bonuses.map((b) => `<span class="sg-chip" data-b="${b.id}"><img src="${icon(BONUS_ICON[b.id])}" alt=""><b>${esc(t(`siege.bonus.${b.id}`))}</b><em class="data-num">+${Math.round(b.pct * 100)}%</em></span>`).join('') : ''}</div>
       <div class="sg-cap" role="meter" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${capPct}" aria-label="${esc(t('siege.capAria', { n: capPct }))}">
         <i style="width:${(h.bonusPct / S.CAP) * 100}%"></i><span class="data-num">+${capPct}%${h.capped ? ` · ${esc(t('siege.capped'))}` : ''}</span></div>
       <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHit', { km: fmtNum(Math.round(myLast.km * 10) / 10), sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(h.dmg) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>`;

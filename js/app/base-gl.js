@@ -573,6 +573,7 @@ function build(L, canvas, layer, reduced, lite) {
         add(strokeGeo(pts, 2), bad ? M.badLine : M.okLine, 5);
       }
     }
+    buildWalls();
     // the soft shadows under the items
     for (const s of shadowsEl?.querySelectorAll('.dg-shadow') || []) {
       const x = parseFloat(s.style.left), y = parseFloat(s.style.top), w = parseFloat(s.style.width), h = parseFloat(s.style.height);
@@ -581,8 +582,71 @@ function build(L, canvas, layer, reduced, lite) {
     }
     dirty = true; wake();
   }
+  // ---- the walls (walls.js, docs/WALLS.md): real boxes on the floor's grid, in tiles, lit like the models ----
+  // A post on each wall's tile and a lower span to each wall beside it, so a run of them joins up. Read from
+  // the list floor-paint-view.js puts on the room's picture (.dg-walls: u,v,style,e,s;...).
+  const wallGroup = new THREE.Group(); scene.add(wallGroup);
+  let wallKey = '';
+  const canvasTex = (w, h, draw) => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    return tx;
+  };
+  let wallMats = null;
+  const wallMat = () => wallMats ||= (() => {
+    const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
+    const brick = canvasTex(64, 64, (g) => {
+      g.fillStyle = '#7E3A28'; g.fillRect(0, 0, 64, 64);
+      for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) {
+        const x = c * 32 + (r % 2 ? 16 : 0);
+        g.fillStyle = ['#B05A40', '#A9553C', '#9C4C35', '#B8634A'][(r + c + 4) % 4]; g.fillRect(x + 1, r * 16 + 1, 30, 14);
+      }
+    });
+    const leaf = canvasTex(64, 64, (g) => {
+      g.fillStyle = '#3E7F36'; g.fillRect(0, 0, 64, 64);
+      for (let i = 0; i < 140; i++) { g.fillStyle = ['#5AA048', '#2F6A2A', '#6FB45A', '#468C3C'][i % 4]; g.beginPath(); g.arc((i * 37) % 64, (i * 23 + (i >> 3) * 7) % 64, 3 + (i % 3), 0, 7); g.fill(); }
+    });
+    const panel = canvasTex(32, 64, (g) => {
+      g.fillStyle = '#8A5A35'; g.fillRect(0, 0, 32, 64);
+      g.fillStyle = '#2F5D45'; g.fillRect(0, 6, 32, 26);
+      g.fillStyle = 'rgba(0,0,0,.25)'; for (const y of [12, 20, 27]) for (const x of [6, 16, 26]) { g.beginPath(); g.arc(x + (y === 20 ? 5 : 0), y, 1.4, 0, 7); g.fill(); }
+      g.fillStyle = '#6E4428'; g.fillRect(0, 32, 32, 2); g.fillRect(0, 0, 32, 6);
+    });
+    return {
+      brick: { post: std({ map: brick }), span: std({ map: brick }), cap: std({ color: 0xD9CBB4 }) },
+      glass: { post: std({ color: 0x2B3A5C, metalness: 0.4, roughness: 0.5 }), span: std({ color: 0xA8DAF5, transparent: true, opacity: 0.5, roughness: 0.15, depthWrite: false }), cap: std({ color: 0x3A4C72, metalness: 0.4, roughness: 0.5 }) },
+      hedge: { post: std({ map: leaf }), span: std({ map: leaf }), cap: std({ map: leaf, color: 0xC8E8B8 }) },
+      panel: { post: std({ color: 0x7A4E2E }), span: std({ map: panel }), cap: std({ color: 0x6E4428 }) },
+    };
+  })();
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const WALL = { h: 1.7, post: 0.56, span: 0.36, spanH: 1.4, cap: 0.12 };
+  function buildWalls() {
+    const el = artEl?.querySelector('.dg-walls');
+    const key = el ? `${roomKey}|${el.dataset.w}` : '';
+    if (key === wallKey) return;
+    wallKey = key;
+    for (const m of [...wallGroup.children]) wallGroup.remove(m);
+    if (!el || !G) return;
+    const box = (mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(unitBox, mat); m.position.set(x, y + sy / 2, z); m.scale.set(sx, sy, sz); wallGroup.add(m); };
+    for (const w of el.dataset.w.split(';')) {
+      const [u, v, style, e, s] = w.split(',');
+      const mats = wallMat()[style] || wallMat().brick;
+      const cu = +u + 0.5, cv = +v + 0.5;
+      const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
+      const hedge = style === 'hedge';
+      const ph = hedge ? WALL.spanH + WALL.cap : WALL.h;
+      box(mats.post, cu, y0, cv, WALL.post, ph, WALL.post);
+      if (!hedge) box(mats.cap, cu, y0 + ph, cv, WALL.post + 0.08, WALL.cap, WALL.post + 0.08);
+      const t = hedge ? 0.5 : WALL.span;
+      if (e === '1') { box(mats.span, cu + 0.5, y0, cv, 1 - WALL.post, WALL.spanH, t); box(mats.cap, cu + 0.5, y0 + WALL.spanH, cv, 1 - WALL.post, WALL.cap, t + 0.06); }
+      if (s === '1') { box(mats.span, cu, y0, cv + 0.5, t, WALL.spanH, 1 - WALL.post); box(mats.cap, cu, y0 + WALL.spanH, cv + 0.5, t + 0.06, WALL.cap, 1 - WALL.post); }
+    }
+    dirty = true; wake();
+  }
   const floorObs = new MutationObserver(() => buildFloor());
-  if (artEl) floorObs.observe(artEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'src', 'points', 'class'] });
+  if (artEl) floorObs.observe(artEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'src', 'points', 'class', 'data-w'] });
   if (shadowsEl) floorObs.observe(shadowsEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
   // the lines keep their width on screen: built again once the zoom has changed by a sixth
   const reline = () => { if (overlay.children.length && V && Math.abs(V.s - builtAt) / builtAt > 0.16) buildFloor(); };

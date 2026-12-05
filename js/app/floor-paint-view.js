@@ -34,10 +34,7 @@ let live = null;      // the paint while a stroke is going: { geom, paint, befor
 let last = null;      // drawPaint's last arguments, to redraw during a stroke
 // Without three.js (a phone that crashed twice loading falls back to the plain base: boot-guard.js) the walls are
 // drawn in the page instead: diorama-view.js hands its drawer in here (geom, pieces, unit).
-let flatWalls = null;
-export const onFlatWalls = (fn) => { flatWalls = fn; };
 /** Draw the walls again (three.js turned out to be there after all, or not). */
-export const redrawWalls = () => redraw();
 const rerender = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
 
 /** Which tab the tray is on: 'floor' or 'walls'. */
@@ -211,7 +208,6 @@ function drawWalls(artEl, geom) {
   const walls = live?.geom === geom && live.walls ? live.walls : wallsOf(geom);
   const unit = W.unitOf(geom);
   const parts = W.pieces(walls, unit);
-  flatWalls?.(geom, parts, unit);
   const list = parts.map((p) => `${p.u},${p.v},${p.style},${p.e ? 1 : 0},${p.s ? 1 : 0}`).join(';');
   let el = artEl.querySelector('.dg-walls');
   if (!list) { el?.remove(); return; }

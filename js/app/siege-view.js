@@ -510,7 +510,8 @@ function mountGame(root, mode, switchTo, live = null) {
 
   // ---- the 3D pieces ----
   let d3 = null; let gone = false;
-  const ringOf = (p) => (p.foe ? '#ff5a5f' : S.SPORT_COLOUR[p.last?.sport] || '#ffffff');
+  // never another player's sport (Strava data, docs/STRAVA-AUDIT.md): your club white, theirs red
+  const ringOf = (p) => (p.foe ? '#ff5a5f' : '#ffffff');
   // in the fog: a rival none of yours can see now (round where your athletes stand)
   const hidden = (p) => p.foe && war && !S.visible(friends(), 'home').has(S.key(p.at[0], p.at[1]));
   const d3Ready = import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then(async (v) => {
@@ -588,7 +589,8 @@ function mountGame(root, mode, switchTo, live = null) {
     el.innerHTML = `<div class="sg-chips">${h.bonuses.length ? h.bonuses.map((b) => `<span class="sg-chip" data-b="${b.id}"><img src="${icon(BONUS_ICON[b.id])}" alt=""><b>${esc(t(`siege.bonus.${b.id}`))}</b><em class="data-num">+${Math.round(b.pct * 100)}%</em></span>`).join('') : ''}</div>
       <div class="sg-cap" role="meter" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${capPct}" aria-label="${esc(t('siege.capAria', { n: capPct }))}">
         <i style="width:${(h.bonusPct / S.CAP) * 100}%"></i><span class="data-num">+${capPct}%${h.capped ? ` · ${esc(t('siege.capped'))}` : ''}</span></div>
-      <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHit', { km: fmtNum(Math.round(myLast.km * 10) / 10), sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(Math.round((h.dmg * fxMult() + bankOf()) * 10) / 10) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>
+      <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHitNoKm', { sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(Math.round((h.dmg * fxMult() + bankOf()) * 10) / 10) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>
+      <p class="sg-made"><img src="${CART}/drop.webp" alt="" width="16" height="16"> ${esc(t('siege.madeDrops', { n: fmtNum(earned + st.gift) }))}</p>
       ${fxChips()}`;
     if (fresh && !reduced()) {
       const pop = springEasing(SPRING.pop);
@@ -1455,7 +1457,7 @@ function mountGame(root, mode, switchTo, live = null) {
     // the Siege: tap a guard to aim your next hit at it, the boss to aim back at him
     if (!war && !st.selected && (st.guards[k] > 0 || k === S.key(...S.BOSS_HEX))) { setTarget(st.guards[k] > 0 && st.target !== k ? k : 'boss'); return; }
     const who = pieces().find((p) => S.key(p.c, p.r) === k && !p.mine && !hidden(p));
-    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeInfo' : 'siege.mateInfo', { name: who.name, sport: t(`siege.sport.${who.last.sport}`), h: who.ago })), { icon: svg(SPORT_ICON[who.last.sport]), duration: 2400 }); return; }
+    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeTap' : 'siege.mateTap', { name: who.name })), { icon: icon(who.foe ? 'push' : 'relay'), duration: 2400 }); return; }
     if (st.selected) { select(false); return; }
     const cell = S.cellAt(board, ...k.split(',').map(Number));
     const need = S.TERRAIN_SPORT[cell.terrain];

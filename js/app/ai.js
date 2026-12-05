@@ -4,9 +4,13 @@ import { client } from './auth.js';
 import { functionsBaseUrl } from './config.js';
 import { t } from '../core/i18n.js';
 
-/** Compact summary of the user's recent (Strava-verified) training. */
+/** Workouts that didn't come from Strava (logged in the app). Strava's API agreement bars its data from AI
+ *  models, so nothing from Strava goes to the plan wizard's AI (docs/STRAVA-AUDIT.md). */
+export const notStrava = (workouts) => workouts.filter((w) => !w.strava_activity_id && w.source !== 'strava' && !w.actual?.stravaId);
+
+/** Compact summary of the user's recent training logged in the app (never Strava's). */
 export function stravaSummary(workouts) {
-  return workouts
+  return notStrava(workouts)
     .filter((w) => w.completed)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 30)

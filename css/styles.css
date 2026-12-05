@@ -3261,6 +3261,6 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 @keyframes wl-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 @media (prefers-reduced-motion: reduce) { .wl-count.is-shake { animation: none; } }
 .fp-ico.is-wall { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6h9v5H2zM13 6h9v5h-9zM2 13h4v5H2zM8 13h8v5H8zM18 13h4v5h-4z'/%3E%3C/svg%3E"); }
-/* the walls when the base has no three.js (diorama-view.js onFlatWalls) */
-.dg-wall2d { position: absolute; overflow: visible; pointer-events: none; }
-.dg-wall2d polygon { stroke: rgba(0, 0, 0, .18); stroke-width: .6; stroke-linejoin: round; }
+/* the Fitness hub's link to Strava (docs/STRAVA-AUDIT.md): Strava's orange, their words */
+.fh-strava p { margin: 0 0 10px; }
+.fh-strava .btn.fh-strava-btn { color: var(--strava, #FC5200); font-weight: 800; border: 2px solid var(--strava, #FC5200); background: #fff; text-decoration: none; text-align: center; }

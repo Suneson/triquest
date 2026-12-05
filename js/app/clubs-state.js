@@ -117,7 +117,7 @@ export async function setClubTarget(hours) {
 export async function startRelay() {
   if (isDemo()) {
     const next = nextRoute(demo.board.relay.route_id);
-    demo.board = { ...demo.board, relay: { route_id: next.id, started_at: new Date().toISOString(), km: 0 }, relays_done: demo.board.relays_done + 1 };
+    demo.board = { ...demo.board, relay: { route_id: next.id, started_at: new Date().toISOString(), pct: 0 }, relays_done: demo.board.relays_done + 1 };
     return refreshClub();
   }
   await call('start_relay');

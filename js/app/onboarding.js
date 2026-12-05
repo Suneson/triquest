@@ -5,7 +5,7 @@
 // Gym) so every archetype gets a tailored interview.
 
 import * as store from './store.js';
-import { generateAIWorkoutPlan, stravaSummary } from './ai.js';
+import { generateAIWorkoutPlan, stravaSummary, notStrava } from './ai.js';
 import { toast } from './effects.js';
 import { svg } from '../core/icons.js';
 import { esc, mondayOf } from './ui.js';
@@ -107,7 +107,7 @@ export function openOnboarding({ onDone } = {}) {
   };
   let picked = null; // the chip picked in the split editor: { day, idx }
   const gymInPlay = () => s.eco === 'gym' || (s.eco === 'hybrid' && s.hybridSports.includes('Gym / Strength'));
-  const hist = analyzeHistory(store.getWorkouts());
+  const hist = analyzeHistory(notStrava(store.getWorkouts()));   // goes to the AI: never Strava's data
   let idx = 0;
 
   // Dynamic pipeline: recomputed every draw so branch choices reshape the flow.

@@ -3821,3 +3821,14 @@ es.siege.replay = {
   move: "{name} se movió", card: "{name} jugó {card}", buy: "{name} compró {card}", hit: "{name} golpeó por {dmg}",
   wager: "{name} hizo una apuesta", through: "La apuesta de {name} pasó", held: "La apuesta de {name} fue frenada",
 };
+// Strava: no km, no other player's sport or time (docs/STRAVA-AUDIT.md)
+es.siege.yourHitNoKm = "Tu último {sport} golpea por {dmg}";
+es.siege.madeDrops = "{n} gotas ganadas entrenando este fin de semana";
+es.siege.mateTap = "{name}, de tu club";
+es.siege.foeTap = "{name}, del club rival";
+es.club.pctOf = "{n}% de {of} h";
+es.club.relayPct = "{n}% de {of} km";
+es.pg.onStrava = "Tus entrenamientos, distancias y tiempos están en Strava. Aquí se convierten en XP, gotas y monedas.";
+es.pg.viewOnStrava = "Ver en Strava";
+es.pg.questXpShort = "XP de misiones";
+es.pp.sportLv = { swim: "Nivel natación", bike: "Nivel bici", run: "Nivel carrera", gym: "Nivel gym" };

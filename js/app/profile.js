@@ -16,17 +16,9 @@ export async function fetchPublicUserProfile(targetUserId) {
   const c = await client();
   const { data, error } = await c.rpc('public_profile', { p_user: targetUserId });
   if (error) throw error;
-  return data; // { display_name, completed, total_km, total_min, dates[] }
+  return data; // { display_name, quest_xp, sport_xp }
 }
 
-const MILESTONES = [
-  { key: 'first', icon: 'target', got: (s) => s.completed >= 1 },
-  { key: 'tenK', icon: 'run', got: (s) => s.km >= 10 },
-  { key: 'centurion', icon: 'route', got: (s) => s.km >= 100 },
-  { key: 'half', icon: 'check', got: (s) => s.completed >= 50 },
-  { key: 'king', icon: 'flame', got: (s) => s.longest >= 7 },
-  { key: 'beast', icon: 'flame', got: (s) => s.longest >= 14 },
-];
 
 export function openPublicProfile({ uid, name, rank, xp }) {
   const root = openLayer('profile-preview', { reuse: false });
@@ -47,22 +39,15 @@ export function openPublicProfile({ uid, name, rank, xp }) {
     </div>`;
   root.querySelectorAll('[data-pp-close]').forEach((b) => b.addEventListener('click', close));
 
+  // their game numbers only (level and XP per sport): never their workouts, km, hours or streak, which are
+  // their Strava data (docs/STRAVA-AUDIT.md)
   fetchPublicUserProfile(uid).then((p) => {
-    const km = Number(p.total_km) || 0;
-    const streaks = computeStreaks((p.dates || []).map((d) => ({ date: d, completed: true })), todayISO());
-    const s = { completed: Number(p.completed) || 0, km, longest: streaks.longest };
+    const sx = p.sport_xp || {};
     const stats = `<div class="pp-stats">
-      <div class="total"><small>${t('pp.workouts')}</small><b>${s.completed}</b></div>
-      <div class="total"><small>${t('pp.distance')}</small><b>${fmtKm(km) || '0 km'}</b></div>
-      <div class="total"><small>${t('pp.streak')}</small><b>${t('pg.ageDays', { n: streaks.current })}</b></div>
-      <div class="total"><small>${t('pp.hours')}</small><b>${fmtNum((Number(p.total_min) || 0) / 60, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></div>
+      ${['swim', 'bike', 'run', 'gym'].map((k) => `<div class="total"><small>${esc(t(`pp.sportLv.${k}`))}</small><b>${levelFromTotalXp(Number(sx[k]) || 0).level}</b></div>`).join('')}
     </div>`;
-    const badges = `<h4 class="pp-h4">${t('pp.achievements')}</h4><div class="badge-wall">${MILESTONES.map((m) => {
-      const on = m.got(s);
-      return `<div class="badge ${on ? 'unlocked' : 'locked'}"><div class="badge-ico">${svg(on ? m.icon : 'lock')}</div><div class="badge-name">${esc(t(`pp.ms.${m.key}`))}</div></div>`;
-    }).join('')}</div>`;
     const body = document.getElementById('pp-body');
-    if (body) body.innerHTML = stats + badges;
+    if (body) body.innerHTML = stats;
   }).catch(() => {
     const body = document.getElementById('pp-body');
     if (body) body.innerHTML = `<p class="muted">${t('pp.failed')}</p>`;

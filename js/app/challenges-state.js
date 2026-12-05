@@ -138,7 +138,7 @@ export async function refreshChallenges({ quiet = false } = {}) {
       c.from('challenges').select('*').neq('visibility', 'ranked').gte('ends_on', since).order('starts_on', { ascending: true }).limit(60),
       c.from('challenges').select('*').eq('visibility', 'ranked').gte('ends_on', since).order('created_at', { ascending: false }).limit(120),
       c.rpc('challenge_people', { p_since: since }),
-      c.from('challenge_results').select('*'),
+      c.rpc('my_challenge_results'),
       // Ranked (0044): until the server has it, there's simply no standing
       c.rpc('ranked_me').then((r) => r, () => ({ data: null })),
     ]);

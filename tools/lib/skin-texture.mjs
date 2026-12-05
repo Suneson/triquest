@@ -253,7 +253,8 @@ export async function clothOverSkin(mesh, png, head = null) {
   // the head is left alone: its brows, lashes and lips round bits of skin aren't clothing
   const onHead = (f) => head && Math.max(head[idx[f * 3]], head[idx[f * 3 + 1]], head[idx[f * 3 + 2]]) > 0.3;
 
-  // The other way round: a pale patch on an arm, a shoulder or a whole hand that Tripo left whitish. On the
+  // The other way round: a pale patch on an arm, a shoulder or a whole hand that Tripo left whitish (or brown, on
+  // the palms, armpits and soles). On the
   // texture it's too pale to pass for skin (and its middle has no skin next to it, so it was kept as
   // clothing); on the model it's a small piece with skin nearly all round it (a hand: skin at the wrist).
   // It's painted the skin's colour, its own light and dark kept, so the skin tint reaches it.
@@ -276,12 +277,16 @@ export async function clothOverSkin(mesh, png, head = null) {
         if (!seenP[g]) { seenP[g] = 1; comp.push(g); }
       }
     }
-    if (process.env.SKINDEBUG && A > total * 0.0005) console.log('island', comp.length, (A / total * 100).toFixed(2) + '%', 'skin', (toSkin / (toSkin + toOther || 1)).toFixed(2), toLab(...usual(comp)).map((x) => x | 0).join(' '));
+    if (process.env.SKINDEBUG && A > total * 0.0005) console.log('island', comp.length, 'at', [0, 1, 2].map((k) => (comp.reduce((t, f) => t + P(idx[f * 3], k), 0) / comp.length).toFixed(2)).join(','), (A / total * 100).toFixed(2) + '%', 'skin', (toSkin / (toSkin + toOther || 1)).toFixed(2), toLab(...usual(comp)).map((x) => x | 0).join(' '));
     if (A > total * 0.04 || toSkin < (toSkin + toOther) * 0.75 || comp.some(onHead)) continue;
     // pale and nearly grey or pinkish, as Tripo's patches are: a coloured band or a dark glove stays
     const [L, a, b] = toLab(...usual(comp));
-    if (L < ref.L - 6 || Math.hypot(a, b) > 22) continue;
-    pale.push(comp);
+    const paleGrey = L >= ref.L - 6 && Math.hypot(a, b) <= 22;
+    // or Tripo's brown shading on the palms, the armpits and the soles: the skin's own hue, much darker, and skin
+    // all round it (a band or a dark glove is cloth-coloured, or has cloth next to it)
+    const darkSkin = L < ref.L - 6 && L > 18 && Math.hypot(a - ref.a, b - ref.b) < 18 && a > 8 && b > 6 && toSkin >= (toSkin + toOther) * 0.95 && A < total * 0.025;
+    if (!paleGrey && !darkSkin) continue;
+    pale.push({ comp, dark: !paleGrey });
     for (const f of comp) skin[f] = 1;
   }
   for (let f0 = 0; f0 < F; f0++) {
@@ -326,9 +331,11 @@ export async function clothOverSkin(mesh, png, head = null) {
   const out = Buffer.from(data);
   let tris = 0;
   // the pale patches: the skin's colour, their own light and dark kept at half strength
-  for (const comp of pale) {
+  for (const { comp, dark } of pale) {
     const px = new Set();
-    for (const f of comp) { tris++; raster(f, 1.5, (i) => { if (!skinPx(i)) px.add(i); }); }
+    // a brown patch's rim runs a few pixels into the skin round it: those brownish pixels go too
+    const brownish = (i) => { const [L, a, b] = labAt(i); return L < ref.L - 10 && Math.hypot(a - ref.a, b - ref.b) < 24; };
+    for (const f of comp) { tris++; raster(f, dark ? 9 : 1.5, (i) => { if (!skinPx(i) || (dark && brownish(i))) px.add(i); }); }
     let sumL = 0;
     for (const i of px) sumL += labAt(i)[0];
     const mL = sumL / (px.size || 1);

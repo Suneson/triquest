@@ -33,6 +33,7 @@ import { liveSiege, siegeCall, startSiege } from './siege-live.js';
 import { currentUser } from './auth.js';
 import * as C from '../core/siege-cards.js';
 import { mountCardDemo, hasDemo } from './card-demo.js';
+import { gate, markSiegePlayed } from './guide-view.js';
 
 const ART = 'icons/siege';
 const TERRAIN_ART = { grass: 'grass', road: 'road', hill: 'hill', water: 'water', aid: 'aid', arena: 'arena', camp: 'camp', flag: 'flag', fort: 'arena' };
@@ -165,10 +166,11 @@ export function openSiegeLobby() {
     const i = e.target.closest('[data-sg-info]');
     if (i) { haptic('select'); rulesWindow(root, i.dataset.sgInfo, { boss, status: state.status[i.dataset.sgInfo], from: i }); return; }
     const o = e.target.closest('[data-sg-open]');
-    if (o) { haptic('tick'); openSiege(o.dataset.sgOpen); return; }
+    if (o) { if (o.dataset.sgOpen === 'war' && !gate('war')) return; haptic('tick'); openSiege(o.dataset.sgOpen); return; }
     const s = e.target.closest('[data-sg-start]');
     if (s && !state.busy) {
       const mode = s.dataset.sgStart;
+      if (mode === 'war' && !gate('war')) return;
       haptic('select'); state.busy = mode; draw();
       const res = await startSiege(mode);
       state.busy = null;
@@ -242,6 +244,7 @@ export function openSiege(startMode = 'siege') {
     const live = await liveSiege(mode, loadLook());
     if (n !== asked || !root.isConnected) return;
     g = mountGame(root, mode, open, live);
+    if (mode === 'siege') markSiegePlayed();   // a Siege board seen: Club Wars opens (guide-view.js)
   };
   open(startMode);
   return root;

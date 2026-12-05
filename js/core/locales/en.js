@@ -3857,3 +3857,54 @@ en.club.cr = {
   rankAria: "{name}, {role}: {tier}, {n} trophies", trophiesN: "{n} trophies",
   note: "Trophies come from Ranked 1v1 duels in the stadium. The club’s trophies are its members’ added up.",
 };
+
+// the first-run guide (js/app/guide-view.js, js/core/guide.js): the coach's intros and what opens what
+en.guide = {
+  skip: "Skip", gotIt: "Got it", unlocked: "New: {name} is open!",
+  next: { btn: "Next", level: "Next up: {name} at level {n}", workouts: "Next up: {name} after your first workout",
+    club: "Next up: {name} once you're in a club", siege: "Next up: {name} after your first Siege board" },
+  locked: { level: "{name} opens at level {n}. You're level {level}: keep training!", workouts: "{name} opens after your first workout.",
+    club: "{name} opens once you're in a club. Find one in Chat.", siege: "{name} opens after your first Siege board." },
+  settings: { title: "Coach's tips", replay: "Show the coach's tips again", done: "The coach will explain each part again the next time you open it." },
+  journal: { name: "Your Journal", lines: [
+    "Welcome! I'm your coach. This is your Journal: today's session is on top.",
+    "The squares are your week. The flag under a day shows the sport you have that day.",
+    "Tap AI plan and I'll build your weeks around your races and your time.",
+    "Train, then log it or sync Strava. Every workout earns XP, and new parts of the game open as you level up.",
+  ] },
+  chests: { name: "Reward chests", lines: [
+    "Your first workout is in! Every workout earns XP and a reward chest.",
+    "Open chests for coins, kit and bottles. Bigger efforts drop better chests.",
+    "Level 2 opens your base. Keep going!",
+  ] },
+  base: { name: "Your base", lines: [
+    "This is your base. It grows as you train.",
+    "Hire builders and upgrade your rooms with the coins from your chests.",
+    "The stadium and the fortress open later: Ranked at level 6, the Siege once you're in a club.",
+  ] },
+  shop: { name: "The shop", lines: [
+    "The shop is open: kit, outfits and gear for your athlete.",
+    "Try things on in the wardrobe. What you wear shows everywhere: on your base, in the Siege and in Ranked.",
+  ] },
+  clubs: { name: "Chat and clubs", lines: [
+    "Chat and clubs are open. Training is better with friends!",
+    "Join or start a club in the Club tab. Your club takes on bosses together.",
+    "Once you're in a club, the fortress on your base opens the Siege.",
+  ] },
+  siege: { name: "The Siege", lines: [
+    "The Siege: your club against this week's boss. This is the PvE side of the game.",
+    "Workouts give drops: one for every 20 minutes. Drops move you across the board and pay for cards.",
+    "Each terrain needs a sport: water a swim, hills a ride, roads a run. Work your way to the arena and hit the boss with your training.",
+    "Tap any card to see it played out. After your first board, Club Wars opens.",
+  ] },
+  war: { name: "Club Wars", lines: [
+    "Club Wars: your club against another club. This is PvP.",
+    "Take flags and hit their fort. Stand next to a rival and bet drops to push them back.",
+    "The fog hides them: you only see what your club stands near. A Scout card helps.",
+  ] },
+  ranked: { name: "Ranked", lines: [
+    "Ranked: one against one, in the stadium.",
+    "Take on a duel and train for it. Win and you take trophies; trophies move you up the tiers.",
+    "Your trophies count for your club too, on the club board.",
+  ] },
+};

@@ -415,6 +415,7 @@ export function renderHome(ctx) {
   return `<div class="jh">`
     + homeDateHeader(ctx)
     + journalWeek(ctx, sel)
+    + (ctx.guideNext ? `<p class="jh-next">${svg('lock')}<span>${esc(ctx.guideNext)}</span></p>` : '')
     + journalWorkout(ctx, sel)
     + journalProgress(ctx)
     + homeChestCard()

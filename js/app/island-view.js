@@ -12,6 +12,7 @@ import { ISLAND_RULES, pieceState } from '../core/island.js';
 import { myIsland, islandOpen, startIslandBuild, serverNow, walletNow, gearError, onGear } from './gear-state.js';
 import { haptic } from './haptics.js';
 import { toast } from './effects.js';
+import { gate } from './guide-view.js';
 
 const COIN = 'icons/Pixelart/GEAR/coin.png';
 
@@ -49,8 +50,9 @@ export function mountPlotClub(worldEl, front, club, { workouts, screen }) {
     hit.addEventListener('click', (e) => {
       e.stopPropagation();
       showTag(p);
-      if (p === 'stadium') { haptic('tick'); import('./ranked-view.js').then((m) => m.enterRanked()); }
-      else if (p === 'fort') { haptic('tick'); import('./siege-view.js').then((m) => m.enterSiege()); }
+      // the first-run guide: Ranked opens at level 6, the fortress once you're in a club (guide-view.js)
+      if (p === 'stadium') { if (gate('ranked')) { haptic('tick'); import('./ranked-view.js').then((m) => m.enterRanked()); } }
+      else if (p === 'fort') { if (gate('siege')) { haptic('tick'); import('./siege-view.js').then((m) => m.enterSiege()); } }
       else tap(p);
     });
     worldEl.querySelector('.dg-items').before(hit);

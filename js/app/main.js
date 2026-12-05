@@ -39,6 +39,7 @@ import { startRoom, stopRoom } from './room.js';
 import { refreshClub, stopClub } from './clubs-state.js';
 import { startSocial, stopSocial, refreshSocial } from './social.js';
 import { confetti, playLevelUp, playBadge, playQuest, playComplete, playRestDone, playAccept, toast, xpPop, typeLines, prefersReducedMotion } from './effects.js';
+import { syncGuide, gateTab, tabAllowed, introFor, replayIntros, nextUpLine } from './guide-view.js';
 import { SYNC_ENABLED, STRAVA_ENABLED } from './config.js';
 import * as auth from './auth.js';
 import { syncQuestClaims } from './quest-sync.js';
@@ -259,6 +260,11 @@ function render() {
   const ctx = buildCtx();
   syncLang(ctx.settings);
   syncProgress(ctx);
+  // the first-run guide: what's open, what just opened, and the line about what opens next (guide-view.js)
+  syncGuide(ctx);
+  ctx.guideNext = nextUpLine();
+  if (!tabAllowed(appState.tab === 'journal' ? 'home' : appState.tab)) appState.tab = 'home';
+  if (appState.tab === 'home') setTimeout(() => { if (appState.tab === 'home' && !document.querySelector('.layer')) introFor('journal'); }, 900);
   document.body.classList.toggle('rm', prefersReducedMotion());
 
   document.getElementById('race-banner').innerHTML = eventBanner(ctx);
@@ -442,6 +448,7 @@ const tabScroll = new Map();
 
 /** Switch to a tab. `fromDx` carries on a finger swipe (tab-swipe.js) from where it let go. */
 function goTab(tab, { fromDx = 0 } = {}) {
+  if (!gateTab(tab)) return; // not open yet: the coach says what opens it
   closeAllLayers(); // a tab is the root: nothing stays open over it
   const from = appState.tab;
   const view = document.getElementById('view'); // #view is the scroller
@@ -554,6 +561,7 @@ function onClick(e) {
       clearPrescribed(from, t('main.futureCleared'));
       break;
     }
+    case 'guide-replay': replayIntros(); toast(esc(t('guide.settings.done')), { icon: svg('coach') }); break;
     case 'reset-plan': {
       const n = prescribedSessions().length;
       if (!n) { toast(t('main.planEmpty')); break; }
@@ -712,6 +720,10 @@ function openSettings() {
         </div>
         <button class="btn ghost danger block" data-action="reset-plan">${svg('regen')} ${t('main.resetPlan')}</button>
         <p class="muted small">${t('main.clearNote')}</p>
+
+        <hr>
+        <h3>${esc(t('guide.settings.title'))}</h3>
+        <button class="btn ghost block" data-action="guide-replay">${svg('coach')} ${esc(t('guide.settings.replay'))}</button>
 
         <hr>
         <h3>${t('main.routines')}</h3>

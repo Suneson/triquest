@@ -1,15 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { budget, clean, lay, erase, pieces, buildable, STYLES, kindOf } from '../js/core/walls.js';
+import { budget, clean, lay, erase, pieces, buildable, STYLES, kindOf, unitOf, snap, line } from '../js/core/walls.js';
 
 const g = { cols: 10, rows: 10, blocked: [[0, 0, 2, 2]] };
 
-test('budget: 3 a level, 30 at most', () => {
-  assert.equal(budget(1), 3);
-  assert.equal(budget(4), 12);
-  assert.equal(budget(10), 30);
-  assert.equal(budget(14), 30);
-  assert.equal(budget(0), 3);
+test('budget: 5 a level, 50 at most', () => {
+  assert.equal(budget(1), 5);
+  assert.equal(budget(4), 20);
+  assert.equal(budget(10), 50);
+  assert.equal(budget(14), 50);
+  assert.equal(budget(0), 5);
+});
+
+test('a wall is 2 x 2 tiles on the base, 1 in the club room', () => {
+  assert.equal(unitOf('plot-48'), 2);
+  assert.equal(unitOf('club-32'), 1);
+  assert.deepEqual(snap(5, 6, 2), [4, 6]);
+  assert.deepEqual(snap(5, 6, 1), [5, 6]);
+  assert.equal(buildable(g, 4, 4, 2), true);
+  assert.equal(buildable(g, 5, 4, 2), false);   // not on a wall's corner
+  assert.equal(buildable(g, 0, 2, 2), true);
+  assert.equal(buildable(g, 8, 8, 2), true);
+  assert.equal(buildable({ ...g, blocked: [[5, 5, 6, 6]] }, 4, 4, 2), false);   // one of its tiles is blocked
+  assert.deepEqual(pieces({ '4,4': 'brick', '6,4': 'brick' }, 2).find((p) => p.u === 4).e, true);
+});
+
+test('a stroke is a straight line, the way it went furthest', () => {
+  assert.deepEqual(line({ u: 2, v: 2 }, { u: 7, v: 3 }), [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2]]);
+  assert.deepEqual(line({ u: 2, v: 2 }, { u: 3, v: -1 }), [[2, 2], [2, 1], [2, 0], [2, -1]]);
+  assert.deepEqual(line({ u: 3, v: 3 }, { u: 9, v: 4 }, 2), [[2, 2], [4, 2], [6, 2], [8, 2]]);
+  assert.deepEqual(line({ u: 3, v: 3 }, { u: 3, v: 3 }, 2), [[2, 2]]);
 });
 
 test('buildable: on the grid, off blocked tiles', () => {

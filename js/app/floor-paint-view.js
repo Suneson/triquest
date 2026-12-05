@@ -27,7 +27,7 @@ const wallLevel = {};
 export const setWallLevel = (geom, n) => { wallLevel[geom] = n; };
 export const wallBudget = (geom) => W.budget(wallLevel[geom] || 1);
 /** A floor's saved walls, made safe. */
-export const wallsOf = (geom) => W.clean(allWalls()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom));
+export const wallsOf = (geom) => W.clean(allWalls()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom), W.unitOf(geom));
 
 const mode = { on: false, geom: null, mat: null, tool: 'brush', undo: [], layer: 'floor', style: null, full: false };
 let live = null;      // the paint while a stroke is going: { geom, paint, before }
@@ -111,8 +111,10 @@ const saveWalls = (geom, walls) => store.setSetting(WKEY, { ...allWalls(), [geom
 function put(tiles) {
   const g = ROOM_GEOMETRY[live.geom];
   if (live.walls) {
-    if (mode.tool === 'erase') { live.walls = W.erase(live.walls, tiles); return; }
-    const r = W.lay(live.walls, tiles, mode.style, g, wallBudget(live.geom));
+    const unit = W.unitOf(live.geom);
+    const at = tiles.map(([u, v]) => W.snap(u, v, unit));
+    if (mode.tool === 'erase') { live.walls = W.erase(live.walls, at); return; }
+    const r = W.lay(live.walls, at, mode.style, g, wallBudget(live.geom), unit);
     live.walls = r.walls;
     if (r.full && !live.full) { live.full = true; haptic('error'); }
     return;
@@ -135,6 +137,10 @@ export function strokeMove(tile) {
   if (mode.tool === 'rect' && !live.walls) {
     live.paint = { ...live.before }; live.a ||= tile;
     put(rect(live.a, tile));
+  } else if (live.walls) {
+    // walls go in straight lines: the stroke is laid again from where it started each time the finger moves
+    live.walls = { ...live.before }; live.full = false; live.a ||= tile;
+    put(W.line(live.a, tile, W.unitOf(live.geom)));
   } else put(line(live.at || tile, tile));
   live.at = tile;
   redraw();
@@ -197,10 +203,12 @@ export function drawPaint(artEl, geom, rw, rh) {
 // tile, style and the neighbours it joins (u,v,style,e,s;...). Without three.js they don't show.
 function drawWalls(artEl, geom) {
   const walls = live?.geom === geom && live.walls ? live.walls : wallsOf(geom);
-  const list = W.pieces(walls).map((p) => `${p.u},${p.v},${p.style},${p.e ? 1 : 0},${p.s ? 1 : 0}`).join(';');
+  const unit = W.unitOf(geom);
+  const list = W.pieces(walls, unit).map((p) => `${p.u},${p.v},${p.style},${p.e ? 1 : 0},${p.s ? 1 : 0}`).join(';');
   let el = artEl.querySelector('.dg-walls');
   if (!list) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'dg-walls'; el.hidden = true; artEl.append(el); }
   if (el.dataset.w !== list) el.dataset.w = list;
   if (el.dataset.geom !== geom) el.dataset.geom = geom;
+  if (el.dataset.unit !== String(unit)) el.dataset.unit = String(unit);
 }

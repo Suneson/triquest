@@ -419,3 +419,39 @@ body.rm .sg-pop, body.rm .sg-pop-card { animation: none; }
 .sg-replay-cap { position: absolute; left: 50%; top: 6px; z-index: 950; margin: 0; padding: 6px 12px; border-radius: 99px; transform: translate(-50%, 0);
   background: rgba(11, 26, 58, .88); color: #fff; font-size: .82rem; font-weight: 800; white-space: nowrap; pointer-events: none; }
 @media (max-width: 360px) { .sg-deck { grid-template-columns: 50px minmax(0, 1fr) 50px; } .sg-sq img { width: 50px; height: 50px; } .sg-next { flex-basis: 28px; } }
+
+/* a card big (siege-view.js cardWindow): it spins in over the window, framed, the window's tiles under it */
+.sg-pop.is-card { justify-content: flex-start; overflow-y: auto; gap: 10px; }
+.sg-pop.is-card .sg-pop-card { max-height: none; overflow: visible; flex: none; }
+.sg-cv { position: relative; flex: none; width: min(48vw, 200px); aspect-ratio: 261 / 360; margin-top: auto; perspective: 900px; }
+.sg-cv-rays { position: absolute; left: 50%; top: 50%; width: 190%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(143, 208, 255, .55) 0 22%, rgba(143, 208, 255, 0) 62%),
+    repeating-conic-gradient(rgba(241, 236, 225, .16) 0 9deg, rgba(241, 236, 225, 0) 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.sg-cv-flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+.sg-cv-face, .sg-cv-back { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .5)); }
+.sg-cv-back { transform: rotateY(180deg); }
+.sg-cv-back img { width: 100%; height: 100%; object-fit: contain; }
+.sg-cv-face .sg-card-cost { font-size: 2.2rem; -webkit-text-stroke: 2px #0B1A3A; }
+.sg-cv-face .sg-card-name { font-size: 1.05rem; }
+.sg-cv-face.is-short .sg-card-pic { filter: grayscale(.85) brightness(.7); }
+.sg-cv-face.is-short .sg-card-cost { background: radial-gradient(circle at 40% 35%, #9aa3b5, #59627a 60%, #3c4458); }
+.sg-pop.is-card .sg-pop-x { margin-bottom: auto; }
+.sg-cv-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sg-cv-tiles li { display: grid; justify-items: center; gap: 3px; padding: 9px 6px 10px; border-radius: 14px; text-align: center;
+  background: #fff; box-shadow: 0 0 0 1px rgba(22, 38, 77, .12), 0 2px 0 rgba(22, 38, 77, .12); }
+.sg-cv-tiles img { width: 34px; height: 34px; object-fit: contain; }
+.sg-cv-tiles b { font: 800 .68rem/1.1 var(--font-display, inherit); text-transform: uppercase; letter-spacing: .03em; color: rgba(22, 38, 77, .65); }
+.sg-cv-tiles span { font: 800 .86rem/1.2 var(--font-display, inherit); color: var(--sg-navy); }
+.sg-cv-play { --bh: 52px; width: 100%; }
+
+/* a card being dragged: it rides above the finger; over somewhere it can go it glows */
+.sg-card { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sg-card.is-lifted { opacity: .35; }
+.sg-drag-card { position: fixed; left: 0; top: 0; z-index: 2000; pointer-events: none; will-change: transform; filter: drop-shadow(0 10px 14px rgba(5, 12, 30, .55)); transition: filter 140ms ease-out; }
+.sg-drag-card.is-over { filter: drop-shadow(0 0 12px rgba(108, 180, 255, 1)) drop-shadow(0 10px 14px rgba(5, 12, 30, .55)); }
+.sg-drag-card .sg-card-cost { font-size: 1.15rem; }
+.sg-drag-card .sg-card-name { font-size: .6rem; }
+.sg-mark.is-card.is-over { scale: 1.25; filter: drop-shadow(0 0 10px rgba(108, 180, 255, 1)); transition: scale 140ms cubic-bezier(.23, 1, .32, 1); }
+.sg-stage.is-drop-board::after { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(108, 180, 255, .45); transition: box-shadow 140ms ease-out; }
+.sg-stage.is-drop-over::after { box-shadow: inset 0 0 0 4px rgba(108, 180, 255, 1), inset 0 0 40px rgba(108, 180, 255, .45); }

@@ -206,17 +206,17 @@ function rulesWindow(root, mode, { boss, status = '', from = null }) {
   <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
   const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); } });
-  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   root.append(box);
   box.querySelector('[data-sg-pop-close]').focus({ preventScroll: true });
 }
 
 // A window over the board (the shop, a wager's stake): the rules window's look, a Close under it.
-function popUp(root, inner, { from = null, onClick = null } = {}) {
+function popUp(root, inner, { from = null, onClick = null, head = '', cls = '' } = {}) {
   const box = document.createElement('div');
-  box.className = 'sg-pop';
+  box.className = `sg-pop${cls ? ` ${cls}` : ''}`;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.innerHTML = `<div class="sg-pop-card"><div class="sg-pop-body">${inner}</div></div>
+  box.innerHTML = `${head}<div class="sg-pop-card"><div class="sg-pop-body">${inner}</div></div>
     <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
   const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => {
@@ -224,7 +224,7 @@ function popUp(root, inner, { from = null, onClick = null } = {}) {
     if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); return; }
     onClick?.(e, close);
   });
-  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   root.append(box);
   (box.querySelector('.sg-pop-body button:not([disabled])') || box.querySelector('[data-sg-pop-close]')).focus({ preventScroll: true });
   return { box, close };
@@ -464,7 +464,7 @@ function mountGame(root, mode, switchTo, live = null) {
   }).join('')}
     ${strikes.map(([c, r]) => `<span class="sg-mark is-strike" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-strike.webp" alt=""></span>`).join('')}
     ${st.aids.map((k) => aidMark(k)).join('')}
-    ${Object.entries(st.guards).filter(([, hp]) => hp > 0).map(([k, hp]) => `<span class="sg-mark sg-guard" data-mark="${k}" aria-hidden="true"><img src="${icon('defend')}" alt=""><b class="data-num">${fmtNum(Math.ceil(hp))}</b></span>`).join('')}
+    ${Object.entries(st.guards).filter(([, hp]) => hp > 0).map(([k, hp]) => `<span class="sg-mark sg-guard" data-mark="${k}" aria-hidden="true"><img src="${icon('guard')}" alt=""><b class="data-num">${fmtNum(Math.ceil(hp))}</b></span>`).join('')}
     <div class="sg-fx" data-sg-fx aria-hidden="true"></div>`;
   const fx = $('[data-sg-fx]');
   // you: the arrow over your athlete
@@ -776,7 +776,7 @@ function mountGame(root, mode, switchTo, live = null) {
         burst(at, colour); haptic('place');
         number(at, g.onGuard, false);
         drawGuards(g.broke);
-        if (g.broke) { haptic('record'); toast(esc(t('siege.cards.guardDown')), { icon: `<img src="${icon('defend')}" alt="" width="20" height="20">` }); }
+        if (g.broke) { haptic('record'); toast(esc(t('siege.cards.guardDown')), { icon: `<img src="${icon('guard')}" alt="" width="20" height="20">` }); }
         if (after.taken > 0) { await orb(at, bossAt, colour, 0); burst(bossAt, colour); shake(); d3?.flinch('boss', 0.18); number(bossAt, after.taken, h.capped); }
       } else {
         await orb(from, bossAt, colour, h.bonuses.length);
@@ -824,7 +824,8 @@ function mountGame(root, mode, switchTo, live = null) {
   };
 
   // ---- the hand: 3 cards and a peek at the next (siege-cards.js) ----
-  // Tap a card to read it; tap it again to play it, or tap the hex or teammate it lights up.
+  // Tap a card to read it (cardWindow); drag it onto the board to play it. The window's Play button does the same
+  // for those who can't drag: a card on yourself plays at once, one on a hex or teammate lights them to tap.
   const cardName = (id) => t(`siege.cards.${id}.t`);
   const tip = (html) => { const el = $('[data-sg-tip]'); el.hidden = !html; el.innerHTML = html || ''; };
   const drawHand = () => {
@@ -929,12 +930,135 @@ function mountGame(root, mode, switchTo, live = null) {
     st.busy = false;
   };
 
+  // ---- a card big: it spins in, framed, with what it costs, what it's played on and where ----
+  const ON_ICON = { none: `${ART}/mark-you.webp`, mate: icon('relay'), hex: `${ART}/mark-move.webp`, foe: icon('push') };
+  const cardWindow = (id, from) => {
+    const c = C.CARDS[id];
+    if (!c) return;
+    const short = drops() < c.cost;
+    const game = c.modes.length > 1 ? t('siege.cards.view.both') : t(`siege.cards.view.${c.modes[0]}`);
+    const how = short ? t('siege.cards.short', { n: c.cost - drops() }) : t(c.on === 'none' ? 'siege.cards.view.dragBoard' : 'siege.cards.view.dragHex');
+    haptic('select');
+    const head = `<div class="sg-cv" aria-hidden="true"><span class="sg-cv-rays"></span><div class="sg-cv-flip">
+        <span class="sg-cv-face${short ? ' is-short' : ''}"><img class="sg-card-pic" src="${CART}/card-${id}.webp" alt="" draggable="false"><img class="sg-card-frame" src="${CART}/card-frame.webp" alt="" draggable="false">
+          <b class="sg-card-cost data-num">${c.cost}</b><span class="sg-card-name">${esc(cardName(id))}</span></span>
+        <span class="sg-cv-back"><img src="${CART}/card-back.webp" alt="" draggable="false"></span></div></div>`;
+    const { box } = popUp(root, `<h3>${esc(cardName(id))}</h3>
+        <p class="sg-pop-note">${esc(t(`siege.cards.${id}.d`))}</p>
+        <ul class="sg-cv-tiles">
+          <li><img src="${CART}/drop.webp" alt=""><b>${esc(t('siege.cards.view.cost'))}</b><span class="data-num">${esc(t('siege.cards.view.drops', { n: c.cost }))}</span></li>
+          <li><img src="${ON_ICON[c.on]}" alt=""><b>${esc(t('siege.cards.view.on'))}</b><span>${esc(t(`siege.cards.view.target.${c.on}`))}</span></li>
+          <li><img src="${ART}/vs-crest.webp" alt=""><b>${esc(t('siege.cards.view.game'))}</b><span>${esc(game)}</span></li>
+        </ul>
+        <p class="sg-pop-status">${esc(how)}</p>
+        <button type="button" class="b2 sg-cv-play" data-sg-cv-play${short ? ' disabled' : ''}>${esc(t('siege.cards.view.play'))}</button>`,
+    { from, head, cls: 'is-card', onClick: (e, close) => {
+      if (!e.target.closest('[data-sg-cv-play]')) return;
+      close();
+      if (c.on === 'none') playCard(id); else pickCard(id);
+    } });
+    if (reduced()) return;
+    // the spin: from its back, two and a half turns, slowing into place with a little overshoot
+    box.querySelector('.sg-cv-flip').animate([
+      { transform: 'rotateY(-900deg) scale(.25)', opacity: 0 },
+      { transform: 'rotateY(-200deg) scale(1.06)', opacity: 1, offset: 0.7 },
+      { transform: 'rotateY(12deg) scale(1.02)', offset: 0.88 },
+      { transform: 'rotateY(0deg) scale(1)' },
+    ], { duration: 900, easing: 'cubic-bezier(.16,.84,.3,1)' });
+    box.querySelector('.sg-cv-rays').animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(0deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(60deg)' }],
+      { duration: 900, easing: EASE_OUT, fill: 'backwards' });
+  };
+
+  // ---- dragging a card onto the board ----
+  // It lifts off the hand once the finger has moved a little, the hexes it can go on light up, and it plays where
+  // it's let go: a lit hex or teammate, or anywhere on the board for a card on yourself. Let go elsewhere and it
+  // goes back to the hand.
+  let drag = null; let dragEnd = 0;
+  const cardDown = (e) => {
+    const btn = e.target.closest('[data-sg-card]');
+    if (!btn || st.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    drag = { id: btn.dataset.sgCard, btn, x0: e.clientX, y0: e.clientY, pid: e.pointerId, on: false, ghost: null, over: null };
+  };
+  const dropAt = (id, x, y) => {
+    const el = document.elementFromPoint(x, y);
+    if (!el || !stage.contains(el)) return null;
+    if (C.CARDS[id].on === 'none') return { k: 'board', arg: {} };
+    const k = el.closest('[data-hex]')?.dataset.hex;
+    const arg = k && st.targets.get(k);
+    return arg ? { k, arg } : null;
+  };
+  const cardMove = (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 10) return;
+      const c = C.CARDS[drag.id];
+      if (drops() < c.cost) {
+        haptic('refuse'); toast(esc(t('siege.cards.short', { n: c.cost - drops() })), { icon: `<img src="${CART}/drop.webp" alt="" width="20" height="20">` });
+        drag = null; return;
+      }
+      drag.on = true;
+      pickCard(drag.id);   // redraws the hand: the card's button is a new one
+      drag.btn = $(`[data-sg-card="${drag.id}"]`) || drag.btn;
+      try { root.setPointerCapture(e.pointerId); } catch { /* the pointer's gone */ }
+      tip(`<b>${esc(cardName(drag.id))}</b> <em>${esc(t(c.on === 'none' ? 'siege.cards.view.dropBoard' : st.targets.size ? 'siege.cards.view.dropHex' : 'siege.cards.noTarget'))}</em>`);
+      const r = drag.btn.getBoundingClientRect();
+      const g = document.createElement('span');
+      g.className = 'sg-drag-card';
+      g.innerHTML = drag.btn.innerHTML;
+      Object.assign(g.style, { width: `${r.width * 1.25}px`, height: `${r.height * 1.25}px` });
+      root.append(g);   // the screen is in the top layer: anything on body would be under it
+      drag.ghost = g; drag.btn.classList.add('is-lifted');
+      stage.classList.toggle('is-drop-board', c.on === 'none');
+    }
+    e.preventDefault();
+    const { ghost } = drag;
+    const tilt = Math.max(-12, Math.min(12, (e.clientX - (drag.lx ?? e.clientX)) * 1.5));
+    drag.lx = e.clientX;
+    // held above the finger, so the finger doesn't hide where it's going
+    ghost.style.transform = `translate(${e.clientX}px, ${e.clientY - 46}px) translate(-50%, -50%) rotate(${tilt}deg)`;
+    const at = dropAt(drag.id, e.clientX, e.clientY - 46);
+    const k = at?.k || null;
+    if (k !== drag.over) {
+      stage.querySelector('.sg-mark.is-over')?.classList.remove('is-over');
+      if (k && k !== 'board') stage.querySelector(`.sg-mark.is-card[data-mark="${k}"]`)?.classList.add('is-over');
+      stage.classList.toggle('is-drop-over', k === 'board');
+      ghost.classList.toggle('is-over', !!k);
+      if (k) haptic('tick');
+      drag.over = k;
+    }
+    // near the top or bottom of the screen the board scrolls along
+    const scr = $('.sg-screen'); const sr = scr.getBoundingClientRect();
+    if (e.clientY < sr.top + 70) scr.scrollBy(0, -14); else if (e.clientY > sr.bottom - 160 && e.clientY < sr.bottom - 110) scr.scrollBy(0, 14);
+  };
+  const cardUp = (e, cancelled) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    if (!d.on) return;   // a tap: the click opens the card
+    dragEnd = Date.now();
+    const at = cancelled ? null : dropAt(d.id, e.clientX, e.clientY - 46);
+    stage.classList.remove('is-drop-board', 'is-drop-over');
+    d.btn.classList.remove('is-lifted');
+    tip('');
+    const g = d.ghost;
+    if (at) {
+      pickCard(null);
+      g.animate([{ opacity: 1 }, { opacity: 0, transform: `${g.style.transform} scale(.4)` }], { duration: reduced() ? 0 : 180, easing: EASE_IN, fill: 'forwards' }).finished.then(() => g.remove());
+      playCard(d.id, at.arg);
+      return;
+    }
+    pickCard(null);
+    const r = ($(`[data-sg-card="${d.id}"]`) || d.btn).getBoundingClientRect();
+    if (reduced()) { g.remove(); return; }
+    g.animate([{ transform: g.style.transform }, { transform: `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px) translate(-50%, -50%) scale(.8)` }],
+      { duration: 240, easing: EASE_OUT, fill: 'forwards' }).finished.then(() => g.remove());
+  };
+
   // ---- the battle shop: two specials, dear, for this fight only ----
   const shopWindow = (from) => popUp(root, `<h3>${esc(t('siege.shop.title'))}</h3>
       <p class="sg-pop-note">${esc(t('siege.shop.note'))}</p>
       <ul class="sg-shop">${st.shop.filter((id) => C.SPECIALS[id]).map((id) => {
         const sp = C.SPECIALS[id];
-        return `<li><img class="sg-shop-pic" src="${CART}/card-back.webp" alt=""><div><b>${esc(t(`siege.specials.${id}.t`))}</b><span>${esc(t(`siege.specials.${id}.d`))}</span></div>
+        return `<li><img class="sg-shop-pic" src="${CART}/special-${id}.webp" alt=""><div><b>${esc(t(`siege.specials.${id}.t`))}</b><span>${esc(t(`siege.specials.${id}.d`))}</span></div>
           <button type="button" class="sg-buy" data-sg-buy="${id}"${drops() < sp.cost ? ' disabled' : ''} aria-label="${esc(t('siege.shop.buy', { name: t(`siege.specials.${id}.t`), n: sp.cost }))}"><img src="${CART}/drop.webp" alt=""><b class="data-num">${sp.cost}</b></button></li>`;
       }).join('')}</ul>
       <p class="sg-pop-status">${esc(t('siege.dropsLeft', { n: drops() }))}</p>`, { from, onClick: (e, close) => {
@@ -959,7 +1083,7 @@ function mountGame(root, mode, switchTo, live = null) {
     if (id === 'siege-tower') st.fx.tower = true;
     if (id === 'double-time') st.fx.free = Number(st.fx.free || 0) + 3;
     drawPips(sp.cost); drawHand();
-    await flyCard(d3?.chest('me') || centre(...st.at), 'card-back');
+    await flyCard(d3?.chest('me') || centre(...st.at), `special-${id}`);
     if (out.broke) {
       st.guards = { ...st.guards, [out.broke]: 0 };
       if (st.target === out.broke) st.target = 'boss';
@@ -1078,7 +1202,7 @@ function mountGame(root, mode, switchTo, live = null) {
       cap.textContent = lineOf(e);
       if (!reduced()) cap.animate([{ opacity: 0, transform: 'translate(-50%, 6px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 180, easing: EASE_OUT });
       if (e.data?.to && id) await d3.hop(id, [centre(...e.data.to)]);
-      if (e.kind === 'card' || e.kind === 'buy') await flyCard(id ? d3.chest(id) : null, C.CARDS[e.data.card] ? `card-${e.data.card}` : 'card-back');
+      if (e.kind === 'card' || e.kind === 'buy') await flyCard(id ? d3.chest(id) : null, C.CARDS[e.data.card] ? `card-${e.data.card}` : C.SPECIALS[e.data.card] ? `special-${e.data.card}` : 'card-back');
       if (e.kind === 'hit' && !e.foe) {
         const colour = S.SPORT_COLOUR[e.data.sport] || '#ffffff';
         const to = e.data.target && e.data.target !== 'boss' ? guardAt(e.data.target) : war ? centre(...S.FORT_HEX.away) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
@@ -1308,11 +1432,9 @@ function mountGame(root, mode, switchTo, live = null) {
     if (ans) { haptic('select'); answerWager(incoming.find((w) => String(w.id) === ans.dataset.sgAnswer)); return; }
     const cardBtn = e.target.closest('[data-sg-card]');
     if (cardBtn) {
-      if (st.busy) return;
-      const id = cardBtn.dataset.sgCard;
-      if (st.card !== id) { pickCard(id); return; }
-      pickCard(null);
-      if (C.CARDS[id].on === 'none') playCard(id);
+      if (Date.now() - dragEnd < 450) return;   // the click after a drag
+      if (st.card) pickCard(null);
+      cardWindow(cardBtn.dataset.sgCard, cardBtn);
       return;
     }
     // testers: the practice board back to the start (full moves, the boss's HP as it was)
@@ -1333,6 +1455,8 @@ function mountGame(root, mode, switchTo, live = null) {
     toast(esc(`${t(`siege.terrain.${cell.terrain}`)}${need ? ` · ${t(`siege.needs.${need}`)}` : ''}`), { duration: 1800 });
   };
   root.onclick = sgClick;
+  root.onpointerdown = cardDown; root.onpointermove = cardMove;
+  root.onpointerup = (e) => cardUp(e, false); root.onpointercancel = (e) => cardUp(e, true);
   const noPinch = (e) => { if (e.touches?.length > 1 || e.type === 'gesturestart') e.preventDefault(); };
   const scr = $('.sg-screen');
   scr.addEventListener('touchmove', noPinch, { passive: false });

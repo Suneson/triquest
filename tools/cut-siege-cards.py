@@ -3,7 +3,7 @@
     python tools/cut-siege-cards.py
 
   MOSKE APP/Characters/Photos/Robots/Robots/UI/cards/<name>.jpg into icons/siege/cards/<name>.webp:
-    card-<id>      the 13 card pictures, full bleed, 300 wide (the frame is drawn over them)
+    card-<id>      the 13 card pictures, full bleed, 420 wide (the frame is drawn over them)
     card-frame, card-back, card-slot, btn-move, btn-hit, drop, drop-bar: keyed off their green, cropped tight.
 Build-time only (Pillow, numpy).
 """
@@ -25,7 +25,7 @@ if __name__ == '__main__':
             im = bp.tight(bp.key_outside(Image.open(f)) if name != 'card-frame' else bp.key(Image.open(f)))
             im = bp.fit(im, UI[name])
         else:
-            im = Image.open(f).convert('RGB'); im.thumbnail((300, 400))
+            im = Image.open(f).convert('RGB'); im.thumbnail((420, 560))
         dst = os.path.join(OUT, f'{name}.webp')
         im.save(dst, quality=86, method=6)
         print(f'{name} {im.width}x{im.height} {os.path.getsize(dst) // 1024} KB')

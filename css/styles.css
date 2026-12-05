@@ -3248,6 +3248,11 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .dg-loading-title { margin-bottom: 14px; }
 .dg-loading-bar { height: 14px; border-radius: 7px; background: rgba(0,0,0,.35); border: 2px solid #F1ECE1; overflow: hidden; }
 .dg-loading-bar i { display: block; height: 100%; background: #6CB4FF; transform-origin: left; transform: scaleX(.05); transition: transform .25s ease-out; }
+/* the season's picture fills the screen; the bar sits on its calm bottom, the words with a shadow to read on it */
+.dg-loading-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease-out; }
+.dg-loading.has-art .dg-loading-art { opacity: 1; }
+.dg-loading.has-art { place-items: end center; }
+.dg-loading.has-art .dg-loading-box { position: relative; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh); text-shadow: 0 2px 4px rgba(0,0,0,.7); }
 
 /* ---- walls (walls.js, floor-paint-view.js Walls tab, drawn in 3D by base-gl.js) ---- */
 .fp-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .25); }

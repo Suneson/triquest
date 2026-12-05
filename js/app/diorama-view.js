@@ -71,16 +71,25 @@ import { bootTier, crashedLast } from './boot-guard.js';
 import { isChestAdmin } from './chests-state.js';
 import { isDemo } from './demo.js';
 import { roomCopy } from '../core/room-art.js';
+import { passMonthAt } from '../core/battle-pass.js';
+import { passMonth as passMonthSkins } from '../core/skins.js';
 import { PLOT_ART } from '../core/plot-art.js';
 import { mountPlotClub, closeBar as closeIslandBar } from './island-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
 // The base's first pictures come in a few at a time (base-gl.js), behind this screen with its bar, so the
 // phone never decodes them all at once; it lifts once they are in, or after 12 seconds whatever happens.
+// The season's picture behind it (loading-screens.csv: the battle pass month's heroes on their way to the boss that
+// comes out that month), icons/loading/loading-<month>-<skin>.webp; the plain blue until it's in.
+function loadingArt(now = Date.now()) {
+  const { month } = passMonthAt(now);
+  const key = passMonthSkins(month).m?.key || 'gingerbread';
+  return `icons/loading/loading-${String(month).padStart(2, '0')}-${key}.webp`;
+}
 function loadingScreen(gl) {
   const el = document.createElement('div');
   el.className = 'dg-loading';
-  el.innerHTML = `<div class="dg-loading-box"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
+  el.innerHTML = `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()"><div class="dg-loading-box"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
   document.body.appendChild(el);
   const bar = el.querySelector('i');
   const t0 = Date.now(); let seen = false;

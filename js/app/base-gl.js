@@ -594,53 +594,64 @@ function build(L, canvas, layer, reduced, lite) {
     return tx;
   };
   // the painted textures (icons/walls/<style>-<part>.webp, from wall-textures.csv): loaded the first time a wall is
-  // drawn. A face, a post and a cap for each style; the club room's panel stays drawn here.
+  // drawn. A face, a post and a cap for each style.
   const wallTex = (name, wrap = true) => {
     const tx = new THREE.TextureLoader().load(`icons/walls/${name}.webp`, () => { dirty = true; wake(); });
     tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
     if (wrap) tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
     return tx;
   };
-  let wallMats = null;
-  const wallMat = () => wallMats ||= (() => {
-    const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
-    const set = (st, o = {}) => ({
-      post: std({ map: wallTex(`${st}-post`, !o.stretch), ...o.post }),
-      span: std({ map: wallTex(`${st}-face`, !o.stretch), ...o.span }),
-      cap: std({ map: wallTex(`${st}-cap`), ...o.cap }),
-      // how many tiles one picture covers (0: the picture is stretched over each side once)
-      tile: o.tile || { post: 1, span: 1, cap: 1 },
-    });
-    const panel = canvasTex(32, 64, (g) => {
-      g.fillStyle = '#8A5A35'; g.fillRect(0, 0, 32, 64);
-      g.fillStyle = '#2F5D45'; g.fillRect(0, 6, 32, 26);
-      g.fillStyle = 'rgba(0,0,0,.25)'; for (const y of [12, 20, 27]) for (const x of [6, 16, 26]) { g.beginPath(); g.arc(x + (y === 20 ? 5 : 0), y, 1.4, 0, 7); g.fill(); }
-      g.fillStyle = '#6E4428'; g.fillRect(0, 32, 32, 2); g.fillRect(0, 0, 32, 6);
-    });
-    return {
-      brick: set('brick', { tile: { post: 2, span: 2.4, cap: 1.2 }, post: { color: 0xd6d0c8 }, span: { color: 0xd6d0c8 }, cap: { color: 0xF2E2C8 } }),
-      // the glass panel is one framed pane: stretched over each span's side, not repeated
-      glass: set('glass', { stretch: true, tile: { post: 0, span: 0, cap: 1.2 }, span: { roughness: 0.3, color: 0xe2e2e2 }, post: { roughness: 0.5, metalness: 0.2 } }),
-      // the hedge's own post picture came out too dark: its sides all use the face, lit a little from inside
-      hedge: (() => {
-        const face = wallTex('hedge-face');
-        const leafy = (map) => std({ map, roughness: 1, emissive: 0x1c2c14, emissiveMap: map });
-        return { post: leafy(face), span: leafy(face), cap: leafy(wallTex('hedge-cap')), tile: { post: 2, span: 2.4, cap: 2 } };
-      })(),
-      panel: { post: std({ color: 0x7A4E2E }), span: std({ map: panel }), cap: std({ color: 0x6E4428 }), tile: { post: 0, span: 0, cap: 0 } },
-    };
-  })();
+  // Each style's materials are made the first time a wall of it is drawn (only its pictures load). The club room
+  // (one-tile walls) has its own set of pictures, club-<style>-<part> (club-wall-textures.csv).
+  // `tile` says how many tiles one picture covers, along a side and up it: [u, v], 0 = stretched once over that side
+  // (a picture with a top and a bottom, like a panel with a wooden band, keeps them: [n, 0]).
+  const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
+  const tex = (name, tile) => wallTex(name, tile !== 0);
+  const WALL_SETS = {
+    brick: () => ({
+      post: std({ map: wallTex('brick-post'), color: 0xd6d0c8 }), span: std({ map: wallTex('brick-face'), color: 0xd6d0c8 }),
+      cap: std({ map: wallTex('brick-cap'), color: 0xF2E2C8 }), tile: { post: 2, span: 2.4, cap: 1.2 } }),
+    // the glass panel is one framed pane: stretched over each span's side, not repeated
+    glass: () => ({
+      post: std({ map: tex('glass-post', 0), roughness: 0.5, metalness: 0.2 }), span: std({ map: tex('glass-face', 0), roughness: 0.3, color: 0xe2e2e2 }),
+      cap: std({ map: wallTex('glass-cap') }), tile: { post: 0, span: 0, cap: 1.2 } }),
+    // the hedge's own post picture came out too dark: its sides all use the face, lit a little from inside
+    hedge: () => {
+      const face = wallTex('hedge-face');
+      const leafy = (map) => std({ map, roughness: 1, emissive: 0x1c2c14, emissiveMap: map });
+      return { post: leafy(face), span: leafy(face), cap: leafy(wallTex('hedge-cap')), tile: { post: 2, span: 2.4, cap: 2 } };
+    },
+    // the club room's: mahogany and green buttoned leather, glass in mahogany frames, navy panelling over marble
+    'club-panel': () => ({
+      post: std({ map: tex('club-panel-post', 0), roughness: 0.55 }), span: std({ map: wallTex('club-panel-face'), roughness: 0.7 }),
+      cap: std({ map: wallTex('club-panel-cap'), roughness: 0.55 }), tile: { post: 0, span: [1, 0], cap: 1 } }),
+    'club-glass': () => ({
+      post: std({ map: tex('club-glass-post', 0), roughness: 0.55 }), span: std({ map: tex('club-glass-face', 0), roughness: 0.3 }),
+      cap: std({ map: wallTex('club-glass-cap'), roughness: 0.55 }), tile: { post: 0, span: 0, cap: 1 } }),
+    'club-brick': () => {
+      const marble = wallTex('club-brick-post');
+      return { post: std({ map: marble, roughness: 0.4 }), span: std({ map: wallTex('club-brick-face'), roughness: 0.6 }),
+        cap: std({ map: marble, roughness: 0.4 }), tile: { post: 1, span: [1, 0], cap: 1 } };
+    },
+  };
+  const wallSets = new Map();
+  const wallMat = (style, club) => {
+    const key = club && WALL_SETS[`club-${style}`] ? `club-${style}` : WALL_SETS[style] ? style : 'brick';
+    if (!wallSets.has(key)) wallSets.set(key, WALL_SETS[key]());
+    return wallSets.get(key);
+  };
   // a box whose sides show the picture at the same size whatever the box's size (tile > 0), or once per side (0).
   // BoxGeometry's sides, 4 corners each: +x, -x (u along z), +y, -y (u along x, v along z), +z, -z (u along x)
   const boxGeos = new Map();
   const boxGeo = (sx, sy, sz, tile) => {
-    if (!tile) return unitBox;
-    const k = `${sx.toFixed(3)},${sy.toFixed(3)},${sz.toFixed(3)},${tile}`;
+    const [tu, tv] = Array.isArray(tile) ? tile : [tile, tile];
+    if (!tu && !tv) return unitBox;
+    const k = `${sx.toFixed(3)},${sy.toFixed(3)},${sz.toFixed(3)},${tu},${tv}`;
     let g = boxGeos.get(k);
     if (g) return g;
     g = new THREE.BoxGeometry(1, 1, 1);
     const uv = g.attributes.uv, side = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
-    for (let f = 0; f < 6; f++) for (let c = 0; c < 4; c++) { const i = f * 4 + c; uv.setXY(i, uv.getX(i) * side[f][0] / tile, uv.getY(i) * side[f][1] / tile); }
+    for (let f = 0; f < 6; f++) for (let c = 0; c < 4; c++) { const i = f * 4 + c; uv.setXY(i, tu ? uv.getX(i) * side[f][0] / tu : uv.getX(i), tv ? uv.getY(i) * side[f][1] / tv : uv.getY(i)); }
     boxGeos.set(k, g);
     return g;
   };
@@ -669,7 +680,6 @@ function build(L, canvas, layer, reduced, lite) {
     // (and a little taller: about the athlete's height and a half, not twice his height)
     const n = Number(el.dataset.unit) || 1;
     const hn = n > 1 ? 1.4 : 1;
-    const all = wallMat();
     const box = (mats, part, x, y, z, sx, sy, sz) => {
       const w = sx * n, h = sy * hn, d = sz * n;
       const m = new THREE.Mesh(boxGeo(w, h, d, mats.tile[part]), mats[part]);
@@ -684,7 +694,7 @@ function build(L, canvas, layer, reduced, lite) {
     };
     for (const w of el.dataset.w.split(';')) {
       const [u, v, style, e, s] = w.split(',');
-      const mats = all[style] || all.brick;
+      const mats = wallMat(style, n === 1);
       const cu = +u + n / 2, cv = +v + n / 2;
       const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
       const hedge = style === 'hedge';

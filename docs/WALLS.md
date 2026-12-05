@@ -19,7 +19,7 @@ Clash of Clans-style walls on the base (the plot, platform included) and in the 
 
 - Saved in settings as `walls: { [geom]: { 'u,v': style } }` (`plot-48`, `club-32`), synced with the account like the floor paint. `clean()` drops unknown styles, blocked tiles and anything over the budget.
 - `floor-paint-view.js` writes the list (`u,v,style,e,s;...`) on a hidden `.dg-walls` in the room's picture; `base-gl.js buildWalls()` turns it into lit 3D boxes on the tile grid, so they sort in depth with the items and the athlete. Textures are drawn on a canvas (no pictures to load).
-- Without three.js (`?three=0`) walls don't show.
+- Without three.js (`?three=0`, or the boot guard's tier 2 after crashed starts) `diorama-view.js` draws them flat: SVG isometric boxes in `.dg-items`, stacked by the world y of their front corner like the items (`onFlatWalls` hook in floor-paint-view.js). Before this, a phone that had fallen back off 3D saw the counter go up but no walls.
 
 ## Not done yet
 

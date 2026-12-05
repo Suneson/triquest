@@ -464,7 +464,9 @@ function mountGame(root, mode, switchTo, live = null) {
   }).join('')}
     ${strikes.map(([c, r]) => `<span class="sg-mark is-strike" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-strike.webp" alt=""></span>`).join('')}
     ${st.aids.map((k) => aidMark(k)).join('')}
-    ${Object.entries(st.guards).filter(([, hp]) => hp > 0).map(([k, hp]) => `<span class="sg-mark sg-guard" data-mark="${k}" aria-hidden="true"><img src="${icon('guard')}" alt=""><b class="data-num">${fmtNum(Math.ceil(hp))}</b></span>`).join('')}
+    ${Object.entries(st.guards).map(([k, hp]) => (hp > 0
+    ? `<span class="sg-mark sg-guard" data-mark="${k}" aria-hidden="true"><img src="${ART}/guard-bot.webp" alt=""><b class="data-num">${fmtNum(Math.ceil(hp))}</b></span>`
+    : `<span class="sg-mark sg-guard is-broken" data-mark="${k}" aria-hidden="true"><img src="${ART}/guard-bot-broken.webp" alt=""></span>`)).join('')}
     <div class="sg-fx" data-sg-fx aria-hidden="true"></div>`;
   const fx = $('[data-sg-fx]');
   // you: the arrow over your athlete
@@ -811,8 +813,13 @@ function mountGame(root, mode, switchTo, live = null) {
     for (const el of stage.querySelectorAll('.sg-guard')) {
       const k = el.dataset.mark; const hp = st.guards[k] || 0;
       if (hp > 0) { el.querySelector('b').textContent = fmtNum(Math.ceil(hp)); el.classList.toggle('is-target', st.target === k); continue; }
-      if (k === broke && !reduced()) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5) rotate(14deg)' }], { duration: 340, easing: EASE_IN, fill: 'forwards' }).finished.then(() => el.remove());
-      else el.remove();
+      if (el.classList.contains('is-broken')) continue;
+      // broken: the bot goes down where it stood (its HP chip goes)
+      const down = () => { el.classList.remove('is-target'); el.classList.add('is-broken'); el.querySelector('b')?.remove(); el.querySelector('img').src = `${ART}/guard-bot-broken.webp`; };
+      if (k === broke && !reduced()) {
+        el.animate([{ translate: '0 0' }, { translate: '-5px 0' }, { translate: '5px 0' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 260, easing: EASE_OUT })
+          .finished.then(() => { down(); const pop = springEasing(SPRING.pop); el.animate([{ scale: '1.25', opacity: 0.4 }, { scale: '1', opacity: 1 }], { duration: pop.duration, easing: pop.easing }); });
+      } else down();
     }
   };
   const setTarget = (k) => {

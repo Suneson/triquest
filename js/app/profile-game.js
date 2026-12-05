@@ -491,11 +491,11 @@ function accountBlock() {
            <button class="btn tiny ghost danger" data-action="hub-signout">${t('main.signOut')}</button>
          </div>
          <div class="fh-strava-row">
-           <button class="btn tiny ghost" data-action="hub-strava-connect">${svg('link')} ${t('main.connectStrava')}</button>
+           <button class="strava-connect-btn" data-action="hub-strava-connect" aria-label="${t('main.connectStrava')}"><img src="icons/strava/btn_strava_connect_with_orange.svg" width="237" height="48" alt="" draggable="false"></button>
            <button class="btn tiny ghost" data-action="hub-strava-sync">${svg('sync')} ${t('main.syncNow')}</button>
            <button class="btn tiny ghost danger" data-action="hub-strava-disconnect">${t('main.disconnect')}</button>
          </div>
-         <div class="powered-by-strava">${t('main.poweredByStrava')}</div>`
+         <img class="powered-by-strava" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">`
       : `<button class="btn primary block" data-action="open-auth">${svg('cloud')} ${t('main.signInSync')}</button>`}
     ${langToggle()}
     <button class="btn ghost block fh-settings" data-action="open-settings">${svg('gear')} ${t('pg.allSettings')}</button>
@@ -546,7 +546,7 @@ function stravaCard() {
   return `<section class="card fh-block fh-strava">
     <p>${esc(t('pg.onStrava'))}</p>
     <a class="btn block fh-strava-btn" href="https://www.strava.com/dashboard" target="_blank" rel="noopener noreferrer">${esc(t('pg.viewOnStrava'))}</a>
-    <div class="powered-by-strava">${t('main.poweredByStrava')}</div>
+    <img class="powered-by-strava" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">
   </section>`;
 }
 

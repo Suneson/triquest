@@ -102,7 +102,7 @@ function actualsBlock(w, units) {
   const link = a.stravaLink
     ? `<a class="strava-link" href="${esc(a.stravaLink)}" target="_blank" rel="noopener noreferrer">${t('ui.viewOnStrava')}</a>` : '';
   return `<div class="block">
-    <h4>${t('ui.actualTitle')} ${a.stravaId ? '· <span class="powered-by-strava">Powered by Strava</span>' : ''}</h4>
+    <h4>${t('ui.actualTitle')} ${a.stravaId ? '· <img class="powered-by-strava is-inline" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">' : ''}</h4>
     <div class="actual-vs-planned">${cells.join('')}</div>${link}</div>`;
 }
 

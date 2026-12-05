@@ -1074,7 +1074,12 @@ body.chat-mode .fab { display: none; }
 .avp { --eo: 4px; background: var(--bg-3); padding: 6px 8px; font-size: var(--fs-small); margin: 2px; }
 .avp b { color: var(--good); }
 .strava-link { color: var(--strava); font-weight: 700; font-size: var(--fs-small); display: inline-block; margin-top: 8px; }
-.powered-by-strava { margin-top: 8px; font-size: var(--fs-tiny); letter-spacing: .08em; text-transform: uppercase; color: var(--strava); font-weight: 800; }
+/* Strava's own logo and button (icons/strava, from their brand guidelines): shown as they are, never restyled */
+.powered-by-strava { display: block; margin-top: 10px; width: 130px; height: auto; }
+.powered-by-strava.is-inline { display: inline-block; vertical-align: middle; margin: 0 0 0 4px; width: 110px; }
+.strava-connect-btn { display: inline-block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 6px; }
+.strava-connect-btn img { display: block; width: 237px; height: 48px; }   /* their size: 48 px high */
+.strava-connect-btn:focus-visible { outline: 3px solid var(--focus, #2f6fed); outline-offset: 2px; }
 .pack-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .pack-items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pack-items label { display: flex; align-items: center; gap: 12px; flex: 1; padding: 8px 0; min-height: 44px; }

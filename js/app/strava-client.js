@@ -52,11 +52,15 @@ export async function syncNow() {
   return out;
 }
 
-/** Disconnect: delete the user's token row (RLS allows deleting own row only). */
+/** Disconnect: the server deletes your Strava data and tokens and keeps what it earned in the game
+ *  (strava_disconnect, 0053_strava_forget.sql); then your workouts are read again, so this phone's copy loses
+ *  the Strava data too and never sends it back. */
 export async function disconnectStrava() {
   const c = await client();
   const { data: { user } } = await c.auth.getUser();
   if (!user) throw new Error(t('misc.signInFirst'));
-  const { error } = await c.from('strava_accounts').delete().eq('user_id', user.id);
+  const { error } = await c.rpc('strava_disconnect');
   if (error) throw error;
+  const store = await import('./store.js');
+  await store.refresh();
 }

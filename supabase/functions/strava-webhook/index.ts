@@ -1,6 +1,6 @@
 // strava-webhook — Strava push subscription endpoint.
 //   GET  → subscription validation (echo hub.challenge if verify_token matches)
-//   POST → activity create/update/delete events
+//   POST → activity create/update/delete events, and the athlete's deauthorization
 //
 // Deploy WITHOUT JWT verification (Strava calls it unauthenticated):
 //   supabase functions deploy strava-webhook --no-verify-jwt
@@ -37,6 +37,14 @@ Deno.serve(async (req) => {
 });
 
 async function handleEvent(event: any) {
+  // the athlete took our access away on strava.com: their Strava data goes, what it earned in the game stays
+  // (strava_forget, 0053_strava_forget.sql; Strava's API agreement)
+  if (event?.object_type === "athlete" && String(event?.updates?.authorized) === "false") {
+    const admin = adminClient();
+    const { data: acct } = await admin.from("strava_accounts").select("user_id").eq("athlete_id", event.owner_id).maybeSingle();
+    if (acct) await admin.rpc("strava_forget", { p_user: acct.user_id });
+    return;
+  }
   if (event?.object_type !== "activity") return;
   const admin = adminClient();
   const athleteId = event.owner_id;

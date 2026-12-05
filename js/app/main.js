@@ -993,11 +993,11 @@ function accountSectionHtml() {
   const strava = (u && STRAVA_ENABLED)
     ? `<div class="strava-block">
          <div class="row">
-           <button class="btn ghost" data-set-do="strava-connect">${svg('link')} ${t('main.connectStrava')}</button>
+           <button class="strava-connect-btn" data-set-do="strava-connect" aria-label="${t('main.connectStrava')}"><img src="icons/strava/btn_strava_connect_with_orange.svg" width="237" height="48" alt="" draggable="false"></button>
            <button class="btn ghost" data-set-do="strava-sync">${svg('sync')} ${t('main.syncNow')}</button>
            <button class="btn ghost danger" data-set-do="strava-disconnect">${t('main.disconnect')}</button>
          </div>
-         <div class="powered-by-strava">${t('main.poweredByStrava')}</div>
+         <img class="powered-by-strava" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">
        </div>`
     : '';
   return `<h3>${t('main.account')}</h3>${acct}${strava}<hr>`;

@@ -593,19 +593,23 @@ function build(L, canvas, layer, reduced, lite) {
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
     return tx;
   };
+  // the painted textures (icons/walls/<style>-<part>.webp, from wall-textures.csv): loaded the first time a wall is
+  // drawn. A face, a post and a cap for each style; the club room's panel stays drawn here.
+  const wallTex = (name, wrap = true) => {
+    const tx = new THREE.TextureLoader().load(`icons/walls/${name}.webp`, () => { dirty = true; wake(); });
+    tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    if (wrap) tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    return tx;
+  };
   let wallMats = null;
   const wallMat = () => wallMats ||= (() => {
     const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
-    const brick = canvasTex(64, 64, (g) => {
-      g.fillStyle = '#7E3A28'; g.fillRect(0, 0, 64, 64);
-      for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) {
-        const x = c * 32 + (r % 2 ? 16 : 0);
-        g.fillStyle = ['#B05A40', '#A9553C', '#9C4C35', '#B8634A'][(r + c + 4) % 4]; g.fillRect(x + 1, r * 16 + 1, 30, 14);
-      }
-    });
-    const leaf = canvasTex(64, 64, (g) => {
-      g.fillStyle = '#3E7F36'; g.fillRect(0, 0, 64, 64);
-      for (let i = 0; i < 140; i++) { g.fillStyle = ['#5AA048', '#2F6A2A', '#6FB45A', '#468C3C'][i % 4]; g.beginPath(); g.arc((i * 37) % 64, (i * 23 + (i >> 3) * 7) % 64, 3 + (i % 3), 0, 7); g.fill(); }
+    const set = (st, o = {}) => ({
+      post: std({ map: wallTex(`${st}-post`, !o.stretch), ...o.post }),
+      span: std({ map: wallTex(`${st}-face`, !o.stretch), ...o.span }),
+      cap: std({ map: wallTex(`${st}-cap`), ...o.cap }),
+      // how many tiles one picture covers (0: the picture is stretched over each side once)
+      tile: o.tile || { post: 1, span: 1, cap: 1 },
     });
     const panel = canvasTex(32, 64, (g) => {
       g.fillStyle = '#8A5A35'; g.fillRect(0, 0, 32, 64);
@@ -614,12 +618,44 @@ function build(L, canvas, layer, reduced, lite) {
       g.fillStyle = '#6E4428'; g.fillRect(0, 32, 32, 2); g.fillRect(0, 0, 32, 6);
     });
     return {
-      brick: { post: std({ map: brick }), span: std({ map: brick }), cap: std({ color: 0xD9CBB4 }) },
-      glass: { post: std({ color: 0x2B3A5C, metalness: 0.4, roughness: 0.5 }), span: std({ color: 0xA8DAF5, transparent: true, opacity: 0.5, roughness: 0.15, depthWrite: false }), cap: std({ color: 0x3A4C72, metalness: 0.4, roughness: 0.5 }) },
-      hedge: { post: std({ map: leaf }), span: std({ map: leaf }), cap: std({ map: leaf, color: 0xC8E8B8 }) },
-      panel: { post: std({ color: 0x7A4E2E }), span: std({ map: panel }), cap: std({ color: 0x6E4428 }) },
+      brick: set('brick', { tile: { post: 2, span: 2.4, cap: 1.2 }, post: { color: 0xd6d0c8 }, span: { color: 0xd6d0c8 }, cap: { color: 0xF2E2C8 } }),
+      // the glass panel is one framed pane: stretched over each span's side, not repeated
+      glass: set('glass', { stretch: true, tile: { post: 0, span: 0, cap: 1.2 }, span: { roughness: 0.3, color: 0xe2e2e2 }, post: { roughness: 0.5, metalness: 0.2 } }),
+      // the hedge's own post picture came out too dark: its sides all use the face, lit a little from inside
+      hedge: (() => {
+        const face = wallTex('hedge-face');
+        const leafy = (map) => std({ map, roughness: 1, emissive: 0x1c2c14, emissiveMap: map });
+        return { post: leafy(face), span: leafy(face), cap: leafy(wallTex('hedge-cap')), tile: { post: 2, span: 2.4, cap: 2 } };
+      })(),
+      panel: { post: std({ color: 0x7A4E2E }), span: std({ map: panel }), cap: std({ color: 0x6E4428 }), tile: { post: 0, span: 0, cap: 0 } },
     };
   })();
+  // a box whose sides show the picture at the same size whatever the box's size (tile > 0), or once per side (0).
+  // BoxGeometry's sides, 4 corners each: +x, -x (u along z), +y, -y (u along x, v along z), +z, -z (u along x)
+  const boxGeos = new Map();
+  const boxGeo = (sx, sy, sz, tile) => {
+    if (!tile) return unitBox;
+    const k = `${sx.toFixed(3)},${sy.toFixed(3)},${sz.toFixed(3)},${tile}`;
+    let g = boxGeos.get(k);
+    if (g) return g;
+    g = new THREE.BoxGeometry(1, 1, 1);
+    const uv = g.attributes.uv, side = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+    for (let f = 0; f < 6; f++) for (let c = 0; c < 4; c++) { const i = f * 4 + c; uv.setXY(i, uv.getX(i) * side[f][0] / tile, uv.getY(i) * side[f][1] / tile); }
+    boxGeos.set(k, g);
+    return g;
+  };
+  // the soft shadow on the ground round each wall: a blurred dark patch a little bigger than its foot, nudged away
+  // from the key light (it's up and to the left, so the shadow falls right and back)
+  let wallShadowMat = null;
+  const wallShadow = () => wallShadowMat ||= (() => {
+    const tx = canvasTex(64, 64, (g) => {
+      g.filter = 'blur(7px)'; g.fillStyle = 'rgba(10,14,28,.5)';
+      g.beginPath(); g.roundRect(14, 14, 36, 36, 8); g.fill();
+    });
+    tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
+    return new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
+  })();
+  const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const WALL = { h: 1.7, post: 0.56, span: 0.36, spanH: 1.4, cap: 0.12 };
   function buildWalls() {
@@ -633,19 +669,40 @@ function build(L, canvas, layer, reduced, lite) {
     // (and a little taller: about the athlete's height and a half, not twice his height)
     const n = Number(el.dataset.unit) || 1;
     const hn = n > 1 ? 1.4 : 1;
-    const box = (mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(unitBox, mat); m.position.set(x, y + (sy * hn) / 2, z); m.scale.set(sx * n, sy * hn, sz * n); wallGroup.add(m); };
+    const all = wallMat();
+    const box = (mats, part, x, y, z, sx, sy, sz) => {
+      const w = sx * n, h = sy * hn, d = sz * n;
+      const m = new THREE.Mesh(boxGeo(w, h, d, mats.tile[part]), mats[part]);
+      m.position.set(x, y + h / 2, z); m.scale.set(w, h, d); wallGroup.add(m);
+    };
+    // the shadow under a post or a span: its foot grown by a third of a tile each side, shifted right and back
+    const shade = (x, y, z, sx, sz) => {
+      const m = new THREE.Mesh(shadowGeo, wallShadow());
+      const pad = 0.35 * n;
+      m.position.set(x + 0.12 * n, y + 0.008, z - 0.1 * n); m.scale.set(sx * n + pad * 2, 1, sz * n + pad * 2);
+      m.renderOrder = -6; wallGroup.add(m);
+    };
     for (const w of el.dataset.w.split(';')) {
       const [u, v, style, e, s] = w.split(',');
-      const mats = wallMat()[style] || wallMat().brick;
+      const mats = all[style] || all.brick;
       const cu = +u + n / 2, cv = +v + n / 2;
       const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
       const hedge = style === 'hedge';
       const ph = hedge ? WALL.spanH + WALL.cap : WALL.h;
-      box(mats.post, cu, y0, cv, WALL.post, ph, WALL.post);
-      if (!hedge) box(mats.cap, cu, y0 + ph * hn, cv, WALL.post + 0.08, WALL.cap, WALL.post + 0.08);
+      box(mats, 'post', cu, y0, cv, WALL.post, ph, WALL.post);
+      shade(cu, y0, cv, WALL.post, WALL.post);
+      if (!hedge) box(mats, 'cap', cu, y0 + ph * hn, cv, WALL.post + 0.08, WALL.cap, WALL.post + 0.08);
       const t = hedge ? 0.5 : WALL.span;
-      if (e === '1') { box(mats.span, cu + n / 2, y0, cv, 1 - WALL.post, WALL.spanH, t); box(mats.cap, cu + n / 2, y0 + WALL.spanH * hn, cv, 1 - WALL.post, WALL.cap, t + 0.06); }
-      if (s === '1') { box(mats.span, cu, y0, cv + n / 2, t, WALL.spanH, 1 - WALL.post); box(mats.cap, cu, y0 + WALL.spanH * hn, cv + n / 2, t + 0.06, WALL.cap, 1 - WALL.post); }
+      if (e === '1') {
+        box(mats, 'span', cu + n / 2, y0, cv, 1 - WALL.post, WALL.spanH, t);
+        box(mats, 'cap', cu + n / 2, y0 + WALL.spanH * hn, cv, 1 - WALL.post, WALL.cap, t + 0.06);
+        shade(cu + n / 2, y0, cv, 1 - WALL.post, t);
+      }
+      if (s === '1') {
+        box(mats, 'span', cu, y0, cv + n / 2, t, WALL.spanH, 1 - WALL.post);
+        box(mats, 'cap', cu, y0 + WALL.spanH * hn, cv + n / 2, t + 0.06, WALL.cap, 1 - WALL.post);
+        shade(cu, y0, cv + n / 2, t, 1 - WALL.post);
+      }
     }
     dirty = true; wake();
   }

@@ -20,15 +20,12 @@ other users, and may not be used with AI models. This is what the app showed or 
 
 ## Still to do before asking Strava for more athletes
 
-1. **Deleting Strava data on disconnect (needs your decision).** Strava requires an app to delete a user's Strava
-   data when they disconnect or deauthorize. Today disconnect deletes only the token, and the webhook ignores
-   Strava's "athlete deauthorized" event. Deleting the imported workouts would also take away the XP, levels and
-   rewards they earned, since XP is counted from workouts. Options: (a) delete them and the XP goes with them;
-   (b) first store each workout's XP and drops as game numbers of their own (no Strava fields), then delete the
-   Strava data and keep the game progress. (b) is the one Strava is happy with and players won't hate.
-2. **Official Strava buttons and logo.** "Connect Strava" and "Powered by Strava" are our own text. Strava's
-   guidelines want their own "Connect with Strava" button and "Powered by Strava" logo, unmodified. They come from
-   Strava's brand guidelines page (developers.strava.com/guidelines) as a download.
+1. **Deleting Strava data on disconnect: DONE (0053_strava_forget.sql, option b).** Disconnect in the app
+   (`strava_disconnect()`) and Strava's deauthorization event (the webhook) both run `strava_forget`: each workout's
+   XP and drops are frozen in `kept`, then the activity id, `actual`, and an imported activity's name, notes, time
+   and distance are deleted, and the tokens go. Reconnecting replaces the frozen line instead of counting twice.
+2. **Official Strava buttons and logo: DONE.** Strava's own "Connect with Strava" button and "Powered by Strava"
+   logo (icons/strava/, unmodified SVGs); the button opens https://www.strava.com/oauth/authorize.
 3. **Siege rules still use teammates' last sport and time** (drafting, the club hour, the triad). The server sends
    these to the phone, though they're no longer shown. Best: work those bonuses out on the server and send only
    the result (a bonus on or off).

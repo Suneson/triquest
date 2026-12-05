@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v282';
+const CACHE = 'triquest-v283';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -65,33 +65,33 @@ const ASSETS = [
 
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
+  './js/dist/c-2OZ667FW.js',
+  './js/dist/c-3PKMGBGM.js',
+  './js/dist/c-47Y74CN3.js',
   './js/dist/c-4BRJQOM3.js',
-  './js/dist/c-4LNHORWE.js',
-  './js/dist/c-6GKP53QO.js',
-  './js/dist/c-BX5P42UG.js',
-  './js/dist/c-CYPQWNAT.js',
+  './js/dist/c-4FF6VHJP.js',
+  './js/dist/c-BDNHDZFI.js',
+  './js/dist/c-BWRO6335.js',
+  './js/dist/c-CMFA3W64.js',
   './js/dist/c-CZMYSVP5.js',
-  './js/dist/c-DWFUCDC4.js',
-  './js/dist/c-FKNWUWPE.js',
-  './js/dist/c-FMXYJVTD.js',
-  './js/dist/c-G2KM3QJA.js',
-  './js/dist/c-H2MKDUTX.js',
-  './js/dist/c-HHRAG3ON.js',
-  './js/dist/c-MUTUGSQN.js',
-  './js/dist/c-N7IFEFQW.js',
-  './js/dist/c-PX4QEBQL.js',
-  './js/dist/c-R55G22SK.js',
-  './js/dist/c-R5WPMUQ6.js',
+  './js/dist/c-GPRD5KK5.js',
+  './js/dist/c-HLDD2EX5.js',
+  './js/dist/c-KMYUX64P.js',
+  './js/dist/c-MJFZ6HTF.js',
+  './js/dist/c-MYDBN3S5.js',
+  './js/dist/c-O7ELGNX5.js',
+  './js/dist/c-OSU23WLT.js',
+  './js/dist/c-QY4WIDTA.js',
   './js/dist/c-RL77TTD5.js',
-  './js/dist/c-RMYVCHLO.js',
+  './js/dist/c-SXLD745V.js',
   './js/dist/c-TM7KLOOL.js',
-  './js/dist/c-U6AKBNQW.js',
+  './js/dist/c-TOW32BT5.js',
   './js/dist/c-UZCI22W5.js',
   './js/dist/c-VHNSBD2M.js',
-  './js/dist/c-XIYXM3ID.js',
+  './js/dist/c-XG2VVQAC.js',
   './js/dist/c-XSZN5HE6.js',
-  './js/dist/c-Y63DF7YB.js',
-  './js/dist/c-ZHSEVKJA.js',
+  './js/dist/c-ZERVCXMM.js',
+  './js/dist/c-ZPDYTBGD.js',
   './js/dist/main.js',
   // dist:end
 ];

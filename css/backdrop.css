@@ -233,3 +233,38 @@ body.chat-mode .cl-head-txt { justify-items: start; text-align: left; }
 .cl-mem .lb-avatar { width: 36px; height: 36px; }
 .cl-mem-badge { width: 34px; height: 34px; }
 .cl-mem-tr { min-width: 0; padding: 6px 7px; font-size: 14px; }
+
+/* ---- the AI plan button: Home only, a compact pill in place of the big + ------------------------- */
+#fab { display: none; }
+body.home-mode:not(.pg-mode, .chat-mode) #fab { display: inline-flex; }
+#fab.fab { width: auto; height: 44px; padding: 0 16px 0 12px; gap: 6px; align-items: center; border-radius: 9999px;
+  color: #3D2A05; font: 800 14px/1 var(--font-ui, inherit); letter-spacing: .01em; }
+#fab.fab .ic { width: 20px; height: 20px; }
+#fab.fab b { font-weight: 800; white-space: nowrap; }
+
+/* ---- the week's day flaps: a ribbon tail in the sport's colour hangs from behind each planned day ---- */
+.jh-week { align-items: start; }
+.jh-dwrap { position: relative; display: grid; padding-bottom: 24px; }
+.jh-dwrap > .jh-day { z-index: 1; }
+.jh .jh-day.has-plan::after { content: none; }
+.jh-flap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 72%; height: 44px; z-index: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; padding-bottom: 8px;
+  color: #fff; background: var(--sp, #4EA8DE); border-radius: 3px 3px 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18); filter: drop-shadow(0 2px 0 rgba(8, 25, 60, .45)); }
+.jh-flap .ic { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.jh-flap.is-two { flex-direction: row; align-items: flex-end; justify-content: center; width: 86%; gap: 2px; }
+.jh-flap.is-two .ic { width: 13px; height: 13px; }
+.jh-flap.sp-swim { --sp: #4EA8DE; }
+.jh-flap.sp-bike { --sp: #0C4CAE; }
+.jh-flap.sp-run { --sp: #39A672; }
+.jh-flap.sp-gym { --sp: #E0A92E; }
+.jh-dwrap:has(.jh-day.is-on) .jh-flap { transform: translate(-50%, -2px); }
+
+/* the calendar: a day with sessions still takes another by hand (the + left the screen) */
+.jr .jr-row-head { display: flex; gap: 8px; }
+.jr-add-mini { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+  background: rgba(11, 22, 48, .55); color: #E4EEFB; box-shadow: inset 0 0 0 2px rgba(169, 211, 255, .35); position: relative; }
+.jr-add-mini::before { content: ''; position: absolute; inset: -6px; }
+.jr-add-mini .ic { width: 14px; height: 14px; }
+.jr-add-mini:active { transform: translateY(2px); }

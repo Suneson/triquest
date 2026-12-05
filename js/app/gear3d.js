@@ -231,12 +231,14 @@ function compose(THREE, p, size, side, unit, f) {
 export async function dress(THREE, root, gear, { load, hair = null } = {}) {
   const mats = [];
   root.userData.gear = [];
-  // a player's character (it has a hair colour) is never bald: the scalp is always under the rest
   const body = hair || gear?.length ? measureBody(THREE, root) : null;
-  if (hair && !body.head.box.isEmpty()) for (const s of addScalp(THREE, root, body.head.box, hair)) mats.push(s.material, s.geometry);
-  if (!gear?.length) return mats;
-  const wear = gear;
+  const wear = gear || [];
   const files = await Promise.all(wear.map((g) => load(g.url).catch(() => null)));
+  // a player's character (it has a hair colour) is never bald: the scalp (a buzz cut) is there when no
+  // hair is worn. A picked hair replaces it, or the two show through each other.
+  const hairOn = wear.some((g, i) => g.slot === 'hair' && files[i]);
+  if (hair && !hairOn && !body.head.box.isEmpty()) for (const s of addScalp(THREE, root, body.head.box, hair)) mats.push(s.material, s.geometry);
+  if (!wear.length) return mats;
   const rootInv = root.matrixWorld.clone().invert();
   wear.forEach((g, i) => {
     const gltf = files[i]; if (!gltf) return;

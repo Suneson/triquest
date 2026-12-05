@@ -3857,3 +3857,54 @@ es.club.cr = {
   rankAria: "{name}, {role}: {tier}, {n} trofeos", trophiesN: "{n} trofeos",
   note: "Los trofeos se ganan en los duelos 1v1 de Ranked, en el estadio. Los del club son la suma de los de sus miembros.",
 };
+
+// la guía de inicio (js/app/guide-view.js, js/core/guide.js)
+es.guide = {
+  skip: "Saltar", gotIt: "Entendido", unlocked: "Nuevo: ¡{name} ya está abierto!",
+  next: { btn: "Siguiente", level: "Lo próximo: {name} al nivel {n}", workouts: "Lo próximo: {name} tras tu primer entreno",
+    club: "Lo próximo: {name} cuando estés en un club", siege: "Lo próximo: {name} tras tu primer tablero de Asedio" },
+  locked: { level: "{name} se abre al nivel {n}. Estás en el nivel {level}: ¡sigue entrenando!", workouts: "{name} se abre tras tu primer entreno.",
+    club: "{name} se abre cuando estés en un club. Busca uno en el Chat.", siege: "{name} se abre tras tu primer tablero de Asedio." },
+  settings: { title: "Consejos del entrenador", replay: "Ver otra vez los consejos del entrenador", done: "El entrenador te explicará cada parte otra vez la próxima vez que la abras." },
+  journal: { name: "Tu Diario", lines: [
+    "¡Bienvenido! Soy tu entrenador. Este es tu Diario: arriba está la sesión de hoy.",
+    "Los cuadrados son tu semana. La banderita bajo cada día muestra el deporte que te toca.",
+    "Toca Plan IA y te hago las semanas según tus carreras y tu tiempo.",
+    "Entrena y regístralo o sincroniza Strava. Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.",
+  ] },
+  chests: { name: "Cofres", lines: [
+    "¡Tu primer entreno está dentro! Cada entreno da XP y un cofre de recompensa.",
+    "Abre cofres para conseguir monedas, equipo y botellas. Los esfuerzos más grandes dan mejores cofres.",
+    "El nivel 2 abre tu base. ¡Sigue así!",
+  ] },
+  base: { name: "Tu base", lines: [
+    "Esta es tu base. Crece a medida que entrenas.",
+    "Contrata constructores y mejora tus salas con las monedas de los cofres.",
+    "El estadio y la fortaleza se abren más tarde: Ranked al nivel 6 y el Asedio cuando estés en un club.",
+  ] },
+  shop: { name: "La tienda", lines: [
+    "La tienda está abierta: equipo, conjuntos y accesorios para tu atleta.",
+    "Pruébatelo en el vestuario. Lo que llevas se ve en todas partes: en tu base, en el Asedio y en Ranked.",
+  ] },
+  clubs: { name: "Chat y clubes", lines: [
+    "El chat y los clubes están abiertos. ¡Se entrena mejor con amigos!",
+    "Únete a un club o crea uno en la pestaña Club. Tu club se enfrenta a los jefes en equipo.",
+    "Cuando estés en un club, la fortaleza de tu base abre el Asedio.",
+  ] },
+  siege: { name: "El Asedio", lines: [
+    "El Asedio: tu club contra el jefe de la semana. Es la parte PvE del juego.",
+    "Los entrenos dan gotas: una por cada 20 minutos. Las gotas te mueven por el tablero y pagan las cartas.",
+    "Cada terreno pide un deporte: el agua nadar, las colinas bici, las carreteras correr. Llega a la arena y golpea al jefe con tu entrenamiento.",
+    "Toca cualquier carta para verla en acción. Tras tu primer tablero se abre la Guerra de clubes.",
+  ] },
+  war: { name: "Guerra de clubes", lines: [
+    "Guerra de clubes: tu club contra otro club. Esto es PvP.",
+    "Toma banderas y golpea su fuerte. Ponte junto a un rival y apuesta gotas para hacerle retroceder.",
+    "La niebla los esconde: solo ves lo que tu club tiene cerca. La carta Explorar ayuda.",
+  ] },
+  ranked: { name: "Ranked", lines: [
+    "Ranked: uno contra uno, en el estadio.",
+    "Acepta un duelo y entrena para ganarlo. Si ganas te llevas trofeos, y los trofeos te suben de categoría.",
+    "Tus trofeos también cuentan para tu club, en el tablón del club.",
+  ] },
+};

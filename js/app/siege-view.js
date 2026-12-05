@@ -30,6 +30,8 @@ import { EASE_OUT, EASE_IN, springEasing, SPRING } from '../core/spring.js';
 import * as S from '../core/siege.js';
 import { isTester } from './level-tester.js';
 import { liveSiege, siegeCall, startSiege } from './siege-live.js';
+import { currentUser } from './auth.js';
+import * as C from '../core/siege-cards.js';
 
 const ART = 'icons/siege';
 const TERRAIN_ART = { grass: 'grass', road: 'road', hill: 'hill', water: 'water', aid: 'aid', arena: 'arena', camp: 'camp', flag: 'flag', fort: 'arena' };
@@ -46,6 +48,10 @@ const H = 3600e3;
 const reduced = () => prefersReducedMotion() || document.body.classList.contains('rm');
 const SAVE = 'moske-siege-practice';
 const INTRO = 'moske-siege-intro';   // the bosses who have introduced themselves on this phone
+const SEEN = 'moske-siege-seen';     // the last event you've seen on each board (the replay starts after it)
+const CART = 'icons/siege/cards';    // the cards, drops and square buttons (tools/cut-siege-cards.py)
+const today = () => new Date().toISOString().slice(0, 10);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the demo club (until the server sends the real one) -----------------------------------------------
 
@@ -205,6 +211,25 @@ function rulesWindow(root, mode, { boss, status = '', from = null }) {
   box.querySelector('[data-sg-pop-close]').focus({ preventScroll: true });
 }
 
+// A window over the board (the shop, a wager's stake): the rules window's look, a Close under it.
+function popUp(root, inner, { from = null, onClick = null } = {}) {
+  const box = document.createElement('div');
+  box.className = 'sg-pop';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box.innerHTML = `<div class="sg-pop-card"><div class="sg-pop-body">${inner}</div></div>
+    <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
+  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
+  box.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); return; }
+    onClick?.(e, close);
+  });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  root.append(box);
+  (box.querySelector('.sg-pop-body button:not([disabled])') || box.querySelector('[data-sg-pop-close]')).focus({ preventScroll: true });
+  return { box, close };
+}
+
 export function openSiege(startMode = 'siege') {
   let g = null;   // the mounted game: { dispose() }
   const root = openLayer('siege', { className: 'gear-layer sg-layer', instant: true, reuse: false, onClose: () => g?.dispose() });
@@ -247,14 +272,27 @@ function mountGame(root, mode, switchTo, live = null) {
   let myLast = real ? fromServer(unused[0]) || { sport: 'run', km: 0, wkm: 0, at: now, none: true }
     : mine[mine.length - 1] || { sport: 'run', km: 8, wkm: 8, at: now - 2 * H, min: 42 };
   const sports = real ? new Set(live.me.sports || []) : practice ? new Set(['swim', 'bike', 'run']) : S.access(mine, now);
-  const earned = real ? live.me.earned : practice ? 6 : S.movesEarned(inWindow);
+  // drops, the board's one currency (siege-cards.js): one per 20 minutes of a workout, 6 at most a workout
+  const earned = real ? Number(live.me.earned) : practice ? 12 : C.dropsEarned(inWindow);
   const st = {
-    used: real ? live.me.used : saved?.used || 0,
+    used: real ? Number(live.me.used) : saved?.used || 0,
+    gift: real ? Number(live.me.gift || 0) : saved?.gift || 0,
     at: real ? [live.me.c, live.me.r] : saved?.at || [2, 5],
     hp: null, max: null, shieldUp: false, shieldLeft: S.RULES.shieldKm,
     selected: false, busy: false,
+    // your hand's queue, the effects you've played and not used yet (fx), the battle's two specials
+    queue: (real ? live.me.queue : saved?.queue) || C.queueFor(mode, seed),
+    fx: { ...((real ? live.me.fx : saved?.fx) || {}) },
+    shop: (real && live.board.shop) || C.shopOf(mode, seed),
+    aids: real ? (live.board.aids || []).filter((a) => a.day === today()).map((a) => a.k) : (saved?.aids || []),
+    card: null, targets: new Map(), target: 'boss',
   };
-  const movesLeft = () => Math.max(0, earned - st.used);
+  const drops = () => Math.max(0, earned + st.gift - st.used);
+  // what a move may spend: your drops, double time's free hexes, sprint's one off
+  const movePoints = () => drops() + Number(st.fx.free || 0) + (st.fx.sprint ? 1 : 0);
+  const payOf = (cost) => { let pay = Math.max(0, cost - Number(st.fx.free || 0)); if (st.fx.sprint && pay > 0) pay -= 1; return pay; };
+  const fxMult = () => (st.fx.rally ? 1 + C.RALLY : 1) * (st.fx.overdrive ? C.OVERDRIVE : 1);
+  const bankOf = () => Number(st.fx.bank || 0);
 
   // the club on the board
   const fromPiece = (p, foe) => {
@@ -285,9 +323,14 @@ function mountGame(root, mode, switchTo, live = null) {
   } else {
     st.max = S.bossHp(members); st.hp = saved?.hp ?? Math.round(st.max * 0.62 * 10) / 10;
   }
+  // the boss's guards, one on each arena ring hex: they block their hexes till they're broken
+  st.guards = war ? {} : real ? { ...(live.board.guards || {}) } : (saved?.guards || C.guardsFor(st.max));
   // the bar's colours: what each sport has done so far (the club's real damage, or the demo's share; your hits on top)
   const dealt = real ? { swim: 0, bike: 0, run: 0, ...Object.fromEntries(Object.entries(live.dealt || {}).map(([k, v]) => [k, Number(v)])) }
     : saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 };
+  const save = () => {
+    if (!real) store(mode, { key: saveKey, used: st.used, gift: st.gift, at: st.at, hp: st.hp, dealt, queue: st.queue, fx: st.fx, guards: st.guards, aids: st.aids });
+  };
   const stance = S.stanceOf(boss.id, now);
   const strikes = war ? [] : real ? (live.board.strikes || []).map((k) => k.split(',').map(Number)) : S.strikesOf(board, boss.id, now);
   const strikeAt = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate() + 1);
@@ -300,9 +343,13 @@ function mountGame(root, mode, switchTo, live = null) {
       <div class="sg-topbar">
         <button type="button" class="sg-back" data-layer-close aria-label="${esc(t('sheet.back'))}">${svg('back')}</button>
         <h2 class="sg-title" id="sg-title">${esc(t(war ? 'siege.warTitle' : 'siege.title'))}</h2>
-        ${!war ? `<button type="button" class="sg-back sg-intro-btn" data-sg-intro aria-label="${esc(t('siege.intro.replay'))}">${svg('info')}</button>` : ''}
+        <div class="sg-top-r">
+          <button type="button" class="sg-shop-btn" data-sg-shop aria-haspopup="dialog" aria-label="${esc(t('siege.shop.title'))}"><img src="${CART}/card-back.webp" alt="" draggable="false"><b class="data-num">${st.shop.length}</b></button>
+          ${!war ? `<button type="button" class="sg-back sg-intro-btn" data-sg-intro aria-label="${esc(t('siege.intro.replay'))}">${svg('info')}</button>` : ''}
+        </div>
       </div>
       <section class="sg-top">${war ? fortBars() : bossBar()}</section>
+      <div class="sg-alerts" data-sg-alerts></div>
       <div class="sg-stage-wrap"><div class="sg-stage" data-sg-stage></div></div>
       <p class="sg-note">${real ? `${svg('check')} ${esc(t('siege.live', { n: unused.length }))}`
         : `${svg('info')} ${off && off !== 'demo' ? `${esc(t(`siege.off.${off}`))} ` : ''}${esc(t(practice ? 'siege.practice' : 'siege.real', { n: inWindow.length }))}`}</p>
@@ -315,11 +362,13 @@ function mountGame(root, mode, switchTo, live = null) {
         <div class="sg-access" aria-label="${esc(t('siege.access'))}">${['swim', 'bike', 'run'].map((sp) => `<span class="sg-sport-col"><span class="sg-sport${sports.has(sp) ? ' is-on' : ''}" style="--c:${S.SPORT_COLOUR[sp]}" title="${esc(t(`siege.terrainOf.${sp}`))}">${svg(SPORT_ICON[sp])}</span><small class="sg-mult data-num" aria-label="${esc(t('siege.multAria', { x: MULT[sp] }))}">×${MULT[sp]}</small></span>`).join('')}</div>
         <div class="sg-bonus" data-sg-bonus aria-live="off"></div>
       </div>
-      <div class="sg-actions">
-        <button class="btn sg-move b2 is-cream" data-sg-select>${svg('route')} ${esc(t('siege.move'))}</button>
-        <button class="btn primary sg-plate b2 sg-hit" data-sg-hit>${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}</button>
+      <p class="sg-tip" data-sg-tip hidden></p>
+      <div class="sg-deck">
+        <button type="button" class="sg-sq sg-move" data-sg-select aria-pressed="false" aria-label="${esc(t('siege.move'))}"><img src="${CART}/btn-move.webp" alt="" draggable="false"><span>${esc(t('siege.move'))}</span></button>
+        <div class="sg-hand" data-sg-hand role="group" aria-label="${esc(t('siege.cards.hand'))}"></div>
+        <button type="button" class="sg-sq sg-hit" data-sg-hit aria-label="${esc(t(war ? 'siege.hitFort' : 'siege.hit'))}"><img src="${CART}/btn-hit.webp" alt="" draggable="false"><span>${esc(t('siege.hitShort'))}</span></button>
       </div>
-      <div class="sg-steps" data-sg-pips role="meter" aria-valuemin="0"></div>
+      <div class="sg-drops" data-sg-pips role="meter" aria-valuemin="0"></div>
     </section>
     <p class="sg-sr" role="status" data-sg-live></p>
   </div>`;
@@ -401,6 +450,7 @@ function mountGame(root, mode, switchTo, live = null) {
     el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.zIndex = String(Math.round(y) + 1);
   };
 
+  const aidMark = (k) => `<span class="sg-mark sg-aid" data-mark="${k}" aria-hidden="true"><img src="${icon('aid')}" alt=""></span>`;
   // tiles, in drawing order
   const cells = [...board.cells.values()];
   const foeAt = (k) => foes().some((f) => S.key(...f.at) === k);
@@ -413,6 +463,8 @@ function mountGame(root, mode, switchTo, live = null) {
       <button type="button" class="sg-hex" data-hex="${k}" aria-label="${esc(label)}"></button>`;
   }).join('')}
     ${strikes.map(([c, r]) => `<span class="sg-mark is-strike" data-mark="${S.key(c, r)}" aria-hidden="true"><img src="${ART}/mark-strike.webp" alt=""></span>`).join('')}
+    ${st.aids.map((k) => aidMark(k)).join('')}
+    ${Object.entries(st.guards).filter(([, hp]) => hp > 0).map(([k, hp]) => `<span class="sg-mark sg-guard" data-mark="${k}" aria-hidden="true"><img src="${icon('defend')}" alt=""><b class="data-num">${fmtNum(Math.ceil(hp))}</b></span>`).join('')}
     <div class="sg-fx" data-sg-fx aria-hidden="true"></div>`;
   const fx = $('[data-sg-fx]');
   // you: the arrow over your athlete
@@ -457,8 +509,9 @@ function mountGame(root, mode, switchTo, live = null) {
   // ---- the 3D pieces ----
   let d3 = null; let gone = false;
   const ringOf = (p) => (p.foe ? '#ff5a5f' : S.SPORT_COLOUR[p.last?.sport] || '#ffffff');
-  const hidden = (p) => p.foe && seen && !seen.has(S.key(p.at[0], p.at[1]));
-  import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then(async (v) => {
+  // in the fog: a rival none of yours can see now (round where your athletes stand)
+  const hidden = (p) => p.foe && war && !S.visible(friends(), 'home').has(S.key(p.at[0], p.at[1]));
+  const d3Ready = import('./siege3d.js').then(({ mountSiege3d }) => mountSiege3d(stage, { tile: T })).then(async (v) => {
     if (gone || !v) { v?.dispose(); return; }
     d3 = v;
     const camp = centre(...(war ? S.FORT_HEX.home : S.CAMP_HEX));
@@ -495,21 +548,22 @@ function mountGame(root, mode, switchTo, live = null) {
   // ---- the foot: moves and bonuses ----
   // the steps bar, like a card battle's elixir bar: a badge with the moves you have left, then one segment
   // per move earned this weekend; the ones you just spent drain out
+  // the drops bar, like a card battle's elixir bar: the drop with how many you have, ten segments that drain
+  // as you spend (drops pile up past ten; the number says how many)
   const drawPips = (spent = 0) => {
     const el = $('[data-sg-pips]');
-    const n = Math.max(earned, 1); const left = movesLeft();
-    el.setAttribute('aria-valuemax', String(earned)); el.setAttribute('aria-valuenow', String(left));
-    el.setAttribute('aria-label', t('siege.movesLeft', { n: left }));
-    el.innerHTML = `<span class="sg-steps-badge"><b class="data-num">${left}</b></span>
-      <span class="sg-steps-bar${n > 9 ? ' is-tall' : ''}" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'is-on' : ''}${i >= left && i < left + spent ? ' is-lost' : ''}"></i>`).join('')}</span>
-      <span class="sg-steps-of data-num">${left}/${earned}</span>`;
+    const n = 10; const left = drops();
+    el.setAttribute('aria-valuemax', String(Math.max(n, left))); el.setAttribute('aria-valuenow', String(left));
+    el.setAttribute('aria-label', t('siege.dropsLeft', { n: left }));
+    el.innerHTML = `<span class="sg-drop-bar">${Array.from({ length: n }, (_, i) => `<i class="${i < Math.min(left, n) ? 'is-on' : ''}${i >= left && i < left + spent ? ' is-lost' : ''}"></i>`).join('')}</span>
+      <span class="sg-drop-badge"><img src="${CART}/drop.webp" alt="" draggable="false"><b class="data-num">${left}</b></span>`;
   };
   const context = () => {
     const ps = pieces();
     const meP = ps[0];
     const dr = S.drafts(friends());
     const rel = S.relays(friends());
-    const aids = cells.filter((x) => x.terrain === 'aid');
+    const aids = [...cells.filter((x) => x.terrain === 'aid'), ...st.aids.map((k) => { const [c, r] = k.split(',').map(Number); return { c, r }; })];
     const held = aids.filter((a) => friends().some((p) => p.c === a.c && p.r === a.r));
     return {
       piece: meP, sport: myLast.sport, wkm: myLast.wkm, board,
@@ -522,6 +576,7 @@ function mountGame(root, mode, switchTo, live = null) {
       flags: war ? S.flagsHeld(board, friends()) : 0,
       shieldUp: st.shieldUp,
       bonked: real ? !!live.me.bonked : false,
+      weakSpot: !war && !!st.fx.weak,
     };
   };
   const drawBonus = (fresh = false) => {
@@ -531,19 +586,34 @@ function mountGame(root, mode, switchTo, live = null) {
     el.innerHTML = `<div class="sg-chips">${h.bonuses.length ? h.bonuses.map((b) => `<span class="sg-chip" data-b="${b.id}"><img src="${icon(BONUS_ICON[b.id])}" alt=""><b>${esc(t(`siege.bonus.${b.id}`))}</b><em class="data-num">+${Math.round(b.pct * 100)}%</em></span>`).join('') : ''}</div>
       <div class="sg-cap" role="meter" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${capPct}" aria-label="${esc(t('siege.capAria', { n: capPct }))}">
         <i style="width:${(h.bonusPct / S.CAP) * 100}%"></i><span class="data-num">+${capPct}%${h.capped ? ` · ${esc(t('siege.capped'))}` : ''}</span></div>
-      <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHit', { km: fmtNum(Math.round(myLast.km * 10) / 10), sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(h.dmg) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>`;
+      <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHit', { km: fmtNum(Math.round(myLast.km * 10) / 10), sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(Math.round((h.dmg * fxMult() + bankOf()) * 10) / 10) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>
+      ${fxChips()}`;
     if (fresh && !reduced()) {
       const pop = springEasing(SPRING.pop);
       el.querySelectorAll('.sg-chip').forEach((c, i) => c.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: pop.duration, easing: pop.easing, delay: i * 40, fill: 'backwards' }));
     }
     return h;
   };
+  // what you've played and not used yet, under your hit
+  function fxChips() {
+    const on = [];
+    if (st.fx.sprint) on.push(['sprint', t('siege.cards.sprint.t')]);
+    if (st.fx.weak) on.push(['weak-spot', t('siege.cards.weak-spot.t')]);
+    if (st.fx.rally) on.push(['rally', `${t('siege.cards.rally.t')} +10%`]);
+    if (st.fx.overdrive) on.push([null, `${t('siege.specials.overdrive.t')} ×1.5`]);
+    if (st.fx.tower) on.push([null, t('siege.specials.siege-tower.t')]);
+    if (Number(st.fx.free)) on.push([null, t('siege.cards.free', { n: st.fx.free })]);
+    if (bankOf()) on.push([null, t('siege.cards.banked', { n: fmtNum(bankOf()) })]);
+    if (!war && st.target !== 'boss') on.push([null, t('siege.cards.atGuard')]);
+    return on.length ? `<div class="sg-fxs">${on.map(([id, label]) => `<span class="sg-fx-chip"><img src="${CART}/${id ? `card-${id}` : 'drop'}.webp" alt="">${esc(label)}</span>`).join('')}</div>` : '';
+  }
   drawPips(); drawBonus();
 
   // ---- moving ----
   const blocked = () => new Set([
     ...pieces().filter((p) => !p.mine).map((p) => S.key(p.c, p.r)),
     ...(war ? ROADBLOCKS.map(([c, r]) => S.key(c, r)) : []),
+    ...C.guardBlocks(st.guards),
   ]);
   let reach = new Map();
   const clearMarks = (animate = true) => {
@@ -553,79 +623,84 @@ function mountGame(root, mode, switchTo, live = null) {
     }
     stage.querySelectorAll('.sg-tile.is-reach').forEach((el) => el.classList.remove('is-reach'));
   };
+  // a lit hex: where you can go (its price), or where a card can be played
+  const litHex = (k, inner, cls = '', delay = 0) => {
+    const m = document.createElement('span');
+    m.className = `sg-mark is-move${cls}`; m.dataset.mark = k; m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = `<img src="${ART}/mark-move.webp" alt="">${inner}`;
+    stage.insertBefore(m, fx);
+    placeMark(m);
+    stage.querySelector(`[data-tile="${k}"]`)?.classList.add('is-reach');
+    if (!reduced()) { const pop = springEasing(SPRING.pop); m.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: pop.duration, easing: pop.easing, delay, fill: 'backwards' }); }
+  };
   const select = (on) => {
     st.selected = on;
     $('[data-sg-select]').setAttribute('aria-pressed', String(on));
+    if (on && st.card) { st.card = null; st.targets = new Map(); tip(''); drawHand(); }
     clearMarks();
     if (!on) return;
-    if (!movesLeft()) { toast(esc(t('siege.noMoves')), { icon: svg('clock') }); st.selected = false; return; }
+    if (!movePoints()) { toast(esc(t('siege.noMoves')), { icon: svg('clock') }); st.selected = false; $('[data-sg-select]').setAttribute('aria-pressed', 'false'); return; }
     d3?.pulse('me');
     haptic('select');
-    reach = S.reachable(board, st.at, movesLeft(), sports, blocked());
+    reach = S.reachable(board, st.at, movePoints(), sports, blocked());
     // war: a foe you could push stands on a hex next to you
     if (war) for (const f of foes()) if (S.distance(st.at, f.at) === 1 && !hidden(f)) reach.set(S.key(...f.at), { c: f.at[0], r: f.at[1], cost: 1, path: [f.at], push: f });
-    const pop = springEasing(SPRING.pop);
     for (const v of reach.values()) {
-      const k = S.key(v.c, v.r);
-      const m = document.createElement('span');
-      m.className = `sg-mark is-move${v.push ? ' is-push' : ''}`; m.dataset.mark = k; m.setAttribute('aria-hidden', 'true');
-      m.innerHTML = `<img src="${ART}/mark-move.webp" alt="">${v.push ? `<img class="sg-push" src="${icon('push')}" alt="">` : `<b class="data-num">${v.cost}</b>`}`;
-      stage.insertBefore(m, fx);
-      placeMark(m);
-      stage.querySelector(`[data-tile="${k}"]`)?.classList.add('is-reach');
-      if (!reduced()) m.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: pop.duration, easing: pop.easing, delay: (v.cost - 1) * 45, fill: 'backwards' });
+      litHex(S.key(v.c, v.r), v.push ? `<img class="sg-push" src="${icon('push')}" alt="">` : `<b class="data-num">${payOf(v.cost)}</b>`, v.push ? ' is-push' : '', (v.cost - 1) * 45);
     }
     say(t('siege.reachSay', { n: reach.size }));
   };
   const moveTo = async (k) => {
     const v = reach.get(k);
     if (!v || st.busy) return;
-    st.busy = true;
     clearMarks();
-    st.selected = false;
+    st.selected = false; $('[data-sg-select]').setAttribute('aria-pressed', 'false');
+    // Club Wars: a push is a sealed wager of drops (siege-cards.js)
+    if (v.push) { wager(v.push); return; }
+    st.busy = true;
+    let pay = payOf(v.cost);
     if (real) {
-      const res = await siegeCall('siege_move', { p_mode: mode, p_c: v.c, p_r: v.r, p_push: v.push ? v.push.id : null });
+      const res = await siegeCall('siege_move', { p_mode: mode, p_c: v.c, p_r: v.r, p_push: null });
       if (res.error) {
         d3?.flinch('me', 0.12); haptic('refuse');
-        toast(esc(t(`siege.err.${res.error}`, { name: v.push?.name || '' }) || t('siege.err.server')), { icon: svg('warn') });
+        toast(esc(t(`siege.err.${res.error}`, { name: '' }) || t('siege.err.server')), { icon: svg('warn') });
         st.busy = false; return;
       }
-      if (v.push && res.data.pushed) {
-        const o = others.find((x) => x.id === v.push.id); o.at = [res.data.pushed.c, res.data.pushed.r];
-        d3?.hop(o.id, [centre(...o.at)], { lift: 0.25, ms: 260, squash: 0.2 });
-      }
-      st.used = res.data.used - v.cost;   // the pips drop below as usual
-    } else if (v.push) {
-      // only if your last 24 hours weighed more
-      const mine24 = S.countedIn(getWorkouts?.() || [], now - 24 * H, now + H).reduce((s, w) => s + w.wkm, 0) || (practice ? 20 : 0);
-      const f = v.push;
-      if (!S.canPush(mine24, f.km24 || 0)) {
-        d3?.flinch('me', 0.12); haptic('refuse');
-        toast(esc(t('siege.cantPush', { name: f.name })), { icon: svg('warn') });
-        st.busy = false; return;
-      }
-      const back = [f.at[0], Math.max(0, f.at[1] - 1)];
-      const free = !pieces().some((p) => p.c === back[0] && p.r === back[1]) && S.cellAt(board, ...back)?.terrain !== 'fort';
-      if (free) {
-        const o = others.find((x) => x.id === f.id); o.at = back;
-        d3?.hop(f.id, [centre(...back)], { lift: 0.25, ms: 260, squash: 0.2 });
-      }
+      pay = Number(res.data.cost); st.used = Number(res.data.used) - pay;
     }
-    st.used += v.cost;
+    st.fx.free = Math.max(0, Number(st.fx.free || 0) - v.cost); delete st.fx.sprint;
+    st.used += pay;
     st.at = [v.c, v.r];
-    drawPips(v.cost);
+    drawPips(pay); drawHand();
     haptic('tick');
-    you.classList.add('is-away');
-    await (d3 ? d3.hop('me', v.path.map((p) => centre(...p))) : Promise.resolve());
-    placeYou(); you.classList.remove('is-away');
+    await hopMe(v.path);
     haptic('place');
-    if (!real) store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
+    save();
     drawBonus(true);
     if (war) refog();
     const strike = strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]);
-    say(t('siege.movedSay', { terrain: t(`siege.terrain.${S.cellAt(board, ...st.at).terrain}`), n: movesLeft() }) + (strike ? ` ${t('siege.onStrike')}` : ''));
+    say(t('siege.movedSay', { terrain: t(`siege.terrain.${S.cellAt(board, ...st.at).terrain}`), n: drops() }) + (strike ? ` ${t('siege.onStrike')}` : ''));
     if (strike) toast(esc(t('siege.onStrike')), { icon: `<img src="${icon('strike')}" alt="" width="20" height="20">` });
     st.busy = false;
+  };
+  const hopMe = async (path) => {
+    you.classList.add('is-away');
+    await (d3 ? d3.hop('me', path.map((p) => centre(...p))) : Promise.resolve());
+    placeYou(); you.classList.remove('is-away');
+  };
+  // a rival pushed back a row toward their side (if it's free), and you step into their hex
+  const pushThrough = async (f, back = null) => {
+    const o = others.find((x) => x.id === f.id);
+    if (!o) return;
+    const was = [...o.at];
+    const to = back || [was[0], Math.max(0, was[1] - 1)];
+    const free = !pieces().some((p) => p.c === to[0] && p.r === to[1]) && S.cellAt(board, ...to)?.terrain !== 'fort';
+    if (!free && !back) return;
+    o.at = to;
+    d3?.hop(o.id, [centre(...to)], { lift: 0.25, ms: 260, squash: 0.2 });
+    st.at = was;
+    await hopMe([was]);
+    if (war) refog();
   };
   const refog = () => {
     const vis = S.visible(friends(), 'home');
@@ -647,20 +722,25 @@ function mountGame(root, mode, switchTo, live = null) {
   };
 
   // ---- the hit ----
+  // You pick its target first: the boss, or one of his guards (tap it). What a guard didn't need goes on to the
+  // boss; what the boss couldn't take (his last 10% falls only from the ring) is banked for your next hit.
+  const guardAt = (k) => (([x, y]) => [x, y - T * 0.32])(centre(...k.split(',').map(Number)));
   const hitNow = async () => {
     if (st.busy) return;
     if (st.hp <= 0) { banner('victory', t(WIN[mode]), t('siege.mvpYou')); return; }
     st.busy = true;
-    select(false);
+    select(false); if (st.card) pickCard(null);
     if (real && myLast.none) { st.busy = false; toast(esc(t('siege.err.no_workout')), { icon: svg('info') }); return; }
     const h = S.hit(context());
-    let dmg = h.dmg;
-    if (war) dmg = Math.round(dmg * (1 - S.defence(foes(), 'away')) * 10) / 10;
+    let dmg = Math.round(h.dmg * fxMult() * 10) / 10;
+    if (war) dmg = Math.round(dmg * (st.fx.tower ? 1 : 1 - S.defence(foes(), 'away')) * 10) / 10;
+    dmg = Math.round((dmg + bankOf()) * 10) / 10;
     const onRing = !war && S.isArenaRing(board, ...st.at);
-    const weak = !war && BOSS_SPORT[boss.sport] === myLast.sport;
-    let after;
+    const weak = !war && (BOSS_SPORT[boss.sport] === myLast.sport || !!st.fx.weak);
+    const aim = !war && st.guards[st.target] > 0 ? st.target : 'boss';
+    let after; let g = { onGuard: 0, broke: null, toBoss: dmg };
     if (real) {
-      const res = await siegeCall('siege_hit', { p_mode: mode, p_workout: myLast.id, p_bonus: h.bonusPct });
+      const res = await siegeCall('siege_hit', { p_mode: mode, p_workout: myLast.id, p_bonus: h.bonusPct, p_target: aim });
       if (res.error) {
         st.busy = false; haptic('refuse');
         toast(esc(t(`siege.err.${res.error}`, { name: '' }) || t('siege.err.server')), { icon: svg('warn') });
@@ -668,43 +748,353 @@ function mountGame(root, mode, switchTo, live = null) {
       }
       const r = res.data;
       after = { hp: Number(r.hp), taken: Number(r.taken), shieldUp: r.shieldUp, shieldLeft: Number(r.shieldLeft ?? st.shieldLeft), shieldBroken: r.shieldBroken };
+      g = { onGuard: Number(r.guard || 0), broke: r.broke || null, toBoss: Number(r.taken) };
+      if (aim !== 'boss') st.guards = { ...st.guards, [aim]: Math.max(0, Math.round((st.guards[aim] - g.onGuard) * 10) / 10) };
+      if (g.broke) st.guards = { ...st.guards, [g.broke]: 0 };
+      st.fx.bank = Number(r.banked || 0);
       unused.shift();
       if (r.reward) import('./gear-state.js').then((m) => m.refreshGear?.()).catch(() => {});
     } else {
-      after = war ? { hp: Math.max(0, Math.round((st.hp - dmg) * 10) / 10), taken: Math.min(st.hp, dmg) }
-        : S.applyHit({ hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken }, { ...h, dmg }, { onRing, weak });
+      if (aim !== 'boss') { g = C.hitTarget(st.guards, aim, dmg); st.guards = g.guards; }
+      const was = { hp: st.hp, max: st.max, shieldUp: st.shieldUp, shieldLeft: st.shieldLeft, shieldBroken: st.shieldBroken };
+      after = war ? { hp: Math.max(0, Math.round((st.hp - g.toBoss) * 10) / 10), taken: Math.min(st.hp, g.toBoss) }
+        : g.toBoss > 0 ? S.applyHit(was, { ...h, dmg: g.toBoss }, { onRing, weak }) : { ...was, taken: 0 };
+      st.fx.bank = !war && after.hp > 0 ? Math.max(0, Math.round((g.toBoss - after.taken) * 10) / 10) : 0;
     }
-    const target = war ? (([x, y]) => [x, y - T * (d3 ? 0.45 : 0)])(centre(...S.FORT_HEX.away)) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
+    for (const k of ['weak', 'rally', 'overdrive', 'tower']) delete st.fx[k];
+    if (g.broke && st.target === g.broke) st.target = 'boss';
+    const bossAt = war ? (([x, y]) => [x, y - T * (d3 ? 0.45 : 0)])(centre(...S.FORT_HEX.away)) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
     const from = d3?.chest('me') || centre(...st.at);
     const colour = S.SPORT_COLOUR[myLast.sport];
     haptic('select');
     if (!reduced()) {
       d3?.play('me', 'taunt1');
       await chipsToOrb(h, from);
-      await orb(from, target, colour, h.bonuses.length);
-      burst(target, colour);
-      shake();
-      if (!war) d3?.flinch('boss', 0.18);
-      haptic('place');
-      number(target, after.taken, h.capped);
-    }
+      if (aim !== 'boss') {
+        const at = guardAt(aim);
+        await orb(from, at, colour, h.bonuses.length);
+        burst(at, colour); haptic('place');
+        number(at, g.onGuard, false);
+        drawGuards(g.broke);
+        if (g.broke) { haptic('record'); toast(esc(t('siege.cards.guardDown')), { icon: `<img src="${icon('defend')}" alt="" width="20" height="20">` }); }
+        if (after.taken > 0) { await orb(at, bossAt, colour, 0); burst(bossAt, colour); shake(); d3?.flinch('boss', 0.18); number(bossAt, after.taken, h.capped); }
+      } else {
+        await orb(from, bossAt, colour, h.bonuses.length);
+        burst(bossAt, colour);
+        shake();
+        if (!war) d3?.flinch('boss', 0.18);
+        haptic('place');
+        number(bossAt, after.taken, h.capped);
+      }
+    } else drawGuards(g.broke);
     st.hp = after.hp; st.shieldUp = !!after.shieldUp; st.shieldLeft = after.shieldLeft ?? st.shieldLeft; st.shieldBroken = after.shieldBroken;
     dealt[myLast.sport] += real ? after.taken : (after.taken / st.max) * 3;
     fillBar();
-    if (!real) store(mode, { key: saveKey, used: st.used, at: st.at, hp: st.hp, dealt });
-    const floorHeld = !war && !onRing && after.taken < dmg && st.hp <= st.max * S.RULES.finishShare;
-    say(t('siege.hitSay', { dmg: fmtNum(after.taken), hp: fmtNum(Math.ceil(st.hp)), max: fmtNum(st.max) }));
-    if (floorHeld) toast(esc(t('siege.ringOnly')), { icon: `<img src="${icon('mvp')}" alt="" width="20" height="20">` });
+    save();
+    const banked = bankOf();
+    say(t('siege.hitSay', { dmg: fmtNum(after.taken + g.onGuard), hp: fmtNum(Math.ceil(st.hp)), max: fmtNum(st.max) }));
+    if (banked) toast(esc(t('siege.cards.bankedSay', { n: fmtNum(banked) })), { icon: `<img src="${icon('mvp')}" alt="" width="20" height="20">` });
     else if (st.shieldUp) toast(esc(t('siege.shieldUp')), { icon: `<img src="${icon('shield')}" alt="" width="20" height="20">` });
     shieldDome();
     // the next hit uses your next unused workout (or none till you train again)
-    if (real) { myLast = fromServer(unused[0]) || { ...myLast, none: true }; drawBonus(); }
+    if (real) myLast = fromServer(unused[0]) || { ...myLast, none: true };
+    drawBonus();
     if (st.hp <= 0) {
       if (!war) d3?.play('me', 'victory', { hold: true });
       banner('victory', t(WIN[mode]), t('siege.mvpYou'));
     }
     st.busy = false;
   };
+  // the guards' HP over their hexes (the one you're aiming at ringed); a broken one spins off
+  const drawGuards = (broke = null) => {
+    if (war) return;
+    for (const el of stage.querySelectorAll('.sg-guard')) {
+      const k = el.dataset.mark; const hp = st.guards[k] || 0;
+      if (hp > 0) { el.querySelector('b').textContent = fmtNum(Math.ceil(hp)); el.classList.toggle('is-target', st.target === k); continue; }
+      if (k === broke && !reduced()) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5) rotate(14deg)' }], { duration: 340, easing: EASE_IN, fill: 'forwards' }).finished.then(() => el.remove());
+      else el.remove();
+    }
+  };
+  const setTarget = (k) => {
+    st.target = k; haptic('select');
+    drawGuards(); drawBonus();
+    const text = k === 'boss' ? t('siege.cards.targetBoss') : t('siege.cards.targetGuard', { n: fmtNum(Math.ceil(st.guards[k])) });
+    say(text);
+    toast(esc(text), { icon: `<img src="${icon(k === 'boss' ? 'stance' : 'defend')}" alt="" width="20" height="20">`, duration: 2200 });
+  };
+
+  // ---- the hand: 3 cards and a peek at the next (siege-cards.js) ----
+  // Tap a card to read it; tap it again to play it, or tap the hex or teammate it lights up.
+  const cardName = (id) => t(`siege.cards.${id}.t`);
+  const tip = (html) => { const el = $('[data-sg-tip]'); el.hidden = !html; el.innerHTML = html || ''; };
+  const drawHand = () => {
+    const { hand, next } = C.handOf(st.queue);
+    $('[data-sg-hand]').innerHTML = `${next ? `<span class="sg-next" role="img" aria-label="${esc(t('siege.cards.next', { name: cardName(next) }))}"><img src="${CART}/card-${next}.webp" alt="" draggable="false"><small>${esc(t('siege.cards.nextShort'))}</small></span>` : ''}
+      ${hand.map((id) => {
+        const c = C.CARDS[id];
+        return `<button type="button" class="sg-card${st.card === id ? ' is-on' : ''}${drops() < c.cost ? ' is-short' : ''}" data-sg-card="${id}" aria-pressed="${st.card === id}" aria-label="${esc(t('siege.cards.aria', { name: cardName(id), n: c.cost }))}">
+          <img class="sg-card-pic" src="${CART}/card-${id}.webp" alt="" draggable="false"><img class="sg-card-frame" src="${CART}/card-frame.webp" alt="" draggable="false">
+          <b class="sg-card-cost data-num">${c.cost}</b><span class="sg-card-name">${esc(cardName(id))}</span></button>`;
+      }).join('')}`;
+  };
+  const targetsOf = (id) => {
+    const c = C.CARDS[id]; const out = new Map();
+    const taken = new Set((id === 'flag-grab' ? friends() : pieces()).map((p) => S.key(p.c, p.r)));
+    if (c.on === 'hex') {
+      for (const k of C.cardHexes(id, { board, at: st.at, taken, guards: st.guards })) {
+        if (id === 'aid-drop' && st.aids.includes(k)) continue;
+        const [hc, hr] = k.split(',').map(Number);
+        out.set(k, { c: hc, r: hr });
+      }
+    }
+    if (c.on === 'mate') for (const p of friends()) if (!(id === 'baton' && p.mine)) out.set(S.key(p.c, p.r), { user: p.mine ? null : p.id, name: p.name, mine: !!p.mine });
+    if (c.on === 'foe') for (const f of foes()) if (S.distance(st.at, f.at) === 1 && !hidden(f)) out.set(S.key(...f.at), { user: f.id, name: f.name, foe: f });
+    return out;
+  };
+  const pickCard = (id) => {
+    if (st.selected) { st.selected = false; $('[data-sg-select]').setAttribute('aria-pressed', 'false'); }
+    st.card = id; st.targets = new Map();
+    clearMarks(false);
+    if (!id) { tip(''); drawHand(); return; }
+    haptic('select');
+    const c = C.CARDS[id];
+    const short = drops() < c.cost;
+    if (!short && c.on !== 'none') {
+      st.targets = targetsOf(id);
+      [...st.targets.keys()].forEach((k, i) => litHex(k, `<img class="sg-push" src="${CART}/card-${id}.webp" alt="">`, ' is-card', i * 35));
+    }
+    const how = short ? t('siege.cards.short', { n: c.cost - drops() }) : c.on === 'none' ? t('siege.cards.tapAgain')
+      : st.targets.size ? t(`siege.cards.pick.${c.on}`) : t('siege.cards.noTarget');
+    tip(`<b>${esc(cardName(id))}</b> ${esc(t(`siege.cards.${id}.d`))} <em>${esc(how)}</em>`);
+    say(`${cardName(id)}. ${how}`);
+    drawHand();
+  };
+  // a card's picture pops up over a piece, then is gone (a card played, yours or a teammate's in the replay)
+  const flyCard = (at, pic) => new Promise((done) => {
+    const p = at || [BW / 2, BH / 2];
+    const el = document.createElement('span');
+    el.className = 'sg-fly-card';
+    el.innerHTML = `<img src="${CART}/${pic}.webp" alt="">`;
+    Object.assign(el.style, { left: `${p[0]}px`, top: `${p[1] - T * 0.55}px` });
+    fx.append(el);
+    if (reduced()) { setTimeout(() => { el.remove(); done(); }, 500); return; }
+    const pop = springEasing(SPRING.pop);
+    el.animate([{ transform: 'translate(-50%,-50%) scale(.3) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 }], { duration: pop.duration, easing: pop.easing });
+    setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-80%) scale(.6)' }], { duration: 200, easing: EASE_IN, fill: 'forwards' })
+      .finished.then(() => { el.remove(); done(); }), 650);
+  });
+  const playCard = async (id, arg = {}) => {
+    const c = C.CARDS[id];
+    if (st.busy) return;
+    const no = (code, name = '') => { haptic('refuse'); toast(esc(t(`siege.err.${code}`, { name }) || t('siege.err.server')), { icon: svg('warn') }); };
+    if (drops() < c.cost) { no('no_drops'); return; }
+    if (id === 'second-wind' && st.fx.wind_day === today()) { no('once_a_day'); return; }
+    st.busy = true;
+    let out = {};
+    if (real) {
+      const res = await siegeCall('siege_card', { p_mode: mode, p_card: id, p_user: arg.user || null, p_c: arg.c ?? null, p_r: arg.r ?? null });
+      if (res.error) { st.busy = false; no(res.error, arg.name); return; }
+      st.queue = res.data.queue || C.cycle(st.queue, id); out = res.data.out || {};
+    } else st.queue = C.cycle(st.queue, id);
+    st.used += c.cost;
+    drawPips(c.cost); drawHand();
+    haptic('place');
+    await flyCard(d3?.chest('me') || centre(...st.at), `card-${id}`);
+    if (id === 'sprint') st.fx.sprint = true;
+    if (id === 'weak-spot') st.fx.weak = true;
+    if (id === 'draft-line') st.fx.draft_day = today();
+    if (id === 'second-wind') { st.gift += C.SECOND_WIND; st.fx.wind_day = today(); }
+    if (id === 'shield' && arg.mine) st.fx[war ? 'shield_until' : 'shield_day'] = war ? new Date(Date.now() + 24 * H).toISOString() : today();
+    if (id === 'scout') st.fx.scout_until = `${today()}T23:59:59Z`;
+    if (id === 'aid-drop') {
+      const k = S.key(arg.c, arg.r);
+      st.aids = [...st.aids, k];
+      const tpl = document.createElement('template'); tpl.innerHTML = aidMark(k);
+      const m = tpl.content.firstElementChild; stage.insertBefore(m, fx); placeMark(m);
+      if (!reduced()) { const pop = springEasing(SPRING.pop); m.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: pop.duration, easing: pop.easing }); }
+    }
+    if (id === 'ring-entry' || id === 'flag-grab') {
+      const holder = id === 'flag-grab' ? foes().find((f) => f.at[0] === arg.c && f.at[1] === arg.r) : null;
+      if (holder) await pushThrough(holder, out.back || null);
+      else { st.at = [arg.c, arg.r]; await hopMe([st.at]); }
+      if (war) refog();
+    }
+    if (id === 'shove') await pushThrough(arg.foe, out.back || null);
+    drawPips(); drawHand();
+    drawBonus(true);
+    save();
+    const done = t(`siege.cards.${id}.done`, { name: arg.mine ? t('siege.you') : arg.name || '' });
+    say(done);
+    toast(esc(done), { icon: `<img src="${CART}/drop.webp" alt="" width="20" height="20">` });
+    st.busy = false;
+  };
+
+  // ---- the battle shop: two specials, dear, for this fight only ----
+  const shopWindow = (from) => popUp(root, `<h3>${esc(t('siege.shop.title'))}</h3>
+      <p class="sg-pop-note">${esc(t('siege.shop.note'))}</p>
+      <ul class="sg-shop">${st.shop.filter((id) => C.SPECIALS[id]).map((id) => {
+        const sp = C.SPECIALS[id];
+        return `<li><img class="sg-shop-pic" src="${CART}/card-back.webp" alt=""><div><b>${esc(t(`siege.specials.${id}.t`))}</b><span>${esc(t(`siege.specials.${id}.d`))}</span></div>
+          <button type="button" class="sg-buy" data-sg-buy="${id}"${drops() < sp.cost ? ' disabled' : ''} aria-label="${esc(t('siege.shop.buy', { name: t(`siege.specials.${id}.t`), n: sp.cost }))}"><img src="${CART}/drop.webp" alt=""><b class="data-num">${sp.cost}</b></button></li>`;
+      }).join('')}</ul>
+      <p class="sg-pop-status">${esc(t('siege.dropsLeft', { n: drops() }))}</p>`, { from, onClick: (e, close) => {
+    const b = e.target.closest('[data-sg-buy]');
+    if (b && !b.disabled) { close(); buy(b.dataset.sgBuy); }
+  } });
+  const buy = async (id) => {
+    const sp = C.SPECIALS[id];
+    if (st.busy) return;
+    const no = (code) => { haptic('refuse'); toast(esc(t(`siege.err.${code}`, { name: '' }) || t('siege.err.server')), { icon: svg('warn') }); };
+    if (drops() < sp.cost) { no('no_drops'); return; }
+    if (id === 'guard-breaker' && !C.weakestGuard(st.guards)) { no('no_target'); return; }
+    st.busy = true;
+    let out = {};
+    if (real) {
+      const res = await siegeCall('siege_buy', { p_mode: mode, p_special: id });
+      if (res.error) { st.busy = false; no(res.error); return; }
+      out = res.data.out || {};
+    } else if (id === 'guard-breaker') out = { broke: C.weakestGuard(st.guards) };
+    st.used += sp.cost;
+    if (id === 'overdrive') st.fx.overdrive = true;
+    if (id === 'siege-tower') st.fx.tower = true;
+    if (id === 'double-time') st.fx.free = Number(st.fx.free || 0) + 3;
+    drawPips(sp.cost); drawHand();
+    await flyCard(d3?.chest('me') || centre(...st.at), 'card-back');
+    if (out.broke) {
+      st.guards = { ...st.guards, [out.broke]: 0 };
+      if (st.target === out.broke) st.target = 'boss';
+      const at = guardAt(out.broke); burst(at, '#ffffff'); shake(); drawGuards(out.broke);
+    }
+    drawBonus(true); save();
+    haptic('place');
+    toast(esc(t(`siege.specials.${id}.done`)), { icon: `<img src="${CART}/drop.webp" alt="" width="20" height="20">` });
+    st.busy = false;
+  };
+
+  // ---- Club Wars wagers: a push is a sealed bet of drops ----
+  const stakeWindow = ({ title, note, min, max }, onPick) => {
+    let n = Math.min(max, Math.max(min, 1));
+    const { box } = popUp(root, `<h3>${esc(title)}</h3><p class="sg-pop-note">${esc(note)}</p>
+      <div class="sg-stake">
+        <button type="button" class="sg-stake-btn" data-st="-1" aria-label="${esc(t('siege.wager.less'))}">−</button>
+        <span class="sg-stake-n"><img src="${CART}/drop.webp" alt=""><b class="data-num" data-st-n aria-live="polite">${n}</b></span>
+        <button type="button" class="sg-stake-btn" data-st="1" aria-label="${esc(t('siege.wager.more'))}">+</button>
+      </div>
+      <button type="button" class="btn primary sg-plate b2 sg-stake-ok" data-st-ok>${esc(t('siege.wager.lock'))}</button>`, { onClick: (e, close) => {
+      const d = e.target.closest('[data-st]');
+      if (d) { n = Math.max(min, Math.min(max, n + Number(d.dataset.st))); box.querySelector('[data-st-n]').textContent = String(n); haptic('tick'); return; }
+      if (e.target.closest('[data-st-ok]')) { close(); onPick(n); }
+    } });
+  };
+  const wager = (f) => {
+    if (drops() < 1) { haptic('refuse'); toast(esc(t('siege.err.no_drops')), { icon: svg('warn') }); return; }
+    stakeWindow({ title: t('siege.wager.title', { name: f.name }), note: t('siege.wager.note', { name: f.name, h: C.WAGER_HOURS }), min: 1, max: drops() }, async (stake) => {
+      if (st.busy) return;
+      st.busy = true;
+      if (real) {
+        const res = await siegeCall('siege_wager', { p_mode: mode, p_rival: f.id, p_stake: stake });
+        st.busy = false;
+        if (res.error) { haptic('refuse'); toast(esc(t(`siege.err.${res.error}`, { name: f.name }) || t('siege.err.server')), { icon: svg('warn') }); return; }
+        st.used += stake; drawPips(stake); drawHand();
+        haptic('place');
+        toast(esc(t('siege.wager.sent', { name: f.name, h: C.WAGER_HOURS })), { icon: `<img src="${icon('push')}" alt="" width="20" height="20">` });
+        return;
+      }
+      // practice: their side answers at once, with 0 to 3
+      const answer = Math.floor(Math.random() * 4);
+      const r = C.settleWager(stake, answer);
+      st.used += r.paid; drawPips(r.paid); drawHand();
+      if (r.result === 'through') await pushThrough(f);
+      else d3?.flinch('me', 0.12);
+      drawBonus(true); save();
+      haptic(r.result === 'through' ? 'place' : 'refuse');
+      toast(esc(t(r.result === 'through' ? 'siege.wager.through' : 'siege.wager.held', { name: f.name, a: stake, b: answer })), { icon: `<img src="${icon('push')}" alt="" width="20" height="20">` });
+      st.busy = false;
+    });
+  };
+  // wagers on you, waiting for your answer
+  const nameOf = (id) => others.find((o) => o.id === id)?.name || t('siege.wager.someone');
+  const incoming = real && war ? (live.wagers || []).filter((w) => !w.mine && Date.parse(w.due) > now) : [];
+  const answerWager = (w) => {
+    if (!w) return;
+    const who = nameOf(w.user_id);
+    stakeWindow({ title: t('siege.wager.inTitle', { name: who }), note: t('siege.wager.inNote', { h: clock(Date.parse(w.due) - Date.now()) }), min: 0, max: drops() }, async (stake) => {
+      const res = await siegeCall('siege_answer', { p_wager: w.id, p_stake: stake });
+      if (res.error) { haptic('refuse'); toast(esc(t(`siege.err.${res.error}`, { name: who }) || t('siege.err.server')), { icon: svg('warn') }); return; }
+      st.used += stake; drawPips(stake); drawHand();
+      incoming.splice(incoming.indexOf(w), 1); drawAlerts();
+      const held = res.data.result === 'held';
+      haptic(held ? 'record' : 'refuse');
+      toast(esc(t(held ? 'siege.wager.youHeld' : 'siege.wager.youLost', { name: who })), { icon: `<img src="${icon('defend')}" alt="" width="20" height="20">` });
+      if (!held) switchTo(mode);   // you've been pushed: the board from the server again
+    });
+  };
+
+  // ---- since you last played: what the club did, played back ----
+  const myId = real ? currentUser()?.id : null;
+  const seenGet = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}')[live.board.id] ?? null; } catch { return null; } };
+  const seenSet = (id) => { try { const a = JSON.parse(localStorage.getItem(SEEN) || '{}'); a[live.board.id] = id; localStorage.setItem(SEEN, JSON.stringify(a)); } catch { /* private mode */ } };
+  const events = real ? (live.events || []) : [];
+  const lastId = events.reduce((m, e) => Math.max(m, Number(e.id)), 0);
+  const seenBefore = real ? seenGet() : null;
+  let missed = seenBefore == null ? [] : events.filter((e) => Number(e.id) > seenBefore && e.user_id !== myId);
+  if (real && seenBefore == null && lastId) seenSet(lastId);
+  // on the practice board, testers get a sample of the demo club's night to watch
+  if (!real && isTester() && !saved) {
+    const [a, b, c] = others;
+    missed = [
+      { id: 1, kind: 'move', user_id: a.id, name: a.name, data: { from: [a.at[0], Math.min(S.ROWS - 1, a.at[1] + 1)], to: a.at } },
+      { id: 2, kind: 'card', user_id: b.id, name: b.name, data: { card: war ? 'scout' : 'rally' } },
+      { id: 3, kind: 'hit', user_id: c.id, name: c.name, data: { target: 'boss', sport: c.last.sport, taken: 12.4 } },
+    ];
+  }
+  const lineOf = (e) => {
+    const name = e.foe ? `${e.name} (${t('siege.replay.theirs')})` : e.name;
+    const card = e.data?.card ? (C.CARDS[e.data.card] ? cardName(e.data.card) : t(`siege.specials.${e.data.card}.t`)) : '';
+    if (e.kind === 'settle') return t(e.data.result === 'through' ? 'siege.replay.through' : 'siege.replay.held', { name });
+    return t(`siege.replay.${e.kind}`, { name, card, dmg: fmtNum(Number(e.data?.taken ?? e.data?.dmg ?? 0)) });
+  };
+  const drawAlerts = () => {
+    $('[data-sg-alerts]').innerHTML = `${missed.length ? `<button type="button" class="sg-alert is-replay" data-sg-replay>${svg('play')}<span>${esc(t('siege.replay.pill', { n: missed.length }))}</span><b>${esc(t('siege.replay.play'))}</b></button>` : ''}
+      ${incoming.map((w) => `<button type="button" class="sg-alert is-wager" data-sg-answer="${w.id}"><img src="${icon('push')}" alt=""><span>${esc(t('siege.wager.inPill', { name: nameOf(w.user_id), h: clock(Date.parse(w.due) - Date.now()) }))}</span><b>${esc(t('siege.wager.answer'))}</b></button>`).join('')}`;
+  };
+  const replay = async () => {
+    if (st.busy || !missed.length) return;
+    st.busy = true;
+    select(false); if (st.card) pickCard(null);
+    const list = missed; missed = []; drawAlerts();
+    await d3Ready;
+    haptic('select');
+    // everyone back where they stood before their first move in it
+    const first = new Map();
+    for (const e of list) if (e.data?.from && !first.has(e.user_id)) first.set(e.user_id, e.data.from);
+    for (const [id, at] of first) if (d3?.has(id)) d3.hop(id, [centre(...at)], { lift: 0, ms: 1, squash: 0 });
+    await wait(60);
+    const cap = document.createElement('p');
+    cap.className = 'sg-replay-cap'; cap.setAttribute('role', 'status');
+    fx.append(cap);
+    for (const e of list) {
+      const id = d3?.has(e.user_id) ? e.user_id : null;
+      cap.textContent = lineOf(e);
+      if (!reduced()) cap.animate([{ opacity: 0, transform: 'translate(-50%, 6px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 180, easing: EASE_OUT });
+      if (e.data?.to && id) await d3.hop(id, [centre(...e.data.to)]);
+      if (e.kind === 'card' || e.kind === 'buy') await flyCard(id ? d3.chest(id) : null, C.CARDS[e.data.card] ? `card-${e.data.card}` : 'card-back');
+      if (e.kind === 'hit' && !e.foe) {
+        const colour = S.SPORT_COLOUR[e.data.sport] || '#ffffff';
+        const to = e.data.target && e.data.target !== 'boss' ? guardAt(e.data.target) : war ? centre(...S.FORT_HEX.away) : (d3?.chest('boss') || centre(...S.BOSS_HEX));
+        const from = (id && d3.chest(id)) || centre(...S.CAMP_HEX);
+        if (!reduced()) { await orb(from, to, colour, 0); burst(to, colour); if (!war) d3?.flinch('boss', 0.18); }
+        number(to, Number(e.data.taken ?? e.data.dmg ?? 0), false);
+      }
+      await wait(reduced() ? 900 : 520);
+    }
+    // and where they are now
+    for (const o of others) if (d3?.has(o.id)) d3.hop(o.id, [centre(...o.at)], { lift: 0, ms: 1, squash: 0 });
+    cap.remove();
+    if (real && lastId) seenSet(lastId);
+    st.busy = false;
+  };
+  drawHand(); drawAlerts();
 
   // the bonuses pop over your athlete one by one, then fly into the ball's starting point and are gone
   const chipsToOrb = (h, at) => new Promise((done) => {
@@ -911,21 +1301,42 @@ function mountGame(root, mode, switchTo, live = null) {
     if (e.target.closest('[data-sg-intro]')) { haptic('select'); intro(); return; }
     if (e.target.closest('[data-sg-select]')) { select(!st.selected); return; }
     if (e.target.closest('[data-sg-hit]')) { hitNow(); return; }
+    const shopBtn = e.target.closest('[data-sg-shop]');
+    if (shopBtn) { haptic('select'); shopWindow(shopBtn); return; }
+    if (e.target.closest('[data-sg-replay]')) { replay(); return; }
+    const ans = e.target.closest('[data-sg-answer]');
+    if (ans) { haptic('select'); answerWager(incoming.find((w) => String(w.id) === ans.dataset.sgAnswer)); return; }
+    const cardBtn = e.target.closest('[data-sg-card]');
+    if (cardBtn) {
+      if (st.busy) return;
+      const id = cardBtn.dataset.sgCard;
+      if (st.card !== id) { pickCard(id); return; }
+      pickCard(null);
+      if (C.CARDS[id].on === 'none') playCard(id);
+      return;
+    }
     // testers: the practice board back to the start (full moves, the boss's HP as it was)
     if (e.target.closest('[data-sg-reset]')) { haptic('select'); store(mode, null); switchTo(mode); return; }
     const hex = e.target.closest('[data-hex]');
     if (!hex) return;
     const k = hex.dataset.hex;
+    if (st.card) { const id = st.card; const arg = st.targets.get(k); pickCard(null); if (arg) playCard(id, arg); return; }
     if (k === S.key(...st.at)) { select(!st.selected); return; }
     if (st.selected && reach.has(k)) { moveTo(k); return; }
+    // the Siege: tap a guard to aim your next hit at it, the boss to aim back at him
+    if (!war && !st.selected && (st.guards[k] > 0 || k === S.key(...S.BOSS_HEX))) { setTarget(st.guards[k] > 0 && st.target !== k ? k : 'boss'); return; }
     const who = pieces().find((p) => S.key(p.c, p.r) === k && !p.mine && !hidden(p));
-    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeInfo' : 'siege.mateInfo', { name: who.name, sport: t(`siege.sport.${who.last.sport}`), km: fmtNum(who.last.km), h: who.ago })), { icon: svg(SPORT_ICON[who.last.sport]), duration: 2400 }); return; }
+    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeInfo' : 'siege.mateInfo', { name: who.name, sport: t(`siege.sport.${who.last.sport}`), h: who.ago })), { icon: svg(SPORT_ICON[who.last.sport]), duration: 2400 }); return; }
     if (st.selected) { select(false); return; }
     const cell = S.cellAt(board, ...k.split(',').map(Number));
     const need = S.TERRAIN_SPORT[cell.terrain];
     toast(esc(`${t(`siege.terrain.${cell.terrain}`)}${need ? ` · ${t(`siege.needs.${need}`)}` : ''}`), { duration: 1800 });
   };
   root.onclick = sgClick;
+  const noPinch = (e) => { if (e.touches?.length > 1 || e.type === 'gesturestart') e.preventDefault(); };
+  const scr = $('.sg-screen');
+  scr.addEventListener('touchmove', noPinch, { passive: false });
+  scr.addEventListener('gesturestart', noPinch);
   const ro = new ResizeObserver(() => { layout(); d3?.relayout(T); });
   ro.observe(stage.parentElement);
   const timer = setInterval(() => { const c = $('[data-sg-clock]'); if (c) c.textContent = clock(strikeAt - Date.now()); }, 30e3);
@@ -933,6 +1344,7 @@ function mountGame(root, mode, switchTo, live = null) {
   return {
     dispose() {
       gone = true; ro.disconnect(); clearInterval(timer); clearTimeout(introTimer);
+      if (real && lastId && !missed.length) seenSet(lastId);
       introStage?.dispose(); introStage = null;
       d3?.dispose(); d3 = null;
     },

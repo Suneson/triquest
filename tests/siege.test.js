@@ -41,13 +41,13 @@ test('the war board: a fort at each end and a row of five flags', () => {
   assert.equal(canEnter(b, 2, 0, new Set(['run', 'bike', 'swim'])), false);
 });
 
-test('only Strava swims, rides and runs count; moves are 1 per 20 min, 6 a day at most', () => {
+test('only Strava swims, rides and runs count; drops are 1 per 20 min, 6 a workout at most', () => {
   assert.equal(sportOf({ type: 'Ride' }), 'bike');
   assert.equal(sportOf({ type: 'Walk' }), null);
   assert.equal(counts({ type: 'Run' }), false, 'manual');
   const list = countedIn([wo('Run', 45, 10, T0), wo('Ride', 200, 80, T0 + 2 * H), wo('Swim', 30, 1.5, T0 + 30 * H), wo('Run', 60, 12, T0 - 99 * H)], T0 - H, T0 + 72 * H);
   assert.equal(list.length, 3);
-  assert.equal(movesEarned(list), 6 + 1);   // day 1: 2 + 10 capped at 6; day 2: 1
+  assert.equal(movesEarned(list), 2 + 6 + 1);   // 2, then 10 capped at 6, then 1
 });
 
 test('terrain needs its sport in the last 48 hours; pieces block; the boss hex is never entered', () => {

@@ -59,6 +59,8 @@ import { t, setLang, onLang, pickLang, getLang } from '../core/i18n.js';
 import { applyStatic } from './i18n-dom.js';
 import { DISCIPLINES } from '../core/disciplines.js';
 import { langToggle } from './lang-toggle.js';
+import { openGameSettings } from './game-settings.js';
+import { villageMusic } from './village-music.js';
 import { planTitle, planItem } from '../core/plan-i18n.js';
 import { openCheckinSheet } from './checkin.js';
 import { gearState, refreshGear, onGear, onWorkshopFinish, sportLevelOf, takePrestige, gearError, gearEnabled, claimMissions } from './gear-state.js';
@@ -305,6 +307,8 @@ function render() {
   // the shop and the ranks sit on the Journal's quilted backdrop too (css/backdrop.css)
   document.body.classList.toggle('shop-mode', appState.tab === 'shop');
   document.body.classList.toggle('lb-mode', appState.tab === 'leaderboards');
+
+  villageMusic(appState.tab === 'progress' && appState.pgView === 'base');
 
   const view = document.getElementById('view');
   if (appState.tab === 'leaderboards') {
@@ -583,7 +587,8 @@ function onClick(e) {
       break;
     }
     case 'open-settings': openSettings(); break;
-    case 'set-lang': if (el.dataset.lang !== getLang()) { store.setSetting('lang', el.dataset.lang); haptic('tick'); } break;
+    case 'open-game-settings': openGameSettings(); break;
+    case 'set-lang': if (el.dataset.lang !== getLang()) { store.setSetting('lang', el.dataset.lang); haptic('tick'); if (topLayerName() === 'game-settings') openGameSettings(); } break;
     case 'open-auth': auth.openAuthModal(); break;
     case 'dismiss-sync': sessionStorage.setItem('tq-sync-dismissed', '1'); render(); break;
     default: break;
@@ -689,8 +694,7 @@ function openSettings() {
         ${accountSectionHtml()}
         ${langToggle()}
         <button type="button" class="row-btn" data-set-do="checkin">${svg('pin')} <span>${t('checkin.settingsLabel')}</span><span class="spacer"></span><b>${s.gymCheckin ? t('checkin.stateOn') : t('checkin.stateOff')}</b></button>
-        <label class="toggle"><span>${svg('sound')} ${t('main.sound')}</span><input type="checkbox" data-set="sound" ${s.sound ? 'checked' : ''}></label>
-        <label class="toggle"><span>${svg('motion')} ${t('main.reduceMotion')}</span><input type="checkbox" data-set="reduceMotion" ${s.reduceMotion ? 'checked' : ''}></label>
+        <button type="button" class="row-btn" data-action="open-game-settings">${svg('sound')} <span>${t('gameSet.title')}</span><span class="spacer"></span><b>${t('gameSet.hint')}</b></button>
         <label class="toggle"><span>${svg('flag')} ${t('chx.directSetting')}</span><input type="checkbox" data-set="directChallenges" ${s.directChallenges === false ? '' : 'checked'}></label>
         <p class="muted small">${t('chx.directSettingNote')}</p>
         <label class="field"><span>${t('main.units')}</span><select data-set="units"><option value="metric" ${s.units === 'metric' ? 'selected' : ''}>${t('main.metric')}</option><option value="imperial" ${s.units === 'imperial' ? 'selected' : ''}>${t('main.imperial')}</option></select></label>

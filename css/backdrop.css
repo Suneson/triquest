@@ -433,3 +433,14 @@ body .cho-screen > .cho-rule .chc-rule { color: #16264D; font: 800 16px/1.35 var
 article.chc { border-radius: 18px; background: linear-gradient(#1C3F7C, #132C5C); box-shadow: 0 5px 0 #0B1B3D, inset 0 0 0 2px rgba(125, 178, 255, .35); }
 .chc .chc-ico, .chc .chc-face { border-radius: 10px; }
 .ch-new-row > .btn { margin-inline: 0; }
+
+/* game settings */
+.dg-row .dg-orb.is-cog { --o: 42px; }
+.gset .gset-row { padding: 4px 0 10px; border-bottom: 1px solid rgba(22, 38, 77, .12); }
+.gset .toggle { min-height: 48px; }
+.gset .toggle .ic { flex: none; width: 24px; height: 24px; }
+.gset .toggle .gset-name { display: grid; gap: 1px; justify-items: start; }
+.gset-name small { font-size: 13px; opacity: .75; }
+.gset input[type=range] { width: 100%; }
+.gset input[type=range]:disabled { opacity: .4; }
+.gset .modal-body > .btn.block { margin-top: 12px; }

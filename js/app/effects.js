@@ -2,6 +2,7 @@
 // Animations respect prefers-reduced-motion (and the in-app setting).
 
 import { getSettings } from './store.js';
+import { sfxLevel, soundOn, restOn } from './sound-levels.js';
 
 export function prefersReducedMotion() {
   const setting = getSettings()?.reduceMotion;
@@ -77,7 +78,7 @@ function ctx() {
   return audioCtx;
 }
 
-function blip(freq, start, dur, type = 'sine', gain = 0.18) {
+function blip(freq, start, dur, type = 'sine', gain = 0.18, level = sfxLevel()) {
   const ac = ctx();
   if (!ac) return;
   const osc = ac.createOscillator();
@@ -85,15 +86,11 @@ function blip(freq, start, dur, type = 'sine', gain = 0.18) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, ac.currentTime + start);
   g.gain.setValueAtTime(0.0001, ac.currentTime + start);
-  g.gain.exponentialRampToValueAtTime(gain, ac.currentTime + start + 0.01);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * level), ac.currentTime + start + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + start + dur);
   osc.connect(g).connect(ac.destination);
   osc.start(ac.currentTime + start);
   osc.stop(ac.currentTime + start + dur + 0.02);
-}
-
-function soundOn() {
-  return !!getSettings()?.sound;
 }
 
 export function playComplete() {
@@ -138,10 +135,10 @@ export function playAccept() {
 
 /** Rest over: three short square beeps, like a gym interval timer. */
 export function playRestDone() {
-  if (!soundOn()) return;
+  if (!restOn()) return;
   const ac = ctx();
   if (ac && ac.state === 'suspended') ac.resume();
-  [0, 0.18, 0.36].forEach((t, i) => blip(i === 2 ? 1046.5 : 783.99, t, 0.1, 'square', 0.12));
+  [0, 0.18, 0.36].forEach((t, i) => blip(i === 2 ? 1046.5 : 783.99, t, 0.1, 'square', 0.12, 1));
 }
 
 export function playBadge() {

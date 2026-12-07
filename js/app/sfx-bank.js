@@ -2,10 +2,9 @@
 // for (the chest screen's audio/chests/, the base's audio/base/; ElevenLabs takes from chest-base-sounds.csv, made
 // ready by tools/make-gel-sounds.py). They follow the app's Sound setting. A sound whose file isn't there yet plays
 // its fallback instead (the old synth blip), or nothing.
-import * as store from './store.js';
+import { sfxLevel, soundOn } from './sound-levels.js';
 
 let ac = null; let master = null;
-const soundOn = () => !!store.getSettings()?.sound;
 
 function context() {
   if (!ac) {
@@ -50,7 +49,7 @@ export function sfxBank(dir, volumes) {
         if (handle.stopped) return;
         if (!buf) { fallback?.(); return; }
         const src = ac.createBufferSource(); handle.src = src; src.buffer = buf; src.playbackRate.value = rate;
-        const g = ac.createGain(); g.gain.value = (volumes[name] ?? 0.5) * gain;
+        const g = ac.createGain(); g.gain.value = (volumes[name] ?? 0.5) * gain * sfxLevel();
         src.connect(g).connect(master);
         let at = t0 + delay; let offset = 0;
         if (end != null) {

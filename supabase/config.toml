@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.strava-sync]
 verify_jwt = true
+
+[functions.event-submit]
+verify_jwt = true

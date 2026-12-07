@@ -20,6 +20,7 @@ import {
 } from './ui.js';
 import { leaderboardShell, loadLeaderboard, athleteByUid } from './leaderboard.js';
 import { mountBattle, leaveBattle } from './battle-view.js';
+import { mountEvents, homeSide, setHomeSide, homeTabs } from './events-view.js';
 import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
 import { openWhatNext } from './base-view.js';
@@ -308,7 +309,7 @@ function render() {
   document.body.classList.toggle('pg-mode', appState.tab === 'progress');
   // on the base the page itself is sea-coloured: iPhone paints the strip under the dock in it
   document.documentElement.classList.toggle('city-mode', appState.tab === 'progress' && appState.pgView === 'base');
-  document.body.classList.toggle('home-mode', appState.tab === 'home');
+  document.body.classList.toggle('home-mode', appState.tab === 'home' && homeSide() === 'training');
   document.body.classList.toggle('jh-mode', appState.tab === 'home' || appState.tab === 'journal'); // the Journal is bottle green, like the shop
   document.body.classList.toggle('chat-mode', appState.tab === 'chat'); // the + button would cover the composer
   // the battles and the ranks sit on the Journal's quilted backdrop too (css/backdrop.css)
@@ -338,7 +339,8 @@ function render() {
     if (!view.querySelector('#chat-root')) view.innerHTML = chatShell();
     mountChat(view);
   } else {
-    view.innerHTML = renderHome(ctx);
+    // the first tab: Events, or My training
+    if (homeSide() === 'events') mountEvents(view); else view.innerHTML = homeTabs() + renderHome(ctx);
   }
 
   document.getElementById('storage-banner').hidden = store.isPersistent();
@@ -469,6 +471,7 @@ function goTab(tab, { fromDx = 0 } = {}) {
   const from = appState.tab;
   const view = document.getElementById('view'); // #view is the scroller
   tabScroll.set(from, view.scrollTop);
+  if (from === 'journal' && tab === 'home') setHomeSide('training'); // back from the calendar
   appState.tab = tab;
   if (appState.tab === 'journal') appState.journalDate = todayISO(); // list anchors to Today
   if (appState.tab === 'home') appState.homeDay = null; // the Journal opens on today
@@ -490,6 +493,7 @@ function onClick(e) {
 
   switch (action) {
     case 'tab': goTab(el.dataset.tab); break;
+    case 'home-side': setHomeSide(el.dataset.side); haptic('tick'); render(); document.getElementById('view').scrollTo(0, 0); document.querySelector(`.ev-side[data-side="${el.dataset.side}"]`)?.focus({ preventScroll: true }); break;
     case 'jr-week':
       appState.journalDate = addDays(appState.journalDate || todayISO(), Number(el.dataset.dir) * 7);
       render();

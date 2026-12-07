@@ -8,10 +8,13 @@ The originals are 500-1000 px (the shop and the sheets show them big), and each 
 For every item picture (the keys of js/core/item-fit.js) bigger than SIDE, it writes
 icons/room-items/<its path under icons/> and lists it in js/core/room-art.js, which the base
 reads (roomCopy). Run it again when item art is added or changed:  python tools/make-room-items.py
+Writing them all takes a long while; with words, only the pictures with one in their name:
+    python tools/make-room-items.py hall-statue
 """
 import json
 import os
 import re
+import sys
 
 from PIL import Image
 
@@ -30,13 +33,15 @@ for src in srcs:
     if max(im.size) <= SIDE:
         continue
     k = SIDE / max(im.size)
+    made.append(src)
+    before += im.width * im.height * 4
+    after += round(im.width * k) * round(im.height * k) * 4
+    if len(sys.argv) > 1 and not any(a in src for a in sys.argv[1:]):
+        continue
     small = im.convert('RGBA').resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     out = os.path.join(ROOT, 'icons', 'room-items', src[len('icons/'):])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     small.save(out, 'WEBP', quality=88, method=6)
-    made.append(src)
-    before += im.width * im.height * 4
-    after += small.width * small.height * 4
 
 js = """// room-art.js — the item pictures that have a smaller copy for the rooms (tools/make-room-items.py
 // writes this file and the copies in icons/room-items/). Generated: don't edit by hand.

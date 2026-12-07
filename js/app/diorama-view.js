@@ -292,17 +292,17 @@ export function renderDiorama(ctx, avatarBtn = '') {
     </div>
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
     <div class="dg-side is-right">
-      ${club ? '' : orb('gold', 'icons/battle-pass/plate-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
-      ${orb('gold', 'icons/UI/side/side-edit.svg', `data-dg-edit aria-label="${esc(t('walls.editOpen'))}"`)}
+      ${club ? '' : orb('gold', 'icons/UI/base/battle-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
+      ${orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t('walls.editOpen'))}"`)}
       ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
     </div>
     <div class="dg-menu dg-wmenu" data-dg-wmenu hidden>
       <h3 class="dg-menu-name" data-dg-wname></h3>
       <div class="dg-menu-btns">
-        <button class="dg-sq" data-dg-w="row"><i class="wl-ico is-row" aria-hidden="true"></i><span>${esc(t('walls.row'))}</span></button>
-        <button class="dg-sq" data-dg-w="style"><i class="wl-sw" data-dg-wsw aria-hidden="true"></i><span>${esc(t('walls.style1'))}</span></button>
-        <button class="dg-sq" data-dg-w="undo"><i class="wl-ico is-undo" aria-hidden="true"></i><span>${esc(t('floorPaint.undo'))}</span></button>
-        <button class="dg-sq" data-dg-w="remove"><i class="wl-ico is-remove" aria-hidden="true"></i><span>${esc(t('walls.remove'))}</span></button>
+        <button class="dg-sq" data-dg-w="row"><img src="icons/UI/base/wall-row.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('walls.row'))}</span></button>
+        <button class="dg-sq" data-dg-w="style"><img src="icons/UI/base/wall-style.webp" alt="" width="64" height="64" draggable="false"><i class="wl-sw" data-dg-wsw aria-hidden="true"></i><span>${esc(t('walls.style1'))}</span></button>
+        <button class="dg-sq" data-dg-w="undo"><img src="icons/UI/base/undo.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('floorPaint.undo'))}</span></button>
+        <button class="dg-sq" data-dg-w="remove"><img src="icons/UI/base/wall-remove.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('walls.remove'))}</span></button>
       </div>
     </div>
     ${trayHtml(geomOf(room))}

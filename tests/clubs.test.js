@@ -53,6 +53,6 @@ test('relay progress fills the line and puts the marker on it', () => {
 });
 
 test('crests fall back to the first one', () => {
-  assert.equal(crestArt('bolt'), 'icons/Pixelart/NEW/CLUBS/crest-bolt.png');
-  assert.equal(crestArt('../evil'), 'icons/Pixelart/NEW/CLUBS/crest-wave.png');
+  assert.equal(crestArt('bolt'), 'icons/UI/club/crest-bolt.webp');
+  assert.equal(crestArt('../evil'), 'icons/UI/club/crest-wave.webp');
 });

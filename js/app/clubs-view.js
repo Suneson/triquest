@@ -58,7 +58,8 @@ function clubStats(b) {
 // ---- the club finder: every club with people in it, searched as you type --------------------------------
 
 const PRIVACY = ['open', 'request', 'private'];
-const PRIVACY_ICON = { open: 'check', request: 'friend', private: 'lock' };
+const ui3 = (name) => `<img class="ui3" src="icons/UI/club/${name}.webp" width="220" height="220" alt="" loading="lazy" draggable="false">`;
+const ROLE_BAND = { owner: 'leader', co_leader: 'co-leader' };
 
 function clubRow(c, i) {
   const mineId = clubState().board?.id;
@@ -66,8 +67,8 @@ function clubRow(c, i) {
   const act = c.id === mineId ? `<span class="clf-tag is-mine">${t('club.f.yours')}</span>`
     : c.requested ? `<button class="clf-btn is-quiet" data-cf="cancel" data-id="${c.id}" aria-label="${esc(t('club.f.cancelAria', { name: c.name }))}">${t('club.f.asked')}</button>`
       : full ? `<span class="clf-tag">${t('club.f.full')}</span>`
-        : c.privacy === 'private' ? `<span class="clf-tag">${svg('lock')} ${t('club.f.private')}</span>`
-          : mineId ? `<span class="clf-tag">${t(`club.f.door.${c.privacy}`)}</span>`
+        : c.privacy === 'private' ? `<span class="clf-tag">${ui3('door-private')} ${t('club.f.private')}</span>`
+          : mineId ? `<span class="clf-tag">${ui3(`door-${c.privacy}`)} ${t(`club.f.door.${c.privacy}`)}</span>`
             : `<button class="clf-btn" data-cf="join" data-id="${c.id}" aria-label="${esc(t(c.privacy === 'open' ? 'club.f.joinAria' : 'club.f.askAria', { name: c.name }))}">${t(c.privacy === 'open' ? 'club.join' : 'club.f.ask')}</button>`;
   return `<li class="clf-row${c.id === mineId ? ' is-mine' : ''}" style="--i:${Math.min(i, 8)}">
     <img src="${crestArt(c.crest)}" width="40" height="40" alt="" loading="lazy">
@@ -77,7 +78,7 @@ function clubRow(c, i) {
 
 /** The finder's markup; wireFinder() fills it and keeps it live. */
 const finder = () => `<section class="clf" aria-labelledby="clf-h">
-    <header class="clf-head"><h3 id="clf-h">${t('club.find')}</h3><small data-clf-n></small></header>
+    <header class="clf-head"><h3 id="clf-h">${ui3('clubs')} ${t('club.find')}</h3><small data-clf-n></small></header>
     <label class="clf-search">${svg('search')}<input type="search" data-clf-q enterkeyhint="search" autocomplete="off" maxlength="40" aria-label="${esc(t('club.f.search'))}"></label>
     <ul class="clf-list" data-clf-list aria-live="polite" aria-busy="true"><li class="clf-none">${t('club.f.loading')}</li></ul>
   </section>`;
@@ -246,7 +247,7 @@ function memberRow(m, i, meId) {
   return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: t(`ranked.tier.${tier}`), n: fmtNum(Number(m.trophies) || 0) }))}">
     <span class="cl-mem-n data-num" aria-hidden="true">${i + 1}</span>
     <span class="lb-avatar" aria-hidden="true">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(name.charAt(0).toUpperCase())}</span>
-    <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
+    <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${ROLE_BAND[m.role] ? ui3(ROLE_BAND[m.role]) : ''}${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
     <img class="cl-mem-badge" src="${BADGE(tier)}" width="40" height="40" alt="" aria-hidden="true">
     <span class="cl-mem-tr data-num" aria-hidden="true">${svg('trophy')}${fmtNum(Number(m.trophies) || 0)}</span>
     ${memberMenu(m, name, mine)}
@@ -258,9 +259,9 @@ function doorCard() {
   const door = clubState().door;
   if (!door) return '';
   const cur = PRIVACY.includes(door.privacy) ? door.privacy : 'request';
-  if (myClubRole() !== 'owner') return `<p class="cl-note">${svg(PRIVACY_ICON[cur])} ${t(`club.door.${cur}Note`)}</p>`;
+  if (myClubRole() !== 'owner') return `<p class="cl-note">${ui3(`door-${cur}`)} ${t(`club.door.${cur}Note`)}</p>`;
   return `<section class="cl-card cl-door"><h4 id="cl-door-h">${t('club.door.title')}</h4>
-    <div class="cl-door-opts" role="group" aria-labelledby="cl-door-h">${PRIVACY.map((p) => `<button type="button" data-cb="door" data-v="${p}" aria-pressed="${p === cur}">${svg(PRIVACY_ICON[p])}<b>${t(`club.door.${p}`)}</b></button>`).join('')}</div>
+    <div class="cl-door-opts" role="group" aria-labelledby="cl-door-h">${PRIVACY.map((p) => `<button type="button" data-cb="door" data-v="${p}" aria-pressed="${p === cur}">${ui3(`door-${p}`)}<b>${t(`club.door.${p}`)}</b></button>`).join('')}</div>
     <p>${t(`club.door.${cur}Note`)}</p></section>`;
 }
 

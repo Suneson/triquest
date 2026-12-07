@@ -1874,6 +1874,96 @@ export const ITEM_FIT = {
     "mid": 0.501,
     "pad": 0.006
   },
+  "icons/Items/hall-statue-lv1-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv1-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv2-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv2-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv3-a.webp": {
+    "w": 0.93,
+    "mid": 0.468,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv3-b.webp": {
+    "w": 0.93,
+    "mid": 0.468,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv4-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv4-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv5-a.webp": {
+    "w": 0.926,
+    "mid": 0.467,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv5-b.webp": {
+    "w": 0.928,
+    "mid": 0.467,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv6-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv6-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv7-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv7-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv8-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv8-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv9-a.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
+  "icons/Items/hall-statue-lv9-b.webp": {
+    "w": 0.932,
+    "mid": 0.469,
+    "pad": 0.003
+  },
   "icons/Items/hot-tub-lv1-a.webp": {
     "w": 0.95,
     "mid": 0.481,

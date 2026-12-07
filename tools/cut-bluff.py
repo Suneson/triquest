@@ -45,7 +45,7 @@ def sheet(file, cols, names, size):
 sheet('sheet-items.png', 3, ['banana', 'peel', 'box', 'box-open', 'baton', 'call', 'card-back', 'made', 'caught'], 192)
 # one picture each from H3 (bluff-race-h3.csv); the two badges replace the sheet's
 # (the part of its height to keep, from the top: the face is what you read in a small button)
-for n, h in (('laugh', .74), ('doubt', .74), ('shh', .84), ('flex', .86), ('banana', .86), ('gg', .84)):
+for n, h in (('laugh', .74), ('doubt', .82), ('shh', .84), ('flex', .86), ('banana', .84), ('gg', .84)):
     im = clean(sv.cut(src(f'emote-{n}.jpg'))); im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox())
     h = round(im.height * h); x = max(0, (im.width - h) // 2); save(im.crop((x, 0, im.width - x, h)), f'emote-{n}', 160, True)
 for f, n in (('badge-caught', 'caught'), ('badge-made-clean', 'made')): save(clean(sv.cut(src(f + '.jpg'))), n, 192, True)

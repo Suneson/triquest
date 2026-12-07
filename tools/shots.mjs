@@ -172,10 +172,6 @@ for (const [tab, name] of [['home', '01-home'], ['journal', '02-journal'], ['lea
   await shot(page, '19-auth');
   await page.evaluate(() => { for (let i = 0; i < 6; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
 
-  await call(page, './js/app/onboarding.js', 'openOnboarding', {});
-  await shot(page, '20-ai-onboarding-step1');
-  await page.evaluate(() => { for (let i = 0; i < 6; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-
   await page.evaluate(async () => {
     const { toast } = await import('./js/app/effects.js');
     const { svg } = await import('./js/core/icons.js');

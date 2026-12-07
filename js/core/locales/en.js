@@ -6,9 +6,9 @@ const en = {};
 
 en.app = {
   "storageBlocked": "Storage is blocked (private mode?). Your data is kept in memory only and will be lost when you close this tab.",
-  "title": "MOSKE — Triathlon Training Tracker",
-  "description": "MOSKE — a gamified, offline-first triathlon training tracker.",
-  "noscript": "MOSKE needs JavaScript enabled."
+  "title": "Sprint Ville",
+  "description": "Sprint Ville: a village that grows every time you train.",
+  "noscript": "Sprint Ville needs JavaScript enabled."
 };
 
 en.nav = {
@@ -23,8 +23,6 @@ en.nav = {
   "accountLevel": "Account level",
   "openProfile": "Open profile",
   "addSession": "Add a session",
-  "aiPlan": "AI plan",
-  "aiPlanAria": "Build my plan with AI",
   "chatUnread": {
     "one": "Chat, {n} unread",
     "other": "Chat, {n} unread"
@@ -293,7 +291,7 @@ en.main = {
     "one": "Reset your training plan?\n\nThis removes {n} planned session, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept.",
     "other": "Reset your training plan?\n\nThis removes all {n} planned sessions, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept."
   },
-  "planReset": "Training plan reset. Build a new one with AI training plan",
+  "planReset": "Training plan reset",
   "duplicated": "Session duplicated",
   "deleteConfirm": "Delete this session?",
   "deleted": "Session deleted",
@@ -322,7 +320,6 @@ en.main = {
     "one": "{n} planned session on your calendar ({upcoming} from today onward).",
     "other": "{n} planned sessions on your calendar ({upcoming} from today onward)."
   },
-  "aiPlan": "AI training plan",
   "clearFuture": "Clear future",
   "resetPlan": "Reset training plan",
   "clearNote": "Clearing wipes upcoming sessions only; resetting wipes the whole plan, past and upcoming. Completed and Strava-verified sessions are always kept, so your XP, levels and badges are safe.",
@@ -336,7 +333,7 @@ en.main = {
   "reseedConfirm": "Reset everything and reload the original plan? Your logged progress will be lost.",
   "reseeded": "Backup exported, plan reseeded",
   "imported": "Data imported",
-  "importFailed": "Import failed: that file isn’t a MOSKE backup.",
+  "importFailed": "Import failed: that file isn’t a Sprint Ville backup.",
   "exported": "Backup exported",
   "calExported": "Calendar exported",
   "goalsAria": "Edit weekly goals",
@@ -371,14 +368,14 @@ en.main = {
     "auth_failed": "Connect failed. Sign in first."
   },
   "welcome": {
-    "aria": "Welcome to MOSKE",
+    "aria": "Welcome to Sprint Ville",
     "coachAlt": "Your coach",
     "coachT": "Meet your coach",
     "coachB": "Sessions complete when Strava verifies them. That is what earns XP, clears daily quests and keeps your streak alive.",
     "plusT": "Make it yours",
     "plusB": "Tap the + button to add a session on any day, with intervals, exercises and a packing list.",
     "installT": "Add to Home Screen",
-    "installB": "Install MOSKE for a full-screen app that works offline at the gym. Sign in to sync across devices.",
+    "installB": "Install Sprint Ville for a full-screen app that works offline at the gym. Sign in to sync across devices.",
     "skip": "Skip",
     "next": "Next",
     "start": "Start training"
@@ -1676,7 +1673,7 @@ en.room = {
   "phAria": "Message everyone in General",
   "send": "Send",
   "whatsWrong": "What’s wrong? (optional)",
-  "reportNote": "The owner of MOSKE reviews every report. The author isn’t told who reported it.",
+  "reportNote": "The owner of Sprint Ville reviews every report. The author isn’t told who reported it.",
   "reportBtn": "Report",
   "reported": "Reported. Thanks for keeping General friendly.",
   "reportFailed": "Couldn’t report",
@@ -1819,7 +1816,7 @@ en.misc = {
   "session": "Session",
   "shareText": "{title} · done",
   "shareFailed": "Sharing didn’t work here. Try Save instead.",
-  "trainedWith": "TRAINED WITH MOSKE",
+  "trainedWith": "TRAINED WITH SPRINT VILLE",
   "refreshing": "Refreshing…",
   "upToDate": "Up to date",
   "refreshFailed": "Couldn’t refresh",
@@ -1915,7 +1912,7 @@ en.checkin = {
   "settingsLabel": "Gym check-in",
   "stateOn": "On",
   "stateOff": "Off",
-  "what": "When you finish a gym session, MOSKE can check whether you’re at the gym you saved, and put a pin on the session when you are.",
+  "what": "When you finish a gym session, Sprint Ville can check whether you’re at the gym you saved, and put a pin on the session when you are.",
   "p1": "Only a yes is kept with the session: never where you were.",
   "p2": "Your gym’s position is saved on this phone only. It isn’t synced or sent anywhere.",
   "p3": "It’s off unless you turn it on, and it doesn’t change your XP.",
@@ -3080,7 +3077,7 @@ en.city = {"sign": {"title": "DELIVERY", "aria": "Deliveries on their way"}, "de
 
 en.city.parcel = {"title": "Delivery", "from": "Your parcel has arrived", "hint": "Tap to open", "inside": "Inside", "collect": "Collect", "next": "Next parcel ({n} more)", "aria": {"one": "A parcel at the door. Tap to open it.", "other": "{n} parcels at the door. Tap to open them."}};
 
-en.city.market = {"upgrade": "Upgrade", "upgraded": "Market upgraded to level {n}.", "nextLevel": "Level {n}: {rate} per hour, holds {cap}", "name": "Market", "title": "Market (Level {n})", "level": "Level {n}", "aria": "Market {n}", "collectAria": "Collect {n} coins", "collect": "Collect", "buy": "Buy", "info": "Info", "bought": "Market bought. It makes coins from now on.", "close": "Close", "forSale": "For sale", "rate": "Production rate", "perHour": "{n} per hour", "capacity": "Capacity", "fullIn": "Full in", "full": "Full: collect it", "price": "Price", "about": "Your market makes MOSKE coins on its own. Collect them before it fills up: a full market stops making more.", "aboutBuy": "Buy this market for {cost} coins and it makes MOSKE coins for you on its own, even on rest days.", "maxLevel": "Max level", "hm": "{h} h {m} min", "m": "{m} min"};
+en.city.market = {"upgrade": "Upgrade", "upgraded": "Market upgraded to level {n}.", "nextLevel": "Level {n}: {rate} per hour, holds {cap}", "name": "Market", "title": "Market (Level {n})", "level": "Level {n}", "aria": "Market {n}", "collectAria": "Collect {n} coins", "collect": "Collect", "buy": "Buy", "info": "Info", "bought": "Market bought. It makes coins from now on.", "close": "Close", "forSale": "For sale", "rate": "Production rate", "perHour": "{n} per hour", "capacity": "Capacity", "fullIn": "Full in", "full": "Full: collect it", "price": "Price", "about": "Your market makes coins on its own. Collect them before it fills up: a full market stops making more.", "aboutBuy": "Buy this market for {cost} coins and it makes coins for you on its own, even on rest days.", "maxLevel": "Max level", "hm": "{h} h {m} min", "m": "{m} min"};
 en.island = {"name": {"club": "Club base", "pool": "Pool", "market": "Market", "mall": "MOSKE Mall", "stadium": "Ranked", "fort": "Siege & Club Wars"}, "ruined": "{name}: in ruins", "rebuild": "Rebuild", "takes": "The mechanic takes {h} hours", "soon": "Coming soon", "started": "The mechanic is on it. Ready in {h} hours.", "building": "{name}: the mechanic needs {left} more.", "buildingAria": "{name}: {left} left", "stall": "Stall", "move": "Move", "placeHint": "Tap a spot for your stall", "cancel": "Cancel", "bought": "Stall placed.", "moved": "Stall moved.", "spotAria": "Spot {n}"};
 en.gear.err["unknown_piece"] = "That building isn't on the island.";
 en.gear.err["unknown_spot"] = "That spot isn't on the market.";
@@ -3863,7 +3860,6 @@ en.guide = {
   journal: { name: "Your Journal", lines: [
     "Welcome! I'm your coach. This is your Journal: today's session is on top.",
     "The squares are your week. The flag under a day shows the sport you have that day.",
-    "Tap AI plan and I'll build your weeks around your races and your time.",
     "Train, then log it or sync Strava. Every workout earns XP, and new parts of the game open as you level up.",
   ] },
   chests: { name: "Reward chests", lines: [
@@ -3874,7 +3870,7 @@ en.guide = {
   base: { name: "Your base", lines: [
     "This is your base. It grows as you train.",
     "Hire builders and upgrade your rooms with the coins from your chests.",
-    "The stadium and the fortress open later: Ranked at level 6, the Siege once you're in a club.",
+    "The Battle tab opens at level 3 with 1v1 duels. The Siege opens once you're in a club.",
   ] },
   shop: { name: "The shop", lines: [
     "The shop is open: kit, outfits and gear for your athlete.",
@@ -3883,7 +3879,7 @@ en.guide = {
   clubs: { name: "Chat and clubs", lines: [
     "Chat and clubs are open. Training is better with friends!",
     "Join or start a club in the Club tab. Your club takes on bosses together.",
-    "Once you're in a club, the fortress on your base opens the Siege.",
+    "Once you're in a club, the Siege opens in the Battle tab.",
   ] },
   siege: { name: "The Siege", lines: [
     "The Siege: your club against this week's boss.",
@@ -3894,7 +3890,7 @@ en.guide = {
     "Train, get close, take the flags and hit their fort. A short video shows you how.",
   ] },
   ranked: { name: "Ranked", lines: [
-    "Ranked: one against one, in the stadium.",
+    "This is Battle. 1v1 is you against one athlete of your rank.",
     "Take on a duel and train for it. Win and you take trophies; trophies move you up the tiers.",
     "Your trophies count for your club too, on the club board.",
   ] },
@@ -3970,11 +3966,11 @@ en.privacy = {
     "keepD": "We keep the details for up to 7 days. After that only what the workout earned in the game stays, with its day and sport.",
     "stop": "Stopping and deleting",
     "stopD": "Disconnect in Settings at any time. Your Strava data is deleted at once and the app confirms it. Deleting your account deletes the game progress too.",
-    "agree": "I agree to MOSKE reading my Strava activities this way."
+    "agree": "I agree to Sprint Ville reading my Strava activities this way."
   },
   "d": {
     "title": "Disconnect Strava?",
-    "text": "Your Strava data is deleted from MOSKE for good. Your XP, coins, items and trophies stay. To delete those too, use Delete my account in Settings.",
+    "text": "Your Strava data is deleted from Sprint Ville for good. Your XP, coins, items and trophies stay. To delete those too, use Delete my account in Settings.",
     "done": "Your Strava data was deleted.",
     "doneD": "Strava has been told to end our access. The workouts you did still count for what they earned."
   },
@@ -4015,3 +4011,8 @@ en.baseShop = { build: "Ready to build", decor: "Today's decor", train: "Train",
 Object.assign(en.gear.err, { hall_low: "Upgrade your base first.", not_owned: "Build it first.", not_today: "That's not in the shop today.", shop_only: "That's only sold in its own shop." });
 Object.assign(en.gear.tab, { base: "Essentials" });
 en.clubRoom = { "sit": "Sit", "full": "Someone’s already sitting there.", "failed": "That didn’t save. The club room is back as it was." };
+// the Battle tab (js/app/battle-view.js), and the MOSKE clothes in the gear shop
+en.nav.battle = 'Battle';
+en.battle = { duel: '1v1', war: 'PvP', siege: 'PvE' };
+en.gear.tab.moske = 'MOSKE';
+en.guide.ranked.name = '1v1 battles';

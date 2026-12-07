@@ -20,8 +20,8 @@ const RATIO = 1.2;        // how much more sideways than down it must be
 const COMMIT = 1 / 3;     // of the screen's width
 const FLICK = 0.5;        // px/ms
 
-const ICON = { home: 'journal', shop: 'shop', progress: 'home', chat: 'chat', leaderboards: 'ranks' };
-const LABEL = { home: 'nav.journal', shop: 'nav.shop', progress: 'nav.home', chat: 'nav.chat', leaderboards: 'nav.ranks' };
+const ICON = { home: 'journal', battle: 'battle', progress: 'home', chat: 'chat', leaderboards: 'ranks' };
+const LABEL = { home: 'nav.journal', battle: 'nav.battle', progress: 'nav.home', chat: 'nav.chat', leaderboards: 'nav.ranks' };
 
 /** Does something between the target and the view scroll sideways? */
 function scrollsSideways(el, stop) {

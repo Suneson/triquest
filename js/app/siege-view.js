@@ -16,7 +16,7 @@
 // terrain come from your real Strava workouts this weekend when you have some, else a practice set.
 
 import { battleMusic } from './village-music.js';
-import { openLayer } from './nav.js';
+import { openLayer, closeLayer } from './nav.js';
 import { sheetHead } from './sheet.js';
 import { esc } from './ui.js';
 import { haptic } from './haptics.js';
@@ -122,6 +122,12 @@ export async function enterSiege() {
 
 export function openSiegeLobby() {
   const root = openLayer('siege-lobby', { className: 'gear-layer sg-lobby-layer', instant: true, reuse: false });
+  mountLobby(root);
+  return root;
+}
+
+/** The lobby's cards inside `root`: both in the fortress's layer, or one of them as a page of the Battle tab. */
+export function mountLobby(root, { modes = ['siege', 'war'], page = false } = {}) {
   const state = { siege: null, war: null, busy: null, status: {} };
   const now = Date.now();
   const boss = bossOfWeek(now);
@@ -159,22 +165,28 @@ export function openSiegeLobby() {
     </article>`;
   };
   const draw = () => {
-    root.innerHTML = `<div class="fh-screen sg-lobby">
-      ${sheetHead({ lead: 'back', icon: 'trophy', title: esc(t('siege.lobby.title')) })}
-      ${card('siege')}${card('war')}
+    root.innerHTML = `<div class="${page ? 'sg-lobby is-page' : 'fh-screen sg-lobby'}">
+      ${page ? '' : sheetHead({ lead: 'back', icon: 'trophy', title: esc(t('siege.lobby.title')) })}
+      ${modes.map(card).join('')}
     </div>`;
   };
-  const load = () => Promise.all(['siege', 'war'].map((m) => liveSiege(m, loadLook()).then((l) => { state[m] = l; })))
+  const load = () => Promise.all(modes.map((m) => liveSiege(m, loadLook()).then((l) => { state[m] = l; })))
     .then(() => { if (root.isConnected) draw(); });
   root.onclick = async (e) => {
     const i = e.target.closest('[data-sg-info]');
-    if (i) { haptic('select'); rulesWindow(root, i.dataset.sgInfo, { boss, status: state.status[i.dataset.sgInfo], from: i }); return; }
+    if (i) {
+      haptic('select');
+      // on a page the rules get a layer of their own, over the dock
+      const over = page ? openLayer('siege-rules', { className: 'sg-rules-layer', instant: true, reuse: false }) : root;
+      rulesWindow(over, i.dataset.sgInfo, { boss, status: state.status[i.dataset.sgInfo], from: i, onClose: page ? () => setTimeout(() => closeLayer(over), 150) : null });
+      return;
+    }
     const o = e.target.closest('[data-sg-open]');
-    if (o) { if (o.dataset.sgOpen === 'war' && !gate('war')) return; haptic('tick'); openSiege(o.dataset.sgOpen); return; }
+    if (o) { if (!gate(o.dataset.sgOpen)) return; haptic('tick'); openSiege(o.dataset.sgOpen); return; }
     const s = e.target.closest('[data-sg-start]');
     if (s && !state.busy) {
       const mode = s.dataset.sgStart;
-      if (mode === 'war' && !gate('war')) return;
+      if (!gate(mode)) return;
       haptic('select'); state.busy = mode; draw();
       const res = await startSiege(mode);
       state.busy = null;
@@ -184,7 +196,6 @@ export function openSiegeLobby() {
     }
   };
   draw(); load();
-  return root;
 }
 
 // what one km of each sport hits for (S.WEIGHT), as the HUD prints it under the sport icons

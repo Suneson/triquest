@@ -16,7 +16,7 @@ const reduced = () => prefersReducedMotion() || document.body.classList.contains
 
 // The tab bar, left to right. The calendar ('journal') isn't on the bar: it opens
 // from the Journal tab ('home'), so it sits at that position as a level deeper.
-export const TAB_ORDER = ['home', 'shop', 'progress', 'chat', 'leaderboards'];
+export const TAB_ORDER = ['home', 'battle', 'progress', 'chat', 'leaderboards'];
 const pos = (t) => (t === 'journal' ? TAB_ORDER.indexOf('home') + 0.5 : TAB_ORDER.indexOf(t));
 
 /** 'fwd' (moving right along the bar) or 'back'. */

@@ -310,7 +310,10 @@ body.rm .sc-buy { transition: none; }
 .sc-tray b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-sec .sc-tray.is-action { background: linear-gradient(#3FA55A, #1E7A38); } .bs-sec .sc-tray.is-gold { background: linear-gradient(#FFE07A, #F2AE2B); }
 .bs-sec .sc-tray.is-gold b { color: #3B2500; -webkit-text-stroke: 0; text-shadow: none; }
-.gw-screen.is-shop:not(.is-inv) > .sh-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gw-screen.is-shop:not(.is-inv) > .sh-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.gw-screen.is-shop:not(.is-inv) > .sh-tabs .sh-tab { padding-inline: 2px; }
+.gw-screen.is-shop:not(.is-inv) > .sh-tabs .sh-tab span { font-size: 11px; letter-spacing: -.01em; }
+.gw-screen.is-shop .shop-grid { margin: 4px 16px 110px; }
 /* the last section's quilt runs to the end of the page, under the Close button */
 .ks-shop:has(.bs-sec) { margin-bottom: 0; } .bs-sec:last-child { padding-bottom: 120px; }
 .layer > .gw-screen.is-shop.is-shop:has(.bs-sec) { padding-bottom: 0; }

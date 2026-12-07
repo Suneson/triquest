@@ -31,7 +31,7 @@ export const EXEMPT = new Set([
 const KEYS = new Set(['Full body', 'Segoe UI']);
 
 // words that read the same in both languages, or are brands / units
-const ALLOW = /^(MOSKE|Strava|Powered by Strava|LVL|XP|FTP|RPE|ACWR|VO₂|PR|OK|km|mi|kg|min|h|s|bpm|W|kcal|Z\d|[A-Z]{1,3}|[\d\s.,:;×+\-–—/%·()'’"!?…#]+)$/;
+const ALLOW = /^(MOSKE|Sprint Ville|SPRINT VILLE|Strava|Powered by Strava|LVL|XP|FTP|RPE|ACWR|VO₂|PR|OK|km|mi|kg|min|h|s|bpm|W|kcal|Z\d|[A-Z]{1,3}|[\d\s.,:;×+\-–—/%·()'’"!?…#]+)$/;
 
 const PATTERNS = [
   // text between tags: >Some words<

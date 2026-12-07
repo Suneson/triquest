@@ -17,9 +17,12 @@ const QUERY = `query {
   }
 }`;
 
-export function shopShell() {
-  return `<div class="day-header"><h2>${t('misc.shop')}</h2></div>
-    <div id="shop-grid" class="shop-grid" aria-busy="true"><span class="sr">${t('misc.loadingProducts')}</span>${skeletonCards()}</div>`;
+let loaded = null;   // the collection, kept for the session: the gear shop redraws often
+
+/** The gear shop's MOSKE tab: the real clothes, each card opening moskeshop.com. */
+export function moskePanel() {
+  if (loaded) return `<div id="shop-grid" class="shop-grid">${loaded}</div>`;
+  return `<div id="shop-grid" class="shop-grid" aria-busy="true"><span class="sr">${t('misc.loadingProducts')}</span>${skeletonCards()}</div>`;
 }
 
 // Loading tiles shaped like product cards: square image, title, price.
@@ -35,8 +38,8 @@ function skeletonCards(n = 4) {
 
 export async function loadShop() {
   const grid = document.getElementById('shop-grid');
-  if (!grid) return;
-  if (isDemo()) { grid.innerHTML = demoShop().map(card).join(''); grid.removeAttribute('aria-busy'); return; }
+  if (!grid || loaded) return;
+  if (isDemo()) { grid.innerHTML = loaded = demoShop().map(card).join(''); grid.removeAttribute('aria-busy'); return; }
   try {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
@@ -45,6 +48,10 @@ export async function loadShop() {
     });
     const json = await res.json();
     const items = (json?.data?.collectionByHandle?.products?.edges || []).map((e) => e.node);
+    if (items.length) loaded = items.map(card).join('');
+    const grid = document.getElementById('shop-grid');   // the shop may have redrawn meanwhile
+    if (!grid) return;
+    grid.removeAttribute('aria-busy');
     grid.innerHTML = items.length ? items.map(card).join('') : dialogue({ who: t('misc.shop'), icon: 'shop', text: t('misc.noProducts'), cls: 'empty-dlg' });
   } catch (e) {
     grid.innerHTML = dialogue({ who: t('misc.shop'), icon: 'shop', text: t('misc.shopFailed'), cls: 'empty-dlg' });

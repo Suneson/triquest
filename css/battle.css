@@ -1,0 +1,15 @@
+/* battle.css: the Battle tab (js/app/battle-view.js): 1v1, PvP and PvE, a page each. */
+.bt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.bt-tabs .game-tab { min-height: 76px; }
+.bt-tabs .game-tab span { font-size: 15px; font-weight: 900; }
+.bt-page .rk-screen.is-page { background: none; }
+.bt-page .rk-screen.is-page :is(.rk-tabs, .rk-panel, .rk-hero, .rk-info) { margin-inline: 0; }
+.bt-page .rk-info { padding-bottom: 16px; }
+.sg-lobby.is-page { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; overflow: visible; padding-bottom: 16px; }
+.sg-lobby.is-page .sg-lb-card { width: 100%; }
+.sg-lobby.is-page .sg-lb-art { aspect-ratio: 1 / 1; max-height: 46vh; width: 100%; }
+.sg-lobby.is-page .sg-lb-body h3 { font-size: 1.5rem; }
+.bt-locked { position: relative; display: grid; justify-items: center; gap: 12px; padding: 40px 24px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(180deg, #24407A, #16264D); box-shadow: 0 4px 0 #0A1530; }
+.bt-locked img { width: 110px; height: 110px; object-fit: contain; filter: grayscale(1); opacity: .7; }
+.bt-locked .ic { width: 34px; height: 34px; }
+.bt-locked p { margin: 0; font: 800 17px/1.35 var(--font-header); }

@@ -132,7 +132,7 @@ export async function renderShareCard(w, workouts, { tall = false } = {}) {
   // top bar: wordmark left, level chip right
   const top = tall ? 120 : 48;
   g.fillStyle = C.fg; g.font = `700 56px ${PIXEL}`; g.textBaseline = 'top';
-  g.fillText('MOSKE', 56, top + 8);
+  g.fillText('SPRINT VILLE', 56, top + 8);
   if (scene) {
     const chip = `LVL ${prog.level}`;
     g.font = `400 40px ${PIXEL}`;
@@ -241,7 +241,7 @@ export async function openShareSheet(w, workouts) {
     a.addEventListener('click', () => setTimeout(() => URL.revokeObjectURL(u), 4000), { once: true });
   });
   body.querySelectorAll('[data-sh]').forEach((b) => b.addEventListener('click', () => {
-    navigator.share({ files: [files[b.dataset.sh]], title: 'MOSKE', text: t('misc.shareText', { title: planTitle(w.title) || t('misc.session') }) })
+    navigator.share({ files: [files[b.dataset.sh]], title: 'Sprint Ville', text: t('misc.shareText', { title: planTitle(w.title) || t('misc.session') }) })
       .catch((e) => { if (e?.name !== 'AbortError') toast(t('misc.shareFailed')); });
   }));
 }

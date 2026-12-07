@@ -19,7 +19,7 @@ import {
   sportLevelCarousel, stillCorners, dialogue, coachMini,
 } from './ui.js';
 import { leaderboardShell, loadLeaderboard, athleteByUid } from './leaderboard.js';
-import { shopShell, loadShop } from './shop.js';
+import { mountBattle, leaveBattle } from './battle-view.js';
 import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
 import { openWhatNext } from './base-view.js';
@@ -29,7 +29,6 @@ import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom, activeRoom } f
 import { refreshPlacements, onPlacements } from './placement-state.js';
 import { PRESTIGE, canPrestige } from '../core/collections.js';
 import { onSwipe, nextSport } from './swipe.js';
-import { openOnboarding } from './onboarding.js';
 import { svg } from '../core/icons.js';
 import { ROOM_OF } from '../core/placement.js';
 import { quadrantLevel } from '../core/workshop.js';
@@ -309,22 +308,22 @@ function render() {
   document.body.classList.toggle('pg-mode', appState.tab === 'progress');
   // on the base the page itself is sea-coloured: iPhone paints the strip under the dock in it
   document.documentElement.classList.toggle('city-mode', appState.tab === 'progress' && appState.pgView === 'base');
-  document.body.classList.toggle('home-mode', appState.tab === 'home'); // the AI plan button shows on Home only
+  document.body.classList.toggle('home-mode', appState.tab === 'home');
   document.body.classList.toggle('jh-mode', appState.tab === 'home' || appState.tab === 'journal'); // the Journal is bottle green, like the shop
   document.body.classList.toggle('chat-mode', appState.tab === 'chat'); // the + button would cover the composer
-  // the shop and the ranks sit on the Journal's quilted backdrop too (css/backdrop.css)
-  document.body.classList.toggle('shop-mode', appState.tab === 'shop');
+  // the battles and the ranks sit on the Journal's quilted backdrop too (css/backdrop.css)
+  document.body.classList.toggle('battle-mode', appState.tab === 'battle');
   document.body.classList.toggle('lb-mode', appState.tab === 'leaderboards');
 
   villageMusic(appState.tab === 'progress' && appState.pgView === 'base', activeRoom() === 'club');
 
   const view = document.getElementById('view');
+  if (appState.tab !== 'battle') leaveBattle();
   if (appState.tab === 'leaderboards') {
     view.innerHTML = leaderboardShell(appState.lbView, ctx.today);
     loadLeaderboard(appState.lbView, ctx.today);
-  } else if (appState.tab === 'shop') {
-    view.innerHTML = shopShell();
-    loadShop();
+  } else if (appState.tab === 'battle') {
+    mountBattle(view);   // keeps itself live: a re-render for training data leaves it alone
   } else if (appState.tab === 'progress' && appState.pgView === 'base') {
     view.innerHTML = renderDiorama(ctx, avatarButton(ctx));
     wireDiorama(view, ctx);
@@ -524,11 +523,9 @@ function onClick(e) {
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
     case 'open-wardrobe': openWardrobe(); break;
-    case 'ai-plan': startAIPlan(); break;
     case 'open-battle-pass': import('./battle-pass-view.js').then((m) => m.openBattlePass()); break;
     case 'open-chests': openChestQueue(); break;
     case 'open-trophies': openTrophyCase(el.dataset.sport); break;
-    case 'ai-onboard': startAIPlan(); break;
     case 'hub-signout':
       if (confirm(t('main.signOutConfirm'))) { auth.signOut(); closeAllLayers(); }
       break;
@@ -552,7 +549,7 @@ function onClick(e) {
       const rt = getRoutines().find((r) => r.id === el.dataset.rt);
       if (rt && confirm(t('main.deleteRoutine', { name: rt.name }))) {
         deleteRoutine(rt.id);
-        if (document.querySelector('[data-set-do="ai-plan"]')) openSettings();
+        if (document.querySelector('[data-action="reset-plan"]')) openSettings();
       }
       break;
     }
@@ -730,7 +727,6 @@ function openSettings() {
         <label class="field"><span>${t('main.ftp')}</span><input type="number" min="0" step="5" data-set="ftp" value="${s.ftp || 250}"></label>
         <p class="muted small">${t('main.plannedCount', { n: planned, upcoming })}</p>
         <div class="row">
-          <button class="btn primary" data-set-do="ai-plan">${svg('spark')} ${t('main.aiPlan')}</button>
           <button class="btn ghost danger" data-action="clear-future">${svg('trash')} ${t('main.clearFuture')}</button>
         </div>
         <button class="btn ghost danger block" data-action="reset-plan">${svg('regen')} ${t('main.resetPlan')}</button>
@@ -789,7 +785,6 @@ function openSettings() {
     else if (act === 'import') root.querySelector('#import-file').click();
     else if (act === 'reseed') { if (confirm(t('main.reseedConfirm'))) { doExport(); store.reseed(); appState.lastLevel = null; appState.seen = null; close(); toast(t('main.reseeded'), { icon: svg('regen') }); } }
     else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; close(); }
-    else if (act === 'ai-plan') { close(); startAIPlan(); }
     else if (act === 'checkin') openCheckinSheet({ onChange: () => { if (topLayerName() === 'settings') openSettings(); } });
     else if (act === 'signin') { close(); auth.openAuthModal(); }
     else if (act === 'signout') { if (confirm(t('main.signOutConfirm'))) { auth.signOut(); close(); } }
@@ -991,15 +986,6 @@ function refreshDetail(id) {
   wireLogger(body, gymDeps);
 }
 
-// The single entry point to the AI coach — the multi-step onboarding wizard,
-// used by both the home card and Settings so they can never drift apart.
-function startAIPlan() {
-  if (!auth.currentUser()) { auth.openAuthModal(); return; }
-  openOnboarding({
-    onDone: () => { appState.tab = 'home'; localStorage.setItem('moske-tab', 'home'); render(); },
-  });
-}
-
 // ---- automated background Strava sync ----------------------------------------
 // Runs silently on boot, sign-in, and Profile-tab mount: if the athlete has
 // Strava connected, pull new activities and commit them (throttled to 5 min).
@@ -1130,7 +1116,7 @@ async function boot() {
   appState.journalDate = today;
   // Restore last tab.
   const savedTab = localStorage.getItem('moske-tab');
-  if (['home', 'journal', 'leaderboards', 'shop', 'chat', 'progress'].includes(savedTab)) appState.tab = savedTab;
+  if (['home', 'journal', 'leaderboards', 'battle', 'chat', 'progress'].includes(savedTab)) appState.tab = savedTab;
 
   // pixel icons for the static chrome (tab bar, FAB)
   document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = svg(el.dataset.icon); });
@@ -1155,7 +1141,6 @@ async function boot() {
   document.addEventListener('change', onChange);
   document.addEventListener('input', onInput);
   document.addEventListener('submit', onSubmit);
-  // the floating button builds the plan with AI (Home only); a session is added by hand from a day's card
   document.getElementById('settings-btn')?.addEventListener('click', openSettings); // gear now lives in the profile hub
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });

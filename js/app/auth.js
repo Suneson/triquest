@@ -176,7 +176,7 @@ export function openAuthModal() {
     <div class="modal auth-modal" role="dialog" aria-modal="true" aria-label="${t('auth.signIn')}">
       <button class="icon-btn auth-x" data-auth-close aria-label="${t('auth.close')}">${svg('close')}</button>
       <div class="auth-head">
-        <div class="auth-logo">MOSKE</div>
+        <div class="auth-logo">Sprint Ville</div>
         <h2>${t('auth.title')}</h2>
         <p>${t('auth.sub')}</p>
       </div>

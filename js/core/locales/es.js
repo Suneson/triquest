@@ -6,9 +6,9 @@ const es = {};
 
 es.app = {
   "storageBlocked": "El almacenamiento está bloqueado (¿modo privado?). Tus datos solo se guardan en memoria y se perderán al cerrar esta pestaña.",
-  "title": "MOSKE — Tu entrenamiento de triatlón",
-  "description": "MOSKE: entrena triatlón como en un videojuego, también sin conexión.",
-  "noscript": "MOSKE necesita JavaScript activado."
+  "title": "Sprint Ville",
+  "description": "Sprint Ville: un pueblo que crece cada vez que entrenas.",
+  "noscript": "Sprint Ville necesita JavaScript activado."
 };
 
 es.nav = {
@@ -23,8 +23,6 @@ es.nav = {
   "accountLevel": "Nivel de la cuenta",
   "openProfile": "Abrir perfil",
   "addSession": "Añadir una sesión",
-  "aiPlan": "Plan IA",
-  "aiPlanAria": "Crear mi plan con IA",
   "chatUnread": {
     "one": "Chat, {n} sin leer",
     "other": "Chat, {n} sin leer"
@@ -293,7 +291,7 @@ es.main = {
     "one": "¿Reiniciar tu plan de entreno?\n\nSe borra {n} sesión planificada, pasada o futura. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen.",
     "other": "¿Reiniciar tu plan de entreno?\n\nSe borran las {n} sesiones planificadas, pasadas y futuras. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen."
   },
-  "planReset": "Plan reiniciado. Crea uno nuevo con el plan de entreno con IA",
+  "planReset": "Plan reiniciado",
   "duplicated": "Sesión duplicada",
   "deleteConfirm": "¿Borrar esta sesión?",
   "deleted": "Sesión borrada",
@@ -322,7 +320,6 @@ es.main = {
     "one": "{n} sesión planificada en tu calendario ({upcoming} a partir de hoy).",
     "other": "{n} sesiones planificadas en tu calendario ({upcoming} a partir de hoy)."
   },
-  "aiPlan": "Plan de entreno con IA",
   "clearFuture": "Borrar lo futuro",
   "resetPlan": "Reiniciar el plan",
   "clearNote": "Borrar lo futuro solo quita las sesiones que vienen; reiniciar quita todo el plan, pasado y futuro. Las sesiones hechas y verificadas por Strava se mantienen siempre, así que tu XP, niveles e insignias están a salvo.",
@@ -336,7 +333,7 @@ es.main = {
   "reseedConfirm": "¿Reiniciarlo todo y volver a cargar el plan original? Perderás el progreso apuntado.",
   "reseeded": "Copia exportada y plan recargado",
   "imported": "Datos importados",
-  "importFailed": "No se pudo importar: ese archivo no es una copia de MOSKE.",
+  "importFailed": "No se pudo importar: ese archivo no es una copia de Sprint Ville.",
   "exported": "Copia exportada",
   "calExported": "Calendario exportado",
   "goalsAria": "Editar objetivos semanales",
@@ -371,14 +368,14 @@ es.main = {
     "auth_failed": "No se pudo conectar. Inicia sesión primero."
   },
   "welcome": {
-    "aria": "Bienvenido a MOSKE",
+    "aria": "Bienvenido a Sprint Ville",
     "coachAlt": "Tu entrenador",
     "coachT": "Te presento a tu entrenador",
     "coachB": "Las sesiones se completan cuando Strava las verifica. Eso es lo que da XP, completa las misiones del día y mantiene viva tu racha.",
     "plusT": "Hazlo a tu manera",
     "plusB": "Toca el botón + para añadir una sesión cualquier día, con series, ejercicios y lista para la bolsa.",
     "installT": "Añádela a la pantalla de inicio",
-    "installB": "Instala MOSKE y tendrás una app a pantalla completa que funciona sin conexión en el gimnasio. Inicia sesión para sincronizar tus dispositivos.",
+    "installB": "Instala Sprint Ville y tendrás una app a pantalla completa que funciona sin conexión en el gimnasio. Inicia sesión para sincronizar tus dispositivos.",
     "skip": "Saltar",
     "next": "Siguiente",
     "start": "A entrenar"
@@ -1676,7 +1673,7 @@ es.room = {
   "phAria": "Escribe a todos en General",
   "send": "Enviar",
   "whatsWrong": "¿Qué pasa? (opcional)",
-  "reportNote": "El responsable de MOSKE revisa cada denuncia. Al autor no se le dice quién le ha denunciado.",
+  "reportNote": "El responsable de Sprint Ville revisa cada denuncia. Al autor no se le dice quién le ha denunciado.",
   "reportBtn": "Denunciar",
   "reported": "Denunciado. Gracias por mantener General con buen ambiente.",
   "reportFailed": "No se pudo denunciar",
@@ -1819,7 +1816,7 @@ es.misc = {
   "session": "Sesión",
   "shareText": "{title} · hecho",
   "shareFailed": "Aquí no se ha podido compartir. Prueba a guardarla.",
-  "trainedWith": "ENTRENADO CON MOSKE",
+  "trainedWith": "ENTRENADO CON SPRINT VILLE",
   "refreshing": "Actualizando…",
   "upToDate": "Todo al día",
   "refreshFailed": "No se pudo actualizar",
@@ -1915,7 +1912,7 @@ es.checkin = {
   "settingsLabel": "Check-in en el gimnasio",
   "stateOn": "Activado",
   "stateOff": "Desactivado",
-  "what": "Al terminar una sesión de gimnasio, MOSKE puede comprobar si estás en el gimnasio que guardaste y, si es así, poner un pin en la sesión.",
+  "what": "Al terminar una sesión de gimnasio, Sprint Ville puede comprobar si estás en el gimnasio que guardaste y, si es así, poner un pin en la sesión.",
   "p1": "Con la sesión solo se guarda un sí: nunca dónde estabas.",
   "p2": "La ubicación de tu gimnasio se guarda solo en este móvil. No se sincroniza ni se envía a ningún sitio.",
   "p3": "Está desactivado salvo que lo actives, y no cambia tu XP.",
@@ -3080,7 +3077,7 @@ es.city = {"sign": {"title": "ENTREGA", "aria": "Entregas en camino"}, "delivery
 
 es.city.parcel = {"title": "Entrega", "from": "Tu paquete ha llegado", "hint": "Toca para abrir", "inside": "Dentro", "collect": "Recoger", "next": "Siguiente paquete (quedan {n})", "aria": {"one": "Un paquete en la puerta. Tócalo para abrirlo.", "other": "{n} paquetes en la puerta. Tócalos para abrirlos."}};
 
-es.city.market = {"upgrade": "Mejorar", "upgraded": "Mercado mejorado al nivel {n}.", "nextLevel": "Nivel {n}: {rate} por hora, guarda {cap}", "name": "Mercado", "title": "Mercado (Nivel {n})", "level": "Nivel {n}", "aria": "Mercado {n}", "collectAria": "Recoger {n} monedas", "collect": "Recoger", "buy": "Comprar", "info": "Info", "bought": "Mercado comprado. Desde ahora genera monedas.", "close": "Cerrar", "forSale": "En venta", "rate": "Producción", "perHour": "{n} por hora", "capacity": "Capacidad", "fullIn": "Lleno en", "full": "Lleno: recógelo", "price": "Precio", "about": "Tu mercado genera monedas MOSKE por sí solo. Recógelas antes de que se llene: un mercado lleno deja de generar.", "aboutBuy": "Compra este mercado por {cost} monedas y generará monedas MOSKE por ti, incluso en días de descanso.", "maxLevel": "Nivel máximo", "hm": "{h} h {m} min", "m": "{m} min"};
+es.city.market = {"upgrade": "Mejorar", "upgraded": "Mercado mejorado al nivel {n}.", "nextLevel": "Nivel {n}: {rate} por hora, guarda {cap}", "name": "Mercado", "title": "Mercado (Nivel {n})", "level": "Nivel {n}", "aria": "Mercado {n}", "collectAria": "Recoger {n} monedas", "collect": "Recoger", "buy": "Comprar", "info": "Info", "bought": "Mercado comprado. Desde ahora genera monedas.", "close": "Cerrar", "forSale": "En venta", "rate": "Producción", "perHour": "{n} por hora", "capacity": "Capacidad", "fullIn": "Lleno en", "full": "Lleno: recógelo", "price": "Precio", "about": "Tu mercado genera monedas por sí solo. Recógelas antes de que se llene: un mercado lleno deja de generar.", "aboutBuy": "Compra este mercado por {cost} monedas y generará monedas por ti, incluso en días de descanso.", "maxLevel": "Nivel máximo", "hm": "{h} h {m} min", "m": "{m} min"};
 es.island = {"name": {"club": "Sede del club", "pool": "Piscina", "market": "Mercado", "mall": "Centro MOSKE", "stadium": "Clasificatoria", "fort": "Asedio y Guerra de clubes"}, "ruined": "{name}: en ruinas", "rebuild": "Reconstruir", "takes": "El mecánico tarda {h} horas", "soon": "Próximamente", "started": "El mecánico ya está en ello. Listo en {h} horas.", "building": "{name}: al mecánico le quedan {left}.", "buildingAria": "{name}: quedan {left}", "stall": "Puesto", "move": "Mover", "placeHint": "Toca un sitio para tu puesto", "cancel": "Cancelar", "bought": "Puesto colocado.", "moved": "Puesto movido.", "spotAria": "Sitio {n}"};
 es.gear.err["unknown_piece"] = "Ese edificio no está en la isla.";
 es.gear.err["unknown_spot"] = "Ese sitio no está en el mercado.";
@@ -3863,7 +3860,6 @@ es.guide = {
   journal: { name: "Tu Diario", lines: [
     "¡Bienvenido! Soy tu entrenador. Este es tu Diario: arriba está la sesión de hoy.",
     "Los cuadrados son tu semana. La banderita bajo cada día muestra el deporte que te toca.",
-    "Toca Plan IA y te hago las semanas según tus carreras y tu tiempo.",
     "Entrena y regístralo o sincroniza Strava. Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.",
   ] },
   chests: { name: "Cofres", lines: [
@@ -3874,7 +3870,7 @@ es.guide = {
   base: { name: "Tu base", lines: [
     "Esta es tu base. Crece a medida que entrenas.",
     "Contrata constructores y mejora tus salas con las monedas de los cofres.",
-    "El estadio y la fortaleza se abren más tarde: Ranked al nivel 6 y el Asedio cuando estés en un club.",
+    "La pestaña Batalla se abre al nivel 3 con duelos 1v1. El Asedio se abre cuando estés en un club.",
   ] },
   shop: { name: "La tienda", lines: [
     "La tienda está abierta: equipo, conjuntos y accesorios para tu atleta.",
@@ -3883,7 +3879,7 @@ es.guide = {
   clubs: { name: "Chat y clubes", lines: [
     "El chat y los clubes están abiertos. ¡Se entrena mejor con amigos!",
     "Únete a un club o crea uno en la pestaña Club. Tu club se enfrenta a los jefes en equipo.",
-    "Cuando estés en un club, la fortaleza de tu base abre el Asedio.",
+    "Cuando estés en un club, el Asedio se abre en la pestaña Batalla.",
   ] },
   siege: { name: "El Asedio", lines: [
     "El Asedio: tu club contra el jefe de la semana.",
@@ -3894,7 +3890,7 @@ es.guide = {
     "Entrena, acércate, toma las banderas y golpea su fuerte. El vídeo corto te lo enseña.",
   ] },
   ranked: { name: "Ranked", lines: [
-    "Ranked: uno contra uno, en el estadio.",
+    "Esto es Batalla. 1v1 es tú contra un atleta de tu categoría.",
     "Acepta un duelo y entrena para ganarlo. Si ganas te llevas trofeos, y los trofeos te suben de categoría.",
     "Tus trofeos también cuentan para tu club, en el tablón del club.",
   ] },
@@ -3970,11 +3966,11 @@ es.privacy = {
     "keepD": "Guardamos los detalles 7 días como máximo. Después solo queda lo que el entreno ganó en el juego, con su día y su deporte.",
     "stop": "Parar y borrar",
     "stopD": "Desconecta en Ajustes cuando quieras. Tus datos de Strava se borran al momento y la app te lo confirma. Borrar tu cuenta borra también tu progreso.",
-    "agree": "Acepto que MOSKE lea mis actividades de Strava de esta forma."
+    "agree": "Acepto que Sprint Ville lea mis actividades de Strava de esta forma."
   },
   "d": {
     "title": "¿Desconectar Strava?",
-    "text": "Tus datos de Strava se borran de MOSKE para siempre. Tu XP, monedas, objetos y trofeos se quedan. Para borrarlos también, usa Borrar mi cuenta en Ajustes.",
+    "text": "Tus datos de Strava se borran de Sprint Ville para siempre. Tu XP, monedas, objetos y trofeos se quedan. Para borrarlos también, usa Borrar mi cuenta en Ajustes.",
     "done": "Tus datos de Strava se han borrado.",
     "doneD": "Hemos pedido a Strava que termine nuestro acceso. Tus entrenos siguen contando por lo que ganaron."
   },
@@ -4015,3 +4011,8 @@ es.baseShop = { build: "Listo para montar", decor: "Decoración de hoy", train: 
 Object.assign(es.gear.err, { hall_low: "Mejora tu base primero.", not_owned: "Móntalo primero.", not_today: "Hoy no está en la tienda.", shop_only: "Eso solo se vende en su propia tienda." });
 Object.assign(es.gear.tab, { base: "Esencial" });
 es.clubRoom = { "sit": "Sentarse", "full": "Ya hay alguien sentado ahí.", "failed": "No se ha guardado. La sala del club vuelve a estar como estaba." };
+// the Battle tab (js/app/battle-view.js), and the MOSKE clothes in the gear shop
+es.nav.battle = 'Batalla';
+es.battle = { duel: '1v1', war: 'PvP', siege: 'PvE' };
+es.gear.tab.moske = 'MOSKE';
+es.guide.ranked.name = 'Batallas 1v1';

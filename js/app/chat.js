@@ -475,7 +475,7 @@ export function openBell() {
               <button class="icon-btn tiny" data-bell="decline" data-fid="${f.friendship_id}" aria-label="${esc(t('chat.decline', { name: f.display_name }))}">${svg('close')}</button>
             </span></li>`).join('')}</ul>` : ''}
           ${updates.length ? `<h3>${t('chat.updates')}</h3><ul class="bl-list">${updates.map(row).join('')}</ul>`
-    : (!inc.length ? dialogue({ who: 'MOSKE', icon: 'bell', text: t('chat.nothingNew'), cls: 'empty-dlg' }) : '')}
+    : (!inc.length ? dialogue({ who: 'Sprint Ville', icon: 'bell', text: t('chat.nothingNew'), cls: 'empty-dlg' }) : '')}
         </div>
       </div>`;
   };

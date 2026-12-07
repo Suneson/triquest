@@ -33,7 +33,7 @@
   background: url('../icons/UI/frames/quest-clip.webp') center / contain no-repeat; }
 .jh .quests-panel .q-head { align-items: center; padding-top: 6px; }
 .quests-panel .q-head .ui3 { width: 34px; height: 34px; }
-.jh :is(.tg-card, .jh-prog, .ai-row), body.shop-mode .shop-card { border-image: url('../icons/UI/frames/card-frame.webp') 100 / 20px round; }
+.jh :is(.tg-card, .jh-prog, .ai-row), .gw-screen .shop-card { border-image: url('../icons/UI/frames/card-frame.webp') 100 / 20px round; }
 .wd-xp-ico { background: none; } .wd-xp-ico .ui3 { width: 34px; height: 36px; }
 
 /* ---- chat: the message bar ------------------------------------------------------------------------------------ */
@@ -69,7 +69,7 @@ article.chc.is-duel { padding: 16px 18px 14px; border: 1px solid transparent; bo
 .chc-ico:has(.ui3) { background: none; } .chc-ico .ui3 { width: 28px; height: 32px; }
 
 /* what's on the new cream: navy words, never pale blue */
-.jh :is(.tg-card, .jh-prog, .ai-row), .jh .quests-panel, body.shop-mode .shop-card { background: #F7F4EE; color: #16264D; }
+.jh :is(.tg-card, .jh-prog, .ai-row), .jh .quests-panel, .gw-screen .shop-card { background: #F7F4EE; color: #16264D; }
 .jh .jh-prog :is(.jh-prog-top, .jh-prog-top *, .jh-prog-note), .jh .ai-row p, .jh .q-fold-text small { color: #41527A; text-shadow: none; }
 .jh .jh-prog .jh-prog-top b, .jh .q-fold-text b, .jh .ai-row b { color: #16264D; text-shadow: none; }
 .jh .jh-track { background: #C9D5E8; }

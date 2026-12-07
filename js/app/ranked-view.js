@@ -125,8 +125,15 @@ function duelsIn(sp, board, today) {
 }
 
 export function openRanked() {
+  let stop = null;
+  const root = openLayer('ranked', { className: 'gear-layer', instant: true, reuse: false, onClose: () => stop?.() });
+  stop = mountRanked(root);
+  return root;
+}
+
+/** Ranked inside `root`: the stadium's layer, or the Battle tab's 1v1 page (`page`: no title bar). Returns its stop. */
+export function mountRanked(root, { page = false } = {}) {
   let off = null; let poll = null; let info = false;
-  const root = openLayer('ranked', { className: 'gear-layer', instant: true, reuse: false, onClose: () => { off?.(); clearInterval(poll); } });
   const draw = () => {
     const st = challengesState();
     const today = todayISO();
@@ -148,8 +155,8 @@ export function openRanked() {
           ${past.length ? `<div class="rk-duels is-past">${list(past)}</div>` : ''}</div>`;
     }
     const top = root.querySelector('.fh-screen')?.scrollTop || 0;
-    root.innerHTML = `<div class="fh-screen gw-screen rk-screen" data-tier="${esc(s.board)}" role="dialog" aria-modal="true" aria-labelledby="rk-title">
-      ${sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.v.title'), id: 'rk-title', action: '' })}
+    root.innerHTML = `<div class="${page ? 'rk-screen is-page' : 'fh-screen gw-screen rk-screen'}" data-tier="${esc(s.board)}" ${page ? '' : 'role="dialog" aria-modal="true" aria-labelledby="rk-title"'}>
+      ${page ? '' : sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.v.title'), id: 'rk-title', action: '' })}
       ${rankCard(s)}
       ${body}
       <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-expanded="${info}" aria-controls="rk-how" aria-label="${esc(t('ranked.how'))}">i</button>
@@ -174,7 +181,7 @@ export function openRanked() {
   // while a search is on and this screen is up, look again every few seconds
   let looking = false;
   poll = setInterval(async () => {
-    if (looking || document.hidden || !mySearch()) return;
+    if (looking || document.hidden || !root.isConnected || !mySearch()) return;
     looking = true;
     try { if (await lookMatch()) found(); } catch { /* the next look */ } finally { looking = false; }
   }, 6000);
@@ -203,7 +210,7 @@ export function openRanked() {
   };
   draw();
   refreshChallenges();
-  return root;
+  return () => { off?.(); clearInterval(poll); };
 }
 
 // ---- posting a duel --------------------------------------------------------------------------

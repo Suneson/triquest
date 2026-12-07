@@ -8,11 +8,10 @@ A new player gets the app one part at a time, so nothing lands on them at once. 
 | Journal | from the start | |
 | Reward chests | after the first workout | the coach's intro comes straight in |
 | Base | level 2 | the Home tab |
-| Shop | level 3 | the Shop tab |
 | Chat and clubs | level 4 | the Chat tab |
 | Siege (PvE) | level 4 and in a club | the fortress on the base |
 | Club Wars (PvP) | after a Siege board | the lobby's Club Wars card |
-| Ranked (1v1) | level 6 | the stadium on the base |
+| Battle tab, 1v1 | level 3 | the second tab, or the stadium on the base |
 
 - A shut tab shows a lock; a tap says what opens it. Home shows the next one ("Next up: the shop at level 3").
 - When a part opens: a "New: … is open!" line. The first time in: the coach's intro, a few lines in his dialogue

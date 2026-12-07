@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B1222">
-  <meta name="description" content="MOSKE — a gamified, offline-first triathlon training tracker.">
+  <meta name="description" content="Sprint Ville: a village that grows every time you train.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="MOSKE">
-  <title>MOSKE — Triathlon Training Tracker</title>
+  <meta name="apple-mobile-web-app-title" content="Sprint Ville">
+  <title>Sprint Ville</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/coffee.css">
   <link rel="stylesheet" href="css/upgrade.css">
   <link rel="stylesheet" href="css/ranked.css">
+  <link rel="stylesheet" href="css/battle.css">
   <link rel="stylesheet" href="css/kit-shop.css">
   <link rel="stylesheet" href="css/siege.css">
   <link rel="stylesheet" href="css/battle-pass.css">
@@ -47,7 +48,7 @@
 
     <header class="app-header">
       <div class="brand">
-        <strong>MOSKE</strong>
+        <strong>Sprint Ville</strong>
         <div class="header-actions">
           <button id="bell-btn" class="icon-btn bell-btn" data-action="open-bell" aria-label="Notifications" data-i18n-aria="nav.notifications" hidden><span data-icon="bell"></span></button>
           <button id="acct-chip" class="lvl-chip" data-action="pg-profile" aria-label="Account level" data-i18n-aria="nav.accountLevel" hidden></button>
@@ -63,7 +64,7 @@
 
     <nav class="tabs" aria-label="Views" data-i18n-aria="nav.views">
       <button class="tab" data-action="tab" data-tab="home"><img class="tab-img" src="icons/UI/nav/nav-journal.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.journal">Journal</span></button>
-      <button class="tab" data-action="tab" data-tab="shop"><img class="tab-img" src="icons/UI/nav/nav-shop.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.shop">Shop</span></button>
+      <button class="tab" data-action="tab" data-tab="battle"><img class="tab-img" src="icons/UI/nav/nav-battle.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.battle">Battle</span></button>
       <button class="tab active" data-action="tab" data-tab="progress"><img class="tab-img" src="icons/UI/nav/nav-home.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.home">Home</span></button>
       <button class="tab" data-action="tab" data-tab="chat"><img class="tab-img" src="icons/UI/nav/nav-chat.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.chat">Chat</span></button>
       <button class="tab" data-action="tab" data-tab="leaderboards"><img class="tab-img" src="icons/UI/nav/nav-ranks.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.ranks">Ranks</span></button>
@@ -73,7 +74,7 @@
 
   <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
 
-  <noscript><p style="padding:2rem;text-align:center">MOSKE needs JavaScript enabled.<br><span lang="es">MOSKE necesita JavaScript activado.</span></p></noscript>
+  <noscript><p style="padding:2rem;text-align:center">Sprint Ville needs JavaScript enabled.<br><span lang="es">Sprint Ville necesita JavaScript activado.</span></p></noscript>
   <!-- the bundle (tools/build.mjs, npm run build); on localhost the source files, so an edit shows on reload
        (?dist=1 tries the bundle there) -->
   <script type="module">

@@ -30,6 +30,7 @@ import { gearBoost, canUseFuel } from '../core/boosts.js';
 import { kitShopPanel, kitShopClick } from './kit-shop-view.js';
 import { gearState, gearEnabled, refreshGear, buyItem, useFuel, gearError, walletNow, onGear, serverNow, cancelJob, skipJob, markWorkshopSeen, buildBlueprint, buyBuilder, buildersOpen } from './gear-state.js';
 import { BUILDERS, builderId, hasBuilder } from '../core/builders.js';
+import { moskePanel, loadShop } from './shop.js';
 import { stallPanel, basePanel, baseShopClick } from './base-shop-view.js';
 import { SEASON_KITS, SEASON_RULES, seasonInfo } from '../core/seasons.js';
 import { todayISO } from '../core/dates.js';
@@ -341,7 +342,7 @@ async function handleCommon(e, draw, onBought) {
 // ---- the shop --------------------------------------------------------------------------
 
 // (the old per-sport gear upgrades and their pixel props left the shop on 1 Dec 2026: nothing on the base uses them)
-const SHOP_TABS = [['stall', 'stall'], ['base', 'flag'], ['clothes', 'user'], ['fuel', 'gel']];
+const SHOP_TABS = [['stall', 'stall'], ['base', 'flag'], ['clothes', 'user'], ['fuel', 'gel'], ['moske', 'shop']];
 // each tab's picture (tools/gen-shop-ui.mjs) and the currency it spends
 const TAB_ART = (v) => `icons/UI/tabs/tab-${v}.webp`;
 const TAB_CUR = { stall: 'coins', gear: 'coins', base: 'coins', clothes: 'coins', fuel: 'carbs' };
@@ -584,6 +585,8 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
         <div class="sc-grid">${FEAT_ITEMS.map((it) => featShopCard(it, wonItems.get(it.id), worn === it.id)).join('')}</div>
         <h3 class="sc-row-h">${svg('star')} ${t('season.kitsTitle')}</h3>
         <div class="sc-grid">${SEASON_KITS.map((k) => seasonKitShopCard(k, s.inventory.some((r) => r.item_id === k.id), worn === k.id)).join('')}</div>`;
+    } else if (view === 'moske') {
+      panel = moskePanel();
     } else {
       // fuel: the card grid, two to a row (docs/SHOP.md)
       panel = `${gelChip(s.boosts, { cls: 'gw-gel-top' })}
@@ -595,6 +598,7 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
       body: `${online() ? '' : `<p class="gw-offline" id="gw-offline" role="status">${svg('cloud')} ${t('gear.offline')}</p>`}
         ${tabs}<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-${view}">${panel}${view === 'fuel' ? `<p class="gw-note gw-honest">${svg('trophy')} ${t('gear.honest')}</p>` : ''}</div>`,
     });
+    if (view === 'moske') loadShop();
     fresh = null;
     markWorkshopSeen();
   };

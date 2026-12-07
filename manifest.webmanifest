@@ -1,7 +1,7 @@
 {
-  "name": "MOSKE — Triathlon Training Tracker",
-  "short_name": "MOSKE",
-  "description": "A gamified, offline-first triathlon training tracker. Tick off sessions, earn XP, keep your streak.",
+  "name": "Sprint Ville",
+  "short_name": "Sprint Ville",
+  "description": "Swim, ride and run in real life to build your village, battle friends and win trophies.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

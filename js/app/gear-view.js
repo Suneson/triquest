@@ -28,9 +28,9 @@ import { plotMode } from '../core/diorama.js';
 import { featItems } from './feats-state.js';
 import { gearBoost, canUseFuel } from '../core/boosts.js';
 import { kitShopPanel, kitShopClick } from './kit-shop-view.js';
-import { gearState, gearEnabled, refreshGear, buyItem, useFuel, gearError, walletNow, onGear, serverNow, cancelJob, skipJob, markWorkshopSeen, buildBlueprint, buyStall, buyBuilder, buildersOpen } from './gear-state.js';
+import { gearState, gearEnabled, refreshGear, buyItem, useFuel, gearError, walletNow, onGear, serverNow, cancelJob, skipJob, markWorkshopSeen, buildBlueprint, buyBuilder, buildersOpen } from './gear-state.js';
 import { BUILDERS, builderId, hasBuilder } from '../core/builders.js';
-import { stallFor, stallAhead, stallDay, msToNextStall } from '../core/stall.js';
+import { stallPanel, basePanel, baseShopClick } from './base-shop-view.js';
 import { SEASON_KITS, SEASON_RULES, seasonInfo } from '../core/seasons.js';
 import { todayISO } from '../core/dates.js';
 import { jobPhase, jobFor, cancelRefund, fitMinutes, quadrantLevel, WORKSHOP_RULES } from '../core/workshop.js';
@@ -510,7 +510,7 @@ function seasonKitInfo(k, owned, worn, redraw) {
 
 /** The builders to hire, on the single-plot base: the first is everyone's, the others cost coins. */
 function builderCards(s, w) {
-  const cards = BUILDERS.map((b) => {
+  return BUILDERS.map((b) => {
     const id = builderId(b.who); const name = t(`builder.name.${b.who}`);
     const owned = hasBuilder(b, s.inventory);
     const st = cardState({ cost: b.cost, balance: w.coins, owned });
@@ -519,60 +519,13 @@ function builderCards(s, w) {
       : actionButton(t('builder.soon'), '', { variant: 'locked' });
     return shopCard({ id, kind: 'builder', title: name, art: `icons/Items/${id}-2-a.webp`, st, button, info: false });
   });
-  return `<section class="bp-row" aria-labelledby="bld-h">
-    <h3 id="bld-h" class="sc-row-h">${svg('wrench')} ${t('builder.title')}</h3>
-    <p class="gw-note">${t('builder.about')}</p>
-    <div class="sc-grid">${cards.join('')}</div></section>`;
-}
-
-/** The day's stall item. */
-function stallShopCard(it, s, w) {
-  const owned = s.inventory.some((r) => r.item_id === it.id);
-  const st = cardState({ cost: it.cost, balance: w.coins, owned });
-  return shopCard({
-    id: it.id, kind: 'stall', title: t(`cp.item.${it.id}`), art: it.art, st,
-    counter: { label: t('shop.size'), text: `${it.w}×${it.h}` },
-    button: cardButton(it, 'coins', st, { buyAttr: 'data-stall-buy', owned: t('stall.owned', { room: t(`cp.room.${it.home}`) }), label: t('stall.buyAria', { name: t(`cp.item.${it.id}`), cost: it.cost }) }),
-  });
-}
-function stallInfo(it, s, w, redraw) {
-  const owned = s.inventory.some((r) => r.item_id === it.id);
-  const st = cardState({ cost: it.cost, balance: w.coins, owned });
-  openShopInfo({
-    title: t(`cp.item.${it.id}`), art: it.art, lore: t(`stall.blurb.${it.id}`), note: esc(t('stall.fair')),
-    rows: [
-      [t('shop.size'), esc(t('stall.size', { w: it.w, h: it.h }))],
-      [t('shop.fact.where'), esc(t(`cp.room.${it.home}`))],
-      [t('shop.fact.price'), `<b class="data-num">${priceText(it.cost, 'coins')}</b>`],
-    ],
-    button: cardButton(it, 'coins', st, { buyAttr: 'data-stall-buy', owned: t('stall.owned', { room: t(`cp.room.${it.home}`) }), label: t('stall.buyAria', { name: t(`cp.item.${it.id}`), cost: it.cost }) }),
-    onClick: (e, layer) => {
-      const b = e.target.closest('[data-stall-buy]');
-      if (b) { closeLayer(layer); redraw(b.dataset.stallBuy); }
-    },
-  });
-}
-
-/** Today's stall on the card grid, and the next three days. */
-function stallCards(s, w) {
-  const now = serverNow();
-  const day = stallDay(now);
-  const it = stallFor(day);
-  if (!it) return `<p class="gw-note">${t('stall.soon')}</p>`;
-  const ahead = stallAhead(day, 3);
-  return `<div class="sc-strip"><span>${svg('clock')} ${t('stall.turns', { time: `<b data-st-left="${now + msToNextStall(now)}">${clockLeft(msToNextStall(now))}</b>` })}</span></div>
-    <div class="sc-grid is-solo">${stallShopCard(it, s, w)}</div>
-    <h3 class="sc-row-h">${t('stall.next')}</h3>
-    <ul class="sc-ahead">${ahead.map((a) => `<li><img src="${esc(a.item.art)}" width="96" height="96" alt="">
-      <span><small>${esc(fmtDate(a.day, { weekday: 'short' }))}</small><b>${esc(t(`cp.item.${a.item.id}`))}</b></span>
-      <i class="sc-ahead-price"><b class="data-num">${fmtNum(a.item.cost)}</b><img src="icons/Pixelart/GEAR/coin.png" width="32" height="32" alt=""></i></li>`).join('')}</ul>`;
 }
 
 /**
  * The (i) on any card, in the shop or the inventory: open its sheet. A redraw
  * replaces the card, so focus goes back to the new card's (i) when it closes.
  */
-function cardInfo(btn, draw, stallBuy) {
+function cardInfo(btn, draw) {
   const w = walletNow(store.getWorkouts());
   const s = gearState();
   const id = btn.dataset.shopInfo;
@@ -591,7 +544,6 @@ function cardInfo(btn, draw, stallBuy) {
     case 'kit': kitInfo(KITS.find((k) => k.id === id), ownedKits(s.inventory).some((k) => k.id === id), worn === id, w, redraw); break;
     case 'feat': featInfo(featItemById(id), featItems().find((i) => i.id === id), worn === id, redraw); break;
     case 'skit': seasonKitInfo(SEASON_KITS.find((k) => k.id === id), s.inventory.some((r) => r.item_id === id), worn === id, redraw); break;
-    case 'stall': stallInfo(stallFor(stallDay(serverNow())), s, w, stallBuy); break;
     case 'bottle': bottleInfo(id, redraw); break;
     default: break;
   }
@@ -618,10 +570,9 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
         <img src="${TAB_ART(v)}" width="128" height="128" alt="" draggable="false"><span>${t(`gear.tab.${v}`)}</span></button>`).join('')}</div>`;
     let panel;
     if (view === 'stall') {
-      panel = stallCards(s, w);
+      panel = stallPanel(s, w, fresh);
     } else if (view === 'base') {
-      // the builders' huts: hire one to build and upgrade faster
-      panel = builderCards(s, w);
+      panel = basePanel(s, w, fresh, builderCards(s, w));
     } else if (view === 'clothes') {
       const owned = new Set(ownedKits(s.inventory).map((k) => k.id));
       const worn = store.getSettings().kit || null;
@@ -642,7 +593,7 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
       title: t('gear.shop'), icon: 'stall', id: 'gw-title', workouts, cls: 'is-shop', bars: false,
       foot: walletBars(w),
       body: `${online() ? '' : `<p class="gw-offline" id="gw-offline" role="status">${svg('cloud')} ${t('gear.offline')}</p>`}
-        ${tabs}<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-${view}">${panel}</div><p class="gw-note gw-honest">${svg('trophy')} ${t('gear.honest')}</p>`,
+        ${tabs}<div id="shop-panel" role="tabpanel" aria-labelledby="shop-tab-${view}">${panel}${view === 'fuel' ? `<p class="gw-note gw-honest">${svg('trophy')} ${t('gear.honest')}</p>` : ''}</div>`,
     });
     fresh = null;
     markWorkshopSeen();
@@ -657,7 +608,7 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
       if (left <= 0) finished = true;
       el.textContent = clockLeft(left);
     });
-    // the stall turns over at midnight UTC: show the next one
+    // the decor turns over at midnight UTC: show the next day's
     root.querySelectorAll('[data-st-left]').forEach((el) => {
       const left = Number(el.dataset.stLeft) - now;
       if (left <= 0) finished = true;
@@ -679,25 +630,10 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
     if (view === 'clothes' && kitShopClick(e, gearState(), walletNow(store.getWorkouts()), (id) => { fresh = id; draw(); })) return;
     const info = e.target.closest('[data-shop-info]');
     if (info) {
-      cardInfo(info, draw, (buyId) => {
-        if (buyId) root.querySelector(`[data-stall-buy="${buyId}"]`)?.click(); else draw();
-      });
+      cardInfo(info, draw);
       return;
     }
-    const sb = e.target.closest('[data-stall-buy]');
-    if (sb) {
-      const id = sb.dataset.stallBuy;
-      await busy(sb, async () => {
-        try {
-          await buyStall(id);
-          playAccept();
-          haptic('record');
-          toast(`<b>${esc(t(`cp.item.${id}`))}</b><br>${t('stall.boughtToast')}`, { icon: svg('stall') });
-        } catch (err) { toast(gearError(err), { icon: svg('warn') }); }
-      });
-      draw();
-      return;
-    }
+    if (await baseShopClick(e, root, (id) => { fresh = id; draw(); })) return;
     const bb = e.target.closest('[data-builder-buy]');
     if (bb) {
       const id = bb.dataset.builderBuy;

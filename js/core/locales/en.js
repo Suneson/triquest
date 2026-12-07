@@ -4008,3 +4008,10 @@ en.privacy = {
 };
 en.chx.tpl['xp-run'] = "Running week";
 en.chx.tpl['xp-bike'] = "Weekend on the bike";
+en.ranked.v = { title: "1v1", trophies: "Trophies", openN: "{n} duels", find: "Find match", looking: "Looking for a rival…", stop: "Stop", first: "Post the first duel",
+  waiting: "Waiting for a rival", tomorrow: "Starts tomorrow", fight: "Fight", live: "Live", won: "Won", lost: "Lost" };
+en.baseShop = { build: "Ready to build", decor: "Today's decor", train: "Train", recover: "Recover", stands: "Stands", builders: "Builders", locked: "Base Lv {n}", level: "Level",
+  upgrade: "Upgrade", upgradeAria: "Upgrade {name}", inStash: "It's in your inventory. Make room on your base to place it." };
+Object.assign(en.gear.err, { hall_low: "Upgrade your base first.", not_owned: "Build it first.", not_today: "That's not in the shop today.", shop_only: "That's only sold in its own shop." });
+Object.assign(en.gear.tab, { base: "Essentials" });
+en.clubRoom = { "sit": "Sit", "full": "Someone’s already sitting there.", "failed": "That didn’t save. The club room is back as it was." };

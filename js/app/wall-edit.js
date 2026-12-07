@@ -8,14 +8,17 @@
 import * as store from './store.js';
 import { ROOM_GEOMETRY } from '../core/placement.js';
 import * as W from '../core/walls.js';
+import { clubDoc, putClubPart } from './club-room-state.js';
 
 const WKEY = 'walls';
 const all = () => store.getSettings()[WKEY] || {};
+// the club room's are the club's (club-room-state.js)
+const keep = (geom, walls) => (geom === 'club-32' && clubDoc() ? putClubPart('walls', walls) : store.setSetting(WKEY, { ...all(), [geom]: walls }));
 const level = {};
 export const setWallLevel = (geom, n) => { level[geom] = n; };
 export const wallBudget = (geom) => W.budget(level[geom] || 1);
 /** A floor's saved walls, made safe. */
-export const wallsOf = (geom) => W.clean(all()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom), W.unitOf(geom));
+export const wallsOf = (geom) => W.clean(geom === 'club-32' && clubDoc() ? clubDoc().walls : all()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom), W.unitOf(geom));
 
 // sel: the walls picked up (keys); row: which line of it ('u' | 'v') when a whole row is; live: while a finger's down
 const st = { geom: null, sel: [], row: null, live: null, undo: [], busy: () => false };
@@ -23,7 +26,7 @@ let last = null;
 const redraw = () => { if (last) drawWalls(...last); };
 const save = (geom, walls) => {
   st.undo.push({ geom, walls: wallsOf(geom) }); if (st.undo.length > 20) st.undo.shift();
-  store.setSetting(WKEY, { ...all(), [geom]: walls });
+  keep(geom, walls);
 };
 
 /** The walls picked up on this floor, or []. */
@@ -68,7 +71,7 @@ export function undoWall(geom) {
   const i = st.undo.findLastIndex((x) => x.geom === geom); if (i < 0) return;
   const [was] = st.undo.splice(i, 1);
   Object.assign(st, { sel: st.sel.filter((k) => was.walls[k]), row: null });
-  store.setSetting(WKEY, { ...all(), [geom]: was.walls });
+  keep(geom, was.walls);
 }
 /** A new wall on the free spot nearest (u, v), picked up: its key, or null when there's no room or none left. */
 export function addWall(geom, style, u, v) {

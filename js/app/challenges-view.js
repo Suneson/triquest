@@ -244,15 +244,18 @@ function myStakeFacts() {
 }
 
 /** The join sheet: the rule and the terms in plain words, and a second confirmation before any stake. */
-function openJoinSheet(c) {
+export function openJoinSheet(c) {
   if (!c) return;
   const root = openLayer('challenge-join', { instant: true, reuse: false });
   const block = c.stake ? stakeBlock(c.stake, myStakeFacts()) : null;
+  // a duel in the stadium: the rule and the bet, its terms behind "How it works"
+  const duel = c.visibility === 'ranked';
+  const terms = `<ul class="ch-terms">${['strava', 'noShow', 'ties', ...(c.stake ? ['fee', 'cap'] : [])].map((k) => `<li>${t(`chx.term.${k}`, { fee: CHALLENGE_RULES.feeBp / 100 })}</li>`).join('')}</ul>`;
   root.innerHTML = `<div class="modal-backdrop" data-layer-close></div>
     <div class="modal ch-join" role="dialog" aria-modal="true" aria-labelledby="chj-title">
       <h2 id="chj-title" class="ch-join-h">${svg('flag')} ${t('chx.joinTitle')}</h2>
       <p class="chc-rule">${esc(ruleText(c, fmtDay))}</p>
-      <ul class="ch-terms">${['strava', 'noShow', 'ties', ...(c.stake ? ['fee', 'cap'] : [])].map((k) => `<li>${t(`chx.term.${k}`, { fee: CHALLENGE_RULES.feeBp / 100 })}</li>`).join('')}</ul>
+      ${duel ? `<details class="cho-rules"><summary>${t('chx.howItWorks')}</summary>${terms}</details>` : terms}
       ${block ? `<p class="ch-block" role="alert">${svg('warn')} ${t(`chx.err.${block}`)}</p>` : ''}
       ${c.stake && !block ? `<label class="toggle ch-sure"><span>${t('chx.sure', { n: fmtNum(c.stake) })}</span><input type="checkbox" data-ch-sure></label>` : ''}
       <div class="row ch-join-acts">

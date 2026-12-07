@@ -1,13 +1,13 @@
 // ranked-view.js: the stadium is Ranked, the 1v1 arena (js/core/ranked.js, 0044_ranked.sql,
 // MOSKE APP/SIEGE-AND-CHALLENGES.md §3).
 //
-// Through the stadium's steel gates (transition.js) onto one screen:
-//   - your rank: its badge (icons/UI/ranks), your trophies and how far the next rank is (or your
-//     placement duels so far);
-//   - Find a match (0057_ranked_match.sql): pick a sport, and the server pairs you with someone near your trophies
-//     in a duel it draws, 48 hours;
-//   - Post a duel: what, which sport, 1 / 3 / 7 days, and coins each up to your board's cap;
-//   - your duels, and the board: the open duels of athletes of your rank, nobody else's.
+// Through the stadium's steel gates (transition.js) onto one screen, pictures first:
+//   - your rank: its badge (icons/UI/ranks), your trophies and the bar to the next rank;
+//   - three tabs, Run, Bike and Swim, each with how many duels are open in it;
+//   - Find match (0057_ranked_match.sql) in that sport, and + to post a duel of your own;
+//   - that sport's duels as you against them: yours first (an open one waits for a rival), then the open ones of
+//     athletes of your rank.
+// How it works is behind the i at the bottom.
 // The screen takes the colour of your rank. A duel is a challenge (challenges-state.js), so a tap on
 // one opens the challenge screen with its standings and the join sheet (challenges-view.js). The
 // server holds the coins and settles; only Strava workouts count.
@@ -24,10 +24,10 @@ import { addDays, todayISO } from '../core/dates.js';
 import { CHALLENGE_RULES, phaseOf, ruleText } from '../core/challenges.js';
 import { RANKED_RULES, tierOf, boardOf, nextTier, stakeCapOf } from '../core/ranked.js';
 import {
-  challengesEnabled, challengesState, myStatus, myRanked, onChallenges, refreshChallenges, createRanked, challengeError,
+  challengesEnabled, challengesState, myStatus, myRanked, me, challengeById, resultOf, onChallenges, refreshChallenges, createRanked, challengeError,
   peopleOf, mySearch, myMatches, searchMatch, lookMatch, stopMatch,
 } from './challenges-state.js';
-import { challengeCard, openChallenge } from './challenges-view.js';
+import { openChallenge, openJoinSheet } from './challenges-view.js';
 import { walletNow } from './gear-state.js';
 import * as store from './store.js';
 
@@ -54,49 +54,78 @@ export async function enterRanked() {
 
 // ---- the arena ------------------------------------------------------------------------------
 
+const SPORTS = ['run', 'bike', 'swim'];
+const ui3 = (name) => `<img class="ui3" src="icons/UI/ranked/${name}.webp" width="220" height="220" alt="" draggable="false">`;
+const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
+let sport = null;
+
 function rankCard(s) {
   const next = nextTier(s.trophies, s.duels);
-  let bar; let line;
-  if (s.tier === 'placement') {
-    const of = RANKED_RULES.placementDuels;
-    bar = s.duels / of;
-    line = t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) });
-  } else if (next) {
-    bar = (s.trophies - next.from) / (next.at - next.from);
-    line = t('ranked.toNext', { n: fmtNum(next.at - s.trophies), tier: t(`ranked.tier.${next.tier}`) });
-  } else { bar = 1; line = t('ranked.top'); }
-  return `<section class="rk-card" aria-label="${esc(t(`ranked.tier.${s.tier}`))}">
-    <img class="rk-badge" src="${BADGE(s.tier)}" alt="" width="96" height="96" decoding="async">
-    <div class="rk-who">
-      <b class="rk-tier">${esc(t(`ranked.tier.${s.tier}`))}</b>
-      <span class="rk-trophies">${svg('trophy')} <b class="data-num">${esc(t('ranked.trophies', { n: s.trophies }).replace(String(s.trophies), fmtNum(s.trophies)))}</b></span>
-      <div class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}"><i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i></div>
-      <small class="rk-next">${esc(line)}</small>
-    </div>
+  const of = RANKED_RULES.placementDuels;
+  const placing = s.tier === 'placement';
+  const bar = placing ? s.duels / of : next ? (s.trophies - next.from) / (next.at - next.from) : 1;
+  const line = placing ? `${fmtNum(s.duels)} / ${fmtNum(of)}` : next ? `${fmtNum(s.trophies)} / ${fmtNum(next.at)}` : fmtNum(s.trophies);
+  return `<section class="rk-hero" aria-label="${esc(t(`ranked.tier.${s.tier}`))}">
+    <img class="rk-badge" src="${BADGE(s.tier)}" alt="" width="132" height="132" decoding="async">
+    <b class="rk-tier">${esc(t(`ranked.tier.${s.tier}`))}</b>
+    <div class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}" aria-label="${esc(placing ? t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) }) : t('ranked.v.trophies'))}">
+      <i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i><span class="data-num">${svg(placing ? 'flag' : 'trophy')} ${line}</span></div>
   </section>`;
 }
 
-const SPORTS = ['run', 'bike', 'swim'];
-const ui3 = (name) => `<img class="ui3" src="icons/UI/ranked/${name}.webp" width="220" height="220" alt="" draggable="false">`;
-let matchSport = 'run';
+const tabs = (counts) => `<div class="rk-tabs" role="tablist" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map((sp) => `<button type="button" role="tab" id="rk-tab-${sp}" aria-controls="rk-panel" data-rk-sport="${sp}" aria-selected="${sp === sport}" tabindex="${sp === sport ? 0 : -1}">
+    ${ui3(`sport-${sp}`)}<span>${esc(t(`chx.sport.${sp}`))}</span>${counts[sp] ? `<i class="rk-n" aria-label="${esc(t('ranked.v.openN', { n: counts[sp] }))}">${fmtNum(counts[sp])}</i>` : ''}</button>`).join('')}</div>`;
 
-/** Find a match: the sport and Search, or the search that's on. */
-function matchCard() {
+/** Find match and +, or the search that's on. */
+function matchBar() {
   const s = mySearch();
   if (s) {
-    return `<section class="rk-match is-on" aria-live="polite">
-      <span class="rk-radar" aria-hidden="true">${ui3(`sport-${s.sport}`)}</span>
-      <div><b>${t(`ranked.m.looking.${s.sport}`)}</b><small>${t('ranked.m.lookingNote')}</small></div>
-      <button type="button" class="rk-stop" data-rk-stop>${t('ranked.m.stop')}</button></section>`;
+    return `<section class="rk-seek" aria-live="polite"><span class="rk-radar" aria-hidden="true">${ui3(`sport-${s.sport}`)}</span>
+      <b>${t('ranked.v.looking')}</b><button type="button" class="pop-btn is-navy" data-rk-stop>${t('ranked.v.stop')}</button></section>`;
   }
-  return `<section class="rk-match" aria-labelledby="rk-m-h">
-    <div class="rk-m-txt">${ui3('match')}<h3 id="rk-m-h">${t('ranked.m.title')}</h3><small>${t('ranked.m.sub')}</small></div>
-    <div class="rk-sports" role="group" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map((sp) => `<button type="button" data-rk-sport="${sp}" aria-pressed="${sp === matchSport}">${ui3(`sport-${sp}`)}<span>${esc(t(`chx.sport.${sp}`))}</span></button>`).join('')}</div>
-    <button type="button" class="btn primary block" data-rk-search>${svg('search')} ${t('ranked.m.search')}</button></section>`;
+  return `<div class="rk-go"><button type="button" class="pop-btn is-gold is-big" data-rk-search>${ui3('match')}<span>${t('ranked.v.find')}</span></button>
+    <button type="button" class="pop-btn is-blue is-sq" data-rk-post aria-label="${esc(t('ranked.post'))}">${svg('plus')}</button></div>`;
+}
+
+const daysTo = (iso, today) => Math.max(0, Math.round((Date.parse(iso) - Date.parse(today)) / 864e5));
+/** A duel: them against you, what it's about, how long and the pot. The whole card opens it. */
+function duelCard(c, today) {
+  const phase = phaseOf(c, today);
+  const people = peopleOf(c.id).filter((p) => p.status === 'joined');
+  const me_ = people.find((p) => p.user_id === me());
+  const them = people.find((p) => p.user_id !== me());
+  const pot = (Number(c.stake) || 0) * 2;
+  const row = resultOf(c.id)?.rows?.find((r) => r.user === me());
+  const face = (p, cls) => (p ? `<span class="rk-face ${cls}"><i>${esc((p.display_name || '?').trim().charAt(0).toUpperCase())}</i><b>${esc(String(p.display_name || '').split(' ')[0])}</b></span>`
+    : `<span class="rk-face is-none ${cls}"><i>?</i><b>${cls === 'is-you' ? esc(t('chx.you')) : '&nbsp;'}</b></span>`);
+  const days = Math.max(1, daysTo(c.ends_on, c.starts_on) + 1);
+  const left = phase === 'running' ? daysTo(c.ends_on, today) + 1 : days;
+  let act;
+  if (phase === 'open') act = me_ ? `<span class="rk-st">${t(them ? 'ranked.v.tomorrow' : 'ranked.v.waiting')}</span>` : `<span class="pop-btn is-green is-sm">${t('ranked.v.fight')}${c.stake ? ` ${COIN}${fmtNum(c.stake)}` : ''}</span>`;
+  else if (phase === 'running') act = `<span class="rk-st is-live">${t('ranked.v.live')}</span>`;
+  else if (phase === 'settled' && row) act = `<span class="rk-st ${row.place === 1 ? 'is-won' : 'is-lost'}">${t(row.place === 1 ? 'ranked.v.won' : 'ranked.v.lost')}</span>`;
+  else act = `<span class="rk-st">${t(`chx.phase.${phase}`)}</span>`;
+  return `<article class="rk-duel phase-${phase}${me_ ? ' is-mine' : ''}" data-ch-open="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(t('chx.cardAria', { rule: ruleText(c, fmtDay) }))}">
+    ${me_ ? face(me_, 'is-you') : face(them, 'is-them')}
+    <div class="rk-mid"><b>${esc(t(`chx.kind.${c.kind}`))}</b>
+      <span class="rk-facts"><span>${svg('clock')}${esc(t('ranked.days', { n: left }))}</span>${pot ? `<span>${COIN}${fmtNum(pot)}</span>` : ''}</span>${act}</div>
+    ${me_ ? face(them, 'is-them') : face(null, 'is-you')}
+  </article>`;
+}
+
+/** The ranked duels you'd see in a sport: yours first, then your board's open ones. */
+function duelsIn(sp, board, today) {
+  const ranked = challengesState().list.filter((c) => c.visibility === 'ranked' && (c.sport === sp || c.sport === 'any'));
+  const ORDER = { running: 0, resolving: 1, open: 2, settled: 3 };
+  const mine = ranked.filter((c) => myStatus(c.id) === 'joined' && c.state !== 'cancelled')
+    .sort((a, b) => ORDER[phaseOf(a, today)] - ORDER[phaseOf(b, today)] || String(b.starts_on).localeCompare(String(a.starts_on)));
+  const open = ranked.filter((c) => c.rank_tier === board && phaseOf(c, today) === 'open' && !myStatus(c.id)
+    && !c.matched && peopleOf(c.id).filter((p) => p.status === 'joined').length < 2);
+  return { on: mine.filter((c) => phaseOf(c, today) !== 'settled'), open, past: mine.filter((c) => phaseOf(c, today) === 'settled').slice(0, 4) };
 }
 
 export function openRanked() {
-  let off = null; let poll = null;
+  let off = null; let poll = null; let info = false;
   const root = openLayer('ranked', { className: 'gear-layer', instant: true, reuse: false, onClose: () => { off?.(); clearInterval(poll); } });
   const draw = () => {
     const st = challengesState();
@@ -106,40 +135,33 @@ export function openRanked() {
     if (!challengesEnabled()) {
       body = dialogue({ who: t('ranked.title'), icon: 'trophy', text: t('chx.signIn'), cls: 'empty-dlg' });
     } else if (!st.ready) {
-      body = `<p class="gw-note">${t('chx.loading')}</p>`;
+      body = `<p class="gw-note" aria-busy="true">${t('chx.loading')}</p>`;
     } else {
-      const ranked = st.list.filter((c) => c.visibility === 'ranked');
-      const mine = ranked.filter((c) => myStatus(c.id) === 'joined' && c.state !== 'cancelled')
-        .sort((a, b) => String(b.starts_on).localeCompare(String(a.starts_on))).slice(0, 8);
-      const board = ranked.filter((c) => c.rank_tier === s.board && phaseOf(c, today) === 'open' && !myStatus(c.id)
-        && !c.matched && peopleOf(c.id).filter((p) => p.status === 'joined').length < 2);
-      const list = (cs) => `<div class="chc-list">${cs.map((c) => challengeCard(c)).join('')}</div>`;
-      body = `${s.tier === 'placement' ? `<p class="gw-note rk-place">${t('ranked.placementNote', { of: RANKED_RULES.placementDuels })}</p>` : ''}
-        ${mine.length ? `<section class="gw-row"><h3 class="gw-row-h">${t('ranked.yours')}</h3>${list(mine)}</section>` : ''}
-        <section class="gw-row rk-board"><h3 class="gw-row-h">${t('ranked.board', { tier: esc(t(`ranked.tier.${s.board}`)) })}</h3>
-          ${board.length ? list(board) : `<p class="gw-note">${t('ranked.boardEmpty')}</p>`}
-          <p class="gw-note">${t('ranked.boardNote')}</p></section>`;
+      const all = Object.fromEntries(SPORTS.map((sp) => [sp, duelsIn(sp, s.board, today)]));
+      // opens on the sport with something in it
+      sport ||= mySearch()?.sport || SPORTS.find((sp) => all[sp].on.length) || SPORTS.find((sp) => all[sp].open.length) || 'run';
+      const { on, open, past } = all[sport];
+      const list = (cs) => cs.map((c) => duelCard(c, today)).join('');
+      body = `${tabs(Object.fromEntries(SPORTS.map((sp) => [sp, all[sp].on.length + all[sp].open.length])))}
+        <div id="rk-panel" class="rk-panel" role="tabpanel" aria-labelledby="rk-tab-${sport}">${matchBar()}
+          ${on.length || open.length ? `<div class="rk-duels">${list(on)}${list(open)}</div>` : `<button type="button" class="rk-empty" data-rk-post>${ui3(`sport-${sport}`)}<b>${t('ranked.v.first')}</b></button>`}
+          ${past.length ? `<div class="rk-duels is-past">${list(past)}</div>` : ''}</div>`;
     }
     const top = root.querySelector('.fh-screen')?.scrollTop || 0;
     root.innerHTML = `<div class="fh-screen gw-screen rk-screen" data-tier="${esc(s.board)}" role="dialog" aria-modal="true" aria-labelledby="rk-title">
-      ${sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.title'), id: 'rk-title', action: '' })}
+      ${sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.v.title'), id: 'rk-title', action: '' })}
       ${rankCard(s)}
-      ${challengesEnabled() && st.ready ? matchCard() : ''}
-      ${challengesEnabled() ? `<div class="ch-new-row"><button class="btn secondary" data-rk-post>${svg('plus')} ${t('ranked.post')}</button></div>` : ''}
-      <section class="sg-entry" aria-labelledby="sg-entry-h">
-        <img src="icons/siege/hex-arena.webp" width="72" height="72" alt="" decoding="async">
-        <div><b id="sg-entry-h">${t('siege.enter')}</b><small>${t('siege.enterNote')}</small></div>
-        <div class="sg-entry-btns"><button class="btn primary" data-sg-enter="lobby">${t('siege.lobby.title')}</button></div>
-      </section>
       ${body}
-      <details class="cho-rules"><summary>${t('ranked.how')}</summary><ul>
+      <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-expanded="${info}" aria-controls="rk-how" aria-label="${esc(t('ranked.how'))}">i</button>
+        <ul id="rk-how" ${info ? '' : 'hidden'}>
         <li>${t('ranked.m.how')}</li>
+        <li>${t('ranked.boardNote')}</li>
         <li>${t('ranked.term.trophies', { win: RANKED_RULES.win, loss: RANKED_RULES.loss })}</li>
         <li>${t('ranked.term.placement', { n: RANKED_RULES.placementDuels })}</li>
         <li>${t('ranked.term.pot', { fee: CHALLENGE_RULES.feeBp / 100 })}</li>
         <li>${t('ranked.term.cap', { tier: esc(t(`ranked.tier.${s.board}`)), n: fmtNum(stakeCapOf(s.board)) })}</li>
-        <li>${t('ranked.term.limits', { max: RANKED_RULES.maxActive })}</li></ul></details>
-      <p class="gw-note gw-honest">${svg('check')} ${t('ranked.honest')}</p>
+        <li>${t('ranked.term.limits', { max: RANKED_RULES.maxActive })}</li>
+        <li>${t('ranked.honest')}</li></ul></div>
     </div>`;
     if (top) root.querySelector('.fh-screen').scrollTop = top;
   };
@@ -158,22 +180,27 @@ export function openRanked() {
   }, 6000);
   root.onclick = async (e) => {
     const sp = e.target.closest('[data-rk-sport]');
-    if (sp) { haptic('tick'); matchSport = sp.dataset.rkSport; sp.parentElement.querySelectorAll('[data-rk-sport]').forEach((b) => b.setAttribute('aria-pressed', String(b === sp))); return; }
+    if (sp) { haptic('tick'); sport = sp.dataset.rkSport; draw(); root.querySelector(`[data-rk-sport="${sport}"]`)?.focus({ preventScroll: true }); return; }
+    if (e.target.closest('[data-rk-info]')) { haptic('tick'); info = !info; draw(); if (info) root.querySelector('#rk-how').scrollIntoView({ block: 'nearest' }); root.querySelector('[data-rk-info]').focus({ preventScroll: true }); return; }
     const go = e.target.closest('[data-rk-search], [data-rk-stop]');
     if (go) {
       haptic('tick');
       await busy(go, async () => {
-        try { if (go.matches('[data-rk-stop]')) await stopMatch(); else if (await searchMatch(matchSport)) found(); } catch (err) { toast(esc(challengeError(err)), { icon: svg('warn') }); }
+        try { if (go.matches('[data-rk-stop]')) await stopMatch(); else if (await searchMatch(sport)) found(); } catch (err) { toast(esc(challengeError(err)), { icon: svg('warn') }); }
       });
       return;
     }
     if (e.target.closest('[data-rk-post]')) { haptic('tick'); openNewRanked(); return; }
-    const sg = e.target.closest('[data-sg-enter]');
-    if (sg) { haptic('tick'); import('./siege-view.js').then((m) => m.openSiegeLobby()); return; }
     const o = e.target.closest('[data-ch-open]');
-    if (o) openChallenge(o.dataset.chOpen);
+    if (o) openDuel(o.dataset.chOpen);
   };
-  root.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chc[data-ch-open]')) { e.preventDefault(); openChallenge(e.target.dataset.chOpen); } };
+  // an open duel goes straight to the bet, the rest to its own screen
+  const openDuel = (id) => { const c = challengeById(id); if (c && !myStatus(id) && phaseOf(c, todayISO()) === 'open') openJoinSheet(c); else openChallenge(id); };
+  root.onkeydown = (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.rk-duel[data-ch-open]')) { e.preventDefault(); openDuel(e.target.dataset.chOpen); }
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step && e.target.matches('[data-rk-sport]')) root.querySelector(`[data-rk-sport="${SPORTS[(SPORTS.indexOf(sport) + step + 3) % 3]}"]`)?.click();
+  };
   draw();
   refreshChallenges();
   return root;
@@ -186,7 +213,7 @@ function openNewRanked() {
   const today = todayISO();
   const s = standing();
   const cap = stakeCapOf(s.board);
-  let f = { kind: 'xp', sport: 'run', days: 3, stake: 0, dist: '5k', targetMin: 60 };
+  let f = { kind: 'xp', sport: sport || 'run', days: 3, stake: 0, dist: '5k', targetMin: 60 };
 
   const toDuel = () => ({
     kind: f.kind, sport: f.sport, days: f.days, stake: Math.max(0, Math.min(cap, Math.round(Number(f.stake) || 0))),
@@ -210,7 +237,7 @@ function openNewRanked() {
         <h3 class="gw-row-h">${t('ranked.f.kind')}</h3>
         ${chips('kind', Object.keys(RANKED_RULES.kinds), f.kind, (k) => `${svg(KIND_ICON[k])} ${esc(t(`chx.kind.${k}`))}`)}
         <h3 class="gw-row-h">${t('ranked.f.sport')}</h3>
-        ${chips('sport', RANKED_RULES.kinds[f.kind], f.sport, (sp) => esc(t(`chx.sport.${sp}`)))}
+        ${chips('sport', RANKED_RULES.kinds[f.kind], f.sport, (sp) => `${ui3(`sport-${sp}`)}${esc(t(`chx.sport.${sp}`))}`)}
         ${f.kind === 'fastest' ? `<h3 class="gw-row-h">${t('ranked.f.dist')}</h3>${chips('dist', dists, f.dist, (x) => esc(t(`ch.dist.${x}`)))}` : ''}
         ${f.kind === 'longest' ? `<label class="field"><span>${t('ranked.f.target', { max: maxMin })}</span><input type="number" name="targetMin" min="10" max="${maxMin}" step="5" inputmode="numeric" value="${esc(f.targetMin)}"></label>` : ''}
         <h3 class="gw-row-h">${t('ranked.f.days')}</h3>
@@ -220,11 +247,9 @@ function openNewRanked() {
           <b class="rk-stake-n">${d.stake ? `<img class="cur-ico is-img" src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt=""> <span class="data-num">${fmtNum(d.stake)}</span>` : esc(t('chx.free'))}</b></label>
         <div class="chn-preview" aria-live="polite">
           <p class="chc-rule">${esc(ruleText(preview, fmtDay))}</p>
-          <p class="gw-note">${t('ranked.when', { days: esc(t('ranked.days', { n: d.days })) })}</p>
-          ${d.stake ? `<p class="gw-note">${t('ranked.stakeNote', { n: fmtNum(d.stake) })}</p>` : ''}
           ${bad || broke ? `<p class="ch-block">${svg('warn')} ${esc(bad || broke)}</p>` : ''}
         </div>
-        <button class="btn primary block" type="submit" ${bad || broke || !online() ? 'disabled' : ''}>${d.stake ? t('ranked.postStake', { n: fmtNum(d.stake) }) : t('ranked.postFree')}</button>
+        <button class="pop-btn is-gold is-big" type="submit" ${bad || broke || !online() ? 'disabled' : ''}>${d.stake ? t('ranked.postStake', { n: fmtNum(d.stake) }) : t('ranked.postFree')}</button>
       </form>
     </div>`;
   };

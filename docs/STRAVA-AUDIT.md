@@ -65,9 +65,7 @@ Also to do before asking:
 - **3, 4, 5:** duels and challenges go by XP or sessions, every workout at the same intensity; month trophies by XP;
   Siege formations by where pieces stand. Teammates' sport and time no longer leave the server.
 - **8:** `strava_expire()` freezes what a workout earned and deletes its details 7 days after they were read. A dry run
-  on the live data (rolled back) changed no player's XP, coins, trophies or chests. **Switched on with
-  `select public.strava_expire_on()`: not yet, it deletes for good and waits for the owner's yes.** After that, take
-  the `data-old` line out of privacy.html. Older details come from `strava-history` and are never stored.
+  on the live data (rolled back) changed no player's XP, coins, trophies or chests. **On since 7 Dec 2026** (the owner's yes; pg_cron `strava-expire`, hourly). Older details come from `strava-history` and are never stored.
 - **9, 10:** privacy.html (English and Spanish), a consent screen before Connect, a support form (`support_messages`),
   a written confirmation after Disconnect, Delete my account. Still needs the owner's name and a public contact.
 - **13:** a trigger keeps activity ids and measurements the server's. Connect uses a one-time code (`strava_begin`),

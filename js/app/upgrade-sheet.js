@@ -87,7 +87,7 @@ export function openUpgrade({ target, name, art }) {
           <img src="${ring(c.who)}" alt="">${!c.hired ? `<span class="up-lock">${svg('lock')}</span>` : ''}<small>${esc(note)}</small></button>`;
       }).join('');
       const msg = why === 'closed' ? t('jobs.closed') : why === 'nobody' ? t('jobs.nobody') : why === 'gear:insufficient' ? t('gear.err.insufficient')
-        : why === 'gear:hall_low' ? t('jobs.hallLow', { n: hallFor(next.to) }) : '';
+        : why === 'gear:hall_low' ? t('jobs.hallLow', { n: hallFor(next.to, target) }) : '';
       // the locker room's level caps the others: say what the next one opens up
       const gives = target === HALL && HALL_CAPS[next.to] > HALL_CAPS[level] ? `<p class="up-gives">${svg('lock')}<span>${esc(t('jobs.hallGives', { n: HALL_CAPS[next.to] }))}</span></p>` : '';
       body = `<div class="up-pics">

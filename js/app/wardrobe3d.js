@@ -122,7 +122,7 @@ export async function mountWardrobe(host, { editor = false } = {}) {
   const show = async (model, clips, look, gear = []) => {
     setLook(look);
     const key = `${model}|${look.hairColour}|${gear.map((g) => g.id).join(',')}`;
-    if (key === url) return;
+    if (key === url) { run(); return; }   // only a colour changed: drawn now, even when nothing moves (reduced motion)
     url = key;
     const next = await spawnChar(L, { model, clips, uniforms, gear, hair: hairOf(look) });
     if (gone || url !== key) { next.dispose(); letGo(next.urls); return; }

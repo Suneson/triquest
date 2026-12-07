@@ -13,6 +13,7 @@
 //   job: { id, builder, target, to_level, cost, started_at, finishes_at }
 
 import { BUILDERS, hasBuilder } from './builders.js';
+import { LEVEL_ITEMS, maxLevel as itemTop } from './item-levels.js';
 
 const HOUR = 3600e3;
 const L = (coins, hours) => ({ coins, hours });
@@ -27,6 +28,16 @@ export const TARGETS = {
   'gel-stand': { levels: [null, null, L(400, 2), L(900, 6), L(1800, 12), L(3500, 24), L(6000, 36)] },
   'coffee-shop': { levels: [null, null, L(500, 2), L(1000, 6), L(2000, 12), L(4000, 24), L(7000, 36)] },
 };
+/**
+ * The base's machines (item-levels.js) go up a level at a time too. Each starts at the base level that unlocks it, and
+ * every level after needs the base one level higher, so a machine is never ahead of the platform's theme. Price and
+ * hours go by that base level. (The treadmill isn't here: it grows with your running.)
+ */
+export const ITEM_UNLOCKS = Object.fromEntries(LEVEL_ITEMS.filter((r) => r[0] !== 'treadmill' && itemTop(r[0]) > 1).map((r) => [r[0], r[3]]));
+const BY_BASE = [null, null, L(300, 1), L(600, 2), L(1000, 4), L(1500, 8), L(2000, 12), L(2600, 16), L(3200, 24), L(4000, 36), L(5000, 48)];
+for (const [id, unlock] of Object.entries(ITEM_UNLOCKS)) {
+  TARGETS[id] = { levels: Array.from({ length: itemTop(id) + 1 }, (_, n) => (n < 2 ? null : BY_BASE[unlock + n - 1])) };
+}
 export const isTarget = (id) => Object.hasOwn(TARGETS, id);
 /** The hall: the building whose level caps all the others. */
 export const HALL = 'locker';
@@ -52,9 +63,9 @@ export const progress = (j, now) => { const a = at(j.started_at); const b = at(j
 
 /** The highest level a building can reach now (the hall's cap; the hall only by its own top). */
 export const capOf = (jobs, target, now) =>
-  (target === HALL ? maxLevel(target) : Math.min(maxLevel(target), HALL_CAPS[levelOf(jobs, HALL, now)] ?? maxLevel(target)));
+  (target === HALL ? maxLevel(target) : ITEM_UNLOCKS[target] ? Math.min(maxLevel(target), Math.max(1, levelOf(jobs, HALL, now) - ITEM_UNLOCKS[target] + 1)) : Math.min(maxLevel(target), HALL_CAPS[levelOf(jobs, HALL, now)] ?? maxLevel(target)));
 /** The hall level a building's level needs. */
-export const hallFor = (level) => Number(Object.entries(HALL_CAPS).find(([, c]) => c >= level)?.[0] || maxLevel(HALL));
+export const hallFor = (level, target = '') => (ITEM_UNLOCKS[target] ? ITEM_UNLOCKS[target] + level - 1 : Number(Object.entries(HALL_CAPS).find(([, c]) => c >= level)?.[0] || maxLevel(HALL)));
 
 /** The next level of a building and its price: { to, coins, hours }, or null at the top. */
 export function nextLevel(jobs, target, now) {
@@ -101,6 +112,7 @@ export const JOB_RULES = {
   builders: Object.fromEntries(BUILDERS.map((b) => [b.who, b.cost])),
   hall: HALL,
   caps: Object.fromEntries(Object.entries(HALL_CAPS).map(([k, v]) => [String(k), v])),
+  items: ITEM_UNLOCKS,
 };
 
 // ---- the builders' abilities (docs/JOBS.md) ---------------------------------------------------------

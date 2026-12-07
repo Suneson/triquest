@@ -232,7 +232,7 @@ body.rm .sc-card.is-go:active { transform: none; }
 .gw-screen.is-shop .col-row > .gw-note { color: var(--mint-light); margin-inline: 4px; }
 .gw-screen.is-shop .col-frame header b, .gw-screen.is-shop .col-paid, .gw-screen.is-shop .col-bonus { color: var(--ink-green); }
 .gw-screen.is-shop .col-cell { background: rgba(10, 39, 21, .1); border-radius: 8px; }
-.gw-screen.is-shop .gw-note.gw-honest { margin: 8px 16px 0; color: var(--mint-light); }
+.gw-screen.is-shop .gw-note.gw-honest { margin: 18px auto 0; }
 
 /* fixes after the first look */
 .sc-facts.is-stack div { grid-template-columns: 1fr; gap: 2px; }
@@ -283,7 +283,7 @@ body.rm .sc-buy { transition: none; }
   margin: 0; padding: 8px 12px 10px; background: linear-gradient(#12204A, #16264D); box-shadow: 0 6px 10px rgba(4, 10, 28, .35); }
 .gw-screen.is-shop.has-wallet > .sc-wallet { margin-bottom: 0; box-shadow: none; }
 /* the tabs without painted sections of their own (stall, base, fuel) sit on the blue quilt */
-.gw-screen.is-shop:not(:has(.ks-shop)) { background: url('../icons/UI/bg/quilt.webp') center top / 100% auto repeat-y, var(--bg-canvas); }
+.gw-screen.is-shop:not(:has(.ks-shop)) { background: #557BA8 url('../icons/UI/bg/quilt.webp') center top / cover no-repeat; }
 .gw-screen.is-shop #shop-panel :is(.gw-note, .sc-row-h), .gw-screen.is-shop .ks-turn { width: fit-content; max-width: calc(100% - 24px); margin-inline: auto;
   padding: 6px 14px; border-radius: 12px; background: rgba(11, 22, 48, .82); color: #E6EDFA; box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
 
@@ -299,6 +299,18 @@ body.rm .sc-buy { transition: none; }
 .sc-wallet.is-dual .sc-wallet-one img { order: 2; width: 40px; height: 40px; margin: 0 0 0 -26px; filter: drop-shadow(0 2px 1px rgba(40, 30, 10, .45)); }
 .sc-wallet.is-dual .sc-wallet-track { order: 1; justify-content: flex-end; min-height: 30px; padding: 2px 36px 2px 10px; border-radius: 8px;
   background: #2A2F3D; box-shadow: inset 0 3px 4px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 1px 0 rgba(255, 255, 255, .7); }
-.sc-wallet.is-dual .sc-wallet-one.is-coins .sc-wallet-track i { background: linear-gradient(#8FD0FF, #2F7FE0); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 6px; inset: 3px auto 3px 3px; width: calc(var(--f) * (100% - 6px)); }
+.sc-wallet.is-dual .sc-wallet-one.is-coins .sc-wallet-track i { background: linear-gradient(#FFE07A, #F2AE2B 60%, #D9922A); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 6px; inset: 3px auto 3px 3px; width: calc(var(--f) * (100% - 6px)); }
 .sc-wallet.is-dual .sc-wallet-one.is-carbs .sc-wallet-track i { background: linear-gradient(#8FD0FF, #2F7FE0); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); border-radius: 6px; inset: 3px auto 3px 3px; width: calc(var(--f) * (100% - 6px)); }
 .sc-wallet.is-dual .sc-wallet-track b { font-size: 18px; color: #fff; -webkit-text-stroke: 3px #1A1D26; paint-order: stroke fill; text-shadow: 0 2px 0 #1A1D26; }
+
+/* the Stall and Base tabs (base-shop-view.js): the cards on the kit shop's shelves and quilts */
+.bs-sec .sc-grid { margin: 0; padding: 0 4px; }
+.bs-turn { display: inline-flex; align-items: center; justify-self: center; gap: 6px; margin: 0; padding: 6px 14px; border-radius: 99px; background: rgba(11, 22, 48, .82); color: #fff; font: 900 17px/1 var(--font-header); }
+.bs-turn .ic { width: 18px; height: 18px; }
+.sc-tray b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-sec .sc-tray.is-action { background: linear-gradient(#3FA55A, #1E7A38); } .bs-sec .sc-tray.is-gold { background: linear-gradient(#FFE07A, #F2AE2B); }
+.bs-sec .sc-tray.is-gold b { color: #3B2500; -webkit-text-stroke: 0; text-shadow: none; }
+.gw-screen.is-shop:not(.is-inv) > .sh-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* the last section's quilt runs to the end of the page, under the Close button */
+.ks-shop:has(.bs-sec) { margin-bottom: 0; } .bs-sec:last-child { padding-bottom: 120px; }
+.layer > .gw-screen.is-shop.is-shop:has(.bs-sec) { padding-bottom: 0; }

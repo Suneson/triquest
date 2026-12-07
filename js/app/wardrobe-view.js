@@ -16,7 +16,7 @@ import { sheetHead } from './sheet.js';
 import { haptic } from './haptics.js';
 import { gearState } from './gear-state.js';
 import {
-  fitsBody, BODY_LOOKS, SKIN_TONES, EYE_COLOURS, HAIR_COLOURS, OUTFITS, SLOTS, ALL_OUTFITS, normaliseLook, outfitState, accessoryState, modelFor, clipsFor, gearFor,
+  fitsBody, BODY_LOOKS, SKIN_TONES, HAIR_COLOURS, OUTFITS, SLOTS, ALL_OUTFITS, normaliseLook, outfitState, accessoryState, modelFor, clipsFor, gearFor,
 } from '../core/wardrobe.js';
 import { isChestAdmin } from './chests-state.js';
 import { isDemo } from './demo.js';
@@ -89,8 +89,6 @@ function lookPanel(look) {
       <div class="wr-chips">${BODY_LOOKS.map((b) => chip('data-wr-body', b, look.body === b, t(`wardrobe.bodies.${b}`))).join('')}</div></section>
     <section class="wr-sec"><h3>${esc(t('wardrobe.skin'))}</h3>
       <div class="wr-swatches">${SKIN_TONES.map((s) => swatch('data-wr-skin', s, look.skin === s.id, t(`wardrobe.skins.${s.id}`))).join('')}</div></section>
-    <section class="wr-sec"><h3>${esc(t('wardrobe.eyes'))}</h3>
-      <div class="wr-swatches is-eyes">${EYE_COLOURS.map((e) => swatch('data-wr-eyes', e, look.eyes === e.id, t(`wardrobe.eyeColours.${e.id}`))).join('')}</div></section>
     <section class="wr-sec"><h3>${esc(t('wardrobe.slot.hair'))}</h3>
       <div class="wr-swatches">${HAIR_COLOURS.map((h) => swatch('data-wr-hair', h, look.hairColour === h.id, t(`wardrobe.hairColours.${h.id}`))).join('')}</div>
       <div class="wr-grid">${slotCards(SLOTS.find((s) => s.id === 'hair'), look, [])}</div></section>`;
@@ -227,7 +225,6 @@ export function openWardrobe() {
     }
     if (b.dataset.wrBody) return update({ ...look, body: b.dataset.wrBody });
     if (b.dataset.wrSkin) return update({ ...look, skin: b.dataset.wrSkin });
-    if (b.dataset.wrEyes) return update({ ...look, eyes: b.dataset.wrEyes });
     if (b.dataset.wrHair) return update({ ...look, hairColour: b.dataset.wrHair });
     if (b.dataset.wrOutfit && b.getAttribute('aria-disabled') !== 'true') return update({ ...look, outfit: b.dataset.wrOutfit, premium: null });
     if (b.dataset.wrPremium !== undefined) return update({ ...look, premium: b.dataset.wrPremium || null });

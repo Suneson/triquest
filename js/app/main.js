@@ -20,6 +20,7 @@ import {
 } from './ui.js';
 import { leaderboardShell, loadLeaderboard, athleteByUid } from './leaderboard.js';
 import { mountBattle, leaveBattle } from './battle-view.js';
+import { openOnboarding } from './onboarding.js';
 import { mountEvents, homeSide, setHomeSide, homeTabs } from './events-view.js';
 import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
@@ -527,6 +528,7 @@ function onClick(e) {
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
     case 'open-wardrobe': openWardrobe(); break;
+    case 'ai-plan': startAIPlan(); break;
     case 'open-battle-pass': import('./battle-pass-view.js').then((m) => m.openBattlePass()); break;
     case 'open-chests': openChestQueue(); break;
     case 'open-trophies': openTrophyCase(el.dataset.sport); break;
@@ -553,7 +555,7 @@ function onClick(e) {
       const rt = getRoutines().find((r) => r.id === el.dataset.rt);
       if (rt && confirm(t('main.deleteRoutine', { name: rt.name }))) {
         deleteRoutine(rt.id);
-        if (document.querySelector('[data-action="reset-plan"]')) openSettings();
+        if (document.querySelector('[data-set-do="ai-plan"]')) openSettings();
       }
       break;
     }
@@ -731,6 +733,7 @@ function openSettings() {
         <label class="field"><span>${t('main.ftp')}</span><input type="number" min="0" step="5" data-set="ftp" value="${s.ftp || 250}"></label>
         <p class="muted small">${t('main.plannedCount', { n: planned, upcoming })}</p>
         <div class="row">
+          <button class="btn primary" data-set-do="ai-plan">${svg('spark')} ${t('main.aiPlan')}</button>
           <button class="btn ghost danger" data-action="clear-future">${svg('trash')} ${t('main.clearFuture')}</button>
         </div>
         <button class="btn ghost danger block" data-action="reset-plan">${svg('regen')} ${t('main.resetPlan')}</button>
@@ -789,6 +792,7 @@ function openSettings() {
     else if (act === 'import') root.querySelector('#import-file').click();
     else if (act === 'reseed') { if (confirm(t('main.reseedConfirm'))) { doExport(); store.reseed(); appState.lastLevel = null; appState.seen = null; close(); toast(t('main.reseeded'), { icon: svg('regen') }); } }
     else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; close(); }
+    else if (act === 'ai-plan') { close(); startAIPlan(); }
     else if (act === 'checkin') openCheckinSheet({ onChange: () => { if (topLayerName() === 'settings') openSettings(); } });
     else if (act === 'signin') { close(); auth.openAuthModal(); }
     else if (act === 'signout') { if (confirm(t('main.signOutConfirm'))) { auth.signOut(); close(); } }
@@ -988,6 +992,14 @@ function refreshDetail(id) {
   body.innerHTML = renderWorkoutDetail(w, store.getSettings().units, buildCtx());
   body.scrollTop = top;
   wireLogger(body, gymDeps);
+}
+
+// The single entry point to the AI coach: the plan wizard, opened from the Journal and from Settings.
+function startAIPlan() {
+  if (!auth.currentUser()) { auth.openAuthModal(); return; }
+  openOnboarding({
+    onDone: () => { setHomeSide('training'); appState.tab = 'home'; localStorage.setItem('moske-tab', 'home'); render(); },
+  });
 }
 
 // ---- automated background Strava sync ----------------------------------------

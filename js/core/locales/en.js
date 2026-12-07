@@ -4017,8 +4017,11 @@ en.battle = { duel: '1v1', war: 'PvP', siege: 'PvE' };
 en.gear.tab.moske = 'MOSKE';
 en.guide.ranked.name = '1v1 battles';
 // Events (js/app/events-view.js): the dock's first tab
-en.nav.journal = 'Events';
-en.ev = { events: 'Events', training: 'My training', waiting: 'A chest is waiting', signIn: 'Sign in to join a race.', none: 'The next race is on its way.', again: 'Try again',
+en.nav.journal = 'Journal';
+en.nav.aiPlan = 'AI plan';
+en.nav.aiPlanAria = 'Build my plan with AI';
+en.main.aiPlan = 'AI training plan';
+en.ev = { events: 'Events', training: 'Journal', waiting: 'A chest is waiting', signIn: 'Sign in to join a race.', none: 'The next race is on its way.', again: 'Try again',
   join: 'Join', handIn: 'Hand in your run', better: 'Hand in a faster run', leave: 'Leave this race', medal: 'Medal', bib: 'Your number: {n}', testers: 'Testers only',
   in: 'Starts in {n} days', tomorrow: 'Starts tomorrow', left: '{n} days left', last: 'Last day', ends: 'Ends tomorrow', late: 'Last chance to hand in', over: 'Finished',
   place: 'Place {n}', top: 'Top {n}%', shelf: 'My medals', board: 'Results', all: 'Everyone', club: 'My club', first: 'No one has finished yet.', you: 'You',
@@ -4033,7 +4036,7 @@ en.ev = { events: 'Events', training: 'My training', waiting: 'A chest is waitin
   err: { generic: 'That didn\'t work. Try again.', offline: 'You\'re offline. Try again when you have signal.', map: 'The height map isn\'t answering. Try again in a minute.', file: 'That isn\'t a run we can read. Pick a FIT or GPX file.', big: 'That file is too big.', sport: 'That file isn\'t a run.',
     gps: 'That run has no GPS route, so it can\'t count.', short: 'That run is only {km} km.', downhill: 'Too much downhill: {drop} m lower at the finish. The most is {max} m.', fast: 'That\'s faster than the world record, so it can\'t count.',
     day: 'That run wasn\'t during the race.', taken: 'Someone else already handed in this run.', tries: 'That\'s 20 tries today. Try again tomorrow.', soon: 'This race hasn\'t started yet.', over: 'This race is over.', gone: 'This race isn\'t there any more.' } };
-Object.assign(en.guide.journal, { name: 'Events and training', lines: [
-  'Welcome! I\'m your coach. These are our races: join one, run it where you live, and win a medal.',
-  'My training, at the top, holds your plan for the week. Log your workouts there or sync Strava.',
+Object.assign(en.guide.journal, { name: 'Journal', lines: [
+  'Welcome! I\'m your coach. This is your Journal: log your workouts here or sync Strava.',
+  'Tap AI plan and I\'ll build your weeks. Events, at the top, has races you run where you live.',
   'Every workout earns XP, and new parts of the game open as you level up.' ] });

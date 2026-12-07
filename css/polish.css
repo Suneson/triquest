@@ -408,6 +408,7 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
    Coral: the calendar. Green: start and send. */
 :root { --go-gold: linear-gradient(#FFE07A, #F2AE2B); --go-coral: linear-gradient(#EE6C4F, #C8412C); --go-green: linear-gradient(#4DB469, #1F7D3A); }
 body .jh .btn.jr-btn { color: #fff; background: var(--go-coral); text-shadow: 0 1px 0 #7A1F14; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 4px 0 #7A1F14, var(--lift); }
+body .jh .btn.jr-btn[data-action="ai-plan"] { color: #3B2500; background: var(--go-gold); text-shadow: none; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65), 0 4px 0 #A86A10, var(--lift); }
 body .jh .btn.jr-btn:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 0 1px 0 rgba(60, 30, 10, .8); }
 body .jh .jh-go.jh-go, body.chat-mode .ch-send { color: #fff; background: var(--go-green); text-shadow: 0 1px 0 #0F4A20; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 4px 0 #0F4A20, var(--lift); }
 body .jh .jh-go:active, body.chat-mode .ch-send:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 0 0 #0F4A20; }

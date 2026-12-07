@@ -188,3 +188,9 @@ export const demoEvents = () => [
   { id: 'old', name: 'Autumn 10K', distance: 10000, from: day(-40), to: day(-31), coins: 400, phase: 'over', joined: 340, finished: 288, me: { bib: 12, secs: 2904, fair: 2861, climb: 96, net: 4, place: 3, coins: 400 } },
 ];
 export const DEMO_EVENT_BOARD = [['Marta Eklund', 1104, 1082, 74], ['Oskar Lindqvist', 1098, 1098, 3], ['Amara Okafor', 1153, 1131, 70], ['Kenji Watanabe', 1162, 1160, 8], ['Elin Bergström', 1240, 1201, 112], ['Rafael Costa', 1251, 1251, 0]];
+
+/** Your two teammates in the club race's practice (js/core/bluff.js). */
+export const demoBluffCrew = () => [
+  { key: 'ana', name: 'Ana', look: { body: 'female', skin: 'fair', hairColour: 'brown', outfit: 'sky-club', gear: {} } },
+  { key: 'ben', name: 'Ben', look: { body: 'male', outfit: 'road-racer', gear: {} } },
+];

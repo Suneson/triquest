@@ -8,7 +8,7 @@
 //   ranked    level 3                 the Battle tab, with Ranked, the 1v1 duels
 //   clubs     level 4                 chat and clubs
 //   siege     in a club               the Siege, the club against a boss (PvE)
-//   war       after a Siege board     Club Wars, club against club (PvP)
+//   war       in a club               the club race, club against club (PvP)
 // Someone who was already playing before the guide came in (level 6 or 10 workouts when it first looks) is a veteran:
 // everything is open to them and they only get each intro once, the first time they go in.
 //
@@ -21,7 +21,7 @@ export const GUIDE_STEPS = [
   { id: 'ranked', need: { level: 3 }, tab: 'battle' },
   { id: 'clubs', need: { level: 4 }, tab: 'chat' },
   { id: 'siege', need: { level: 4, club: true } },
-  { id: 'war', need: { level: 4, club: true, siegePlayed: true } },
+  { id: 'war', need: { level: 4, club: true } },
 ];
 const BY_ID = Object.fromEntries(GUIDE_STEPS.map((s) => [s.id, s]));
 export const VETERAN = { level: 6, workouts: 10 };

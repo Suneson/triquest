@@ -17,8 +17,8 @@ test('a new player gets the journal only; each step opens at its level or event'
   assert.ok(isOpen('clubs', { ...p, level: 4 }, g));
   assert.ok(!isOpen('siege', { ...p, level: 4 }, g));
   assert.ok(isOpen('siege', { ...p, level: 4, club: true }, g));
-  assert.ok(!isOpen('war', { ...p, level: 4, club: true }, g));
-  assert.ok(isOpen('war', { ...p, level: 4, club: true }, { ...g, siegePlayed: true }));
+  assert.ok(!isOpen('war', { ...p, level: 4 }, g));
+  assert.ok(isOpen('war', { ...p, level: 4, club: true }, g));
 });
 
 test('what blocks a step is said plainly', () => {
@@ -26,7 +26,7 @@ test('what blocks a step is said plainly', () => {
   assert.deepEqual(blocker('ranked', { level: 1 }, g), { kind: 'level', n: 3 });
   assert.deepEqual(blocker('chests', { level: 1, workouts: 0 }, g), { kind: 'workouts', n: 1 });
   assert.deepEqual(blocker('siege', { level: 5, club: false }, g), { kind: 'club' });
-  assert.deepEqual(blocker('war', { level: 5, club: true }, g), { kind: 'siege' });
+  assert.deepEqual(blocker('war', { level: 5, club: false }, g), { kind: 'club' });
   assert.equal(blocker('journal', { level: 1 }, g), null);
   assert.deepEqual(nextUp({ level: 1, workouts: 0 }, g), { id: 'chests', blocker: { kind: 'workouts', n: 1 } });
 });

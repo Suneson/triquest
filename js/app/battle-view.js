@@ -1,6 +1,6 @@
 // battle-view.js: the dock's second tab, Battle. Three pages, each with a tab at the top:
 //   1v1  Ranked (ranked-view.js mountRanked): your rank, Find match, the duels
-//   PvP  Club Wars, your club against another (siege-view.js mountLobby 'war')
+//   PvP  the club race, your club against another (bluff-view.js)
 //   PvE  the Siege, your club against the week's boss (mountLobby 'siege')
 // The stadium and the fortress on the map still open the same screens. A page that isn't open to the player yet
 // (js/core/guide.js) says what opens it.
@@ -48,5 +48,6 @@ export function mountBattle(view) {
   const mine = drawn;
   const here = () => drawn === mine && host.isConnected;
   if (page === 'duel') import('./ranked-view.js').then((m) => { if (here()) stop = m.mountRanked(host, { page: true }); });
-  else { const mode = page; import('./siege-view.js').then((m) => { if (here()) m.mountLobby(host, { modes: [mode], page: true }); }); }
+  else if (page === 'war') import('./bluff-view.js').then((m) => { if (here()) stop = m.mountBluff(host); });
+  else import('./siege-view.js').then((m) => { if (here()) m.mountLobby(host, { page: true }); });
 }

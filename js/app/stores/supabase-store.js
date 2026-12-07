@@ -66,6 +66,7 @@ export function rowToWorkout(r) {
     ...(typeof r.on_rest_day === 'boolean' ? { onRestDay: r.on_rest_day } : {}),
     updated_at: r.updated_at,
     ...(r.extra || {}),
+    ...(r.dup_of ? { dupOf: r.dup_of } : {}), // another recording of this workout counts instead (0058); server only
   });
 }
 

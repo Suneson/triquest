@@ -1885,6 +1885,7 @@ es.ai = {
 es.xp = {
   "reason": {
     "proof": "No cuenta: vincúlala en Strava para ganar XP.",
+    "dup": "No cuenta: ya cuenta otra grabación de este mismo entreno.",
     "manual": "No cuenta: esta actividad de Strava se metió a mano, no se grabó.",
     "sets": "No cuenta: marca al menos 3 series efectivas.",
     "timestamps": "No cuenta: hay series marcadas sin hora.",
@@ -1898,9 +1899,6 @@ es.xp = {
   "checkin": "Check-in en tu gimnasio",
   "notCounted": "No cuenta",
   "savedNot": "Guardado. Esta sesión no ha dado XP:",
-  "lbChip": "{pct}%",
-  "lbAria": "El {pct}% de su XP está verificado por Strava",
-  "lbLegend": "El % de Strava es la parte de la XP de cada atleta verificada por Strava. El gimnasio apuntado en la app también cuenta, dentro de las reglas de XP.",
   "lbBase": "La clasificación cuenta la XP base: el material y los geles nunca cuentan aquí.",
   "baseN": "{n} base",
   "gearN": "{n} material",

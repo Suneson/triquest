@@ -8,6 +8,7 @@
 //     sets, ticked over a believable stretch of time, and a duration that fits
 //     the log. Gym XP from the app is capped per day (GYM.dailyCap).
 // Everything else (a run marked done without Strava, say) earns nothing.
+// One workout earns once: when two recordings overlap, the server marks one (`dupOf`, 0058_one_workout_once.sql).
 //
 // The server applies the same rules (supabase/migrations/0013_gym_integrity.sql:
 // gym_reason, session_xp, the leaderboard's daily cap, claim_quest), so the
@@ -78,7 +79,7 @@ export function gymVerdict(w) {
 }
 
 /** Does this session earn XP at all? */
-export const earnsXp = (w) => !!(w && w.completed && proofOf(w) && !manualRefused(w) && gymVerdict(w).ok);
+export const earnsXp = (w) => !!(w && w.completed && !w.dupOf && proofOf(w) && !manualRefused(w) && gymVerdict(w).ok);
 
 /** The XP a session is worth on its own (before the daily gym cap). */
 export function xpForWorkout(w) {
@@ -125,6 +126,7 @@ export function xpLedger(workouts) {
 export function xpStatus(w, workouts) {
   if (!w?.completed) return { xp: 0, reason: null, capped: false };
   if (!proofOf(w)) return { xp: 0, reason: 'proof', capped: false };
+  if (w.dupOf) return { xp: 0, reason: 'dup', capped: false };
   if (manualRefused(w)) return { xp: 0, reason: 'manual', capped: false };
   const v = gymVerdict(w);
   if (!v.ok) return { xp: 0, reason: v.reason, capped: false };

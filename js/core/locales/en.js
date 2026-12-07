@@ -3700,7 +3700,7 @@ en.testLevels = {"badge": "Lv", "title": "Test levels", "short": "Levels", "note
 en.kit = {"title": "Kit shop", "turns": "New kit in", "section": {"cycling": "Cycling", "running": "Running", "gym": "Gym", "swimming": "Swimming", "casual": "Casual"}, "sectionLabel": "Section", "buyAria": "Buy {name} for {n} coins", "bought": "{name} is yours. Put it on in the wardrobe.", "wear": "Wear it", "note": "Looks only: kit never changes a score or your XP.", "ownedNote": "It's yours: put it on in the wardrobe.", "classic": "Classic kit", "tryAria": "Try {name} on"};
 en.gear.err["not_today"] = "That kit is no longer on the shelf: it changed at midnight (UTC).";
 en.gear.err["shop_only"] = "That outfit is only sold in the kit shop.";
-en.siege = {"title": "Weekend Siege", "warTitle": "Club Wars", "modes": "Board", "modeSiege": "Siege", "modeWar": "Club Wars", "you": "You", "yourTurn": "Your turn", "movesLeft": "{n} moves left", "moves": "Moves", "access": "Terrain you can step on", "terrainOf": {"swim": "Water: you swam in the last 48 h", "bike": "Hills: you rode in the last 48 h", "run": "Roads: you ran in the last 48 h"}, "move": "Move", "hit": "Hit the boss", "hitFort": "Hit their fort", "practice": "Practice board: it stays on this phone and gives nothing. The real club board comes with the server.", "real": "Your moves and terrain come from your {n} Strava workouts this weekend. The board itself is practice for now.", "how": "How the board works", "rule1": "Every 20 minutes of moving time earns a move, up to 6 a day. Each hex costs one.", "rule2": "Water, hills and roads open only if you swam, rode or ran in the last 48 hours.", "rule3": "Your workout's weighted km is your hit: 1 km swum = 3 km run = 9 km ridden.", "rule4": "Bonuses (standing deep, the boss's weak sport, drafts, relay triangles, aid stations, club hour) add up to +60% at most.", "rule5": "Each night the boss strikes the red hexes: a piece caught there counts half on its next workout.", "rule6": "At half HP the boss raises a shield; his weak sport breaks it. The last 10% falls only from the arena ring.", "war1": "Monday to Thursday, your club against another of the same size and pace.", "war2": "Hold flags on the middle row: +8% each to every hit.", "war3": "You can't walk through their athletes. Push one back only if your last 24 hours weighed more.", "war4": "Athletes in your two home rows defend your fort: 5% each, 30% at most.", "war5": "You only see two hexes round your own athletes.", "weakTo": "Weak to {sport}", "noWeak": "No weak sport", "sport": {"swim": "swimming", "bike": "cycling", "run": "running"}, "stance": "Loves {terrain} today", "terrain": {"grass": "Grass", "road": "Road", "hill": "Hill", "water": "Water", "aid": "Aid station", "arena": "Arena", "camp": "Camp", "flag": "Flag", "fort": "Fort"}, "needs": {"swim": "needs a swim", "bike": "needs a ride", "run": "needs a run"}, "strikes": "The boss strikes {n} hexes in", "theirFort": "Their fort", "ourFort": "Our fort", "flagsHeld": "Flags held: {n}", "defence": "their defence {n}%", "bonus": {"depth": "Deep", "weakness": "Weak spot", "stance": "Stance", "draft": "Draft", "relay": "Relay", "aid": "Aid", "clubHour": "Club hour", "breakaway": "Breakaway", "flag": "Flags"}, "noBonus": "No bonus where you stand. Move closer to the boss or next to a teammate.", "capAria": "Bonus {n}% of the 60% most", "capped": "capped", "yourHit": "Your last {sport}, {km} km, hits for {dmg}", "onAid": "on the aid station: half", "noMoves": "No moves left. Train to earn more: one per 20 minutes.", "reachSay": "{n} hexes in reach. Touch one to go there.", "cantPush": "{name}'s last 24 hours weighed more: you can't push them back.", "movedSay": "Now on {terrain}. {n} moves left.", "onStrike": "Careful: the boss strikes this hex tonight.", "fortDown": "Their fort is down!", "bossDown": "The boss is down!", "live": "Your club's real board: {n} new workouts to hit with.", "off": {"signedOut": "Sign in and join a club to play for real.", "noClub": "Join a club to play for real.", "closed": "The real board opens in its window (Siege Fri-Sun, Club Wars Mon-Thu, UTC).", "waiting": "Waiting for another club to take on this week.", "server": "Couldn't reach the club's board."}, "err": {"no_moves": "No moves left: train to earn more (one per 20 minutes).", "unreachable": "You can't get there: check your moves and terrain.", "cant_push": "{name}'s last 24 hours weigh more than yours: you can't push them.", "push_blocked": "Nowhere to push them back to.", "not_next": "Only someone right next to you can be pushed.", "no_foe": "No other club on the board yet.", "used": "That workout has already hit.", "no_workout": "No new workout to hit with: your next Strava workout is your next hit.", "down": "It's already down.", "closed": "The board is closed until its next window.", "no_piece": "Open the board again to put your athlete down.", "auth": "Sign in to play.", "server": "Couldn't reach the club's board. Try again."}, "mvpYou": "MVP: you, the last hit", "reset": "Reset practice board (testers)", "hitSay": "Hit for {dmg}. {hp} of {max} left.", "ringOnly": "The last 10% falls only from the arena ring next to the boss.", "shieldUp": "Shield up: only the boss's weak sport hits full now.", "mateInfo": "{name}: {km} km of {sport}, {h} h ago", "foeInfo": "{name} (theirs): {km} km of {sport}, {h} h ago", "enter": "Weekend Siege", "enterWar": "Club Wars", "enterNote": "Your club's hex board: beat the boss together, or take on another club."};
+en.siege = {"title": "Weekend Siege", "warTitle": "Club Wars", "modes": "Board", "modeSiege": "Siege", "modeWar": "Club Wars", "you": "You", "yourTurn": "Your turn", "movesLeft": "{n} moves left", "moves": "Moves", "access": "Terrain you can step on", "terrainOf": {"swim": "Water: you swam in the last 48 h", "bike": "Hills: you rode in the last 48 h", "run": "Roads: you ran in the last 48 h"}, "move": "Move", "hit": "Hit the boss", "hitFort": "Hit their fort", "practice": "Practice board: it stays on this phone and gives nothing. The real club board comes with the server.", "real": "Your moves and terrain come from your {n} Strava workouts this weekend. The board itself is practice for now.", "how": "How the board works", "rule1": "Every 20 minutes of moving time earns a move, up to 6 a day. Each hex costs one.", "rule2": "Water, hills and roads open only if you swam, rode or ran in the last 48 hours.", "rule3": "Your workout's weighted km is your hit: 1 km swum = 3 km run = 9 km ridden.", "rule4": "Bonuses (standing close, the boss's weak sport, drafts, relay triangles, aid stations, club hour) add up to +60% at most.", "rule5": "Each night the boss strikes the red hexes: a piece caught there counts half on its next workout.", "rule6": "At half HP the boss raises a shield; his weak sport breaks it. The last 10% falls only from the arena ring.", "war1": "Monday to Thursday, your club against another of the same size and pace.", "war2": "Hold flags on the middle row: +8% each to every hit.", "war3": "You can't walk through their athletes. Push one back only if your last 24 hours weighed more.", "war4": "Athletes in your two home rows defend your fort: 5% each, 30% at most.", "war5": "You only see two hexes round your own athletes.", "weakTo": "Weak to {sport}", "noWeak": "No weak sport", "sport": {"swim": "swimming", "bike": "cycling", "run": "running"}, "stance": "Loves {terrain} today", "terrain": {"grass": "Grass", "road": "Road", "hill": "Hill", "water": "Water", "aid": "Aid station", "arena": "Arena", "camp": "Camp", "flag": "Flag", "fort": "Fort"}, "needs": {"swim": "needs a swim", "bike": "needs a ride", "run": "needs a run"}, "strikes": "The boss strikes {n} hexes in", "theirFort": "Their fort", "ourFort": "Our fort", "flagsHeld": "Flags held: {n}", "defence": "their defence {n}%", "bonus": {"depth": "Close", "weakness": "Weak spot", "stance": "Stance", "draft": "Draft", "relay": "Relay", "aid": "Aid", "clubHour": "Club hour", "breakaway": "Breakaway", "flag": "Flags"}, "noBonus": "No bonus where you stand. Move closer to the boss or next to a teammate.", "capAria": "Bonus {n}% of the 60% most", "capped": "capped", "yourHit": "Your last {sport}, {km} km, hits for {dmg}", "onAid": "on the aid station: half", "noMoves": "No moves left. Train to earn more: one per 20 minutes.", "reachSay": "{n} hexes in reach. Touch one to go there.", "cantPush": "{name}'s last 24 hours weighed more: you can't push them back.", "movedSay": "Now on {terrain}. {n} moves left.", "onStrike": "Careful: the boss strikes this hex tonight.", "fortDown": "Their fort is down!", "bossDown": "The boss is down!", "live": "Your club's real board: {n} new workouts to hit with.", "off": {"signedOut": "Sign in and join a club to play for real.", "noClub": "Join a club to play for real.", "closed": "The real board opens in its window (Siege Fri-Sun, Club Wars Mon-Thu, UTC).", "waiting": "Waiting for another club to take on this week.", "server": "Couldn't reach the club's board."}, "err": {"no_moves": "No moves left: train to earn more (one per 20 minutes).", "unreachable": "You can't get there: check your moves and terrain.", "cant_push": "{name}'s last 24 hours weigh more than yours: you can't push them.", "push_blocked": "Nowhere to push them back to.", "not_next": "Only someone right next to you can be pushed.", "no_foe": "No other club on the board yet.", "used": "That workout has already hit.", "no_workout": "No new workout to hit with: your next Strava workout is your next hit.", "down": "It's already down.", "closed": "The board is closed until its next window.", "no_piece": "Open the board again to put your athlete down.", "auth": "Sign in to play.", "server": "Couldn't reach the club's board. Try again."}, "mvpYou": "MVP: you, the last hit", "reset": "Reset practice board (testers)", "hitSay": "Hit for {dmg}. {hp} of {max} left.", "ringOnly": "The last 10% falls only from the arena ring next to the boss.", "shieldUp": "Shield up: only the boss's weak sport hits full now.", "mateInfo": "{name}: {km} km of {sport}, {h} h ago", "foeInfo": "{name} (theirs): {km} km of {sport}, {h} h ago", "enter": "Weekend Siege", "enterWar": "Club Wars", "enterNote": "Your club's hex board: beat the boss together, or take on another club."};
 en.siege.multAria = "Each km hits ×{x}";
 en.siege.noBonusWar = "No bonus where you stand. Hold a flag on the middle row, or line up behind a teammate.";
 // the Siege lobby (siege-view.js openSiegeLobby) and the boss's first-visit talk
@@ -3721,10 +3721,7 @@ en.siege.intro = {
   replay: "Hear the boss again", next: "Next", go: "Let's go", skip: "Skip",
   sport: { triathlon: "triathlete", running: "runner", cycling: "cyclist", swimming: "swimmer", hybrid: "hybrid athlete" },
   l1: "I'm {name}. {Sport}, and the best your club will ever race.",
-  l2: "This weekend your whole club takes me on. Every workout you do between Friday and Sunday is a hit on me.",
-  l3: "Train to move: every 20 minutes earns you a step. Water, hills and roads only open if you swam, rode or ran lately.",
-  l4: "Your hit is your workout's weighted km. Come closer to me and it lands harder, and standing deep, drafting and relays add more, up to +60%.",
-  l5: "Mind the red hexes: I strike them every night. At half my HP I raise a shield. Now show me what your club has got.",
+  l2: "This weekend your whole club takes me on. Come closer, if you dare.",
 };
 
 // the base's loading screen (diorama-view.js) and the note after a start that crashed (boot-guard.js)
@@ -3742,7 +3739,7 @@ en.siege.tiles = {
   moves: { t: "Moves", d: "Every 20 minutes of moving time is a move, up to 6 a day." },
   terrain: { t: "Terrain", d: "Water, hills and roads open if you swam, rode or ran in the last 48 h." },
   hit: { t: "Your hit", d: "Each km you train hits for:" },
-  bonus: { t: "Bonuses", d: "Stand deep, hit his weak sport, draft or relay: up to +60%." },
+  bonus: { t: "Bonuses", d: "Stand close, hit his weak sport, draft or relay: up to +60%." },
   strike: { t: "Night strikes", d: "Red hexes are hit each night. A piece there counts half next time." },
   shield: { t: "Shield", d: "At half HP he raises a shield. Only his weak sport breaks it." },
   when: { t: "Mon–Thu", d: "Your club against one of the same size and pace." },
@@ -3834,13 +3831,12 @@ en.siege.wager = {
   inPill: "{name} wants to push you · {h}", answer: "Answer", youHeld: "You held off {name}!", youLost: "{name} pushed you back.", someone: "A rival",
 };
 en.siege.replay = {
-  pill: "{n} things happened since you last played", play: "Play", theirs: "theirs",
+  pill: "{n} new moves on the board", play: "Play", theirs: "theirs",
   move: "{name} moved", card: "{name} played {card}", buy: "{name} bought {card}", hit: "{name} hit for {dmg}",
   wager: "{name} made a bet", through: "{name}'s bet pushed through", held: "{name}'s bet was held",
 };
 // Strava: no km, no other player's sport or time (docs/STRAVA-AUDIT.md)
 en.siege.yourHitNoKm = "Your last {sport} hits for {dmg}";
-en.siege.madeDrops = "{n} drops made by your training this weekend";
 en.siege.mateTap = "{name}, your club";
 en.siege.foeTap = "{name}, their club";
 en.club.pctOf = "{n}% of {of} h";
@@ -3892,15 +3888,12 @@ en.guide = {
     "Once you're in a club, the fortress on your base opens the Siege.",
   ] },
   siege: { name: "The Siege", lines: [
-    "The Siege: your club against this week's boss. This is the PvE side of the game.",
-    "Workouts give drops: one for every 20 minutes. Drops move you across the board and pay for cards.",
-    "Each terrain needs a sport: water a swim, hills a ride, roads a run. Work your way to the arena and hit the boss with your training.",
-    "Tap any card to see it played out. After your first board, Club Wars opens.",
+    "The Siege: your club against this week's boss.",
+    "Train, get close, hit. Go in and a short video shows you how.",
   ] },
   war: { name: "Club Wars", lines: [
-    "Club Wars: your club against another club. This is PvP.",
-    "Take flags and hit their fort. Stand next to a rival and bet drops to push them back.",
-    "The fog hides them: you only see what your club stands near. A Scout card helps.",
+    "Club Wars: your club against another club.",
+    "Train, get close, take the flags and hit their fort. A short video shows you how.",
   ] },
   ranked: { name: "Ranked", lines: [
     "Ranked: one against one, in the stadium.",
@@ -3949,3 +3942,14 @@ en.gameSet = {
   rest: "Rest timer", restNote: "The beeps when your rest is over", haptics: "Vibration", hapticsNote: "On this phone",
   motion: "Reduce motion", motionNote: "Fewer moving things on screen",
 };
+
+// how to play the board game: the four steps the little film acts out (card-demo.js PLAY), and the first turn's hints
+en.siege.play = {
+  siegeSteps: ["Train", "Spend", "Get close", "Hit"],
+  siege: ["Work out. Every 20 minutes earns you a drop.", "Drops buy steps and cards.", "The closer you stand, the harder you hit.", "Then hit: your workout is the damage. Beat the boss together."],
+  warSteps: ["Train", "Get close", "Flags", "Hit"],
+  war: ["Work out. Every 20 minutes earns you a drop.", "Spend drops to get closer: the fog lifts and you hit harder.", "Stand on a flag: your whole club hits 8% harder.", "Then hit: your workout is the damage. Bring down their fort."],
+  more: "Tricks and details", go: "Let's play",
+};
+en.siege.coach = { move: "Tap Move to get closer.", hex: "Tap a lit hex. Its number is the drops.", hit: "Now tap Hit: it sends your workout.", train: "Go train: your next workout gives you drops and a hit." };
+en.siege.war2 = "Every row closer to their fort adds 5% to your hit. Every flag held on the middle row adds 8% to the whole club's hits.";

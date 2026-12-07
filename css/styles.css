@@ -69,7 +69,6 @@ html { font-variation-settings: 'wght' 860; }
   --tabs-row: 80px;                                   /* the dock: one chunky 80px tray of five segments */
   --tabs-pb: max(8px, calc(var(--safe-b) - 20px));    /* the tray floats just above the screen's bottom edge */
   --tabs-h: calc(var(--tabs-row) + var(--tabs-pb) + 6px);
-  --fab-size: 56px;
   --gap-float: 16px;                                  /* floating things clear the bar by this */
   --pg-top-h: 84px;                                   /* Profile sport switcher block */
   --pg-hud-h: 124px;                                  /* Profile HUD card */
@@ -131,7 +130,7 @@ img { image-rendering: pixelated; }
    with zero-blur box-shadows so the colours stay variables:
    --b border colour · --e edge colour · --eo edge offset (4px = no edge). */
 .card, .modal, .toast, .dlg, .race-banner, .sync-prompt, .storage-banner, .lb-countdown, .lb-row, .shop-card,
-.ob-choice, .ob-note, .ob-hist-row, .btn, .icon-btn, .fab, .tabs, .chip, .tag, .zone, .lvl-chip, .ob-chip, .cap,
+.ob-choice, .ob-note, .ob-hist-row, .btn, .icon-btn, .tabs, .chip, .tag, .zone, .lvl-chip, .ob-chip, .cap,
 .lb-toggle, .field input, .field select, .field textarea, .row input, .row select, .ex-log input, .pack-add input,
 .auth-form input, .ob-field input, .metric-log input, .wz-input, .wz-date, .notes, .avp, .move-pill, .struct-row,
 .stamp-plaque, .gl-ex, .gl-in, .gl-set, .gl-tick, .gl-note, .gl-sum-cell, .pk-search, .pk-thumb, .ed-ex, .ed-ex .num, .gh-tile, .rc-plaque, .sp-day, .sp-chip, .sp-label, .ch-in, .ch-msg, .bl-ico, .cs-row, .fh-back, .jr-week-nav, .pg-sport, .pg-hud, .meter, .q-box, .pc-stat, .pwr, .seg-bar,
@@ -196,7 +195,7 @@ img { image-rendering: pixelated; }
   min-height: 0; width: 100%;
   overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   /* bottom padding lets the last card scroll clear of the FAB */
-  padding: 16px 16px calc(var(--fab-size) + var(--gap-float) * 2);
+  padding: 16px 16px calc(56px + var(--gap-float) * 2);
   display: flex; flex-direction: column; gap: var(--sp-section); max-width: 760px; margin: 0 auto;
 }
 .view > * { flex: none; }
@@ -276,7 +275,7 @@ img { image-rendering: pixelated; }
   transition: transform var(--t-press);
   -webkit-user-select: none; user-select: none;
 }
-.btn:active, .icon-btn:active, .fab:active, .jr-week-nav:active, .fh-back:active, .pg-sport:active, .ob-chip:active, .cap:active { transform: translateY(4px); --eo: 4px; }
+.btn:active, .icon-btn:active, .jr-week-nav:active, .fh-back:active, .pg-sport:active, .ob-chip:active, .cap:active { transform: translateY(4px); --eo: 4px; }
 .btn.primary { --b: var(--accent); --e: var(--accent-lo); background: var(--accent); color: var(--on-accent); }
 .btn.ghost { --b: var(--line-soft); background: transparent; }
 .btn.danger { --b: var(--danger); color: var(--danger); background: var(--bg-3); }
@@ -297,18 +296,6 @@ img { image-rendering: pixelated; }
 .btn.tiny::after, .icon-btn.tiny::after { content: ''; position: absolute; inset: -4px; }
 .icon-btn.tiny::after { inset: -6px; }
 .icon-btn.danger { --b: var(--danger); color: var(--danger); }
-
-/* ---- floating action button ----------------------------------------------------------------------- */
-.fab {
-  --b: var(--accent); --e: var(--accent-lo);
-  position: fixed; right: 18px; z-index: 61;
-  bottom: calc(var(--tabs-h) + var(--gap-float));
-  width: var(--fab-size); height: var(--fab-size); padding: 0; display: grid; place-items: center;
-  background: var(--accent); color: var(--on-accent);
-  transition: transform var(--t-press), bottom var(--t-ui);
-}
-.fab .ic { width: 32px; height: 32px; }
-body.toast-up .fab { bottom: calc(var(--tabs-h) + var(--gap-float) + 80px); }
 
 /* ---- tab bar: a floating dock tray of five segments (Journal, Shop, Home, Chat, Ranks) -------------
    The bar is a bottle-green strip on every tab; the dock floats on it as one chunky slate tray
@@ -1061,7 +1048,6 @@ body.chat-mode .view > .chat { flex: 1 0 auto; }
 .bl-row.is-new .ch-txt b { color: var(--accent); }
 .bl-ico { --eo: 4px; width: 32px; height: 32px; margin: 2px; display: grid; place-items: center; background: var(--bg-3); color: var(--accent); }
 .bl-ico .ic { width: 16px; height: 16px; }
-body.chat-mode .fab { display: none; }
 
 /* ---- routines ------------------------------------------------------------------------------------ */
 .rt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -1356,7 +1342,7 @@ body.chat-mode .fab { display: none; }
 .level-lightbox img { --b: var(--accent); width: 100%; max-width: 512px; height: auto; display: block; }
 
 /* ---- PROFILE GAME (full-screen scenes) ------------------------------------------------------------------------------- */
-body.pg-mode .app-header, body.pg-mode #race-banner, body.pg-mode #sync-banner, body.pg-mode .storage-banner, body.pg-mode #fab { display: none; }
+body.pg-mode .app-header, body.pg-mode #race-banner, body.pg-mode #sync-banner, body.pg-mode .storage-banner { display: none; }
 body.pg-mode .view { padding: 0; max-width: none; }
 .pg-screen { position: fixed; inset: 0; overflow: hidden; z-index: 1; background: var(--bd-top, #070a12); }
 /* still scenes: the backdrop is the image's own edge colours, top and bottom */

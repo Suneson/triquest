@@ -284,14 +284,6 @@ body.chat-mode .cl-head-txt { justify-items: start; text-align: left; }
 .cl-mem-badge { width: 34px; height: 34px; }
 .cl-mem-tr { min-width: 0; padding: 6px 7px; font-size: 14px; }
 
-/* ---- the AI plan button: Home only, a compact pill in place of the big + ------------------------- */
-#fab { display: none; }
-body.home-mode:not(.pg-mode, .chat-mode) #fab { display: inline-flex; }
-#fab.fab { width: auto; height: 44px; padding: 0 16px 0 12px; gap: 6px; align-items: center; border-radius: 9999px;
-  color: #3D2A05; font: 800 14px/1 var(--font-ui, inherit); letter-spacing: .01em; }
-#fab.fab .ic { width: 20px; height: 20px; }
-#fab.fab b { font-weight: 800; white-space: nowrap; }
-
 /* ---- the week's day flaps: a ribbon tail in the sport's colour hangs from behind each planned day ---- */
 .jh-week { align-items: start; }
 .jh-dwrap { position: relative; display: grid; padding-bottom: 24px; }
@@ -444,3 +436,7 @@ article.chc { border-radius: 18px; background: linear-gradient(#1C3F7C, #132C5C)
 .gset input[type=range] { width: 100%; }
 .gset input[type=range]:disabled { opacity: .4; }
 .gset .modal-body > .btn.block { margin-top: 12px; }
+
+/* the Journal's top: AI plan and Calendar, side by side */
+.home-acts { display: flex; gap: 6px; }
+.home-date h2 { white-space: nowrap; }

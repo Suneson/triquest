@@ -275,7 +275,7 @@ export function hit(ctx) {
   const { piece, sport, wkm, board } = ctx;
   const bonuses = [];
   const depth = depthOf(piece.r);
-  if (board.mode === 'siege' && depth > 1) bonuses.push({ id: 'depth', pct: RULES.depthStep * (depth - 1) });
+  if (depth > 1) bonuses.push({ id: 'depth', pct: RULES.depthStep * (depth - 1) });
   // the weak spot card (siege-cards.js) makes any sport count as the boss's weak one
   const weak = !!ctx.boss && (ctx.weakSpot || (ctx.boss.sport && sportMatches(ctx.boss.sport, sport)));
   if (weak) bonuses.push({ id: 'weakness', pct: RULES.weakness });

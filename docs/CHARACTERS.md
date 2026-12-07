@@ -90,3 +90,6 @@ comes out pale and grey; with the arms down that reads as a light line down the 
 `build-characters.mjs skins`, run `node tools/dehaze-skins.mjs [ids]`: it works the haze out on the mesh (from the
 colour just round each up-facing part) and takes that white back out of the colour texture's smooth layer, keeping its
 hue and fine detail (tools/dehaze-skins.py). All 60 skins have had it.
+
+After building outfits, run `node tools/fix-face-skin.mjs`: it makes the whole head outside the eyes, brows, nose and mouth
+skin, so no pale or red patch shows on a darker tone. Don't use the `wave` clip: it twists the feet on every body.

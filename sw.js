@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v288';
+const CACHE = 'triquest-v289';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -65,35 +65,35 @@ const ASSETS = [
 
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
-  './js/dist/c-3YBT2WRV.js',
+  './js/dist/c-3HYD7LPH.js',
   './js/dist/c-4FF6VHJP.js',
-  './js/dist/c-5NCQ62LX.js',
-  './js/dist/c-5O7XQ33M.js',
   './js/dist/c-6ZGMPEZN.js',
-  './js/dist/c-A2HO23OD.js',
-  './js/dist/c-AGHK4JDE.js',
-  './js/dist/c-BBZIMCAI.js',
   './js/dist/c-BDNHDZFI.js',
-  './js/dist/c-BP4WEFYP.js',
-  './js/dist/c-C5FGYMJT.js',
-  './js/dist/c-DPVCZXLF.js',
-  './js/dist/c-FBF3RRW2.js',
-  './js/dist/c-IKQ7TUAA.js',
-  './js/dist/c-JCBYC5NN.js',
+  './js/dist/c-BYJUZAAV.js',
+  './js/dist/c-DALEV6Y7.js',
+  './js/dist/c-DWY6FGAZ.js',
+  './js/dist/c-ENNDL2AH.js',
+  './js/dist/c-GKG4MIYV.js',
+  './js/dist/c-GKO5DVUC.js',
+  './js/dist/c-H33PFTZG.js',
+  './js/dist/c-JH2XSJAX.js',
   './js/dist/c-JJVZEIZG.js',
-  './js/dist/c-K4RHPG4P.js',
+  './js/dist/c-JKAPU6ZK.js',
+  './js/dist/c-JLKHUVH3.js',
   './js/dist/c-LGWYUIOU.js',
-  './js/dist/c-M3HX4WX7.js',
+  './js/dist/c-M624LUJO.js',
   './js/dist/c-MJFZ6HTF.js',
-  './js/dist/c-MJQZL3NJ.js',
-  './js/dist/c-P24NJSWW.js',
+  './js/dist/c-MXEOCISP.js',
+  './js/dist/c-N3MVGZEZ.js',
+  './js/dist/c-NXSAQF65.js',
   './js/dist/c-RL77TTD5.js',
-  './js/dist/c-UGMJCOUI.js',
+  './js/dist/c-RLIKKROY.js',
+  './js/dist/c-T2XIG6XM.js',
+  './js/dist/c-T4UIPXEG.js',
   './js/dist/c-UZCI22W5.js',
   './js/dist/c-VHNSBD2M.js',
-  './js/dist/c-VUDPSKPW.js',
   './js/dist/c-XSZN5HE6.js',
-  './js/dist/c-YXYUILYP.js',
+  './js/dist/c-ZMVW63U3.js',
   './js/dist/main.js',
   // dist:end
 ];

@@ -32,7 +32,7 @@ import { isTester } from './level-tester.js';
 import { liveSiege, siegeCall, startSiege } from './siege-live.js';
 import { currentUser } from './auth.js';
 import * as C from '../core/siege-cards.js';
-import { mountCardDemo, hasDemo } from './card-demo.js';
+import { mountCardDemo, mountPlayDemo, hasDemo } from './card-demo.js';
 import { gate, markSiegePlayed } from './guide-view.js';
 
 const ART = 'icons/siege';
@@ -50,7 +50,10 @@ const H = 3600e3;
 const reduced = () => prefersReducedMotion() || document.body.classList.contains('rm');
 const SAVE = 'moske-siege-practice';
 const INTRO = 'moske-siege-intro';   // the bosses who have introduced themselves on this phone
+const HOWTO = 'moske-siege-howto';   // the fights whose how-to-play has been shown ('siege', 'war'), and 'played' after a first move and hit
 const SEEN = 'moske-siege-seen';     // the last event you've seen on each board (the replay starts after it)
+const howTo = (k) => { try { return JSON.parse(localStorage.getItem(HOWTO) || '[]').includes(k); } catch { return true; } };
+const howToSeen = (k) => { try { if (!howTo(k)) localStorage.setItem(HOWTO, JSON.stringify([...JSON.parse(localStorage.getItem(HOWTO) || '[]'), k])); } catch { /* private mode */ } };
 const CART = 'icons/siege/cards';    // the cards, drops and square buttons (tools/cut-siege-cards.py)
 const today = () => new Date().toISOString().slice(0, 10);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -183,8 +186,6 @@ export function openSiegeLobby() {
   return root;
 }
 
-// The rules, as the lobby's i shows them: a tile each (its picture, a short name, one line). Later the picture
-// on top becomes the fight's tutorial video.
 // what one km of each sport hits for (S.WEIGHT), as the HUD prints it under the sport icons
 const MULT = { swim: '3', bike: '⅓', run: '1' };
 
@@ -194,35 +195,46 @@ const RULE_TILES = {
   siege: [['moves', icon('moves')], ['terrain', `${ART}/hex-water.webp`], ['hit', icon('depth')], ['bonus', icon('relay')], ['strike', icon('strike')], ['shield', icon('shield')]],
   war: [['when', icon('fort')], ['flags', icon('flag')], ['push', icon('push')], ['defend', icon('defend')], ['fog', icon('fog')]],
 };
-function rulesWindow(root, mode, { boss, status = '', from = null }) {
-  const war = mode === 'war';
-  const box = document.createElement('div');
-  box.className = 'sg-pop';
-  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'sg-pop-t');
-  box.innerHTML = `<div class="sg-pop-card">
-    <div class="sg-pop-pic is-${mode}"><span class="sg-lb-tag">${esc(t(war ? 'siege.lobby.pvpTag' : 'siege.lobby.pveTag'))}</span></div>
-    <div class="sg-pop-body">
-      <h3 id="sg-pop-t">${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
+// How to play, from the i in the lobby and on the board, and by itself the first time: the fight in four steps,
+// acted out (card-demo.js mountPlayDemo). The finer points wait in a fold under it, a tile each.
+const STEPS = {
+  siege: [`${CART}/drop.webp`, `${CART}/btn-move.webp`, icon('depth'), `${CART}/btn-hit.webp`],
+  war: [`${CART}/drop.webp`, icon('fog'), icon('flag'), `${CART}/btn-hit.webp`],
+};
+const RULE_LINES = { siege: ['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6'], war: ['war1', 'war2', 'war3', 'war4', 'war5'] };
+function rulesWindow(root, mode, { boss, status = '', from = null, first = false, onClose = null, talk = null }) {
+  if (root.querySelector('.sg-pop.is-rules')) return;
+  const war = mode === 'war'; const still = reduced();
+  let demo = null;
+  const { box, close } = popUp(root, `
+      <h3>${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
       <p class="sg-pop-note">${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
-      <ul class="sg-pop-tiles">${RULE_TILES[mode].map(([k, pic]) => `<li><img src="${pic}" alt="" loading="lazy"><div><b>${esc(t(`siege.tiles.${k}.t`))}</b><span>${esc(t(`siege.tiles.${k}.d`))}</span>${k === 'hit' ? hitRows() : ''}</div></li>`).join('')}</ul>
+      ${still ? '' : '<div class="cd-host is-play" data-sg-demo aria-hidden="true"></div>'}
+      <ol class="sg-steps${still ? ' is-still' : ''}">${STEPS[mode].map((pic, i) => `<li><i class="data-num" aria-hidden="true">${i + 1}</i><img src="${pic}" alt=""><b>${esc(t(`siege.play.${mode}Steps.${i}`))}</b><span class="${still ? '' : 'sg-sr'}">${esc(t(`siege.play.${mode}.${i}`))}</span></li>`).join('')}</ol>
       ${status ? `<p class="sg-pop-status">${esc(status)}</p>` : ''}
-    </div>
-  </div>
-  <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
-  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
-  box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); } });
-  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
-  root.append(box);
+      <details class="sg-more"><summary>${esc(t('siege.play.more'))}</summary>
+        <ul class="sg-pop-tiles">${RULE_TILES[mode].map(([k, pic]) => `<li><img src="${pic}" alt="" loading="lazy"><div><b>${esc(t(`siege.tiles.${k}.t`))}</b><span>${esc(t(`siege.tiles.${k}.d`))}</span>${k === 'hit' ? hitRows() : ''}</div></li>`).join('')}</ul>
+        <ul class="sg-more-all">${RULE_LINES[mode].map((k) => `<li>${esc(t(`siege.${k}`))}</li>`).join('')}</ul>
+      </details>
+      ${talk ? `<button type="button" class="sg-talk" data-sg-talk>${esc(t('siege.intro.replay'))}</button>` : ''}`, {
+    from, cls: 'is-rules', label: t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'), closeText: first ? t('siege.play.go') : '',
+    onClick: (e, shut) => { if (e.target.closest('[data-sg-talk]')) { haptic('select'); shut(); talk(); } },
+    onClose: () => { demo?.dispose(); demo = null; howToSeen(mode); onClose?.(); },
+  });
   box.querySelector('[data-sg-pop-close]').focus({ preventScroll: true });
+  const steps = box.querySelectorAll('.sg-steps li');
+  const host = box.querySelector('[data-sg-demo]');
+  if (host) requestAnimationFrame(() => { if (box.isConnected && !box.classList.contains('is-out')) demo = mountPlayDemo(host, mode, { boss, onStep: (i) => steps.forEach((s, k) => s.classList.toggle('is-on', k === i)) }); });
+  return close;
 }
 
 // A window over the board (the shop, a wager's stake): the rules window's look, a Close under it.
-function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', onClose = null } = {}) {
+function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', onClose = null, label = '', closeText = '' } = {}) {
   const box = document.createElement('div');
   box.className = `sg-pop${cls ? ` ${cls}` : ''}`;
-  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); if (label) box.setAttribute('aria-label', label);
   box.innerHTML = `${head}<div class="sg-pop-card"><div class="sg-pop-body">${inner}</div></div>
-    <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
+    <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(closeText || t('sheet.close'))}</button>`;
   const close = () => { onClose?.(); box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -291,7 +303,7 @@ function mountGame(root, mode, switchTo, live = null) {
     fx: { ...((real ? live.me.fx : saved?.fx) || {}) },
     shop: (real && live.board.shop) || C.shopOf(mode, seed),
     aids: real ? (live.board.aids || []).filter((a) => a.day === today()).map((a) => a.k) : (saved?.aids || []),
-    card: null, targets: new Map(), target: 'boss',
+    card: null, targets: new Map(), target: 'boss', coach: howTo('played') ? 'done' : 'move',
   };
   const drops = () => Math.max(0, earned + st.gift - st.used);
   // what a move may spend: your drops, double time's free hexes, sprint's one off
@@ -351,7 +363,7 @@ function mountGame(root, mode, switchTo, live = null) {
         <h2 class="sg-title" id="sg-title">${esc(t(war ? 'siege.warTitle' : 'siege.title'))}</h2>
         <div class="sg-top-r">
           <button type="button" class="sg-shop-btn" data-sg-shop aria-haspopup="dialog" aria-label="${esc(t('siege.shop.title'))}"><img src="${CART}/card-back.webp" alt="" draggable="false"><b class="data-num">${st.shop.length}</b></button>
-          ${!war ? `<button type="button" class="sg-back sg-intro-btn" data-sg-intro aria-label="${esc(t('siege.intro.replay'))}">${svg('info')}</button>` : ''}
+          <button type="button" class="sg-back sg-intro-btn" data-sg-info aria-haspopup="dialog" aria-label="${esc(t('siege.how'))}">${svg('info')}</button>
         </div>
       </div>
       <section class="sg-top">${war ? fortBars() : bossBar()}</section>
@@ -359,9 +371,7 @@ function mountGame(root, mode, switchTo, live = null) {
       <div class="sg-stage-wrap"><div class="sg-stage" data-sg-stage></div></div>
       <p class="sg-note">${real ? `${svg('check')} ${esc(t('siege.live', { n: unused.length }))}`
         : `${svg('info')} ${off && off !== 'demo' ? `${esc(t(`siege.off.${off}`))} ` : ''}${esc(t(practice ? 'siege.practice' : 'siege.real', { n: inWindow.length }))}`}</p>
-      <details class="cho-rules sg-rules"><summary>${esc(t('siege.how'))}</summary><ul>
-        ${(war ? ['war1', 'war2', 'war3', 'war4', 'war5'] : ['rule1', 'rule2', 'rule3', 'rule4', 'rule5', 'rule6']).map((k) => `<li>${esc(t(`siege.${k}`))}</li>`).join('')}
-      </ul>${isTester() && !real ? `<button type="button" class="btn sg-reset" data-sg-reset>${svg('sync')} ${esc(t('siege.reset'))}</button>` : ''}</details>
+      ${isTester() && !real ? `<button type="button" class="btn sg-reset" data-sg-reset>${svg('sync')} ${esc(t('siege.reset'))}</button>` : ''}
     </div>
     <section class="sg-hud" aria-label="${esc(t('siege.yourTurn'))}">
       <div class="sg-row">
@@ -402,23 +412,20 @@ function mountGame(root, mode, switchTo, live = null) {
   }
   function fortBars() {
     return `<div class="sg-forts">
-      <div class="sg-hp is-red" data-sg-hp>
-        <img class="sg-hp-frame" src="${ART}/hp-frame-red.webp" width="900" height="158" alt="" draggable="false">
-        <span class="sg-hp-face is-fort"><img src="${icon('fort')}" alt=""></span>
-        <span class="sg-hp-track" data-sg-track><i class="sg-seg" style="--c:#D9443B;width:${(st.hp / st.max) * 100}%"></i><i class="sg-hp-ghost" data-sg-ghost></i></span>
-        <b class="sg-hp-num data-num" data-sg-hpnum>${fmtNum(Math.ceil(st.hp))}</b>
+      <div class="sg-duel">
+        ${fortBar('away', t('siege.theirFort'), st.hp, st.max, `<i class="sg-ghost sg-hp-ghost" data-sg-ghost></i>`)}
+        <img src="${ART}/vs-crest.webp" width="240" height="174" alt="" draggable="false">
+        ${fortBar('home', t('siege.ourFort'), st.ourHp, st.ourMax)}
       </div>
-      <div class="sg-vs"><span>${esc(t('siege.theirFort'))}</span><img src="${ART}/vs-crest.webp" width="240" height="174" alt="" draggable="false"><span>${esc(t('siege.ourFort'))}</span></div>
-      ${fortBar('home', t('siege.ourFort'), st.ourHp, st.ourMax)}
       <div class="sg-boss-line">
         <span class="sg-chip-s"><img src="${icon('flag')}" alt=""> ${esc(t('siege.flagsHeld', { n: S.flagsHeld(board, friends()) }))}</span>
         <span class="sg-chip-s"><img src="${icon('defend')}" alt=""> ${esc(t('siege.defence', { n: Math.round(S.defence(foes(), 'away') * 100) }))}</span></div>
     </div>`;
   }
-  function fortBar(side, label, hp, max) {
-    return `<div class="sg-fort is-${side}"><span class="sg-k"><img src="${icon('fort')}" alt=""> ${esc(label)}</span>
-      <span class="sg-fort-track"><i style="width:${(hp / max) * 100}%"></i></span>
-      <b class="data-num">${fmtNum(Math.ceil(hp))}</b></div>`;
+  // theirs is the one your hits drain (fillBar)
+  function fortBar(side, label, hp, max, ghost = '') {
+    return `<div class="sg-fort is-${side}"${ghost ? ' data-sg-hp' : ''}><span>${esc(label)}</span><b class="data-num"${ghost ? ' data-sg-hpnum' : ''}>${fmtNum(Math.ceil(hp))}</b>
+      <span class="sg-fort-track"${ghost ? ' data-sg-track' : ''}><i class="sg-seg" style="width:${(hp / max) * 100}%"></i>${ghost}</span></div>`;
   }
   function segs() {
     const done = 1 - st.hp / st.max;
@@ -427,12 +434,23 @@ function mountGame(root, mode, switchTo, live = null) {
   }
 
   // ---- the board's geometry ----
+  let fitFor = ''; let fitT = 80;
   let T = 80, RS = 48, PAD = 64, BW = 320, BH = 480;
   const centre = (c, r) => [c * 0.75 * T + T / 2, PAD + r * RS + (c % 2) * RS / 2];
   const layout = () => {
     const w = Math.min(stage.parentElement.clientWidth || 360, 460);
-    T = w / 4; RS = T * 0.62; PAD = T * (war ? 0.5 : 0.95);
-    BW = w; BH = PAD + (S.ROWS - 1) * RS + RS / 2 + T * 0.75;
+    const pad = war ? 0.62 : 0.95;
+    // the whole board on screen at once when it can be, tiles at 3/4 size at least; measured once a screen size, so a
+    // line coming or going under it doesn't move the board
+    const size = `${w}x${window.innerHeight}`;
+    if (size !== fitFor) {
+      fitFor = size;
+      const sc = $('.sg-scroll');
+      const room = sc.clientHeight - (stage.parentElement.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop) - 6;
+      fitT = Math.max(w / 4 * 0.75, Math.min(w / 4, room / (pad + (S.ROWS - 0.5) * 0.62 + 0.62)));
+    }
+    T = fitT; RS = T * 0.62; PAD = T * pad;
+    BW = T * 4; BH = PAD + (S.ROWS - 1) * RS + RS / 2 + T * 0.75;
     stage.style.width = `${BW}px`; stage.style.height = `${BH}px`;
     stage.style.setProperty('--tile', `${T}px`);
     for (const el of stage.querySelectorAll('[data-tile]')) {
@@ -596,7 +614,6 @@ function mountGame(root, mode, switchTo, live = null) {
       <div class="sg-cap" role="meter" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${capPct}" aria-label="${esc(t('siege.capAria', { n: capPct }))}">
         <i style="width:${(h.bonusPct / S.CAP) * 100}%"></i><span class="data-num">+${capPct}%${h.capped ? ` · ${esc(t('siege.capped'))}` : ''}</span></div>
       <p class="sg-hitline">${svg(SPORT_ICON[myLast.sport])} ${esc(t('siege.yourHitNoKm', { sport: t(`siege.sport.${myLast.sport}`), dmg: fmtNum(Math.round((h.dmg * fxMult() + bankOf()) * 10) / 10) }))}${context().onAid ? ` · ${esc(t('siege.onAid'))}` : ''}</p>
-      <p class="sg-made"><img src="${CART}/drop.webp" alt="" width="16" height="16"> ${esc(t('siege.madeDrops', { n: fmtNum(earned + st.gift) }))}</p>
       ${fxChips()}`;
     if (fresh && !reduced()) {
       const pop = springEasing(SPRING.pop);
@@ -648,8 +665,9 @@ function mountGame(root, mode, switchTo, live = null) {
     $('[data-sg-select]').setAttribute('aria-pressed', String(on));
     if (on && st.card) { st.card = null; st.targets = new Map(); tip(''); drawHand(); }
     clearMarks();
+    tip('');
     if (!on) return;
-    if (!movePoints()) { toast(esc(t('siege.noMoves')), { icon: svg('clock') }); st.selected = false; $('[data-sg-select]').setAttribute('aria-pressed', 'false'); return; }
+    if (!movePoints()) { toast(esc(t('siege.noMoves')), { icon: svg('clock') }); st.selected = false; $('[data-sg-select]').setAttribute('aria-pressed', 'false'); tip(''); return; }
     d3?.pulse('me');
     haptic('select');
     reach = S.reachable(board, st.at, movePoints(), sports, blocked());
@@ -687,6 +705,8 @@ function mountGame(root, mode, switchTo, live = null) {
     haptic('place');
     save();
     drawBonus(true);
+    if (st.coach === 'move') st.coach = 'hit';
+    tip('');
     if (war) refog();
     const strike = strikes.some(([c, r]) => c === st.at[0] && r === st.at[1]);
     say(t('siege.movedSay', { terrain: t(`siege.terrain.${S.cellAt(board, ...st.at).terrain}`), n: drops() }) + (strike ? ` ${t('siege.onStrike')}` : ''));
@@ -809,6 +829,7 @@ function mountGame(root, mode, switchTo, live = null) {
     // the next hit uses your next unused workout (or none till you train again)
     if (real) myLast = fromServer(unused[0]) || { ...myLast, none: true };
     drawBonus();
+    if (st.coach !== 'done') { st.coach = 'done'; howToSeen('played'); tip(''); }
     if (st.hp <= 0) {
       if (!war) d3?.play('me', 'victory', { hold: true });
       banner('victory', t(WIN[mode]), t('siege.mvpYou'));
@@ -842,7 +863,21 @@ function mountGame(root, mode, switchTo, live = null) {
   // Tap a card to read it (cardWindow); drag it onto the board to play it. The window's Play button does the same
   // for those who can't drag: a card on yourself plays at once, one on a hex or teammate lights them to tap.
   const cardName = (id) => t(`siege.cards.${id}.t`);
-  const tip = (html) => { const el = $('[data-sg-tip]'); el.hidden = !html; el.innerHTML = html || ''; };
+  const tip = (html) => {
+    const [line, btn] = html ? [html, null] : coachLine();
+    const el = $('[data-sg-tip]'); if (!el) return;
+    el.hidden = !line; el.innerHTML = line;
+    $('.sg-screen').classList.toggle('is-coach', st.coach !== 'done' && howTo(mode));   // the numbers come after the first hit
+    for (const b of ['select', 'hit']) $(`[data-sg-${b}]`).classList.toggle('is-nudge', btn === b);
+  };
+  // a newcomer's first turn: one line on what to do next and its button pulsing, till they've moved and hit once
+  function coachLine() {
+    if (st.coach === 'done' || !howTo(mode)) return ['', null];
+    const say1 = (k, btn) => [`<b>${esc(t(`siege.coach.${k}`))}</b>`, btn];
+    if (st.selected) return say1('hex', null);
+    if (st.coach === 'move' && movePoints() > 0) return say1('move', 'select');
+    return real && myLast.none ? say1('train', null) : say1('hit', 'hit');
+  }
   const drawHand = () => {
     const { hand, next } = C.handOf(st.queue);
     $('[data-sg-hand]').innerHTML = `${next ? `<span class="sg-next" role="img" aria-label="${esc(t('siege.cards.next', { name: cardName(next) }))}"><img src="${CART}/card-${next}.webp" alt="" draggable="false"><small>${esc(t('siege.cards.nextShort'))}</small></span>` : ''}
@@ -1390,7 +1425,7 @@ function mountGame(root, mode, switchTo, live = null) {
     if (war || !scr || scr.querySelector('.sg-intro')) return;
     select(false);
     const word = t(`siege.intro.sport.${boss.sport}`);
-    const lines = [1, 2, 3, 4, 5].map((k) => t(`siege.intro.l${k}`, { name: boss.name, Sport: word.charAt(0).toUpperCase() + word.slice(1) }));
+    const lines = [1, 2].map((k) => t(`siege.intro.l${k}`, { name: boss.name, Sport: word.charAt(0).toUpperCase() + word.slice(1) }));
     let i = 0;
     const el = document.createElement('section');
     el.className = 'sg-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', boss.name);
@@ -1419,7 +1454,7 @@ function mountGame(root, mode, switchTo, live = null) {
     };
     const close = () => {
       introDone(); haptic('select');
-      const end = () => { bigGone = true; big?.dispose(); big = null; introStage = null; el.remove(); };
+      const end = () => { bigGone = true; big?.dispose(); big = null; introStage = null; el.remove(); if (!gone && !howTo(mode)) help(true); };
       if (reduced()) { end(); return; }
       el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 180, easing: EASE_IN, fill: 'forwards' });
       setTimeout(end, 190);   // by the clock: an animation in a hidden tab never finishes
@@ -1438,11 +1473,19 @@ function mountGame(root, mode, switchTo, live = null) {
   };
   let introStage = null;   // the big boss while he talks
   // after the boss has landed and the club has flown in
-  const introTimer = !war && !introSeen() ? setTimeout(() => { if (!gone) intro(); }, reduced() ? 300 : 2200) : 0;
+  const help = (first = false, from = null) => {
+    select(false); if (st.card) pickCard(null);
+    rulesWindow(root, mode, { boss, from, first, talk: war || first ? null : intro, onClose: () => tip('') });
+  };
+  // the first time: the boss says hello (the Siege), then how to play; after that the board itself points (coachLine)
+  const hello = !war && !introSeen() ? intro : !howTo(mode) ? () => help(true) : null;
+  const introTimer = hello ? setTimeout(() => { if (!gone) hello(); }, reduced() ? 300 : 2200) : 0;
+  tip('');
 
   // ---- taps ----
   const sgClick = (e) => {
-    if (e.target.closest('[data-sg-intro]')) { haptic('select'); intro(); return; }
+    const info = e.target.closest('[data-sg-info]');
+    if (info) { haptic('select'); help(false, info); return; }
     if (e.target.closest('[data-sg-select]')) { select(!st.selected); return; }
     if (e.target.closest('[data-sg-hit]')) { hitNow(); return; }
     const shopBtn = e.target.closest('[data-sg-shop]');
@@ -1468,7 +1511,7 @@ function mountGame(root, mode, switchTo, live = null) {
     // the Siege: tap a guard to aim your next hit at it, the boss to aim back at him
     if (!war && !st.selected && (st.guards[k] > 0 || k === S.key(...S.BOSS_HEX))) { setTarget(st.guards[k] > 0 && st.target !== k ? k : 'boss'); return; }
     const who = pieces().find((p) => S.key(p.c, p.r) === k && !p.mine && !hidden(p));
-    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeTap' : 'siege.mateTap', { name: who.name })), { icon: icon(who.foe ? 'push' : 'relay'), duration: 2400 }); return; }
+    if (who) { haptic('select'); d3?.pulse(who.id); toast(esc(t(who.foe ? 'siege.foeTap' : 'siege.mateTap', { name: who.name })), { icon: `<img src="${icon(who.foe ? 'push' : 'relay')}" alt="" width="20" height="20">`, duration: 2400 }); return; }
     if (st.selected) { select(false); return; }
     const cell = S.cellAt(board, ...k.split(',').map(Number));
     const need = S.TERRAIN_SPORT[cell.terrain];

@@ -96,11 +96,13 @@ def main():
     save(fit(diamond(tight(row.crop((round(w * 0.41), round(h * 0.3), round(w * 0.59), round(h * 0.7))))), 200), 'node')
     for f in sorted(glob.glob(os.path.join(SRC, 'bp-month-*.jpg'))):
         name = os.path.basename(f)[3:-4]   # month-12-gingerbread
-        save(fit(Image.open(f).convert('RGB'), 1000), name, 82)
+        save(fit(unstrip(Image.open(f).convert('RGB'), os.path.basename(f)[7:9]), 1000), name, 82)
+    from importlib import import_module
+    unstrip = import_module('fix-season-strip').fix   # no dark strip down the middle
     # each month's season backdrop (battle-pass-seasons.csv): the scene the track climbs through
     os.makedirs(os.path.join(OUT, 'seasons'), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SRC, 'seasons', '*.jpg'))):
-        save(fit(Image.open(f).convert('RGB'), 1000), 'seasons/' + os.path.basename(f)[:-4], 78)
+        save(fit(unstrip(Image.open(f).convert('RGB'), os.path.basename(f)[7:9]), 1000), 'seasons/' + os.path.basename(f)[:-4], 78)
     # the reward icons (battle-pass-reward-icons.csv), cut off their green
     os.makedirs(os.path.join(OUT, 'rewards'), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SRC, 'rewards', '*.jpg'))):

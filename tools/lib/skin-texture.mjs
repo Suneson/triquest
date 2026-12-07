@@ -12,12 +12,12 @@ const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 const f3 = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
 const fi = (t) => (t > 0.2069 ? t ** 3 : (t - 16 / 116) / 7.787);
-function toLab(r, g, b) {
+export function toLab(r, g, b) {
   const R = lin(r / 255), G = lin(g / 255), B = lin(b / 255);
   const x = f3((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505), y = f3(0.2126 * R + 0.7152 * G + 0.0722 * B), z = f3((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089);
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
-function fromLab(L, a, b) {
+export function fromLab(L, a, b) {
   const y = (L + 16) / 116, x = a / 500 + y, z = y - b / 200;
   const X = fi(x) * 0.9505, Y = fi(y), Z = fi(z) * 1.089;
   const c = [3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z];

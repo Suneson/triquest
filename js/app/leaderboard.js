@@ -7,8 +7,7 @@ import { levelFromTotalXp } from '../core/scoring.js';
 import { esc, dialogue } from './ui.js';
 import { svg } from '../core/icons.js';
 import { isDemo, demoLeaderboard, DEMO_ME } from './demo.js';
-import { podium, rankDelta, rivalOf } from '../core/ranks.js';
-import { meter } from './ui.js';
+import { podium, rankDelta, chaseOf } from '../core/ranks.js';
 import { t, fmtNum } from '../core/i18n.js';
 
 const SEASON_EPOCH = new Date('2026-01-01T00:00:00'); // monthly seasons
@@ -23,37 +22,32 @@ export function seasonInfo(todayIso) {
   return { start, end, number: idx + 1, daysRemaining: Math.max(0, Math.ceil((end - now) / 86400000)) };
 }
 
+// The tab is one scoreboard: the season line and the switch, the top three on their steps, who's just ahead of you
+// and just behind, then everyone as a table (place, name, level, XP), built to hold a hundred rows. Your own row
+// stays in sight at the bottom of the screen.
 export function leaderboardShell(view, today) {
   const s = seasonInfo(today);
-  const countdown = view === 'season'
-    ? `<div class="lb-countdown">${svg('clock')} ${t('lb.daysLeft', { n: s.daysRemaining, s: s.number })}</div>` : '';
-  return `<div class="day-header"><h2>${t('lb.title')}</h2></div>
-    <div class="lb-banner"><img class="lb-banner-art" src="icons/UI/ranks/season.webp" width="256" height="256" alt="" draggable="false"><div><b>${t('lb.monthly')}</b>${t('lb.prize')}</div></div>
-    <div class="lb-toggle">
-      <button class="lb-tab ${view === 'season' ? 'on' : ''}" data-action="lb-toggle" data-view="season">${t('lb.season')}</button>
-      <button class="lb-tab ${view === 'all' ? 'on' : ''}" data-action="lb-toggle" data-view="all">${t('lb.allTime')}</button>
-    </div>${countdown}
-    <p class="lb-legend muted small">${esc(t('xp.lbLegend'))} ${esc(t('xp.lbBase'))}</p>
-    <div id="lb-body" aria-busy="true">${skeletonRows()}</div>`;
+  return `<div class="rb-top"><h2>${t('lb.ranks')}</h2>
+      <div class="rb-switch" role="group" aria-label="${t('lb.ranks')}">
+        <button aria-pressed="${view === 'season'}" data-action="lb-toggle" data-view="season">${t('lb.season')}</button>
+        <button aria-pressed="${view !== 'season'}" data-action="lb-toggle" data-view="all">${t('lb.allTime')}</button></div></div>
+    <section class="rb">
+      ${view === 'season' ? `<p class="rb-season"><img src="icons/UI/ranks/season.webp" width="256" height="256" alt="" draggable="false">
+        <span><b>${t('lb.prizeShort')}</b><small>${t('lb.daysLeft', { n: s.daysRemaining, s: s.number })}</small></span></p>` : ''}
+      <div id="lb-body" aria-busy="true">${skeletonRows()}</div>
+    </section>
+    <p class="lb-legend muted small">${STRAVA_LOGO} ${esc(t('xp.lbLegend'))} ${esc(t('xp.lbBase'))}</p>`;
 }
+
+const HEAD = () => `<div class="rb-h" aria-hidden="true"><span>#</span><span></span><span>${t('lb.col.name')}</span><span>${t('lb.col.level')}</span><span>XP</span></div>`;
 
 // Loading tiles shaped like the real rows (same classes, same heights), so the
 // list doesn't jump when the data lands.
-function skeletonRows(n = 4) {
-  const me = isDemo() ? DEMO_ME : currentUser()?.id;
-  const pod = (rank, i) => `<span class="pod pod-r${rank} is-sk" style="--sk-i:${i}">
-      ${rank === 1 ? `<span class="pod-crown">${svg('trophy')}</span>` : ''}<span class="lb-avatar sk-tile"></span><b class="pod-name"><i class="sk-line" style="width:5ch"></i></b>
-      <small class="pod-xp"><i class="sk-line" style="width:6ch"></i></small><span class="pod-block sk-tile"></span></span>`;
-  const rival = me ? `<section class="lb-rival is-sk" style="--sk-i:3"><div class="lb-rival-top"><h4><i class="sk-line" style="width:9ch"></i></h4></div>
-      <div class="lb-rival-row"><span class="lb-rank"><i class="sk-line" style="width:1ch"></i></span><span class="lb-avatar sk-tile"></span>
-      <span class="lb-id"><span class="lb-rival-line"><i class="sk-line" style="width:80%"></i><br><i class="sk-line" style="width:50%"></i></span><span class="meter"><i></i></span></span></div></section>` : '';
-  const row = (i) => `<li class="lb-row is-sk" aria-hidden="true" style="--sk-i:${i}">
-      <span class="lb-rank"><i class="sk-line" style="width:1ch"></i></span>
-      <span class="lb-avatar sk-tile"></span>
-      <span class="lb-id"><b class="lb-name"><i class="sk-line" style="width:${[62, 48, 70, 55, 66, 44][i % 6]}%"></i></b>
-        <small class="lb-meta"><i class="sk-line" style="width:40%"></i></small></span>
-    </li>`;
-  return `<span class="sr">${t('lb.loading')}</span><div class="lb-podium" aria-hidden="true">${pod(2, 0)}${pod(1, 1)}${pod(3, 2)}</div>${rival}<ul class="lb-list">${Array.from({ length: n }, (_, i) => row(i + 4)).join('')}</ul>`;
+function skeletonRows(n = 8) {
+  const pod = (rank, i) => `<span class="rb-pod is-r${rank} is-sk" style="--sk-i:${i}"><span class="lb-avatar sk-tile"></span><b><i class="sk-line" style="width:5ch"></i></b><span class="rb-step"></span></span>`;
+  const row = (i) => `<li class="rb-row is-sk" aria-hidden="true" style="--sk-i:${i}"><span class="rb-n"></span><span class="lb-avatar sk-tile"></span>
+      <span class="rb-name"><i class="sk-line" style="width:${[62, 48, 70, 55, 66, 44][i % 6]}%"></i></span></li>`;
+  return `<span class="sr">${t('lb.loading')}</span><div class="rb-stage" aria-hidden="true">${pod(2, 0)}${pod(1, 1)}${pod(3, 2)}</div>${HEAD()}<ol class="rb-list">${Array.from({ length: n }, (_, i) => row(i + 3)).join('')}</ol>`;
 }
 
 export async function loadLeaderboard(view, today) {
@@ -69,22 +63,26 @@ export async function loadLeaderboard(view, today) {
       const c = await client();
       const since = view === 'season' ? seasonInfo(today).start.toISOString() : null;
       // the proof share is a separate call so the board still loads if it fails
-      const [res, proof] = await Promise.all([
+      // a season's XP isn't your level: that comes from the all-time board
+      const [res, proof, all] = await Promise.all([
         c.rpc('leaderboard', { p_since: since }),
         Promise.resolve(c.rpc('leaderboard_proof', { p_since: since })).catch(() => ({ data: null })),
+        since ? Promise.resolve(c.rpc('leaderboard', { p_since: null }).select('user_id,xp')).catch(() => ({ data: null })) : { data: null },
       ]);
       if (res.error) throw res.error;
       const pct = new Map((proof?.data || []).map((p) => [p.user_id, p.verified_pct]));
       data = (res.data || []).map((r) => ({ ...r, verified_pct: pct.get(r.user_id) ?? null }));
+      const total = new Map((all?.data || []).map((r) => [r.user_id, r.xp]));
+      data = data.map((r) => ({ ...r, total: total.get(r.user_id) ?? r.xp }));
     }
     const me = isDemo() ? DEMO_ME : currentUser()?.id;
-    const rows = (data || []).map((r, i) => ({ ...r, rank: i + 1, level: levelFromTotalXp(Number(r.xp)).level }));
+    const rows = (data || []).map((r, i) => ({ ...r, rank: i + 1, level: levelFromTotalXp(Number(r.total ?? r.xp)).level }));
     _athletes = new Map(rows.map((r) => [r.user_id, r]));
     const myRank = rows.find((r) => r.user_id === me)?.rank || null;
     const delta = rankDelta(previousRank(view, me), myRank);
     if (myRank) rememberRank(view, me, myRank);
     body.innerHTML = rows.length
-      ? podiumBlock(rows, me) + rivalBlock(rows, me, delta) + list(rows.slice(3), me, delta)
+      ? podiumBlock(rows, me) + chaseBlock(rows, me) + list(rows.slice(3), me) + meBar(rows, me, delta)
       : dialogue({ who: t('lb.ranks'), icon: 'trophy', text: t('lb.empty'), cls: 'empty-dlg' });
   } catch (e) {
     body.innerHTML = dialogue({ who: t('lb.ranks'), icon: 'trophy', text: t('lb.failed'), cls: 'empty-dlg' });
@@ -104,16 +102,6 @@ const proofChip = (r) => (r.verified_pct > 0
 // without stuffing large base64 photos into data attributes.
 let _athletes = new Map();
 export const athleteByUid = (uid) => _athletes.get(uid) || null;
-
-// Dynamic per-athlete discipline indicators: only the sports they actually log.
-const SPORT_ORDER = ['run', 'bike', 'swim'];
-const SPORT_TITLE = { run: 'running', bike: 'cycling', swim: 'swimming' }; // keys under sport.*
-function sportDots(sports) {
-  const active = SPORT_ORDER.filter((s) => (sports || []).includes(s));
-  if (!active.length) return '';
-  return `<span class="lb-sports">${active.map((s) =>
-    `<i class="lbs lbs-${s}" title="${t(`sport.${SPORT_TITLE[s]}`)}"></i>`).join('')}</span>`;
-}
 
 // ---- rank memory: "since my last visit" ----------------------------------------
 // The rank stored at the previous visit is read once per session, so every
@@ -146,51 +134,39 @@ function deltaBadge(d) {
   return `<span class="lb-delta same" aria-label="${t('lb.same')}">=</span>`;
 }
 
-// The top three on blocks: second, first, third. Taller block, higher place.
+// The top three on their steps, at the head of the board: second, first, third.
 function podiumBlock(rows, me) {
   const top = podium(rows);
   if (!top.length) return '';
-  return `<div class="lb-podium" role="list" aria-label="${t('lb.top3')}">${top.map((r) => `
-    <button class="pod pod-r${r.rank}${r.user_id === me ? ' me' : ''}" role="listitem" ${rowAttrs(r)} aria-label="${esc(t('lb.podAria', { rank: r.rank, name: r.display_name, xp: xp(r.xp) }))}">
-      <img class="pod-medal" src="icons/UI/ranks/medal-${r.rank}.webp" width="256" height="256" alt="" aria-hidden="true" draggable="false">
-      ${avatar(r)}
-      <b class="pod-name">${esc((r.display_name || '').split(' ')[0])}</b>
-      <small class="pod-xp">${xp(r.xp)} XP</small>${proofChip(r)}
-      <span class="pod-block" aria-hidden="true">${r.rank}</span>
+  return `<div class="rb-stage" role="list" aria-label="${t('lb.top3')}">${top.map((r) => `
+    <button class="rb-pod is-r${r.rank}${r.user_id === me ? ' is-me' : ''}" role="listitem" ${rowAttrs(r)} aria-label="${esc(t('lb.podAria', { rank: r.rank, name: r.display_name, xp: xp(r.xp) }))}">
+      <span class="rb-face">${avatar(r)}<img src="icons/UI/ranks/medal-${r.rank}.webp" width="256" height="256" alt="" draggable="false"></span>
+      <b>${esc(r.display_name || '')}</b>
+      <span class="rb-step"><span>${xp(r.xp)} <i>XP</i></span><small>${t('lb.lv', { n: r.level })}</small></span>
     </button>`).join('')}</div>`;
 }
 
-// Pinned under the podium: the athlete directly above me and the XP gap as a
-// meter. At #1 it's the chaser below and how close they are.
-function rivalBlock(rows, me, delta) {
-  const r = rivalOf(rows, me);
-  if (!r) return '';
-  const head = r.kind === 'above'
-    ? t('lb.toPass', { xp: xp(r.gap), name: esc(r.rival.display_name) })
-    : t('lb.behind', { xp: xp(r.gap), name: esc(r.rival.display_name) });
-  return `<section class="lb-rival" aria-label="${t('lb.rival')}">
-    <div class="lb-rival-top"><h4>${r.kind === 'above' ? t('lb.rival') : t('lb.chaser')}</h4>
-      <span class="lb-you">${t('lb.you', { rank: r.me.rank })} ${deltaBadge(delta)}</span></div>
-    <div class="lb-rival-row" role="button" tabindex="0" ${rowAttrs(r.rival)}>
-      <span class="lb-rank">${r.rival.rank}</span>${avatar(r.rival)}
-      <span class="lb-id"><span class="lb-rival-line">${head}</span>
-        ${meter(r.frac, { segments: 16, cls: r.kind === 'above' ? '' : 'good', label: `${Math.round(r.frac * 100)}%`, key: `rival-${r.rival.user_id}` })}</span>
-    </div>
-  </section>`;
+// Who's just ahead of you and who's just behind: the name, their level and the XP between you.
+function chaseBlock(rows, me) {
+  const { ahead, behind } = chaseOf(rows, me);
+  const cell = (kind, r) => (r ? `<button class="rb-ch is-${kind}" ${rowAttrs(r)}>
+      ${avatar(r)}<span><small>${t(`lb.${kind}`)}</small><b>${esc(r.display_name)}</b><span>${t('lb.lv', { n: r.level })} <em>${kind === 'ahead' ? '+' : '−'}${xp(r.gap)} XP</em></span></span></button>` : '');
+  return ahead || behind ? `<div class="rb-chase${ahead && behind ? '' : ' is-one'}">${cell('ahead', ahead)}${cell('behind', behind)}</div>` : '';
 }
 
-// Everyone below the podium. Real profile photos (initial fallback); rows open
-// the athlete's dashboard. My row carries the movement badge.
-function list(rows, me, delta) {
+const cells = (r, badge = '') => `<span class="rb-n">${r.rank}</span>${avatar(r)}
+      <span class="rb-name"><b>${esc(r.display_name)}</b>${badge || proofChip(r)}</span>
+      <span class="rb-lv"><span class="sr">${t('lb.col.level')} </span>${r.level}</span><span class="rb-xp">${xp(r.xp)}</span>`;
+
+// Everyone below the podium, a line each; a row opens the athlete's profile.
+function list(rows, me) {
   if (!rows.length) return '';
-  return `<ul class="lb-list">${rows.map((r) => `
-    <li class="lb-row ${r.user_id === me ? 'me' : ''}" role="button" tabindex="0" ${rowAttrs(r)}>
-      <span class="lb-rank r${Math.min(r.rank, 4)}">${r.rank}</span>
-      ${avatar(r)}
-      <span class="lb-id">
-        <b class="lb-name">${esc(r.display_name)}${r.user_id === me ? ` ${deltaBadge(delta)}` : ''}</b>
-        <small class="lb-meta">LVL ${r.level} · ${xp(r.xp)} XP</small>${proofChip(r)}
-      </span>
-      ${sportDots(r.sports)}
-    </li>`).join('')}</ul>`;
+  return `${HEAD()}<ol class="rb-list" start="4">${rows.map((r) => `
+    <li class="rb-row${r.user_id === me ? ' is-me' : ''}" role="button" tabindex="0" ${rowAttrs(r)}>${cells(r)}</li>`).join('')}</ol>`;
+}
+
+// Your own line, always in sight above the tabs, with how you've moved since your last visit.
+function meBar(rows, me, delta) {
+  const r = rows.find((x) => x.user_id === me);
+  return r ? `<div class="rb-me" role="button" tabindex="0" ${rowAttrs(r)} aria-label="${esc(t('lb.podAria', { rank: r.rank, name: r.display_name, xp: xp(r.xp) }))}">${cells(r, `<span class="rb-you">${t('club.cr.you')} ${deltaBadge(delta)}</span>`)}</div>` : '';
 }

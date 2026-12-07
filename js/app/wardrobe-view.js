@@ -103,6 +103,12 @@ function stateLine(state, kind, look) {
   return `<small class="wr-state">${svg('lock')}${esc(t(`wardrobe.how.${kind}`))}</small>`;
 }
 
+/** The kit shop's picture of an outfit (icons/kit); the few without one (the boss sets) keep the drawing. */
+const NO_PIC = /-set$/;
+const NO_PICS = new Set(['base', 'aero-suit', 'tri-pro', 'storm-shell', 'gold-line', 'marathon-elite', 'forge', 'first-finisher', 'streak-keeper', 'clan-champion']);
+const outfitPic = (id) => (NO_PICS.has(id) || (NO_PIC.test(id) && BOSS_SET_OUT.has(id)) ? kitSvg(OUTFIT_COLOURS[id] || ['#8A93A3', '#16264D'])
+  : `<span class="wr-outfit"><img src="icons/kit/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>`);
+
 function outfitsPanel(look, owned) {
   // an outfit made only for the other body isn't shown at all (the casual wear is per body)
   const rows = OUTFITS.filter((o) => o.id === 'base' || !o.only || o.models[look.body])
@@ -112,7 +118,7 @@ function outfitsPanel(look, owned) {
   const card = ({ o, state }) => {
     const on = look.outfit === o.id;
     return `<button type="button" class="wr-card is-${state}${on ? ' is-on' : ''}" data-wr-outfit="${o.id}" aria-pressed="${on}" ${state === 'owned' ? '' : 'aria-disabled="true"'}>
-      ${kitSvg(OUTFIT_COLOURS[o.id] || ['#8A93A3', '#16264D'])}
+      ${outfitPic(o.id)}
       <b>${esc(t(`wardrobe.outfit.${o.id}`))}</b>
       <span class="wr-tag is-${o.kind}">${esc(t(`wardrobe.kind.${o.kind}`))}</span>
       ${on ? `<small class="wr-state is-on">${svg('check')}${esc(t('wardrobe.state.wearing'))}</small>` : stateLine(state, o.kind, look)}

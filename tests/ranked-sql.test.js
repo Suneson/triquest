@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { RANKED_RULES, tierOf, standingFrom, deltaFor } from '../js/core/ranked.js';
+import { MATCH_RULES, RANKED_RULES, tierOf, standingFrom, deltaFor } from '../js/core/ranked.js';
 
 const MIG = fileURLToPath(new URL('../supabase/migrations/0044_ranked.sql', import.meta.url));
 
@@ -126,4 +126,31 @@ test('ranked limits: the board, its cap, the window, three at once', { skip: !PG
   await post(db, U.ana, { stake: 0, kind: 'longest', params: { targetMin: 30 } });
   await post(db, U.ana, { stake: 0, kind: 'fastest', params: { dist: '5k' } });
   assert.equal(await code(post(db, U.ana, { stake: 0, sport: 'swim' })), 'ranked_active');
+});
+
+test('find a match: the same sport and near in trophies, 48 hours, no backing out', { skip: !PGlite && 'PGlite not installed' }, async () => {
+  const db = await freshDb();
+  assert.deepEqual((await db.query('select public.match_rules() as r')).rows[0].r, MATCH_RULES);
+  const search = async (u, sport) => { await as(db, u); return (await db.query('select public.ranked_search($1) as s', [sport])).rows[0].s; };
+  assert.equal((await search(U.ana, 'run')).state, 'searching');
+  assert.equal((await search(U.ben, 'swim')).state, 'searching', 'another sport');
+  await db.query(`update public.ranked_queue set trophies = 900 where user_id = $1`, [U.ana]);
+  assert.equal((await search(U.ben, 'run')).state, 'searching', 'too far apart');
+  await db.query(`update public.ranked_queue set created_at = now() - interval '7 hours' where user_id = $1`, [U.ana]);
+  const m = await search(U.ben, 'run');
+  assert.equal(m.state, 'matched', 'the search widens with the wait');
+  const c = (await db.query(`select kind, sport, matched, stake, (ends_on - starts_on) as span, (starts_on - current_date) as lead from public.challenges where id = $1`, [m.id])).rows[0];
+  assert.ok(MATCH_RULES.draws.run.some((d) => d.kind === c.kind));
+  assert.deepEqual([c.sport, c.matched, c.stake, c.span, c.lead], ['run', true, 0, 1, 1]);
+  assert.equal((await db.query(`select 1 from public.notifications where kind = 'ranked_match'`)).rows.length, 2);
+  assert.equal(await code(db.query('select public.decline_challenge($1)', [m.id])), 'matched');
+  await as(db, U.ana);
+  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s, null, 'paired: looking does not search again');
+  assert.equal(await code(db.query('select public.cancel_challenge($1)', [m.id])), 'matched');
+  // the same two aren't paired again this week
+  assert.equal((await search(U.ana, 'run')).state, 'searching');
+  assert.equal((await search(U.ben, 'run')).state, 'searching');
+  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s.sport, 'run');
+  await db.query('select public.ranked_search_stop()');
+  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s, null);
 });

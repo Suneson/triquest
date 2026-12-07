@@ -21,8 +21,13 @@ Ranks by trophies: Bronze 0, Silver 300, Gold 700, Platinum 1200, Diamond 1800, 
 
 The rules are in `js/core/ranked.js` and `ranked_rules()` in `supabase/migrations/0044_ranked.sql`; `tests/ranked-sql.test.js` holds them together.
 
+## Find a match (0057)
+
+- Pick a sport and search. The server pairs people within 300 trophies (100 wider per hour waited), draws the duel at random and starts it at the next midnight UTC for two whole days. No coins; trophies as usual; neither can drop out; the same two meet at most once a week.
+- No cron: an open app looks again. A search is over 24 hours after the app was last open. Rules: `MATCH_RULES` in js/core/ranked.js and `match_rules()`.
+
 ## Screens
 
 - `js/app/ranked-view.js`: through the steel gates; the rank card (badge from `icons/UI/ranks`, cut by `tools/cut-ranks.py`), Post a duel, your duels, your board. The screen takes its rank's colour (css/ranked.css).
 - A duel opens the ordinary challenge screen (challenges-view.js); the general challenge list shows only ranked duels you're in.
-- Still to come: the board's art from challenge-board.csv (rank backgrounds, the card, coin pot, seals), random matchmaking into the same rank, local/global boards (needs the athlete's country).
+- Still to come: the board's art from challenge-board.csv (rank backgrounds, the card, coin pot, seals), local/global boards (needs the athlete's country).

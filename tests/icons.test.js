@@ -15,7 +15,7 @@ test('every icon bitmap is a 16×16 grid of . and #', () => {
 });
 
 test('svg() keeps the old API: class, currentColor, aria-hidden', () => {
-  const s = svg('run', 'tint');
+  const s = svg('mobility', 'tint');
   assert.match(s, /^<svg viewBox="0 0 16 16" class="ic tint"/);
   assert.match(s, /fill="currentColor"/);
   assert.match(s, /shape-rendering="crispEdges"/);

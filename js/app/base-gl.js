@@ -96,6 +96,8 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     machine: (spot, clip, char) => api?.machine(spot, clip, char),
     /** The id of the item drawn at world px (x, y), or null. */
     pick: (x, y, slop) => api?.pick(x, y, slop) ?? null,
+    /** The wall at world px (x, y): { key } or a ghost's { ghost: dir } (wall-edit.js), or null. */
+    pickWall: (x, y) => api?.pickWall(x, y) ?? null,
     /** How the pictures are coming in: { done, total } since the last time it was all in. */
     loading: () => api?.loading() ?? { done: 0, total: 1 },
     cost: () => api?.cost() ?? null,
@@ -494,7 +496,7 @@ function build(L, canvas, layer, reduced, lite) {
   const M = {
     dim: flatMat(0x0b1222, 0.34), tape: flatMat(0xffffff, 1, tapeTex), shadow: flatMat(0xffffff, 1, shadowTex),
     okFill: flatMat(0x0c4cae, 0.45), okLine: flatMat(0x6ea8ff, 1), badFill: flatMat(0xd9443b, 0.6), badLine: flatMat(0xd9443b, 1),
-    arrow: flatMat(0x6ea8ff, 1), arrowLine: flatMat(0x0b1222, 1), arrowShade: flatMat(0x000000, 0.45),
+    arrow: flatMat(0x6ea8ff, 1), growArrow: flatMat(0x8fdc3c, 1), arrowLine: flatMat(0x0b1222, 1), arrowShade: flatMat(0x000000, 0.45),
   };
   // the floor paint's textures, one material each, kept
   const paintMats = {};
@@ -565,7 +567,7 @@ function build(L, canvas, layer, reduced, lite) {
       const cls = p.getAttribute('class') || '';
       if (/dg-arrow/.test(cls)) {
         add(fillGeo(pts), M.arrowShade, 6, 2 / builtAt);
-        add(fillGeo(pts), M.arrow, 7);
+        add(fillGeo(pts), /is-grow/.test(cls) ? M.growArrow : M.arrow, 7);
         add(strokeGeo(pts, 2.5), M.arrowLine, 8);
       } else if (/dg-cell/.test(cls)) {
         const bad = /is-bad/.test(cls);
@@ -669,7 +671,7 @@ function build(L, canvas, layer, reduced, lite) {
   const WALL = { h: 1.7, post: 0.56, span: 0.36, spanH: 1.4, cap: 0.12 };
   function buildWalls() {
     const el = artEl?.querySelector('.dg-walls');
-    const key = el ? `${roomKey}|${el.dataset.w}|${el.dataset.unit}` : '';
+    const key = el ? `${roomKey}|${el.dataset.w}|${el.dataset.g}|${el.dataset.unit}` : '';
     if (key === wallKey) return;
     wallKey = key;
     for (const m of [...wallGroup.children]) wallGroup.remove(m);
@@ -682,7 +684,9 @@ function build(L, canvas, layer, reduced, lite) {
       const w = sx * n, h = sy * hn, d = sz * n;
       const m = new THREE.Mesh(boxGeo(w, h, d, mats.tile[part]), mats[part]);
       m.position.set(x, y + h / 2, z); m.scale.set(w, h, d); wallGroup.add(m);
+      m.userData.wall = tag;
     };
+    let tag = null;   // which wall (or ghost) the boxes being added belong to, for pickWall
     // the shadow under a post or a span: its foot grown by a third of a tile each side, shifted right and back
     const shade = (x, y, z, sx, sz) => {
       const m = new THREE.Mesh(shadowGeo, wallShadow());
@@ -691,8 +695,10 @@ function build(L, canvas, layer, reduced, lite) {
       m.renderOrder = -6; wallGroup.add(m);
     };
     for (const w of el.dataset.w.split(';')) {
-      const [u, v, style, e, s] = w.split(',');
-      const mats = wallMat(style, n === 1);
+      const [u, v, style, e, s, on] = w.split(',');
+      const plain = wallMat(style, n === 1);
+      const mats = on === '0' || on === undefined ? plain : glowing(plain, on === '2');
+      tag = { key: `${u},${v}` };
       const cu = +u + n / 2, cv = +v + n / 2;
       const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
       const hedge = style === 'hedge';
@@ -712,10 +718,38 @@ function build(L, canvas, layer, reduced, lite) {
         shade(cu, y0, cv + n / 2, t, 1 - WALL.post);
       }
     }
+    // the see-through walls round a picked-up one: where it can grow
+    for (const g of el.dataset.g ? el.dataset.g.split(';') : []) {
+      const [u, v, dir] = g.split(',');
+      const cu = +u + n / 2, cv = +v + n / 2;
+      const y0 = riseAt ? riseAt(cu, cv) / pxPerUp() : 0;
+      const back = (dir[0] === '+' ? -1 : 1) * n / 2; const alongU = dir[1] === 'u';
+      tag = { ghost: dir };
+      box(ghostMats, 'post', cu, y0, cv, WALL.post, WALL.h, WALL.post);
+      box(ghostMats, 'span', cu + (alongU ? back : 0), y0, cv + (alongU ? 0 : back), alongU ? 1 - WALL.post : WALL.span, WALL.spanH, alongU ? WALL.span : 1 - WALL.post);
+    }
     dirty = true; wake();
   }
+  const ghost = new THREE.MeshStandardMaterial({ color: 0xe8f2ff, emissive: 0x8fb4e8, emissiveIntensity: 0.35, transparent: true, opacity: 0.5, depthWrite: false, roughness: 0.6 });
+  const ghostMats = { post: ghost, span: ghost, cap: ghost, tile: { post: 0, span: 0, cap: 0 } };
+  // a picked-up wall's materials: its own, lit from inside (blue; red where it can't stand)
+  const glows = new Map();
+  const glowing = (mats, bad) => {
+    if (!glows.has(mats)) glows.set(mats, {});
+    const made = glows.get(mats);
+    return made[bad] ||= Object.fromEntries(Object.entries(mats).map(([k, m]) => {
+      if (!m.isMaterial) return [k, m];
+      const c = m.clone(); c.emissiveMap = null; c.emissive.set(bad ? 0xd9443b : 0x2f6fe0); c.emissiveIntensity = bad ? 0.7 : 0.38;
+      return [k, c];
+    }));
+  };
+  function pickWall(x, y) {
+    aim(x, y);
+    const hit = ray.intersectObjects(wallGroup.children, false).find((h) => h.object.userData.wall);
+    return hit ? hit.object.userData.wall : null;
+  }
   const floorObs = new MutationObserver(() => buildFloor());
-  if (artEl) floorObs.observe(artEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'src', 'points', 'class', 'data-w'] });
+  if (artEl) floorObs.observe(artEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'src', 'points', 'class', 'data-w', 'data-g'] });
   if (shadowsEl) floorObs.observe(shadowsEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
   // the lines keep their width on screen: built again once the zoom has changed by a sixth
   const reline = () => { if (overlay.children.length && V && Math.abs(V.s - builtAt) / builtAt > 0.16) buildFloor(); };
@@ -997,12 +1031,12 @@ function build(L, canvas, layer, reduced, lite) {
   }
   // a tap on a model: a ray from the camera through the world point (x, y)
   const ray = new THREE.Raycaster(); const rayFrom = new THREE.Vector3(); const rayDir = new THREE.Vector3();
-  const onModel = (obj, x, y) => {
+  const aim = (x, y) => {
     rayFrom.set(x, y, 0).applyMatrix4(cards.matrix); rayFrom.z = 0; rayFrom.applyMatrix4(camera.matrixWorld);
     rayDir.set(0, 0, -1).transformDirection(camera.matrixWorld);
     ray.set(rayFrom, rayDir);
-    return ray.intersectObject(obj, true).length > 0;
   };
+  const onModel = (obj, x, y) => { aim(x, y); return ray.intersectObject(obj, true).length > 0; };
 
   // ---- the athlete ----
   const blob = (() => {
@@ -1253,7 +1287,7 @@ function build(L, canvas, layer, reduced, lite) {
   }
 
   return {
-    setRoom, setView, body, machine, worker, pick,
+    setRoom, setView, body, machine, worker, pick, pickWall,
     loading: () => ({ ...stats, spareMB: Math.round(spareBytes / 1048576) }),
     /** What one frame costs (for checking from the console): draw calls, triangles, textures, and a timed redraw. */
     cost: () => {

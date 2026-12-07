@@ -3139,7 +3139,7 @@ en.wardrobe = {
   "tab": {
     "look": "Look",
     "outfits": "Outfits",
-    "gear": "Accessories"
+    "gear": "Extras"
   },
   "class": "Class",
   "classNote": "Your class sets your stats. Some outfits are made for one class only.",
@@ -3741,7 +3741,7 @@ en.siege.strikesShort = "{n} strikes in";
 en.siege.tiles = {
   moves: { t: "Moves", d: "Every 20 minutes of moving time is a move, up to 6 a day." },
   terrain: { t: "Terrain", d: "Water, hills and roads open if you swam, rode or ran in the last 48 h." },
-  hit: { t: "Your hit", d: "Each km you train hits for: swim ×3 · ride ×⅓ · run ×1." },
+  hit: { t: "Your hit", d: "Each km you train hits for:" },
   bonus: { t: "Bonuses", d: "Stand deep, hit his weak sport, draft or relay: up to +60%." },
   strike: { t: "Night strikes", d: "Red hexes are hit each night. A piece there counts half next time." },
   shield: { t: "Shield", d: "At half HP he raises a shield. Only his weak sport breaks it." },
@@ -3908,3 +3908,36 @@ en.guide = {
     "Your trophies count for your club too, on the club board.",
   ] },
 };
+en.siege.hitSport = { swim: 'Swim', bike: 'Ride', run: 'Run' };
+// walls edited where they stand (wall-edit.js), and the statue that is the base's hall
+Object.assign(en.walls, {"addAria": "New wall: {style}", "how": "Pick a style to add a wall, then pull its arrows to build.", "name": "Wall", "nameN": "{n} walls", "hint": "Drag an arrow to build, drag the wall to move it", "hintRow": "Drag the row to move it", "hintFull": "All your walls are up. Drag this one to move it", "row": "Select row", "style1": "Style", "remove": "Remove", "noRow": "No walls next to this one yet", "noRoom": "No free spot for a wall here", "editOpen": "Edit your base", "edit": "Edit"});
+en.cp.item['hall-statue'] = 'Champion statue';
+// finding a club, who can join, join requests, promoting and removing (0056_club_door.sql)
+Object.assign(en.club, {
+  pitch: "A club is a team of up to {n} with its own room and chat. Everyone’s Ranked trophies add up to the club’s.",
+  noneFound: "No club by that name. You could start it.",
+  notifRequest: "{name} wants to join {club}", notifJoined: "You’re in {club}!",
+  f: { search: "Search clubs by name", all: "All clubs", n: { one: "{n} club", other: "{n} clubs" }, loading: "Looking for clubs…", none: "No clubs yet. Start the first one!",
+    ask: "Ask", asked: "Asked", full: "Full", private: "Invite only", yours: "Your club", door: { open: "Open", request: "By request" },
+    joinAria: "Join {name}", askAria: "Ask to join {name}", cancelAria: "Take back your request to {name}", sent: "Sent. {name}’s leaders will answer." },
+  door: { title: "Who can join", open: "Anyone", request: "By request", private: "Invite only",
+    openNote: "Open: anyone can join straight away.", requestNote: "People ask to join. The leader or a co-leader answers in the club chat.", privateNote: "Invite only: nobody can ask to join." },
+  req: { title: "Wants to join", accept: "Accept", decline: "Decline", accepted: "They’re in!", declined: "Request declined.", gone: "That request isn’t open any more." },
+  m: { promote: "Make co-leader", demote: "Make member", lead: "Hand over the lead", remove: "Remove from the club",
+    leadSure: "Make {name} the leader? You become a co-leader.", removeSure: "Remove {name} from the club?",
+    done: { co_leader: "{name} is now a co-leader.", member: "{name} is now a member.", owner: "{name} now leads the club.", remove: "{name} is out of the club." } },
+});
+en.club.cr.role.co_leader = "Co-leader";
+Object.assign(en.club.err, { gone: "That club has closed.", private: "That club is invite only.", too_many: "You’ve asked 5 clubs already. Wait for an answer first.", asked: "You asked them today already. Try again tomorrow.",
+  not_leader: "Only the club’s leaders can do that.", bad_role: "That can’t be changed.", not_in_club: "They’ve left the club.", privacy: "Pick who can join." });
+// Find a match (0057_ranked_match.sql)
+en.ranked.m = {
+  title: "Find a match", sub: "Someone near your rank, a surprise duel, 48 hours.", search: "Search", stop: "Stop searching",
+  looking: { run: "Looking for a runner near your rank…", bike: "Looking for a rider near your rank…", swim: "Looking for a swimmer near your rank…" },
+  lookingNote: "You can leave this screen. The search runs for 24 hours after you last had the app open.",
+  found: "Duel found!", notif: "Duel found: you against {name}", locked: "Drawn by Find a match: it can’t be dropped.",
+  how: "Find a match draws the duel: most km, the longest session or the fastest effort. It starts at midnight UTC and runs 48 hours. No coins, no backing out.",
+};
+en.chx.err.matched = "This duel was drawn by Find a match. It can’t be dropped.";
+// the Ranks scoreboard
+Object.assign(en.lb, { prizeShort: "1st place: 20% off at MOSKE", col: { name: "Athlete", level: "Lvl" }, lv: "Lvl {n}", ahead: "Just ahead", behind: "Chasing you" });

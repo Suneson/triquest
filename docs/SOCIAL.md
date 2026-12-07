@@ -67,3 +67,9 @@ display, optimistic reconcile; tested), `js/app/room.js` (data, realtime,
 paging back, optimistic send with retry/discard, offline state, actions),
 `js/app/room-view.js` (drawing). Unread in General is per device
 (localStorage), like app news.
+
+## Joining a club (0056)
+`clubs.privacy`: open (join at once), request (the default; leaders and co-leaders accept or decline in the club chat) or
+private (invite only; listed, but no asking). `browse_clubs`, `join_club`, `respond_club_request`, `club_set_role`, `club_remove`,
+`leave_club`. A declined player can ask the same club again the next day; five open requests at most. A club everyone has left
+is closed.

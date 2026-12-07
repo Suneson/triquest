@@ -265,6 +265,10 @@ export const CLUB_DIVIDERS = [
   ['club-folding-screen', 4, 1], ['club-rope-posts', 1, 2], ['club-dais', 4, 4],
 ];
 
+/** The base levels whose statue is painted (icons/Items/hall-statue-lv<n>-<face>.webp). */
+export const HALL_STATUES = [];
+const hallArt = (level, face = 'a') => (HALL_STATUES.includes(level) ? `${ITEM3D}/hall-statue-lv${level}-${face}.webp` : `${ITEM3D}/legend-statue-lv1-${face}.webp`);
+
 const ITEMS = [
   // the coffee machine: tier 1 to 3 with the locker room's level (4 and 7 step it up)
   { id: 'coffee-machine', w: 2, h: 2, grow: 0, gift: true, home: 'locker', fit: 0.82, faces: true, face: 'a',
@@ -321,7 +325,7 @@ const ITEMS = [
   })),
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
-  ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
+  ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill' && id !== 'legend-statue').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
     levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
@@ -334,6 +338,12 @@ const ITEMS = [
     id: builderId(b.who), w: 3, h: 3, home: 'locker', plot: true, fit: 0.96, faces: true, face: b.face, spot: b.spot,
     gift: b.cost === 0, owned: (inv) => hasBuilder(b, inv), art: (o) => `${ITEM3D}/builder-${b.who}-2-${o?.face || b.face}.webp`,
   })),
+  // the champion statue: the heart of the base, as a town hall (jobs.js HALL). Everyone's, always standing (`core`:
+  // it can be moved, never stashed); its upgrade is the base's level: the platform, the walls round the lawn and the
+  // statue itself, from a skinny, cracked figure to the marble champion (levels: hall-statue.csv; till they're
+  // painted every level shows the champion, HALL_STATUES).
+  { id: 'hall-statue', w: 3, h: 3, grow: 0, home: 'locker', plot: true, gift: true, core: true, fit: 0.86, faces: true, face: 'a', spot: [10, 10],
+    art: (o) => hallArt(o?.levels?.hall, o?.face) },
   // the gel stand (gel-stand.js, docs/KITCHEN.md): everyone's, on the single-plot base's lawn. Tap it to make
   // gels. Its picture is its level's (1-6, `levels.gels`), from a cart to a race-nutrition bar.
   { id: 'gel-stand', w: 3, h: 3, home: 'locker', plot: true, gift: true, fit: 0.9, faces: true, face: 'a', spot: [33, 5], opens: 'gels',
@@ -407,6 +417,7 @@ export const placeablesFor = (inventory, rooms = null, { plot = false } = {}) =>
 /** Is this item in the stash? Saved there, or never set down and made to start there. An item moved onto the
  *  plot whose saved spot is still in an old room is in the stash too. */
 export const isStashed = (item, saved) => {
+  if (item.core) return false;   // the statue always stands
   const s = saved?.[item.id];
   if (item.onPlot && s && s.room !== 'locker') return true;
   return s ? !!s.stashed : !!item.stashFirst;
@@ -455,14 +466,14 @@ export function canPlace(geomKey, room, item, u, v, placements = {}) {
   return { ok: true, cells };
 }
 
-/** The first spot an item fits in a room, scanning from the middle of the floor out. */
-export function firstFree(geomKey, room, item, placements = {}) {
+/** The first spot an item fits in a room, scanning from the middle of the floor out (`busy(u, v)`: tiles to keep off, the walls). */
+export function firstFree(geomKey, room, item, placements = {}, busy = null) {
   const g = ROOM_GEOMETRY[geomKey];
   const spots = [];
   for (let u = 0; u < g.cols; u++) for (let v = 0; v < g.rows; v++) spots.push([u, v]);
   const cu = ((g.limit ?? g.cols) - item.w) / 2; const cv = ((g.limit ?? g.rows) - item.h) / 2;
   spots.sort((a, b) => (Math.abs(a[0] - cu) + Math.abs(a[1] - cv)) - (Math.abs(b[0] - cu) + Math.abs(b[1] - cv)) || a[0] - b[0] || a[1] - b[1]);
-  const hit = spots.find(([u, v]) => canPlace(geomKey, room, item, u, v, placements).ok);
+  const hit = spots.find(([u, v]) => canPlace(geomKey, room, item, u, v, placements).ok && !(busy && footprint(item, u, v).some(([a, b]) => busy(a, b))));
   return hit ? { room, u: hit[0], v: hit[1] } : null;
 }
 

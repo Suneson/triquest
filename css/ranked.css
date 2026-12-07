@@ -44,3 +44,26 @@
 .rk-stake-n .ic { width: 16px; height: 16px; }
 
 @media (prefers-reduced-motion: reduce) { .rk-bar > i, .rk-chip { transition: none; } }
+
+/* Find a match: the sport and Search on one navy card; a search that's on pulses */
+.rk-screen > .rk-match { margin: 0 16px 12px; }
+.rk-match { display: grid; gap: 12px; padding: 14px; border-radius: 18px; color: #fff; background: linear-gradient(160deg, #2B5CA8, #14305E);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 4px 0 #0A1C3D; }
+.rk-m-txt { display: grid; gap: 2px; }
+.rk-m-txt h3 { margin: 0; font: 900 20px/1.15 var(--font-header); color: #fff; text-transform: none; }
+.rk-match small { color: #DCE9FA; font-size: 13px; line-height: 1.35; }
+.rk-sports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rk-sports button { display: grid; justify-items: center; gap: 4px; min-height: 64px; align-content: center; border: 0; border-radius: 14px; cursor: pointer;
+  background: rgba(8, 22, 52, .45); color: #DCE9FA; font: 800 13px/1 var(--font-header); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+.rk-sports .ic { width: 28px; height: 28px; }
+.rk-sports button[aria-pressed="true"] { background: #F7F4EE; color: #16264D; box-shadow: inset 0 0 0 3px #6FAEF6; }
+.rk-sports button:active { transform: translateY(2px); }
+.rk-match.is-on { grid-template-columns: 64px minmax(0, 1fr); align-items: center; }
+.rk-match.is-on > div { display: grid; gap: 4px; }
+.rk-match.is-on b { font: 900 16px/1.2 var(--font-header); }
+.rk-radar { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #F7F4EE; color: #16264D; }
+.rk-radar .ic { width: 34px; height: 34px; }
+.rk-radar::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px #8FC3FF; animation: rk-ping 1.8s cubic-bezier(.2, .7, .3, 1) infinite; }
+@keyframes rk-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+.rk-stop { grid-column: 1 / -1; min-height: 44px; border: 0; border-radius: 12px; cursor: pointer; background: rgba(8, 22, 52, .5); color: #fff; font: 800 15px/1 var(--font-header); }
+@media (prefers-reduced-motion: reduce) { .rk-radar::after { animation: none; opacity: .6; } }

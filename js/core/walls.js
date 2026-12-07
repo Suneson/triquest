@@ -6,7 +6,7 @@
 // (the base's level is the locker room's; the club room's is the club house's).
 // On the base a wall is a block of 2 x 2 tiles (the plot's tiles are small: one tile is shorter than the athlete
 // is wide), keyed by its back corner, which is always on even tiles; in the club room a wall is one tile.
-// A stroke lays a straight line (line()): along whichever way the finger has gone furthest from where it started.
+// They're edited where they stand: picked up, grown from their sides, moved, a whole row at a time (below).
 
 import { keyOf } from './floor-paint.js';
 
@@ -65,36 +65,57 @@ export function pieces(walls, unit = 1) {
   });
 }
 
-/** Lay walls on these tiles, as far as the budget goes: { walls, full } (full: some didn't fit). */
-export function lay(walls, tiles, style, g, max, unit = 1) {
-  const out = { ...walls };
-  let full = false;
-  for (const [u, v] of tiles) {
-    const k = keyOf(u, v);
-    if (!buildable(g, u, v, unit)) continue;
-    if (out[k]) { out[k] = style; continue; }
-    if (Object.keys(out).length >= max) { full = true; continue; }
-    out[k] = style;
+// ---- editing them where they stand (wall-edit.js) ----
+
+const STEP = { '+u': [1, 0], '-u': [-1, 0], '+v': [0, 1], '-v': [0, -1] };
+/** A wall's key, this many tiles over. */
+export const moved = (key, du, dv) => { const [u, v] = parse(key); return keyOf(u + du, v + dv); };
+/** The four spots beside a wall: [{ dir, u, v }]. */
+export const sides = (key, unit = 1) => Object.entries(STEP).map(([dir, [a, b]]) => { const [u, v] = parse(moved(key, a * unit, b * unit)); return { dir, u, v }; });
+/** Room for a new wall here: buildable, no wall yet, and nothing standing on it (`busy(u, v)`). */
+export function roomFor(g, walls, u, v, unit = 1, busy = () => false) {
+  if (walls[keyOf(u, v)] || !buildable(g, u, v, unit)) return false;
+  for (let a = 0; a < unit; a++) for (let b = 0; b < unit; b++) if (busy(u + a, v + b)) return false;
+  return true;
+}
+/** The unbroken line of walls through this one along an axis ('u' or 'v'), in order. */
+export function row(walls, key, axis, unit = 1) {
+  const step = (k, d) => moved(k, axis === 'u' ? d * unit : 0, axis === 'v' ? d * unit : 0);
+  const out = [key];
+  for (let k = step(key, -1); walls[k]; k = step(k, -1)) out.unshift(k);
+  for (let k = step(key, 1); walls[k]; k = step(k, 1)) out.push(k);
+  return out;
+}
+/** Build `n` walls out from `key`: past walls already there, up to the first thing in the way or the budget.
+ *  { walls, end (the last one reached), full (the budget stopped it) } */
+export function grow(walls, key, dir, n, g, max, unit = 1, busy = undefined) {
+  const out = { ...walls }; const [a, b] = STEP[dir];
+  let end = key; let full = false;
+  for (let i = 0; i < n; i++) {
+    const k = moved(end, a * unit, b * unit);
+    if (!out[k]) {
+      if (!roomFor(g, out, ...parse(k), unit, busy)) break;
+      if (Object.keys(out).length >= max) { full = true; break; }
+      out[k] = walls[key];
+    }
+    end = k;
   }
-  return { walls: out, full };
+  return { walls: out, end, full };
 }
-
-/** Take walls off these tiles. */
-export function erase(walls, tiles) {
-  const out = { ...walls };
-  for (const [u, v] of tiles) delete out[keyOf(u, v)];
-  return out;
+/** These walls moved over together: { walls, keys, ok } (ok: they all fit there). */
+export function shift(walls, keys, du, dv, g, unit = 1, busy = undefined) {
+  const rest = { ...walls }; for (const k of keys) delete rest[k];
+  const to = keys.map((k) => moved(k, du, dv));
+  const ok = to.every((k) => roomFor(g, rest, ...parse(k), unit, busy));
+  const out = { ...rest }; to.forEach((k, i) => { out[k] = walls[keys[i]]; });
+  return { walls: out, keys: to, ok };
 }
-
-/** The walls' tiles of a straight stroke from `a` to `b` (whole tiles): locked to the way it has gone furthest,
- *  one wall every `unit` tiles, from a's wall to b's. */
-export function line(a, b, unit = 1) {
-  const [au, av] = snap(a.u, a.v, unit);
-  const [bu, bv] = snap(b.u, b.v, unit);
-  const across = Math.abs(bu - au) >= Math.abs(bv - av);
-  const n = Math.abs(across ? bu - au : bv - av) / unit;
-  const step = Math.sign(across ? bu - au : bv - av) * unit;
-  const out = [];
-  for (let i = 0; i <= n; i++) out.push(across ? [au + i * step, av] : [au, av + i * step]);
-  return out;
+/** The free spot for a wall nearest (u, v), or null. */
+export function nearest(g, walls, u, v, unit = 1, busy = undefined) {
+  let best = null; let d0 = Infinity;
+  for (let a = 0; a < (g.limit ?? g.cols); a += unit) for (let b = 0; b < (g.limit ?? g.rows); b += unit) {
+    const d = Math.hypot(a + unit / 2 - u, b + unit / 2 - v);
+    if (d < d0 && roomFor(g, walls, a, b, unit, busy)) { best = [a, b]; d0 = d; }
+  }
+  return best;
 }

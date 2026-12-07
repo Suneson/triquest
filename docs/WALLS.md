@@ -4,9 +4,9 @@ Clash of Clans-style walls on the base (the plot, platform included) and in the 
 
 ## Playing
 
-- Tap **Walls** (above **Floor**, bottom right). The floor tray opens on its **Walls** tab.
-- Pick a style, then drag over the floor: a straight line of walls follows the finger, along whichever way it has gone furthest from where it started (lines, not boxes). On the base a wall is 2 x 2 tiles (the plot is 48 tiles a side); in the club room, 1 tile. Walls side by side join up by themselves (a post on each tile, a span to each neighbour), so a line, a corner or a T needs nothing extra.
-- **Erase** takes walls off, **Undo** takes back the last stroke, **Done** closes the tray.
+- `js/app/wall-edit.js`. Tap a wall: a ghost wall shows on each free side (tap it to build there) with an arrow to drag a whole line out. Drag the wall itself to move it; it turns red where it can't go.
+- The bar at the bottom: **Select row**, **Style**, **Undo**, **Remove**. A selected row moves, restyles and goes as one.
+- With no wall up yet, the edit button (bottom right) has one to start from. On the base a wall is 2 x 2 tiles (the plot is 48 tiles a side); in the club room, 1 tile. Walls side by side join up by themselves.
 - Styles: base brick, glass, hedge; club room club panel (wood and green leather), glass, brick. Wood stays in the club room.
 
 ## Budget
@@ -25,5 +25,4 @@ Clash of Clans-style walls on the base (the plot, platform included) and in the 
 
 - Items can stand on a wall's tile; walls don't block placement or walking yet.
 - Wall-mounted items (frames, trophies, TV, shelves snapping to a wall face).
-- Selecting a whole row to move it (for now: erase and lay again).
 - Painted art per style (the canvas textures stand in); the old divider items still exist.

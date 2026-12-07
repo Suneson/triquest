@@ -143,3 +143,57 @@ test('clubs list by name for anyone signed in', { skip }, async () => {
   assert.equal((await db.query(`select * from public.list_clubs('%')`)).rows.length, 1);
   assert.equal((await db.query(`select * from public.list_clubs('zzz')`)).rows.length, 0);
 });
+
+test('the door: search by any word, open / by request / private, leaders answer, roles, removing', { skip }, async () => {
+  const db = await freshDb(5);
+  await as(db, 1);
+  const { create_club: cid } = await one(db, `select public.create_club('Los Alisios', 'wave')`);
+  await as(db, 2);
+  const list = async (q) => (await db.query(`select name, privacy, requested from public.browse_clubs($1)`, [q])).rows;
+  assert.equal((await list('alis'))[0].name, 'Los Alisios');
+  assert.equal((await list('alisios los')).length, 1, 'the words in any order');
+  assert.equal((await list('calima')).length, 0);
+  // by request, what a club starts as: the leader hears of it and answers
+  assert.equal((await one(db, `select public.join_club($1) as r`, [cid])).r, 'requested');
+  assert.equal((await list(''))[0].requested, true);
+  assert.equal(await code(db.query(`select public.respond_club_request(1, true)`)), 'not_leader');
+  await as(db, 1);
+  assert.equal((await db.query(`select 1 from public.notifications where user_id = $1 and kind = 'club_request'`, [uid(1)])).rows.length, 1);
+  const door = (await one(db, 'select public.club_door() as d')).d;
+  assert.equal(door.privacy, 'request');
+  assert.equal(door.requests[0].display_name, 'Athlete 2');
+  assert.equal((await one(db, 'select public.respond_club_request($1, true) as r', [door.requests[0].id])).r, 'accepted');
+  assert.equal((await one(db, 'select public.club_door() as d')).d.requests.length, 0);
+  // private: nobody can ask; open: straight in
+  await db.query(`select public.set_club_privacy('private')`);
+  await as(db, 3);
+  assert.equal(await code(db.query('select public.join_club($1)', [cid])), 'private');
+  await as(db, 2);
+  assert.equal(await code(db.query(`select public.set_club_privacy('open')`)), 'not_leader');
+  assert.deepEqual((await one(db, 'select public.club_door() as d')).d.requests, []);
+  await as(db, 1);
+  await db.query(`select public.set_club_privacy('open')`);
+  await as(db, 3);
+  assert.equal((await one(db, 'select public.join_club($1) as r', [cid])).r, 'joined');
+  assert.equal(await code(db.query('select public.club_remove($1)', [uid(2)])), 'not_leader');
+  // a co-leader removes members, not the leader; once removed, even an open club asks
+  await as(db, 1); await db.query(`select public.club_set_role($1, 'co_leader')`, [uid(2)]);
+  await as(db, 2);
+  assert.equal(await code(db.query('select public.club_remove($1)', [uid(1)])), 'not_leader');
+  await db.query('select public.club_remove($1)', [uid(3)]);
+  await as(db, 3);
+  assert.equal((await one(db, 'select public.join_club($1) as r', [cid])).r, 'requested');
+  await db.query('select public.cancel_club_request($1)', [cid]);
+  assert.equal(await code(db.query('select public.join_club($1)', [cid])), 'asked');
+  // the lead handed over, then left: the co-leader takes it on
+  await as(db, 1); await db.query(`select public.club_set_role($1, 'owner')`, [uid(2)]);
+  assert.equal((await one(db, 'select public.my_club_role() as r')).r, 'co_leader');
+  await as(db, 4); await db.query('select public.join_club($1)', [cid]);
+  await as(db, 2); await db.query('select public.leave_club()');
+  await as(db, 1); assert.equal((await one(db, 'select public.my_club_role() as r')).r, 'owner');
+  // a club everyone's left is closed
+  await db.query('select public.leave_club()'); await as(db, 4); await db.query('select public.leave_club()');
+  await as(db, 5);
+  assert.equal((await list('')).length, 0);
+  assert.equal(await code(db.query('select public.join_club($1)', [cid])), 'gone');
+});

@@ -4017,8 +4017,11 @@ es.battle = { duel: '1v1', war: 'PvP', siege: 'PvE' };
 es.gear.tab.moske = 'MOSKE';
 es.guide.ranked.name = 'Batallas 1v1';
 // Eventos (js/app/events-view.js): la primera pestaña
-es.nav.journal = 'Eventos';
-es.ev = { events: 'Eventos', training: 'Mi entreno', waiting: 'Hay un cofre esperando', signIn: 'Inicia sesión para apuntarte a una carrera.', none: 'La próxima carrera está en camino.', again: 'Reintentar',
+es.nav.journal = 'Diario';
+es.nav.aiPlan = 'Plan IA';
+es.nav.aiPlanAria = 'Crear mi plan con IA';
+es.main.aiPlan = 'Plan de entreno con IA';
+es.ev = { events: 'Eventos', training: 'Diario', waiting: 'Hay un cofre esperando', signIn: 'Inicia sesión para apuntarte a una carrera.', none: 'La próxima carrera está en camino.', again: 'Reintentar',
   join: 'Apuntarme', handIn: 'Entregar mi carrera', better: 'Entregar una más rápida', leave: 'Salir de esta carrera', medal: 'Medalla', bib: 'Tu dorsal: {n}', testers: 'Solo testers',
   in: 'Empieza en {n} días', tomorrow: 'Empieza mañana', left: 'Quedan {n} días', last: 'Último día', ends: 'Termina mañana', late: 'Última oportunidad para entregar', over: 'Terminada',
   place: 'Puesto {n}', top: 'Top {n} %', shelf: 'Mis medallas', board: 'Resultados', all: 'Todos', club: 'Mi club', first: 'Todavía no ha terminado nadie.', you: 'Tú',
@@ -4033,7 +4036,7 @@ es.ev = { events: 'Eventos', training: 'Mi entreno', waiting: 'Hay un cofre espe
   err: { generic: 'No ha funcionado. Inténtalo otra vez.', offline: 'No tienes conexión. Inténtalo cuando tengas señal.', map: 'El mapa de alturas no responde. Inténtalo en un minuto.', file: 'No podemos leer ese archivo. Elige un FIT o GPX.', big: 'Ese archivo es demasiado grande.', sport: 'Ese archivo no es de una carrera a pie.',
     gps: 'Esa carrera no tiene ruta GPS, así que no puede contar.', short: 'Esa carrera es de solo {km} km.', downhill: 'Demasiada bajada: la meta está {drop} m más baja. El máximo es {max} m.', fast: 'Es más rápido que el récord del mundo, así que no puede contar.',
     day: 'Esa carrera no fue durante el evento.', taken: 'Otra persona ya entregó esta carrera.', tries: 'Ya van 20 intentos hoy. Prueba mañana.', soon: 'Esta carrera aún no ha empezado.', over: 'Esta carrera ha terminado.', gone: 'Esta carrera ya no está.' } };
-Object.assign(es.guide.journal, { name: 'Eventos y entreno', lines: [
-  '¡Bienvenido! Soy tu entrenador. Estas son nuestras carreras: apúntate, corre donde vives y gana una medalla.',
-  'En Mi entreno, arriba, está tu plan de la semana. Registra ahí tus entrenos o sincroniza Strava.',
+Object.assign(es.guide.journal, { name: 'Diario', lines: [
+  '¡Bienvenido! Soy tu entrenador. Este es tu Diario: registra aquí tus entrenos o sincroniza Strava.',
+  'Toca Plan IA y te hago las semanas. En Eventos, arriba, hay carreras que corres donde vives.',
   'Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.' ] });

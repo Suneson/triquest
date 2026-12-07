@@ -1,4 +1,4 @@
-/* events.css: the dock's first tab, Events and My training (js/app/events-view.js), and a race's own screen. */
+/* events.css: the dock's first tab, Journal and Events (js/app/events-view.js), and a race's own screen. */
 .ev-sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: #16264D; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
 .ev-side { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 0; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: #D8E5F8; font: 850 16px/1.1 var(--font-header); cursor: pointer; }
 .ev-side .ic { width: 19px; height: 19px; flex: none; }

@@ -1,5 +1,5 @@
-// events-view.js: Events, real races run anywhere (0061). The dock's first tab has two sides: Events (this page) and
-// My training (ui.js renderHome). A race: join, get your number, run it where you live, hand in your watch's file.
+// events-view.js: Events, real races run anywhere (0061). The dock's first tab has two sides: Journal (ui.js renderHome,
+// the one it opens on) and Events (this page). A race: join, get your number, run it where you live, hand in your watch's file.
 // The edge function event-submit works out the fair time (supabase/functions/_shared/run-file.js).
 
 import { esc } from './ui.js';
@@ -18,14 +18,14 @@ import { t, fmtDate, fmtNum } from '../core/i18n.js';
 const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
 const MEDAL = (place) => `icons/UI/ranks/${place <= 3 ? `medal-${place}` : 'rank-silver'}.webp`;
 
-let side = 'events';
+let side = 'training';
 export const homeSide = () => side;
-export const setHomeSide = (s) => { side = s === 'training' ? 'training' : 'events'; };
+export const setHomeSide = (s) => { side = s === 'events' ? 'events' : 'training'; };
 
-/** The two sides of the tab. Chests waiting put a dot on My training. */
+/** The two sides of the tab. Chests waiting put a dot on Journal. */
 export function homeTabs() {
   const dot = side !== 'training' && pendingChests().length > 0;
-  return `<div class="ev-sides" role="tablist" aria-label="${esc(t('nav.journal'))}">${[['events', 'flag'], ['training', 'journal']].map(([id, icon]) => `<button type="button" role="tab" class="ev-side" data-action="home-side" data-side="${id}" aria-selected="${id === side}">${svg(icon)}<span>${esc(t(`ev.${id}`))}</span>${id === 'training' && dot ? `<i class="ev-dot" role="img" aria-label="${esc(t('ev.waiting'))}"></i>` : ''}</button>`).join('')}</div>`;
+  return `<div class="ev-sides" role="tablist" aria-label="${esc(t('nav.journal'))}">${[['training', 'journal'], ['events', 'flag']].map(([id, icon]) => `<button type="button" role="tab" class="ev-side" data-action="home-side" data-side="${id}" aria-selected="${id === side}">${svg(icon)}<span>${esc(t(`ev.${id}`))}</span>${id === 'training' && dot ? `<i class="ev-dot" role="img" aria-label="${esc(t('ev.waiting'))}"></i>` : ''}</button>`).join('')}</div>`;
 }
 
 // ---- data ----------------------------------------------------------------------------------------

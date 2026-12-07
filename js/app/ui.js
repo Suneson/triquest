@@ -543,9 +543,10 @@ export function questsPanel(ctx) {
 function homeDateHeader(ctx) {
   const d = parseISO(ctx.today);
   const weekday = capFirst(fmtDate(d, { weekday: 'long' }));
-  const label = fmtDate(d, { day: 'numeric', month: 'short' });   // short: Calendar shares its row
+  const label = fmtDate(d, { day: 'numeric', month: 'short' });   // short: AI plan and Calendar share its row
   return `<div class="home-date"><small>${esc(t('ui.todayEyebrow', { weekday }))}</small><h2>${esc(label)}</h2>
-    <span class="home-acts"><button class="btn jr-btn" data-action="tab" data-tab="journal" aria-label="${t('ui.openCalendar')}">${svg('calendar')}<span class="jr-label">${t('ui.calendar')}</span></button></span>${gelChip(undefined, { cls: 'on-home' })}</div>`;
+    <span class="home-acts"><button class="btn jr-btn" data-action="ai-plan" aria-label="${t('nav.aiPlanAria')}">${svg('spark')}<span class="jr-label">${t('nav.aiPlan')}</span></button>
+    <button class="btn jr-btn" data-action="tab" data-tab="journal" aria-label="${t('ui.openCalendar')}">${svg('calendar')}<span class="jr-label">${t('ui.calendar')}</span></button></span>${gelChip(undefined, { cls: 'on-home' })}</div>`;
 }
 
 // A scaled-down one-line preview of tomorrow — never more than today + tomorrow.

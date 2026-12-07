@@ -111,8 +111,8 @@ test('the season recap adds up what the season held', () => {
   const ws = [ride('a', '2026-10-27', 60, 30), ride('b', '2026-12-30', 90, 45), ride('c', '2027-01-02', 600, 300)];
   const r = seasonRecap('2026-Q4', { workouts: ws, claims: [{ week: '2026-10-26', mission_id: 'w-rest-2' }], featAwards: [{ featId: 'x', season: '2026-Q4' }, { featId: 'y', season: '2027-Q1' }] });
   assert.equal(r.sessions, 2);
-  assert.equal(r.hours, 2.5);
-  assert.equal(r.km, 75);
+  assert.ok(r.xp > 0);
+  assert.equal(r.km, undefined, 'the game\'s numbers, not Strava\'s');
   assert.equal(r.missions, 1);
   assert.equal(r.feats, 1);
   assert.equal(r.kit, null);

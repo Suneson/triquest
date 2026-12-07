@@ -33,7 +33,7 @@ import * as store from './store.js';
 
 const BADGE = (tier) => new URL(`../../icons/UI/ranks/rank-${tier}.webp`, import.meta.url).href;
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
-const KIND_ICON = { distance: 'route', longest: 'clock', fastest: 'bolt' };
+const KIND_ICON = { xp: 'xp', sessions: 'calendar', distance: 'route', longest: 'clock', fastest: 'bolt' };
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
 /** Your standing, or a newcomer's until the server says otherwise. */
@@ -186,7 +186,7 @@ function openNewRanked() {
   const today = todayISO();
   const s = standing();
   const cap = stakeCapOf(s.board);
-  let f = { kind: 'distance', sport: 'run', days: 3, stake: 0, dist: '5k', targetMin: 60 };
+  let f = { kind: 'xp', sport: 'run', days: 3, stake: 0, dist: '5k', targetMin: 60 };
 
   const toDuel = () => ({
     kind: f.kind, sport: f.sport, days: f.days, stake: Math.max(0, Math.min(cap, Math.round(Number(f.stake) || 0))),

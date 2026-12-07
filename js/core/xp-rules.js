@@ -40,7 +40,7 @@ export const TYPE_FACTOR = { run: 1.1, bike: 1.0, swim: 1.2, gym: 1.0, brick: 1.
 export const INTENSITY_FACTOR = { easy: 1.0, steady: 1.1, moderate: 1.15, threshold: 1.3, quality: 1.35, vo2: 1.45, race: 1.6 };
 
 /** Strava proof: an activity id, or a session imported from Strava. */
-export const hasStravaProof = (w) => !!(w && (w.strava_activity_id || w.source === 'strava'));
+export const hasStravaProof = (w) => !!(w && (w.strava_activity_id || w.source === 'strava' || w.kept));
 
 /** Which path a session is on: 'strava', 'app' (a gym log) or null. */
 export function proofOf(w) {
@@ -79,10 +79,12 @@ export function gymVerdict(w) {
 }
 
 /** Does this session earn XP at all? */
-export const earnsXp = (w) => !!(w && w.completed && !w.dupOf && proofOf(w) && !manualRefused(w) && gymVerdict(w).ok);
+export const earnsXp = (w) => !!(w && w.completed && !w.dupOf && !w.kept?.no && proofOf(w) && !manualRefused(w) && gymVerdict(w).ok);
 
 /** The XP a session is worth on its own (before the daily gym cap). */
 export function xpForWorkout(w) {
+  // its Strava details are gone (after 7 days, or disconnected): what it earned stands (0059_strava_ready.sql)
+  if (w?.kept?.xp != null) return Number(w.kept.xp);
   const v = gymVerdict(w);
   const dur = v.ok ? v.minutes : Math.max(0, Number(w?.durationMin) || 0);
   const tf = TYPE_FACTOR[w?.type] ?? 1.0;
@@ -92,6 +94,9 @@ export function xpForWorkout(w) {
   const base = dur * tf * inf + km * 1.5;
   return Math.round(base * (hasStravaProof(w) ? PROOF_BONUS : 1));
 }
+
+/** XP in a contest: every workout at the same intensity, so the label you pick never wins a duel. */
+export const contestXp = (w) => (w?.kept?.cxp != null ? Number(w.kept.cxp) : xpForWorkout({ ...w, intensity: 'steady' }));
 
 /** The order sessions are taken in within a day: by date, then when they were finished, then id. */
 export const ledgerOrder = (a, b) => String(a.date).localeCompare(String(b.date))

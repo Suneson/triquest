@@ -284,7 +284,7 @@ export function openNewChallenge() {
   const root = openLayer('challenge-new', { className: 'gear-layer', instant: true, reuse: false });
   const today = todayISO();
   const nextDow = (dow) => { let d = addDays(today, 1); while (new Date(`${d}T12:00:00Z`).getUTCDay() !== dow % 7) d = addDays(d, 1); return d; };
-  let f = { kind: 'distance', sport: 'run', dist: '5k', targetMin: 120, segment: '', segmentName: '', starts_on: addDays(today, 1), days: 7, stake: 0, payout: 'winner', visibility: 'room', invitees: [] };
+  let f = { kind: 'xp', sport: 'any', dist: '5k', targetMin: 120, segment: '', segmentName: '', starts_on: addDays(today, 1), days: 7, stake: 0, payout: 'winner', visibility: 'room', invitees: [] };
 
   const toChallenge = () => ({
     kind: f.kind, sport: f.sport, starts_on: f.starts_on, ends_on: addDays(f.starts_on, Math.max(1, Number(f.days) || 1) - 1),

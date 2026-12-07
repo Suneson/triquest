@@ -97,22 +97,21 @@ test('the boss: shield at half HP, broken by its weak sport; the last 10% only f
 });
 
 test('formations: a draft line, a relay triangle, a club hour', () => {
-  const last = (sport, at) => ({ sport, at });
   const line = [
-    { id: 'a', c: 1, r: 2, last: last('bike', T0) },
-    { id: 'b', c: 1, r: 3, last: last('bike', T0 + 2 * H) },
-    { id: 'c', c: 1, r: 4, last: last('bike', T0 + 20 * H) },
+    { id: 'a', c: 1, r: 2 },
+    { id: 'b', c: 1, r: 3 },
+    { id: 'c', c: 1, r: 5 },
   ];
   assert.deepEqual(drafts(line), [{ leader: 'a', riders: ['b'] }]);
   const tri = [
-    { id: 's', c: 2, r: 3, last: last('swim', T0) },
-    { id: 'k', c: 2, r: 4, last: last('bike', T0) },
-    { id: 'n', c: 3, r: 3, last: last('run', T0) },
+    { id: 's', c: 2, r: 3 },
+    { id: 'k', c: 2, r: 4 },
+    { id: 'n', c: 3, r: 3 },
   ];
   assert.equal(distance([2, 3], [3, 3]), 1);
   assert.deepEqual(relays(tri), [['s', 'k', 'n']]);
-  assert.equal(clubHour([T0, T0 + 30 * 60e3, T0 + 80 * 60e3], T0), true);
-  assert.equal(clubHour([T0, T0 + 3 * H], T0), false);
+  assert.equal(clubHour(2), true);
+  assert.equal(clubHour(1), false);
 });
 
 test('strikes and stance are the same for everyone and never hit the camp or arena', () => {

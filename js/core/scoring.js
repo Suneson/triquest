@@ -5,7 +5,7 @@
 // plausibility rules, the Strava bonus and the daily gym cap); re-exported
 // here so the rest of the app keeps importing from scoring.js.
 export {
-  TYPE_FACTOR, INTENSITY_FACTOR, earnsXp, xpForWorkout, xpLedger, xpStatus, proofOf, gymVerdict, hasStravaProof,
+  TYPE_FACTOR, INTENSITY_FACTOR, earnsXp, xpForWorkout, contestXp, xpLedger, xpStatus, proofOf, gymVerdict, hasStravaProof,
 } from './xp-rules.js';
 import { xpLedger } from './xp-rules.js';
 

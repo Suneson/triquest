@@ -4,7 +4,7 @@ import {
   FEATS, FEAT_RULES, FEATS_SINCE, featById, seasonOf, evaluateFeats, checkSession, nearMiss, bodyweightAt, baseReason,
 } from '../js/core/feats.js';
 import { effortsFromActivity, actualsFromActivity } from '../js/core/strava.js';
-import { earnsXp, xpStatus } from '../js/core/xp-rules.js';
+import { earnsXp, xpStatus, contestXp } from '../js/core/xp-rules.js';
 import en from '../js/core/locales/en.js';
 import es from '../js/core/locales/es.js';
 
@@ -107,16 +107,16 @@ test('a session on a planned rest day never counts', () => {
 
 test('a month: each day counts at most its cap; once a season, then again the next', () => {
   const f = featById('run-month-50');
-  const ws = [st('2026-11-02', 'run', 60, 300), st('2026-11-10', 'run', 10, 55)];   // 45 (capped) + 10 = 55
+  const ws = [st('2026-11-02', 'run', 60, 300), st('2026-11-10', 'run', 20, 110)];   // 350 (capped) + the second
   const r = evaluateFeats(ws);
   const a = r.awards.find((x) => x.featId === f.id);
-  assert.equal(a.value, 55); assert.equal(a.date, '2026-11-10'); assert.equal(a.season, '2026-Q4');
+  assert.ok(contestXp(ws[0]) > 350 && a.value === Math.round(350 + contestXp(ws[1]))); assert.equal(a.date, '2026-11-10'); assert.equal(a.season, '2026-Q4');
   // December (same season) adds nothing; January (next season) earns it again
   const more = [...ws, ...[1, 8, 15, 22, 29].map((d) => st(`2026-12-${String(d).padStart(2, '0')}`, 'run', 12, 60)),
     ...[5, 12, 19, 26].map((d) => st(`2027-01-${String(d).padStart(2, '0')}`, 'run', 14, 70))];
   const seasons = evaluateFeats(more).awards.filter((x) => x.featId === f.id).map((x) => x.season);
   assert.deepEqual(seasons, ['2026-Q4', '2027-Q1']);
-  assert.equal(FEAT_RULES.dayCapKm.run, 45);
+  assert.equal(FEAT_RULES.dayCapXp.run, 350);
 });
 
 test('bike: climbing, 40 km/h, an HC segment, and their bounds', () => {
@@ -188,7 +188,7 @@ test('the near-miss line: how close you are', () => {
   assert.deepEqual(nearMiss(featById('run-5k-20'), ws), { best: 1274, target: 1200, unit: 'sec', whole: false });
   assert.deepEqual(nearMiss(featById('run-half'), ws), { best: 10, target: 21.1, unit: 'km', whole: false });
   assert.equal(nearMiss(featById('bike-100'), ws), null);
-  assert.equal(nearMiss(featById('run-month-100'), ws).best, 15);
+  { const m = nearMiss(featById('run-month-100'), ws); assert.deepEqual([m.unit, m.target], ['xp', 800]); assert.equal(m.best, Math.round(ws.reduce((a, w) => a + contestXp(w), 0))); }
   assert.ok(FEATS_SINCE <= D(0));
 });
 

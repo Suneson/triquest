@@ -9,14 +9,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MATCH_RULES, RANKED_RULES, tierOf, standingFrom, deltaFor } from '../js/core/ranked.js';
 
-const MIG = fileURLToPath(new URL('../supabase/migrations/0044_ranked.sql', import.meta.url));
-
-test('the rules in 0044_ranked.sql are js/core/ranked.js\'s', () => {
-  const sql = readFileSync(MIG, 'utf8');
-  const json = sql.match(/ranked_rules\(\)[\s\S]*?select '(\{.*?\})'::jsonb/)[1];
-  assert.deepEqual(JSON.parse(json), RANKED_RULES);
-});
-
 let PGlite = null;
 try { ({ PGlite } = await import('@electric-sql/pglite')); } catch { /* not installed */ }
 
@@ -62,7 +54,7 @@ const history = () => [-20, -18, -16, -14, -12, -10].map((k) => st(day(k), 'run'
 const me = async (db, uid) => { await as(db, uid); return (await db.query('select public.ranked_me() as m')).rows[0].m; };
 async function post(db, uid, over = {}) {
   await as(db, uid);
-  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'distance', sport: 'run', days: 3, stake: 50, params: {}, ...over }])).rows[0].id;
+  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'xp', sport: 'run', days: 3, stake: 50, params: {}, ...over }])).rows[0].id;
 }
 const backdate = (db, id, from, to) => db.query('update public.challenges set starts_on = $2, ends_on = $3 where id = $1', [id, day(from), day(to)]);
 
@@ -94,7 +86,7 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   await as(db, U.caro);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'full', 'two people only');
   // the same two can't meet again this week
-  const again = await post(db, U.ana, { kind: 'longest', params: { targetMin: 60 }, stake: 0 });
+  const again = await post(db, U.ana, { kind: 'sessions', stake: 0 });
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [again])), 'ranked_pair');
   await as(db, U.ana); await db.query('select public.cancel_challenge($1)', [again]);
@@ -112,6 +104,7 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
 
 test('ranked limits: the board, its cap, the window, three at once', { skip: !PGlite && 'PGlite not installed' }, async () => {
   const db = await freshDb();
+  assert.deepEqual((await db.query('select public.ranked_rules() as r')).rows[0].r, RANKED_RULES);
   for (const u of Object.values(U)) await put(db, u, history());
   await as(db, U.ana);
   assert.equal(await code(post(db, U.ana, { stake: 250 })), 'ranked_stake', 'Bronze bets 200 at most');
@@ -123,8 +116,8 @@ test('ranked limits: the board, its cap, the window, three at once', { skip: !PG
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'ranked_board');
   // three at once
-  await post(db, U.ana, { stake: 0, kind: 'longest', params: { targetMin: 30 } });
-  await post(db, U.ana, { stake: 0, kind: 'fastest', params: { dist: '5k' } });
+  await post(db, U.ana, { stake: 0, kind: 'sessions' });
+  await post(db, U.ana, { stake: 0, sport: 'bike' });
   assert.equal(await code(post(db, U.ana, { stake: 0, sport: 'swim' })), 'ranked_active');
 });
 

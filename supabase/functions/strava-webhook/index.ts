@@ -5,7 +5,8 @@
 // Deploy WITHOUT JWT verification (Strava calls it unauthenticated):
 //   supabase functions deploy strava-webhook --no-verify-jwt
 
-import { adminClient, validAccessToken, fetchActivity, matchAndWrite, env, json, CORS } from "../_shared/util.ts";
+import { adminClient, validAccessToken, env, json, CORS } from "../_shared/util.ts";
+import { fetchActivity, matchAndWrite } from "../_shared/match.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -16,7 +17,7 @@ Deno.serve(async (req) => {
     const mode = url.searchParams.get("hub.mode");
     const token = url.searchParams.get("hub.verify_token");
     const challenge = url.searchParams.get("hub.challenge");
-    if (mode === "subscribe" && token === env("STRAVA_WEBHOOK_VERIFY_TOKEN") && challenge) {
+    if (mode === "subscribe" && token === env("STRAVA_WEBHOOK_VERIFY_TOKEN").trim() && challenge) {
       return json({ "hub.challenge": challenge });
     }
     return json({ error: "verification failed" }, 403);
@@ -42,7 +43,13 @@ async function handleEvent(event: any) {
   if (event?.object_type === "athlete" && String(event?.updates?.authorized) === "false") {
     const admin = adminClient();
     const { data: acct } = await admin.from("strava_accounts").select("user_id").eq("athlete_id", event.owner_id).maybeSingle();
-    if (acct) await admin.rpc("strava_forget", { p_user: acct.user_id });
+    if (!acct) return;
+    // anyone can post here, so ask Strava: a token that still works means nobody took the access away
+    // (a refresh Strava refuses means it's gone; Strava being down means nothing)
+    const token = await validAccessToken(admin, acct.user_id).catch((e) => { if (/: 40[01]/.test(String(e?.message))) return null; throw e; });
+    const me = token && await fetch("https://www.strava.com/api/v3/athlete", { headers: { Authorization: `Bearer ${token}` } });
+    if (me && me.status !== 401) { console.error("deauthorization not confirmed", me.status); return; }
+    await admin.rpc("strava_forget", { p_user: acct.user_id });
     return;
   }
   if (event?.object_type !== "activity") return;
@@ -54,14 +61,18 @@ async function handleEvent(event: any) {
   const userId = acct.user_id;
 
   if (event.aspect_type === "delete") {
-    const { data: linked } = await admin.from("workouts")
-      .select("id, source").eq("user_id", userId).eq("strava_activity_id", event.object_id).maybeSingle();
+    // is it really gone? (anyone can post here)
+    const tok = await validAccessToken(admin, userId);
+    const gone = tok ? await fetchActivity(tok, event.object_id).then(() => false, (e) => e?.status === 404) : true;
+    if (!gone) return;
+    const { data: rows } = await admin.rpc("strava_rows", { p_user: userId, p_activities: [event.object_id] });
+    const linked = (rows || [])[0];
     if (!linked) return;
     if (linked.source === "strava") {
       await admin.from("workouts").delete().eq("id", linked.id); // unplanned import → remove
     } else {
       await admin.from("workouts").update({ // planned session → just unlink, keep the plan
-        strava_activity_id: null, actual: null, completed: false, completed_at: null,
+        strava_activity_id: null, strava_at: null, kept: null, actual: null, completed: false, completed_at: null,
         updated_at: new Date().toISOString(),
       }).eq("id", linked.id);
     }

@@ -59,3 +59,18 @@ Also to do before asking:
     inside one athlete's own sessions. Ask developers@strava.com before adding a second platform.
 13. **Phones can write `strava_activity_id` and `actual`** on their own rows, so a modified client could fake a workout.
     Make those columns the server's, as `kept` is.
+
+## Built 7 Dec 2026 (0059_strava_ready.sql, v293)
+
+- **3, 4, 5:** duels and challenges go by XP or sessions, every workout at the same intensity; month trophies by XP;
+  Siege formations by where pieces stand. Teammates' sport and time no longer leave the server.
+- **8:** `strava_expire()` freezes what a workout earned and deletes its details 7 days after they were read. A dry run
+  on the live data (rolled back) changed no player's XP, coins, trophies or chests. **Switched on with
+  `select public.strava_expire_on()`: not yet, it deletes for good and waits for the owner's yes.** After that, take
+  the `data-old` line out of privacy.html. Older details come from `strava-history` and are never stored.
+- **9, 10:** privacy.html (English and Spanish), a consent screen before Connect, a support form (`support_messages`),
+  a written confirmation after Disconnect, Delete my account. Still needs the owner's name and a public contact.
+- **13:** a trigger keeps activity ids and measurements the server's. Connect uses a one-time code (`strava_begin`),
+  and the webhook checks deauthorizations and deletions with Strava first.
+- **A risk that stays (policy 7.4):** on disconnect the XP, coins and trophies earned from Strava stay. The consent
+  screen says so, and Delete my account removes them.

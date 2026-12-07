@@ -10,7 +10,7 @@
 
 import { addDays, diffDays } from './dates.js';
 import { seasonOf } from './feats.js';
-import { earnsXp } from './xp-rules.js';
+import { earnsXp, xpForWorkout } from './xp-rules.js';
 import { coinDays } from './wallet.js';
 import { MISSION_RULES } from './missions.js';
 
@@ -108,16 +108,14 @@ export function seasonRecap(id, { workouts = [], claims = [], featAwards = [] } 
   const s = seasonInfo(id);
   const inS = (d) => d >= s.start && d <= s.end;
   const verified = (workouts || []).filter((w) => w?.date && inS(w.date) && earnsXp(w));
-  const minutes = verified.reduce((a, w) => a + Math.max(0, Number(w.actual?.durationMin ?? w.durationMin) || 0), 0);
-  const km = verified.reduce((a, w) => a + Math.max(0, Number(w.actual?.distanceKm ?? w.metrics?.distanceKm) || 0), 0);
+  const xp = verified.reduce((a, w) => a + xpForWorkout(w), 0);
   const missions = missionsIn(id, claims);
   const trainingCoins = coinDays(workouts).filter((d) => inS(d.date)).reduce((a, d) => a + d.coins, 0);
   const kit = seasonKitsWon(claims).find((k) => k.season === id) || null;
   return {
     id, theme: s.theme.id, start: s.start, end: s.end,
     sessions: verified.length,
-    hours: Math.round(minutes / 6) / 10,
-    km: Math.round(km),
+    xp: Math.round(xp),
     missions: missions.length,
     kitMissions: SEASON_RULES.kitMissions,
     feats: (featAwards || []).filter((a) => a.season === id).length,

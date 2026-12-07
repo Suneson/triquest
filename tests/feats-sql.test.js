@@ -7,14 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { generatedBlock, BEGIN, END, MIGRATION } from '../tools/feats-sql.mjs';
+import { FEATS, FEAT_RULES, FEATS_SINCE, MANUAL_SINCE, LIFTS } from '../js/core/feats.js';
 import { evaluateFeats } from '../js/core/feats.js';
-
-test('the generated block in 0018_feats.sql matches js/core/feats.js', () => {
-  const sql = readFileSync(MIGRATION, 'utf8');
-  const block = sql.slice(sql.indexOf(BEGIN), sql.indexOf(END) + END.length);
-  assert.equal(block, generatedBlock(), 'run: node tools/feats-sql.mjs');
-});
 
 let PGlite = null;
 try { ({ PGlite } = await import('@electric-sql/pglite')); } catch { /* not installed */ }
@@ -37,6 +31,15 @@ async function freshDb() {
   await db.query(`insert into public.profiles (id) values ($1) on conflict (id) do nothing`, [UID]);
   return db;
 }
+
+test('the rules and the catalog after every migration are js/core/feats.js\'s', { skip: !PGlite && 'PGlite not installed' }, async () => {
+  const db = await freshDb();
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  assert.deepEqual((await db.query('select public.feat_rules() as r')).rows[0].r, plain({ ...FEAT_RULES, since: FEATS_SINCE, manualSince: MANUAL_SINCE, lifts: LIFTS }));
+  const skip = new Set(['id', 'sport', 'tier', 'kind', 'repeatable', 'reward', 'name', 'blurb', 'art']);
+  assert.deepEqual((await db.query('select id, sport, tier, kind, params, repeatable, reward from public.feats order by ord')).rows,
+    FEATS.map((f) => ({ id: f.id, sport: f.sport, tier: f.tier, kind: f.kind, params: plain(Object.fromEntries(Object.entries(f).filter(([k]) => !skip.has(k)))), repeatable: f.repeatable, reward: f.reward })));
+});
 
 // ---- one history that touches every kind ---------------------------------------
 

@@ -14,7 +14,7 @@ export const CAP = 0.6;
 export const WEIGHT = { swim: 3, run: 1, bike: 1 / 3 };
 /** Most weighted km one athlete's workouts can count in a day. */
 export const DAY_KM_CAP = 30;
-export const SPORT_COLOUR = { swim: '#2F86D6', bike: '#E8B931', run: '#D9443B' };
+export const SPORT_COLOUR = { swim: '#2F86D6', bike: '#E8B931', run: '#D9443B', club: '#F1ECE1' };
 /** The terrain each sport opens: you step on it only if you did that sport in the last 48 hours. */
 export const TERRAIN_SPORT = { water: 'swim', hill: 'bike', road: 'run' };
 export const RULES = Object.freeze({
@@ -222,13 +222,11 @@ export function warWindow(ms) {
 
 // ---- formations (the club's strategy) ------------------------------------------------------------------
 
-/**
- * Drafts: lines of 2–4 pieces in one column heading for the boss (consecutive rows), whose last workouts were
- * the same sport within 12 hours of each other. Returns [{ leader, riders: [ids] }].
- */
+/** Drafts: lines of 2-4 pieces in one column heading for the boss (consecutive rows). Returns [{ leader, riders: [ids] }].
+ *  Formations go by where the pieces stand, never by what a teammate trained (docs/STRAVA-AUDIT.md). */
 export function drafts(pieces) {
   const byCol = new Map();
-  for (const p of pieces) if (p.last) (byCol.get(p.c) || byCol.set(p.c, []).get(p.c)).push(p);
+  for (const p of pieces) (byCol.get(p.c) || byCol.set(p.c, []).get(p.c)).push(p);
   const out = [];
   for (const col of byCol.values()) {
     col.sort((a, b) => a.r - b.r);   // the one nearest the boss leads
@@ -236,29 +234,26 @@ export function drafts(pieces) {
     const flush = () => { if (run.length >= 2) out.push({ leader: run[0].id, riders: run.slice(1, 4).map((p) => p.id) }); };
     for (let i = 1; i < col.length; i++) {
       const p = col[i]; const prev = run[run.length - 1];
-      const ok = p.r === prev.r + 1 && p.last.sport === run[0].last.sport && Math.abs(p.last.at - run[0].last.at) <= RULES.draftHours * 3600e3;
+      const ok = p.r === prev.r + 1;
       if (ok) run.push(p); else { flush(); run = [p]; }
     }
     flush();
   }
   return out;
 }
-/** Relay triangles: three pieces all touching, whose last workouts were a swim, a ride and a run. */
+/** Relay triangles: three pieces all touching. */
 export function relays(pieces) {
   const out = [];
   const touch = (a, b) => distance([a.c, a.r], [b.c, b.r]) === 1;
   for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) for (let k = j + 1; k < pieces.length; k++) {
     const t = [pieces[i], pieces[j], pieces[k]];
-    if (!t.every((p) => p.last)) continue;
     if (!touch(t[0], t[1]) || !touch(t[1], t[2]) || !touch(t[0], t[2])) continue;
-    if (new Set(t.map((p) => p.last.sport)).size === 3) out.push(t.map((p) => p.id));
+    out.push(t.map((p) => p.id));
   }
   return out;
 }
-/** Did 3 or more of the club start a workout within 90 minutes of this one? */
-export function clubHour(starts, at) {
-  return starts.filter((s) => Math.abs(s - at) <= RULES.clubHourMin * 60e3).length >= RULES.clubHourPeople;
-}
+/** Club hour: you and two more of the club hit within 90 minutes (`others`: how many others did). */
+export const clubHour = (others) => others + 1 >= RULES.clubHourPeople;
 
 // ---- damage ----------------------------------------------------------------------------------------------
 

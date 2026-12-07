@@ -23,6 +23,8 @@ import { shopShell, loadShop } from './shop.js';
 import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
 import { openWhatNext } from './base-view.js';
+import { openStravaConsent, openStravaDisconnect, openSupport, openDeleteAccount, privacyUrl } from './privacy-view.js';
+import { shown, askStrava } from './strava-live.js';
 import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom, activeRoom } from './diorama-view.js';
 import { refreshPlacements, onPlacements } from './placement-state.js';
 import { PRESTIGE, canPrestige } from '../core/collections.js';
@@ -128,7 +130,7 @@ function boostedXp(workouts, acctBase) {
 
 function buildCtx() {
   const today = todayISO();
-  const workouts = store.getWorkouts();
+  const workouts = store.getWorkouts().map(shown);
   const settings = store.getSettings();
   const boost = boostedXp(workouts, accountProgress(workouts, settings, today));
   return {
@@ -138,7 +140,7 @@ function buildCtx() {
     streaks: computeStreaks(workouts, today),
     units: settings.units,
     settings,
-    unlockedBadges: store.getState().unlockedBadges,
+    unlockedBadges: [...new Set([...store.getState().unlockedBadges, ...(settings.badges || [])])],
     quests: questsFor(today, workouts, settings),
     acct: boost.acct,
     boost,
@@ -148,12 +150,18 @@ function buildCtx() {
 
 // ---- badge + level sync (runs inside render, never emits) -------------------
 
+// badges follow the account: the km and hours behind them aren't kept for good (strava-live.js)
+function settingsBadges(ids) {
+  setTimeout(() => { if ((store.getSettings().badges || []).length < ids.length) store.setSetting('badges', ids); }, 0);
+}
+
 function syncProgress(ctx) {
   const earned = evaluateBadges(ctx.workouts, ctx.today);
   const union = [...new Set([...ctx.unlockedBadges, ...earned])];
   const fresh = union.filter((id) => !ctx.unlockedBadges.includes(id));
   if (fresh.length) {
     store.setUnlockedBadges(union);
+    settingsBadges(union);
     ctx.unlockedBadges = union;
     if (appState.booted) {
       fresh.forEach((id, i) => {
@@ -336,6 +344,11 @@ function render() {
 
   document.getElementById('storage-banner').hidden = store.isPersistent();
   animateIn(document);
+  // older Strava workouts on screen: their details come from Strava again
+  if (appState.tab === 'home' || appState.tab === 'journal') {
+    const on = new Set([...view.querySelectorAll('[data-action="open-workout"]')].map((x) => x.dataset.id));
+    askStrava(ctx.workouts.filter((w) => w.faded && on.has(w.id)), render);
+  }
 }
 
 // ---- tab bar: the dock (css/styles.css) --------------------------------------
@@ -520,17 +533,14 @@ function onClick(e) {
       if (confirm(t('main.signOutConfirm'))) { auth.signOut(); closeAllLayers(); }
       break;
     case 'hub-strava-connect':
-      import('./strava-client.js').then((m) => m.connectStrava().catch((e) => toast(e.message || t('main.stravaConnectFailed'))));
+      openStravaConsent();
       break;
     case 'hub-strava-sync':
       busy(el, () => import('./strava-client.js').then((m) => m.syncNow())
         .then((r) => { store.commit(); toast(t('main.stravaSync', { link: r.link || 0, insert: r.insert || 0 }), { icon: svg('sync') }); })
         .catch((e) => toast(e.message || t('main.syncFailed'))));
       break;
-    case 'hub-strava-disconnect':
-      import('./strava-client.js').then((m) => m.disconnectStrava()
-        .then(() => toast(t('main.stravaDisconnected'))).catch((e) => toast(e.message || t('main.disconnectFailed'))));
-      break;
+    case 'hub-strava-disconnect': openStravaDisconnect(); break;
     case 'pg-sport': setPgSport(el.dataset.sport); break;
     case 'open-workout':
       // the card's title carries into the session sheet's header
@@ -557,7 +567,7 @@ function onClick(e) {
       render();
       break;
     case 'open-season': openSeasonPath(buildCtx()); break;
-    case 'share-card': { const w = store.workoutById(id); if (w) import('./share.js').then((m) => m.openShareSheet(w, store.getWorkouts())); break; }
+    case 'share-card': { const w = shown(store.workoutById(id)); if (w) import('./share.js').then((m) => m.openShareSheet(w, store.getWorkouts())); break; }
     case 'clear-future': {
       const from = todayISO();
       const n = prescribedSessions(from).length;
@@ -740,8 +750,16 @@ function openSettings() {
           `<label class="field"><span>${esc(DISCIPLINES[k].label)}</span><input type="text" data-pack-preset="${k}" value="${esc((s.packing?.[k] || []).map((x) => planItem(x, k)).join(', '))}" placeholder="${t('main.presetPh')}"></label>`).join('')}</div>
 
         <hr>
+        <h3>${esc(t('privacy.title'))}</h3>
+        <div class="row">
+          <a class="btn ghost" href="${privacyUrl()}" target="_blank" rel="noopener">${svg('lock')} ${esc(t('privacy.policy'))}</a>
+          <button class="btn ghost" data-set-do="support">${svg('chat')} ${esc(t('privacy.s.title'))}</button>
+        </div>
+
+        <hr>
         <h3>${t('main.dangerZone')}</h3>
         <button class="btn ghost danger" data-set-do="reseed">${svg('regen')} ${esc(t('main.reseed'))}</button>
+        ${auth.currentUser() ? `<button class="btn ghost danger" data-set-do="delete-account">${svg('trash')} ${esc(t('privacy.x.title'))}</button>` : ''}
       </div>
       <footer class="modal-foot"><span class="spacer"></span><button class="btn primary" data-set-close>${t('main.done')}</button></footer>
     </div>`;
@@ -775,8 +793,10 @@ function openSettings() {
     else if (act === 'checkin') openCheckinSheet({ onChange: () => { if (topLayerName() === 'settings') openSettings(); } });
     else if (act === 'signin') { close(); auth.openAuthModal(); }
     else if (act === 'signout') { if (confirm(t('main.signOutConfirm'))) { auth.signOut(); close(); } }
-    else if (act === 'strava-connect') { import('./strava-client.js').then((m) => m.connectStrava().catch((e) => toast(e.message || t('main.stravaConnectFailed')))); }
-    else if (act === 'strava-disconnect') { import('./strava-client.js').then((m) => m.disconnectStrava().then(() => { toast(t('main.stravaDisconnected')); openSettings(); })); }
+    else if (act === 'strava-connect') openStravaConsent();
+    else if (act === 'strava-disconnect') openStravaDisconnect(() => { if (topLayerName() === 'settings') openSettings(); });
+    else if (act === 'support') openSupport();
+    else if (act === 'delete-account') openDeleteAccount();
     else if (act === 'strava-sync') { busy(b, () => import('./strava-client.js').then((m) => m.syncNow()).then((r) => { store.commit(); toast(t('main.stravaSync', { link: r.link || 0, insert: r.insert || 0 }), { icon: svg('sync') }); }).catch((e) => toast(e.message || t('main.syncFailed')))); }
   }));
   root.querySelector('#import-file')?.addEventListener('change', (e) => {
@@ -881,7 +901,7 @@ function onRestDone() {
 
 let _detailId = null;
 function openWorkoutDetail(id) {
-  const w = store.workoutById(id);
+  const w = shown(store.workoutById(id));
   if (!w) return;
   _detailId = id;
   // the session sheet and the gym logger inside it; closing it any way forgets
@@ -895,6 +915,7 @@ function openWorkoutDetail(id) {
   root.querySelectorAll('[data-wd-close]').forEach((b) => b.addEventListener('click', () => closeLayer(root)));
   typeLines(root);
   wireLogger(root, gymDeps);
+  askStrava([w], () => refreshDetail(id));
   if (root.querySelector('[data-gl-bar]')) startTicker((wid) => store.workoutById(wid), onRestDone);
 }
 function openSportLevels(sport) {
@@ -962,7 +983,7 @@ function openLightbox(src, sport) {
 function refreshDetail(id) {
   if (_detailId !== id) return;
   const body = document.getElementById('wd-body');
-  const w = store.workoutById(id);
+  const w = shown(store.workoutById(id));
   if (!body || !w) return;
   const top = body.scrollTop;
   body.innerHTML = renderWorkoutDetail(w, store.getSettings().units, buildCtx());

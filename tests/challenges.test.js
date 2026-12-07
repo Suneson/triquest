@@ -93,15 +93,16 @@ test('fastest, longest, segment', () => {
 });
 
 test('what a challenge may be, and who may stake', () => {
+  const X = (over = {}) => C({ kind: 'xp', ...over });
   const today = D(-1);
-  assert.equal(checkChallenge(C(), today), null);
-  assert.equal(checkChallenge(C({ ends_on: D(28) }), today), 'window');
-  assert.equal(checkChallenge(C({ starts_on: today }), today), 'start');
-  assert.equal(checkChallenge(C({ stake: 151 }), today), 'stake');
-  assert.equal(checkChallenge(C({ sport: 'gym' }), today), 'sport');
-  assert.equal(checkChallenge(C({ kind: 'fastest', params: { dist: '7k' } }), today), 'dist');
-  assert.equal(checkChallenge(C({ kind: 'longest', params: { targetMin: 400 } }), today), 'target');
-  assert.equal(checkChallenge(C({ visibility: 'direct', invitees: [] }), today), 'invitees');
+  assert.equal(checkChallenge(C(), today), 'kind', 'no contests in km');
+  assert.equal(checkChallenge(X(), today), null);
+  assert.equal(checkChallenge(X({ ends_on: D(28) }), today), 'window');
+  assert.equal(checkChallenge(X({ starts_on: today }), today), 'start');
+  assert.equal(checkChallenge(X({ stake: 151 }), today), 'stake');
+  assert.equal(checkChallenge(X({ sport: 'gym' }), today), 'sport');
+  assert.equal(checkChallenge(C({ kind: 'fastest', params: { dist: '5k' } }), today), 'kind');
+  assert.equal(checkChallenge(X({ visibility: 'direct', invitees: [] }), today), 'invitees');
   for (const tpl of TEMPLATES) assert.ok(KINDS[tpl.kind].includes(tpl.sport), tpl.id);
   const me = { accountDays: 30, verified30: 8, balance: 1000, stakedWeek: 0, pairs: new Map() };
   assert.equal(stakeBlock(150, me), null);

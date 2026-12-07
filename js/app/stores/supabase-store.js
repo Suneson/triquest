@@ -66,6 +66,7 @@ export function rowToWorkout(r) {
     ...(typeof r.on_rest_day === 'boolean' ? { onRestDay: r.on_rest_day } : {}),
     updated_at: r.updated_at,
     ...(r.extra || {}),
+    ...(r.kept ? { kept: r.kept } : {}), // its Strava details are gone, what it earned stays (0059); server only
     ...(r.dup_of ? { dupOf: r.dup_of } : {}), // another recording of this workout counts instead (0058); server only
   });
 }

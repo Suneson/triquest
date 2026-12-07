@@ -413,7 +413,7 @@ function strainWave(ctx) {
 // lit gold on a plinth; locked ones are dark silhouettes. Tapping one shows how
 // to earn it in the line under the shelves.
 function trophyCabinet(ctx) {
-  const earned = new Set(evaluateBadges(ctx.workouts, ctx.today));
+  const earned = new Set([...(ctx.unlockedBadges || []), ...evaluateBadges(ctx.workouts, ctx.today)]);
   const shelves = [];
   for (let i = 0; i < BADGES.length; i += 4) shelves.push(BADGES.slice(i, i + 4));
   const cup = (b) => {
@@ -433,7 +433,7 @@ function trophyCabinet(ctx) {
 function wireTrophies(root, ctx) {
   const info = root.querySelector('.tc-info');
   if (!info) return;
-  const earned = new Set(evaluateBadges(ctx.workouts, ctx.today));
+  const earned = new Set([...(ctx.unlockedBadges || []), ...evaluateBadges(ctx.workouts, ctx.today)]);
   root.querySelectorAll('[data-tc]').forEach((btn) => btn.addEventListener('click', () => {
     const b = BADGES.find((x) => x.id === btn.dataset.tc);
     if (!b) return;
@@ -509,7 +509,7 @@ export function openActivityDetail(ctx) {
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 25);
   const rows = recent.map((w) => {
     const km = Number(w.metrics?.distanceKm) || Number(w.actual?.distanceKm) || 0;
-    const meta = [shortLabel(w.date), `${w.durationMin || 0} min`, km ? `${fmtNum(km, { maximumFractionDigits: 1 })} km` : '']
+    const meta = [shortLabel(w.date), w.faded ? '' : `${w.durationMin || 0} min`, km ? `${fmtNum(km, { maximumFractionDigits: 1 })} km` : '']
       .filter(Boolean).join(' · ');
     return `<div class="ah-row" data-action="open-workout" data-id="${esc(w.id)}" role="button" tabindex="0">
       <span class="sport-dot type-${esc(w.type)}"></span>

@@ -34,13 +34,13 @@ export async function exchangeCode(code: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      client_id: env("STRAVA_CLIENT_ID"),
-      client_secret: env("STRAVA_CLIENT_SECRET"),
+      client_id: env("STRAVA_CLIENT_ID").trim(),
+      client_secret: env("STRAVA_CLIENT_SECRET").trim(),
       code,
       grant_type: "authorization_code",
     }),
   });
-  if (!res.ok) throw new Error(`Strava token exchange failed: ${res.status}`);
+  if (!res.ok) throw new Error(`Strava token exchange failed: ${res.status} ${(await res.text().catch(() => "")).slice(0, 120)}`);
   return await res.json();
 }
 
@@ -57,8 +57,8 @@ export async function validAccessToken(admin: SupabaseClient, userId: string): P
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      client_id: env("STRAVA_CLIENT_ID"),
-      client_secret: env("STRAVA_CLIENT_SECRET"),
+      client_id: env("STRAVA_CLIENT_ID").trim(),
+      client_secret: env("STRAVA_CLIENT_SECRET").trim(),
       grant_type: "refresh_token",
       refresh_token: acct.refresh_token,
     }),
@@ -72,63 +72,4 @@ export async function validAccessToken(admin: SupabaseClient, userId: string): P
     updated_at: new Date().toISOString(),
   }).eq("user_id", userId);
   return t.access_token;
-}
-
-/** Fetch a Strava activity, retrying once on 429 with backoff. */
-export async function fetchActivity(token: string, id: number) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(`https://www.strava.com/api/v3/activities/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.status === 429) {
-      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
-      continue;
-    }
-    if (!res.ok) throw new Error(`Strava activity fetch failed: ${res.status}`);
-    return await res.json();
-  }
-  throw new Error("Strava rate limit (429) — backoff exhausted");
-}
-
-/**
- * Match an activity-derived row to the user's planned sessions and write it.
- * Implements the documented algorithm against the workouts table.
- */
-export async function matchAndWrite(admin: SupabaseClient, userId: string, activity: any) {
-  const { activityToRow } = await import("./strava.ts");
-  const row = activityToRow(activity);
-
-  // Dedupe: already linked?
-  const { data: existing } = await admin.from("workouts")
-    .select("id").eq("user_id", userId).eq("strava_activity_id", activity.id).maybeSingle();
-  if (existing) {
-    await admin.from("workouts").update({ ...row, updated_at: new Date().toISOString() }).eq("id", existing.id);
-    return { action: "update", id: existing.id };
-  }
-
-  // Candidate planned sessions: same day, same type, not done, not linked.
-  const { data: candidates } = await admin.from("workouts")
-    .select("id, duration_min")
-    .eq("user_id", userId).eq("date", row.date).eq("type", row.type)
-    .eq("completed", false).is("strava_activity_id", null);
-
-  if (candidates && candidates.length) {
-    const target = row.duration_min ?? 0;
-    candidates.sort((a, b) => Math.abs((a.duration_min ?? 0) - target) - Math.abs((b.duration_min ?? 0) - target));
-    const chosen = candidates[0];
-    await admin.from("workouts").update({ ...row, updated_at: new Date().toISOString() }).eq("id", chosen.id);
-    return { action: "link", id: chosen.id };
-  }
-
-  // No match: insert as an unplanned completed Strava session.
-  const { data: inserted } = await admin.from("workouts").insert({
-    user_id: userId,
-    title: activity.name ?? "Strava activity",
-    intensity: "steady",
-    source: "strava",
-    segments: [], exercises: [], packing: [],
-    updated_at: new Date().toISOString(),
-    ...row,
-  }).select("id").single();
-  return { action: "insert", id: inserted?.id };
 }

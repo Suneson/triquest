@@ -3,8 +3,8 @@
 // A ranked duel is a challenge (js/core/challenges.js, 0019_challenges.sql) with two people and
 // `visibility: 'ranked'`: you post it on your rank's board, with or without coins on it, and anyone
 // of the same rank can take it by putting the same coins down. The server holds both stakes and the
-// winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: raw km, the longest
-// session or the fastest effort, never bonuses.
+// winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: the XP they
+// earn (every workout at the same intensity, no gear or gels) or the days trained.
 //
 // Trophies come from settled ranked duels, in the order they settled: a win +30, a loss -20 (never
 // below 0), a tie 0; not turning up loses. The first few duels are placement. The server keeps the
@@ -26,7 +26,7 @@ export const RANKED_RULES = {
   /** days a duel runs (it starts tomorrow) */
   windows: [1, 3, 7],
   /** what a duel can be about */
-  kinds: { distance: ['run', 'bike', 'swim'], longest: ['run', 'bike', 'swim'], fastest: ['run', 'bike', 'swim'] },
+  kinds: { xp: ['run', 'bike', 'swim'], sessions: ['run', 'bike', 'swim'] },
 };
 
 /**
@@ -37,9 +37,9 @@ export const RANKED_RULES = {
 export const MATCH_RULES = {
   days: 2, near: 300, widenPerHour: 100, idleHours: 24,
   draws: {
-    run: [{ kind: 'distance' }, { kind: 'fastest', dist: '1k' }, { kind: 'fastest', dist: '5k' }, { kind: 'longest', targetMin: 90 }],
-    bike: [{ kind: 'distance' }, { kind: 'fastest', dist: '10k' }, { kind: 'fastest', dist: '20k' }, { kind: 'longest', targetMin: 180 }],
-    swim: [{ kind: 'distance' }, { kind: 'fastest', dist: '400m' }, { kind: 'fastest', dist: '1k' }, { kind: 'longest', targetMin: 60 }],
+    run: [{ kind: 'xp' }],
+    bike: [{ kind: 'xp' }],
+    swim: [{ kind: 'xp' }],
   },
 };
 

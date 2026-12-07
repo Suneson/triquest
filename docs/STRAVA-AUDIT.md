@@ -38,3 +38,24 @@ other users, and may not be used with AI models. This is what the app showed or 
    in the review form.
 7. **The review form** asks for screenshots of everywhere Strava data shows, the privacy policy, and how data is
    deleted. Your own Journal and a workout's detail show your own Strava data (allowed) with "View on Strava" links.
+
+## Checked again 7 Dec 2026 (API Agreement and API Policy of 1 June 2026)
+
+- **The form** (https://share.hsforms.com/1VXSwPUYqSH6IxK0y51FjHwcnkd8) denies apps that haven't reached 10 connected
+  athletes; we had 6. Review passes lead to the Standard tier, up to 9,999. Extended Access is generally for 10,000+.
+- Ranks no longer shows the share of an athlete's XP that came from Strava (0058).
+- The PDF, screenshots and form answers are in `MOSKE APP/Strava application`.
+
+Also to do before asking:
+
+8. **7 days** (policy 6.2, 5.5, 5.7): Strava data may be cached for 7 days at most. We keep it while connected. Plan:
+   freeze each workout's XP (`kept`, as in 0053), delete its details after 7 days, fetch them from Strava again when
+   the athlete opens an old workout. Trophies and quests that look back further need their result stored.
+9. **Privacy policy** (7.3, 6.5) linked in the app, GDPR-ready, saying that Strava collects usage data.
+10. **Support contact** (2.4) and a **consent screen before connecting** (2.1): what we read, how, how to withdraw and
+    delete. Disconnecting must confirm that the data was deleted (2.5).
+11. **A developer needs an active Strava subscription** on the Standard tier (3.3).
+12. **Duplicates across platforms** (5.4 bars combining Strava data with other customer data): the overlap check stays
+    inside one athlete's own sessions. Ask developers@strava.com before adding a second platform.
+13. **Phones can write `strava_activity_id` and `actual`** on their own rows, so a modified client could fake a workout.
+    Make those columns the server's, as `kept` is.

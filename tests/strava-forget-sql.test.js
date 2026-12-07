@@ -38,7 +38,7 @@ test('disconnect deletes what Strava measured and keeps the XP and drops it earn
   await db.query(`insert into public.workouts (id, user_id, date, type, title, intensity, duration_min, distance_km, completed, completed_at, strava_activity_id, source, actual)
     values ('ride', $1, $2, 'bike', 'Morning Ride', 'moderate', 125, 50, true, $3, 9001, 'strava', $4),
            ('plan', $1, $2, 'run', 'Easy run', 'steady', 45, 8, true, $3, 9002, 'plan', $5)`,
-  [uid(1), day, at, { movingSec: 7500, distanceKm: 50, avgHr: 141, startUtc: at }, { movingSec: 2700, distanceKm: 8.2, startUtc: at }]);
+  [uid(1), day, at, { movingSec: 7500, distanceKm: 50, avgHr: 141, startUtc: at }, { movingSec: 2700, distanceKm: 8.2, startUtc: new Date(Date.now() - 12 * 3600e3).toISOString() }]);
   const xp = await xpOf(db);
   const drops = Number((await one(db, `select public.siege_moves_earned($1, now() - interval '1 day', now() + interval '1 day') as n`, [uid(1)])).n);
   assert.ok(xp > 0 && drops > 0);

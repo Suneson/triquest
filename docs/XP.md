@@ -36,11 +36,13 @@ didn't count is refused by the server with the same reason.
 Everything else (a run or a ride marked done without Strava) earns no XP. It
 still shows on your calendar.
 
-## On the leaderboard
+## One workout earns once
 
-Next to each athlete, **✓ 82%** is the share of their session XP that Strava
-verified. Quest XP isn't part of that share. An athlete who only lifts in the
-app shows no ✓, and that's fine: their XP passed the rules above.
+Two devices can record the same session, and a gym session can be ticked here and recorded on a watch. When two
+sessions of one athlete overlap by at least half of the shorter one, only one earns: a device's recording before an
+app log, then the longer one. The other stays in the Journal as "Not counted". Sessions back to back (a brick, a
+triathlon) all count. The server decides (`0058_one_workout_once.sql`), for sessions dated from 8 December 2026.
+A new source (Garmin, Apple Health) joins the check by filling `actual.startUtc`, `movingSec` and `elapsedSec`.
 
 ## Gear doesn't count on Ranks
 

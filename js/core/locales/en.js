@@ -1885,6 +1885,7 @@ en.ai = {
 en.xp = {
   "reason": {
     "proof": "Not counted: link it on Strava to earn XP.",
+    "dup": "Not counted: another recording of this workout already counts.",
     "manual": "Not counted: this Strava activity was typed in by hand, not recorded.",
     "sets": "Not counted: tick at least 3 working sets.",
     "timestamps": "Not counted: some sets were ticked without a time.",
@@ -1898,9 +1899,6 @@ en.xp = {
   "checkin": "Checked in at your gym",
   "notCounted": "Not counted",
   "savedNot": "Saved. This session didn’t earn XP:",
-  "lbChip": "{pct}%",
-  "lbAria": "{pct}% of their XP is verified by Strava",
-  "lbLegend": "The Strava % is the share of an athlete’s XP verified by Strava. Gym sessions logged in the app count too, within the XP rules.",
   "lbBase": "Ranks counts base XP: gear and gels never count here.",
   "baseN": "{n} base",
   "gearN": "{n} gear",

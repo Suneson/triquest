@@ -36,7 +36,7 @@ export function leaderboardShell(view, today) {
         <span><b>${t('lb.prizeShort')}</b><small>${t('lb.daysLeft', { n: s.daysRemaining, s: s.number })}</small></span></p>` : ''}
       <div id="lb-body" aria-busy="true">${skeletonRows()}</div>
     </section>
-    <p class="lb-legend muted small">${STRAVA_LOGO} ${esc(t('xp.lbLegend'))} ${esc(t('xp.lbBase'))}</p>`;
+    <p class="lb-legend muted small">${esc(t('xp.lbBase'))}</p>`;
 }
 
 const HEAD = () => `<div class="rb-h" aria-hidden="true"><span>#</span><span></span><span>${t('lb.col.name')}</span><span>${t('lb.col.level')}</span><span>XP</span></div>`;
@@ -62,16 +62,13 @@ export async function loadLeaderboard(view, today) {
     } else {
       const c = await client();
       const since = view === 'season' ? seasonInfo(today).start.toISOString() : null;
-      // the proof share is a separate call so the board still loads if it fails
       // a season's XP isn't your level: that comes from the all-time board
-      const [res, proof, all] = await Promise.all([
+      const [res, all] = await Promise.all([
         c.rpc('leaderboard', { p_since: since }),
-        Promise.resolve(c.rpc('leaderboard_proof', { p_since: since })).catch(() => ({ data: null })),
         since ? Promise.resolve(c.rpc('leaderboard', { p_since: null }).select('user_id,xp')).catch(() => ({ data: null })) : { data: null },
       ]);
       if (res.error) throw res.error;
-      const pct = new Map((proof?.data || []).map((p) => [p.user_id, p.verified_pct]));
-      data = (res.data || []).map((r) => ({ ...r, verified_pct: pct.get(r.user_id) ?? null }));
+      data = res.data || [];
       const total = new Map((all?.data || []).map((r) => [r.user_id, r.xp]));
       data = data.map((r) => ({ ...r, total: total.get(r.user_id) ?? r.xp }));
     }
@@ -91,12 +88,6 @@ export async function loadLeaderboard(view, today) {
 }
 
 const xp = (n) => fmtNum(n);
-
-// the Strava logo and the share of the athlete's XP that Strava verified, on
-// its own line under the XP (nothing when none)
-const STRAVA_LOGO = '<svg class="strava-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FC4C02" d="M10.463 0L3.463 13.828h4.169l2.836-5.598 2.83 5.598h4.164L10.463 0zm4.924 13.828l-2.089 4.116-2.095-4.116H8.138L13.298 24l5.15-10.172h-3.061z"/></svg>';
-const proofChip = (r) => (r.verified_pct > 0
-  ? `<span class="lb-proof" aria-label="${esc(t('xp.lbAria', { pct: r.verified_pct }))}" title="${esc(t('xp.lbAria', { pct: r.verified_pct }))}">${STRAVA_LOGO}${t('xp.lbChip', { pct: r.verified_pct })}</span>` : '');
 
 // Last-loaded athletes by id — lets the profile view reuse avatar/xp/rank
 // without stuffing large base64 photos into data attributes.
@@ -155,7 +146,7 @@ function chaseBlock(rows, me) {
 }
 
 const cells = (r, badge = '') => `<span class="rb-n">${r.rank}</span>${avatar(r)}
-      <span class="rb-name"><b>${esc(r.display_name)}</b>${badge || proofChip(r)}</span>
+      <span class="rb-name"><b>${esc(r.display_name)}</b>${badge}</span>
       <span class="rb-lv"><span class="sr">${t('lb.col.level')} </span>${r.level}</span><span class="rb-xp">${xp(r.xp)}</span>`;
 
 // Everyone below the podium, a line each; a row opens the athlete's profile.

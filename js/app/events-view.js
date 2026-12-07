@@ -81,7 +81,9 @@ const go = (e) => {
   if (!e.me) return `<button type="button" class="b2 is-confirm ev-go" data-ev-join="${esc(e.id)}">${esc(t('ev.join'))}</button>`;
   return e.phase === 'soon' ? '' : `<button type="button" class="b2 ${e.me.fair ? 'is-cream' : 'is-confirm'} ev-go" data-ev-file="${esc(e.id)}">${svg('upload')}${esc(t(e.me.fair ? 'ev.better' : 'ev.handIn'))}</button>`;
 };
-const hero = (e) => `<div class="ev-hero"><span class="ev-km"><b>${esc(km(e.distance))}</b><small>km</small></span>
+/** The race's picture (css/events.css): the Christmas ones by id, the seaside for the rest. */
+const pic = (e) => /^xmas-\d+k/.exec(e.id)?.[0] || 'race';
+const hero = (e) => `<div class="ev-hero" data-pic="${pic(e)}"><span class="ev-km"><b>${esc(km(e.distance))}</b><small>km</small></span>
   <span class="ev-name"><b>${esc(e.name)}</b><span>${e.testers ? '' : `${esc(date(e.from))} – ${esc(date(e.to))}`}</span><em class="is-${esc(e.phase)}">${esc(when(e))}</em></span></div>`;
 
 function card(e) {

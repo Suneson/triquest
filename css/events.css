@@ -12,7 +12,9 @@
 .ev-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .ev-open:active { filter: brightness(.95); }
 .ev-hero { display: flex; align-items: flex-end; gap: 16px; aspect-ratio: 360 / 236; padding: 14px 16px; color: #fff; text-shadow: 0 1px 3px rgba(5, 12, 30, .8);
-  background: linear-gradient(transparent 50%, rgba(14, 28, 62, .9) 68%, #0E1C3E), url('../icons/UI/events/hero-marathon.webp') center top / auto 88% no-repeat #0E1C3E; }
+  background: linear-gradient(transparent 50%, rgba(14, 28, 62, .9) 68%, #0E1C3E), var(--pic) center top / auto 88% no-repeat #0E1C3E; --pic: url('../icons/UI/events/hero-race.webp'); }
+.ev-hero[data-pic=xmas-5k] { --pic: url('../icons/UI/events/hero-xmas-5k.webp'); }
+.ev-hero[data-pic=xmas-10k] { --pic: url('../icons/UI/events/hero-xmas-10k.webp'); }
 .ev-body > .ev-hero { border-radius: 20px; box-shadow: 0 0 0 3px #fff, 0 5px 0 2px rgba(10, 21, 48, .55); }
 .ev-km { display: grid; justify-items: center; flex: none; min-width: 72px; }
 .ev-km b { font: 900 46px/.9 var(--font-header); letter-spacing: -.02em; }

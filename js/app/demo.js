@@ -183,8 +183,8 @@ export const demoClubList = () => [
 const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 /** The Events page's races (events-view.js) and one board: name, time run, fair time, climb. */
 export const demoEvents = () => [
-  { id: 'now', name: 'Sprint Ville 5K', distance: 5000, from: day(-3), to: day(6), coins: 300, phase: 'on', joined: 214, finished: 131, me: { bib: 87 } },
-  { id: 'next', name: 'Spring Half', distance: 21097, from: day(46), to: day(55), coins: 600, phase: 'soon', joined: 58, finished: 0, me: null },
-  { id: 'old', name: 'Winter 10K', distance: 10000, from: day(-40), to: day(-31), coins: 400, phase: 'over', joined: 340, finished: 288, me: { bib: 12, secs: 2904, fair: 2861, climb: 96, net: 4, place: 3, coins: 400 } },
+  { id: 'xmas-5k', name: 'Christmas 5K', distance: 5000, from: day(-3), to: day(6), coins: 300, phase: 'on', joined: 214, finished: 131, me: { bib: 87 } },
+  { id: 'xmas-10k', name: 'Christmas 10K', distance: 10000, from: day(4), to: day(17), coins: 400, phase: 'soon', joined: 58, finished: 0, me: null },
+  { id: 'old', name: 'Autumn 10K', distance: 10000, from: day(-40), to: day(-31), coins: 400, phase: 'over', joined: 340, finished: 288, me: { bib: 12, secs: 2904, fair: 2861, climb: 96, net: 4, place: 3, coins: 400 } },
 ];
 export const DEMO_EVENT_BOARD = [['Marta Eklund', 1104, 1082, 74], ['Oskar Lindqvist', 1098, 1098, 3], ['Amara Okafor', 1153, 1131, 70], ['Kenji Watanabe', 1162, 1160, 8], ['Elin Bergström', 1240, 1201, 112], ['Rafael Costa', 1251, 1251, 0]];

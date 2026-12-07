@@ -1,7 +1,9 @@
 // gel-sounds.js: the gel stand's sounds and its music (audio/gels/, made by tools/make-gel-sounds.py from the
 // ElevenLabs takes). Web Audio, so a hit plays the moment it's asked for and a loop repeats without a gap.
-// Sounds follow the app's Sound setting; the music has its own switch in the stand's top bar (settings.gelMusic).
+// Sounds follow the app's Sound setting; the music its Music setting (the stand's
+// top bar has that switch too). While it plays, the village's music holds off ('shop-music').
 import * as store from './store.js';
+import { musicOn, musicLevel, sfxLevel, soundOn } from './sound-levels.js';
 
 const DIR = 'audio/gels';
 // the coffee shop's own sounds (tools/make-sounds.py from coffee-sounds.csv) and its song
@@ -28,8 +30,8 @@ let ac = null; let master = null;
 const buffers = new Map();   // name -> AudioBuffer | Promise
 let music = null;            // { src, gain }
 
-const soundOn = () => !!store.getSettings()?.sound;
-export const musicOn = () => store.getSettings()?.gelMusic !== false;
+export { musicOn };
+const tellVillage = (on) => document.dispatchEvent(new CustomEvent('shop-music', { detail: on }));
 
 function context() {
   if (!ac) {
@@ -64,7 +66,7 @@ export function play(name, { gain = 1, rate = 1, delay = 0 } = {}) {
   const go = (buf) => {
     if (!buf) return;
     const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
-    const g = ac.createGain(); g.gain.value = (HITS[name] ?? 0.5) * gain;
+    const g = ac.createGain(); g.gain.value = (HITS[name] ?? 0.5) * gain * sfxLevel();
     src.connect(g).connect(master);
     src.start(ac.currentTime + delay);
   };
@@ -81,7 +83,7 @@ export function loop(name, { level = 1 } = {}) {
   if (!soundOn() || !context()) return none;
   const g = ac.createGain(); g.gain.value = 0; g.connect(master);
   let src = null; let want = level; let stopped = false;
-  const vol = () => (LOOPS[name] ?? 0.5) * want;
+  const vol = () => (LOOPS[name] ?? 0.5) * want * sfxLevel();
   const start = (buf) => {
     if (!buf || stopped) return;
     src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -110,7 +112,8 @@ export function loop(name, { level = 1 } = {}) {
 
 /** The stand's music (or the coffee shop's song): on while it's open (if its switch is on), faded out when it closes. */
 export function startMusic(song = MUSIC) {
-  if (music || !soundOn() || !musicOn() || !context()) return;
+  if (music || !musicOn() || !context()) return;
+  tellVillage(true);
   const mine = { src: null, gain: ac.createGain(), off: false };
   music = mine;
   mine.gain.gain.value = 0; mine.gain.connect(master);
@@ -120,10 +123,11 @@ export function startMusic(song = MUSIC) {
     src.loopStart = PAD; src.loopEnd = buf.duration - PAD;
     src.connect(mine.gain); src.start(0, PAD);
     mine.src = src;
-    mine.gain.gain.setTargetAtTime(MUSIC_GAIN, ac.currentTime, 0.8);
+    mine.gain.gain.setTargetAtTime(MUSIC_GAIN * musicLevel(), ac.currentTime, 0.8);
   });
 }
 export function stopMusic() {
+  tellVillage(false);
   if (!music) return;
   const m = music; music = null; m.off = true;
   if (!m.src) return;
@@ -133,7 +137,7 @@ export function stopMusic() {
 /** The top bar's switch. Returns whether it's now on. */
 export function toggleMusic() {
   const on = !musicOn();
-  store.setSetting('gelMusic', on);
+  store.setSetting('music', on);
   if (on) startMusic(); else stopMusic();
   return on;
 }

@@ -48,3 +48,7 @@ export function haptic(name) {
 }
 
 export const hapticsSupported = () => typeof navigator !== 'undefined' && (typeof navigator.vibrate === 'function' || ios());
+
+export const hapticsOn = () => !off();
+/** Vibration on or off, on this phone. */
+export function setHaptics(on) { try { if (on) localStorage.removeItem('moske-haptics'); else localStorage.setItem('moske-haptics', 'off'); } catch { /* private mode */ } }

@@ -63,7 +63,10 @@ import { sfxBank } from './sfx-bank.js';
 // moving things round the base (audio/base/, chest-base-sounds.csv): a heavy lift and a heavy drop; the old
 // synth blip stands in till the files are there
 // (base-sfx.csv, 2 Dec: softer and shorter; select, step and stash are new and stay silent till their files are in)
-const baseSfx = sfxBank('audio/base', { 'item-select': 0.45, 'item-lift': 0.45, 'item-step': 0.22, 'item-drop': 0.6, 'item-drop-small': 0.5, 'item-turn': 0.4, 'item-refuse': 0.4, 'item-stash': 0.45 });
+const baseSfx = sfxBank('audio/base', { 'item-select': 0.45, 'item-lift': 0.45, 'item-step': 0.16, 'item-drop': 0.6, 'item-drop-small': 0.5, 'item-turn': 0.3, 'item-refuse': 0.4, 'item-stash': 0.45 });
+// the tick from tile to tile, quiet and at most 8 a second, so a fast drag doesn't rattle
+let lastStep = 0;
+const stepSound = () => { const now = performance.now(); if (now - lastStep < 120) return; lastStep = now; baseSfx.play('item-step'); };
 const dropSound = (it) => baseSfx.play(it && it.w * it.h >= 4 ? 'item-drop' : 'item-drop-small', {}, playPlace);
 import * as store from './store.js';
 import { boardCount, openMissionBoard, BOARD_ART } from './missions-view.js';
@@ -279,6 +282,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
     <div class="dg-row"${club ? ' hidden' : ''}>
       ${orb('navy', 'icons/UI/side/side-target.webp', `data-action="open-next" aria-label="${esc(t('loop.base.next'))}"`)}
       ${trophyOrb(room)}
+      ${orb('navy', 'icons/UI/side/side-settings.svg', `data-action="open-game-settings" aria-label="${esc(t('gameSet.title'))}"`, '', ' is-cog')}
     </div>
     <div class="dg-side is-left">
       ${orb('gold', 'icons/Pixelart/GEAR/btn-shop.png', `data-action="open-gear" aria-label="${esc(t('gear.shop'))}"`, ready ? `<i class="pg-dot" aria-label="${esc(t('loop.ws.readyN', { n: ready }))}">${ready}</i>` : '')}
@@ -1304,7 +1308,7 @@ export function wireDiorama(root, ctx) {
     if (wall && e.target.closest(TAP_TARGETS)) swallow = true;
     if (wall?.ghost || (wall?.key && WE.wallSel(geom).includes(wall.key))) {
       try { vp.setPointerCapture?.(e.pointerId); } catch { /* a pointer that's already gone */ }
-      if (wall.ghost) { WE.growStart(geom, wall.ghost); haptic('select'); baseSfx.play('item-step'); } else WE.moveStart(geom, paintTile(e));
+      if (wall.ghost) { WE.growStart(geom, wall.ghost); haptic('select'); stepSound(); } else WE.moveStart(geom, paintTile(e));
       g = { mode: 'wall', key: wall.key, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false };
       draw();
       return;
@@ -1351,7 +1355,7 @@ export function wireDiorama(root, ctx) {
       track(g);
     }
   };
-  const trackWall = (d) => { if (WE.wallMove(geom, paintTile({ clientX: d.cx, clientY: d.cy }))) { haptic('tick'); baseSfx.play('item-step'); drawWallSel(); } };
+  const trackWall = (d) => { if (WE.wallMove(geom, paintTile({ clientX: d.cx, clientY: d.cy }))) { haptic('tick'); stepSound(); drawWallSel(); } };
   const edgePan = () => {
     if (!g || (g.mode !== 'drag' && g.mode !== 'wall')) return;
     const r = box(); const m = 44; const k = 10;
@@ -1371,7 +1375,7 @@ export function wireDiorama(root, ctx) {
     const was = d.at;
     d.at = { room, u: c.ok ? hit.u : u, v: c.ok ? hit.v : v };
     // a soft tick each time it snaps to a new tile
-    if (was && (was.u !== d.at.u || was.v !== d.at.v)) baseSfx.play('item-step');
+    if (was && (was.u !== d.at.u || was.v !== d.at.v)) stepSound();
     d.ok = c.ok; d.why = c.reason;
     d.el.classList.toggle('is-bad', !c.ok);
     moveEl(d.el, d.it, d.at.u, d.at.v);

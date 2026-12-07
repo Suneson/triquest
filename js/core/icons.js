@@ -1149,6 +1149,8 @@ export const ICON_NAMES = Object.keys(P);
 
 // Icons drawn smooth rather than on the pixel grid: the newer house look (docs/ART-DIRECTION.md).
 const SMOOTH = {
+  music: '<path d="M9 17.5V5.2l11-2.4v12.400" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/><circle cx="6.200" cy="17.800" r="3.200"/><circle cx="17.200" cy="15.600" r="3.200"/>',
+  vibrate: '<rect x="7.500" y="3" width="9" height="18" rx="2.200"/><path d="M4.200 8v8M19.800 8v8M1.500 10v4M22.500 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   more: '<circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/>',
   // the everyday icons, smooth: the pixel ones looked rough next to the 3D art
   'warn': '<path fill-rule="evenodd" d="M10.3 3.2a2 2 0 0 1 3.4 0l8.8 15.3a2 2 0 0 1-1.7 3H3.2a2 2 0 0 1-1.7-3zM10.7 8.5l.4 6.5h1.8l.4-6.5zM12 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',

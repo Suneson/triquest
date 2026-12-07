@@ -3941,3 +3941,11 @@ es.ranked.m = {
 es.chx.err.matched = "Este duelo lo sorteó Buscar rival. No se puede dejar.";
 // el marcador de Ranks
 Object.assign(es.lb, { prizeShort: "1.er puesto: 20 % en MOSKE", col: { name: "Atleta", level: "Niv" }, lv: "Niv {n}", ahead: "Justo delante", behind: "Te persigue" });
+
+// the game's settings (game-settings.js)
+es.gameSet = {
+  title: "Ajustes del juego", hint: "Sonido", soundH: "Sonido", feelH: "Sensación", moreH: "Más", volume: "Volumen: {name}",
+  music: "Música", musicNote: "En la villa, el puesto de geles y la cafetería", sfx: "Efectos de sonido", sfxNote: "Mover cosas, cofres, premios",
+  rest: "Descanso", restNote: "Los pitidos al acabar el descanso", haptics: "Vibración", hapticsNote: "En este móvil",
+  motion: "Reducir movimiento", motionNote: "Menos cosas moviéndose en pantalla",
+};

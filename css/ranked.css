@@ -56,6 +56,7 @@
 .rk-face.is-none i { background: #A9B3C6; }
 .rk-face b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 13px/1.2 var(--font-header); }
 .rk-mid { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.rk-mid > .ui3 { width: 44px; height: 44px; object-fit: contain; margin-bottom: -4px; }
 .rk-mid > b { font: 900 18px/1.1 var(--font-header); }
 .rk-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font: 800 14px/1 var(--font-header); }
 .rk-facts > span { display: inline-flex; align-items: center; gap: 4px; }
@@ -64,7 +65,7 @@
 .rk-st.is-live { background: #D92F32; color: #fff; } .rk-st.is-won { background: #23803C; color: #fff; } .rk-st.is-lost { background: #56647F; color: #fff; }
 .rk-duels.is-past .rk-duel { filter: saturate(.6); opacity: .85; box-shadow: 0 3px 0 #0A1530; }
 .rk-empty { display: grid; justify-items: center; gap: 6px; padding: 18px; border: 3px dashed rgba(255, 255, 255, .35); border-radius: 18px; background: none; color: #fff; cursor: pointer; font: 900 16px/1.2 var(--font-header); }
-.rk-empty .ui3 { width: 72px; height: 72px; object-fit: contain; opacity: .8; }
+.rk-empty .ui3 { width: 150px; height: 142px; object-fit: contain; }
 .rk-info { display: grid; justify-items: center; gap: 12px; margin: 0 16px 24px; }
 .rk-i { width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; background: linear-gradient(180deg, #5EA8F5, #1F62C4); color: #fff; font: 900 22px/44px Georgia, serif; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 0 0 3px #fff, 0 4px 0 2px #14305E; }
 .rk-info ul { margin: 0; padding: 14px 16px 14px 32px; border-radius: 16px; background: #F7F4EE; color: #16264D; font-size: 14px; line-height: 1.45; display: grid; gap: 8px; }

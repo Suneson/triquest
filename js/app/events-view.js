@@ -16,7 +16,9 @@ import { svg } from '../core/icons.js';
 import { t, fmtDate, fmtNum } from '../core/i18n.js';
 
 const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
-const MEDAL = (place) => `icons/UI/ranks/${place <= 3 ? `medal-${place}` : 'rank-silver'}.webp`;
+/** The medal you win: the finisher's, or the star for the first three. (The results list keeps 1, 2, 3.) */
+const WON = (place) => `icons/UI/events/medal-${place <= 3 ? 'podium' : 'finisher'}.webp`;
+const MEDAL = (place) => `icons/UI/ranks/medal-${place}.webp`;
 
 let side = 'training';
 export const homeSide = () => side;
@@ -25,7 +27,7 @@ export const setHomeSide = (s) => { side = s === 'events' ? 'events' : 'training
 /** The two sides of the tab. Chests waiting put a dot on Journal. */
 export function homeTabs() {
   const dot = side !== 'training' && pendingChests().length > 0;
-  return `<div class="ev-sides" role="tablist" aria-label="${esc(t('nav.journal'))}">${[['training', 'journal'], ['events', 'flag']].map(([id, icon]) => `<button type="button" role="tab" class="ev-side" data-action="home-side" data-side="${id}" aria-selected="${id === side}">${svg(icon)}<span>${esc(t(`ev.${id}`))}</span>${id === 'training' && dot ? `<i class="ev-dot" role="img" aria-label="${esc(t('ev.waiting'))}"></i>` : ''}</button>`).join('')}</div>`;
+  return `<div class="ev-sides" role="tablist" aria-label="${esc(t('nav.journal'))}">${[['training', 'nav/nav-journal'], ['events', 'events/nav-events']].map(([id, icon]) => `<button type="button" role="tab" class="ev-side" data-action="home-side" data-side="${id}" aria-selected="${id === side}"><img src="icons/UI/${icon}.webp" width="128" height="128" alt="" draggable="false"><span>${esc(t(`ev.${id}`))}</span>${id === 'training' && dot ? `<i class="ev-dot" role="img" aria-label="${esc(t('ev.waiting'))}"></i>` : ''}</button>`).join('')}</div>`;
 }
 
 // ---- data ----------------------------------------------------------------------------------------
@@ -84,8 +86,8 @@ const hero = (e) => `<div class="ev-hero"><span class="ev-km"><b>${esc(km(e.dist
 
 function card(e) {
   return `<article class="ev-card" data-ev-phase="${esc(e.phase)}"><button type="button" class="ev-open" data-ev-open="${esc(e.id)}" aria-label="${esc(e.name)}">${hero(e)}
-      <span class="ev-facts"><span>${svg('friend')}${fmtNum(e.joined)}</span><span>${COIN}${fmtNum(e.coins)}</span><span><img src="${MEDAL(9)}" width="64" height="64" alt="">${esc(t('ev.medal'))}</span>${svg('chevron')}</span></button>
-    ${e.me?.fair ? `<button type="button" class="ev-mine" data-ev-open="${esc(e.id)}"><img src="${MEDAL(e.me.place)}" width="64" height="64" alt=""><b>${clock(e.me.fair)}</b><span>${esc(t('ev.place', { n: fmtNum(e.me.place) }))}</span></button>` : ''}
+      <span class="ev-facts"><span>${svg('friend')}${fmtNum(e.joined)}</span><span>${COIN}${fmtNum(e.coins)}</span><span><img src="${WON(9)}" width="64" height="64" alt="">${esc(t('ev.medal'))}</span>${svg('chevron')}</span></button>
+    ${e.me?.fair ? `<button type="button" class="ev-mine" data-ev-open="${esc(e.id)}"><img src="${WON(e.me.place)}" width="64" height="64" alt=""><b>${clock(e.me.fair)}</b><span>${esc(t('ev.place', { n: fmtNum(e.me.place) }))}</span></button>` : ''}
     ${e.me?.pending ? `<p class="ev-hold">${svg('clock')}${esc(t('ev.hold'))}</p>` : ''}
     ${(e.me && !e.me.fair) || go(e) ? `<div class="ev-act">${e.me && !e.me.fair ? bib(e) : ''}${go(e)}</div>` : ''}</article>`;
 }
@@ -98,7 +100,7 @@ function page() {
   return `${isChestAdmin() && held.length ? `<section class="ev-held"><h3>${esc(t('ev.check'))}</h3>${held.map((h, i) => `<div><span><b>${esc(h.name)}</b><small>${esc(h.event)} · ${clock(h.r.secs)} · ${esc((h.r.review || []).join(', '))}</small></span>
       <button type="button" data-ev-ok="${i}" aria-label="${esc(t('ev.ok'))}">${svg('check')}</button><button type="button" data-ev-no="${i}" aria-label="${esc(t('ev.no'))}">${svg('close')}</button></div>`).join('')}</section>` : ''}
     ${open.length ? open.map(card).join('') : `<p class="ev-note">${esc(t('ev.none'))}</p>`}
-    ${won.length ? `<section class="ev-shelf"><h3>${esc(t('ev.shelf'))}</h3><div>${won.map((e) => { const top = e.phase === 'over' && topOf(e.me.place, e.finished); return `<button type="button" data-ev-open="${esc(e.id)}"><img src="${MEDAL(e.me.place)}" width="128" height="128" alt=""><b>${esc(e.name)}</b><span>${clock(e.me.fair)}</span>${top ? `<em>${esc(t('ev.top', { n: top }))}</em>` : ''}</button>`; }).join('')}</div></section>` : ''}`;
+    ${won.length ? `<section class="ev-shelf"><h3>${esc(t('ev.shelf'))}</h3><div>${won.map((e) => { const top = e.phase === 'over' && topOf(e.me.place, e.finished); return `<button type="button" data-ev-open="${esc(e.id)}"><img src="${WON(e.me.place)}" width="128" height="128" alt=""><b>${esc(e.name)}</b><span>${clock(e.me.fair)}</span>${top ? `<em>${esc(t('ev.top', { n: top }))}</em>` : ''}</button>`; }).join('')}</div></section>` : ''}`;
 }
 
 let root = null;
@@ -177,7 +179,7 @@ const row = (r) => `<li class="${r.me ? 'is-me' : ''}"><b class="ev-n">${r.place
 /** Your result: the time you ran, what the hills did, and the fair time. */
 function resultBox(e, r, fresh) {
   const diff = r.secs - r.fair;
-  return `<section class="ev-result${fresh ? ' is-new' : ''}"${fresh ? ' role="status"' : ''}><img src="${MEDAL(r.place || 9)}" width="128" height="128" alt="">
+  return `<section class="ev-result${fresh ? ' is-new' : ''}"${fresh ? ' role="status"' : ''}><img src="${WON(r.place || 9)}" width="128" height="128" alt="">
     <span><small>${esc(t('ev.fair'))}</small><b>${clock(r.fair)}</b>${r.place ? `<em>${esc(t('ev.place', { n: fmtNum(r.place) }))}</em>` : ''}</span>
     <dl><div><dt>${esc(t('ev.ran'))}</dt><dd>${clock(r.secs)}</dd></div><div><dt>${esc(t('ev.climb'))}</dt><dd>${fmtNum(r.climb)} m</dd></div><div><dt>${esc(t('ev.hills'))}</dt><dd>${diff > 0 ? '−' : diff < 0 ? '+' : ''}${clock(Math.abs(diff))}</dd></div></dl>
     ${fresh && r.paid ? `<p class="ev-paid">${COIN}+${fmtNum(r.paid)}</p>` : ''}</section>`;
@@ -193,7 +195,7 @@ function drawEvent() {
   layer.innerHTML = `<div class="fh-screen gw-screen ev-screen" role="dialog" aria-modal="true" aria-labelledby="ev-title">
     ${sheetHead({ lead: 'back', icon: 'flag', title: esc(e.name), id: 'ev-title', action: `<button type="button" class="ev-i" data-ev-how aria-expanded="${how}" aria-controls="ev-how" aria-label="${esc(t('ev.how'))}">i</button>` })}
     <div class="ev-body">
-      <ul id="ev-how" class="ev-how" ${how ? '' : 'hidden'}>${['1', '2', '3', '4', '5', '6'].map((n) => `<li>${esc(t(`ev.rule.${n}`, { km: km(e.distance), drop: Math.round(e.distance * 100 / 42195) }))}</li>`).join('')}<li class="ev-credit">${esc(t('ev.credit'))}</li></ul>
+      <ul id="ev-how" class="ev-how" ${how ? '' : 'hidden'}><li class="ev-course"><img src="icons/UI/events/course.webp" width="320" height="293" alt="" loading="lazy"></li>${['1', '2', '3', '4', '5', '6'].map((n) => `<li>${esc(t(`ev.rule.${n}`, { km: km(e.distance), drop: Math.round(e.distance * 100 / 42195) }))}</li>`).join('')}<li class="ev-credit">${esc(t('ev.credit'))}</li></ul>
       ${hero(e)}
       ${busy ? `<p class="ev-hold is-busy" role="status"><i></i>${esc(t('ev.reading'))}</p>` : note || ''}
       ${e.me?.fair ? resultBox(e, { ...e.me, paid: out?.paid }, out?.state === 'ok') : ''}

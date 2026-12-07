@@ -33,6 +33,7 @@ import * as store from './store.js';
 
 const BADGE = (tier) => new URL(`../../icons/UI/ranks/rank-${tier}.webp`, import.meta.url).href;
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
+const KIND_ART = { xp: 'kind-xp', sessions: 'kind-days' };   // painted; the others keep their line icon
 const KIND_ICON = { xp: 'xp', sessions: 'calendar', distance: 'route', longest: 'clock', fastest: 'bolt' };
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
@@ -107,7 +108,7 @@ function duelCard(c, today) {
   else act = `<span class="rk-st">${t(`chx.phase.${phase}`)}</span>`;
   return `<article class="rk-duel phase-${phase}${me_ ? ' is-mine' : ''}" data-ch-open="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(t('chx.cardAria', { rule: ruleText(c, fmtDay) }))}">
     ${me_ ? face(me_, 'is-you') : face(them, 'is-them')}
-    <div class="rk-mid"><b>${esc(t(`chx.kind.${c.kind}`))}</b>
+    <div class="rk-mid">${ui3(phase === 'settled' && row?.place === 1 ? 'won' : 'vs')}<b>${esc(t(`chx.kind.${c.kind}`))}</b>
       <span class="rk-facts"><span>${svg('clock')}${esc(t('ranked.days', { n: left }))}</span>${pot ? `<span>${COIN}${fmtNum(pot)}</span>` : ''}</span>${act}</div>
     ${me_ ? face(them, 'is-them') : face(null, 'is-you')}
   </article>`;
@@ -151,7 +152,7 @@ export function mountRanked(root, { page = false } = {}) {
       const list = (cs) => cs.map((c) => duelCard(c, today)).join('');
       body = `${tabs(Object.fromEntries(SPORTS.map((sp) => [sp, all[sp].on.length + all[sp].open.length])))}
         <div id="rk-panel" class="rk-panel" role="tabpanel" aria-labelledby="rk-tab-${sport}">${matchBar()}
-          ${on.length || open.length ? `<div class="rk-duels">${list(on)}${list(open)}</div>` : `<button type="button" class="rk-empty" data-rk-post>${ui3(`sport-${sport}`)}<b>${t('ranked.v.first')}</b></button>`}
+          ${on.length || open.length ? `<div class="rk-duels">${list(on)}${list(open)}</div>` : `<button type="button" class="rk-empty" data-rk-post>${ui3('empty')}<b>${t('ranked.v.first')}</b></button>`}
           ${past.length ? `<div class="rk-duels is-past">${list(past)}</div>` : ''}</div>`;
     }
     const top = root.querySelector('.fh-screen')?.scrollTop || 0;
@@ -242,7 +243,7 @@ function openNewRanked() {
       ${sheetHead({ lead: 'back', icon: 'plus', title: t('ranked.new'), id: 'rkn-title', action: '' })}
       <form class="chn-form rk-form" data-rk-form>
         <h3 class="gw-row-h">${t('ranked.f.kind')}</h3>
-        ${chips('kind', Object.keys(RANKED_RULES.kinds), f.kind, (k) => `${svg(KIND_ICON[k])} ${esc(t(`chx.kind.${k}`))}`)}
+        ${chips('kind', Object.keys(RANKED_RULES.kinds), f.kind, (k) => `${KIND_ART[k] ? ui3(KIND_ART[k]) : svg(KIND_ICON[k])} ${esc(t(`chx.kind.${k}`))}`)}
         <h3 class="gw-row-h">${t('ranked.f.sport')}</h3>
         ${chips('sport', RANKED_RULES.kinds[f.kind], f.sport, (sp) => `${ui3(`sport-${sp}`)}${esc(t(`chx.sport.${sp}`))}`)}
         ${f.kind === 'fastest' ? `<h3 class="gw-row-h">${t('ranked.f.dist')}</h3>${chips('dist', dists, f.dist, (x) => esc(t(`ch.dist.${x}`)))}` : ''}

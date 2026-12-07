@@ -98,7 +98,7 @@ function loadingArt(now = Date.now()) {
 function loadingScreen(gl) {
   const el = document.createElement('div');
   el.className = 'dg-loading';
-  el.innerHTML = `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()"><div class="dg-loading-box"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
+  el.innerHTML = `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()"><div class="dg-loading-box"><img class="dg-loading-logo" src="icons/UI/brand/logo-line.webp" width="560" height="120" alt="" draggable="false"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
   document.body.appendChild(el);
   const bar = el.querySelector('i');
   const t0 = Date.now(); let seen = false;

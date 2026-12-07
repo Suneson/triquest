@@ -24,6 +24,13 @@
 .ks-sec[data-sec="gym"] { --q: url('../icons/UI/shop/quilt-gym.webp'); --pk: .34; --sh: 395; }
 .ks-sec[data-sec="swimming"] { --q: url('../icons/UI/shop/quilt-swim.webp'); --pk: .58; --sh: 376; }
 .ks-sec[data-sec="casual"] { --q: url('../icons/UI/shop/quilt-casual.webp'); --pk: .64; --sh: 359; }
+/* the base shop's own shelves (js/app/base-shop-view.js, tools/cut-sprint-ville.py) */
+.ks-sec[data-sec="build"] { --q: url('../icons/UI/base-shop/quilt-build.webp'); --pk: .36; --sh: 282; }
+.ks-sec[data-sec="decor"] { --q: url('../icons/UI/base-shop/quilt-decor.webp'); --pk: .50; --sh: 357; }
+.ks-sec[data-sec="train"] { --q: url('../icons/UI/base-shop/quilt-train.webp'); --pk: .53; --sh: 377; }
+.ks-sec[data-sec="recover"] { --q: url('../icons/UI/base-shop/quilt-recover.webp'); --pk: .38; --sh: 288; }
+.ks-sec[data-sec="stands"] { --q: url('../icons/UI/base-shop/quilt-stands.webp'); --pk: .36; --sh: 282; }
+.ks-sec[data-sec="builders"] { --q: url('../icons/UI/base-shop/quilt-builders.webp'); --pk: .50; --sh: 359; }
 .ks-sec::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * var(--ks-out, 16px)); right: calc(-1 * var(--ks-out, 16px)); bottom: -30cqw;
   top: calc((100cqw + 2 * var(--ks-out, 16px)) * var(--sh) / 1000 * var(--pk));
   background: var(--q) center top / 100% auto repeat-y; }
@@ -36,7 +43,7 @@
   background: center / contain no-repeat; display: grid; place-items: center; }
 .ks-banner > h4 { margin: 0 0 6%; font-family: var(--font-display); font-size: clamp(.95rem, 4.4vw, 1.25rem); color: #fff;
   text-shadow: 0 2px 0 rgba(0, 0, 0, .35); letter-spacing: .03em; }
-.ks-sec[data-sec="casual"] .ks-banner > h4 { color: #16264D; text-shadow: 0 1px 0 #fff; }
+.ks-sec:is([data-sec="casual"], [data-sec="recover"], [data-sec="builders"]) .ks-banner > h4 { color: #16264D; text-shadow: 0 1px 0 #fff; }
 
 /* the outfits, two to a row, every one on the same plate (navy rim, cream middle); the price sits in its beige strip
    (78-92% down the plate) */

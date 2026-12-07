@@ -24,13 +24,12 @@ import { savedPlacements, ownBaseRows } from './placement-state.js';
 import { takeFromStash, itemLevels } from './diorama-view.js';
 import { buildingLevel, buildingJob, openUpgrade, timeLeft } from './upgrade-sheet.js';
 
-// each section's divider, ribbon and quilt: the kit shop's, until its own are painted (shop-dividers-2.csv)
-const LOOK = { build: 'casual', decor: 'running', train: 'gym', recover: 'swimming', stands: 'cycling', builders: 'running' };
+// each section's divider and ribbon: icons/UI/base-shop (tools/cut-sprint-ville.py); its quilt is in css/kit-shop.css
 const STANDS = ['gel-stand', 'coffee-shop'];
 
-const section = (id, cards, extra = '') => (cards.length ? `<section class="ks-sec bs-sec" data-sec="${LOOK[id]}" aria-labelledby="bs-${id}">
-    <div class="ks-divider"><img class="ks-shelf" src="icons/kit/ui/shelf-${LOOK[id]}.webp" alt="" draggable="false">
-      <div class="ks-banner" style="background-image:url('icons/kit/ui/banner-${LOOK[id]}.webp')"><h4 id="bs-${id}">${esc(t(`baseShop.${id}`))}</h4></div></div>
+const section = (id, cards, extra = '') => (cards.length ? `<section class="ks-sec bs-sec" data-sec="${id}" aria-labelledby="bs-${id}">
+    <div class="ks-divider"><img class="ks-shelf" src="icons/UI/base-shop/shelf-${id}.webp" alt="" draggable="false">
+      <div class="ks-banner" style="background-image:url('icons/UI/base-shop/banner-${id}.webp')"><h4 id="bs-${id}">${esc(t(`baseShop.${id}`))}</h4></div></div>
     ${extra}<div class="sc-grid">${cards.join('')}</div></section>` : '');
 
 const name = (id) => t(`cp.item.${id}`);

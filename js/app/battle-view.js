@@ -12,9 +12,9 @@ import { t } from '../core/i18n.js';
 import { gate, guideOpen, lockedLine } from './guide-view.js';
 
 const PAGES = [
-  { id: 'duel', step: 'ranked', art: 'icons/UI/ranked/match.webp' },
-  { id: 'war', step: 'war', art: 'icons/siege/icon-flag.webp' },
-  { id: 'siege', step: 'siege', art: 'icons/siege/icon-fort.webp' },
+  { id: 'duel', step: 'ranked', art: 'icons/UI/battle/tab-1v1.webp' },
+  { id: 'war', step: 'war', art: 'icons/UI/battle/tab-pvp.webp' },
+  { id: 'siege', step: 'siege', art: 'icons/UI/battle/tab-pve.webp' },
 ];
 let page = 'duel';
 let stop = null;      // the page's clean-up

@@ -1,7 +1,7 @@
 /* events.css: the dock's first tab, Journal and Events (js/app/events-view.js), and a race's own screen. */
 .ev-sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: #16264D; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
 .ev-side { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 0; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: #D8E5F8; font: 850 16px/1.1 var(--font-header); cursor: pointer; }
-.ev-side .ic { width: 19px; height: 19px; flex: none; }
+.ev-side > img { width: 32px; height: 32px; object-fit: contain; flex: none; }
 .ev-side:is([aria-selected="true"], [aria-pressed="true"]) { background: linear-gradient(#FDFBF6, #E9E2D2); color: #16264D; box-shadow: 0 2px 0 #0A1530; }
 .ev-side:focus-visible, .ev-open:focus-visible, .ev-mine:focus-visible, .ev-shelf button:focus-visible, .ev-i:focus-visible, .ev-leave:focus-visible, .ev-held button:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
 .ev-dot { width: 12px; height: 12px; border-radius: 50%; background: #E5342B; box-shadow: 0 0 0 2px #fff; flex: none; }
@@ -11,7 +11,8 @@
 .ev-card.is-wait { height: 210px; opacity: .45; }
 .ev-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .ev-open:active { filter: brightness(.95); }
-.ev-hero { display: flex; align-items: center; gap: 16px; min-height: 118px; padding: 16px; color: #fff; background: linear-gradient(90deg, rgba(14, 28, 62, .9), rgba(22, 60, 120, .55)), url('../icons/UI/bg/quilt.webp') center / cover #24407A; }
+.ev-hero { display: flex; align-items: flex-end; gap: 16px; aspect-ratio: 360 / 236; padding: 14px 16px; color: #fff; text-shadow: 0 1px 3px rgba(5, 12, 30, .8);
+  background: linear-gradient(transparent 50%, rgba(14, 28, 62, .9) 68%, #0E1C3E), url('../icons/UI/events/hero-marathon.webp') center top / auto 88% no-repeat #0E1C3E; }
 .ev-body > .ev-hero { border-radius: 20px; box-shadow: 0 0 0 3px #fff, 0 5px 0 2px rgba(10, 21, 48, .55); }
 .ev-km { display: grid; justify-items: center; flex: none; min-width: 72px; }
 .ev-km b { font: 900 46px/.9 var(--font-header); letter-spacing: -.02em; }
@@ -92,3 +93,5 @@
 .ev-t { font: 900 18px/1 var(--font-header); font-variant-numeric: tabular-nums; }
 .ev-leave { justify-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: #E4EEFB; font: 750 15px/1 var(--font-header); text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ev-result.is-new > img { animation: none; } .ev-hold.is-busy i { animation-duration: 2.4s; } }
+.ev-how .ev-course { display: block; list-style: none; text-align: center; } .ev-how .ev-course::before { content: none; } .ev-course img { width: 130px; height: auto; }
+.ev-name em { text-shadow: none; }

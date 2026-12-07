@@ -168,6 +168,7 @@ img { image-rendering: pixelated; }
   border-bottom: var(--px) solid var(--line-soft); }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand strong { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-d2); line-height: 1; letter-spacing: .06em; color: var(--fg); }
+.brand strong img { display: block; width: clamp(120px, 40vw, 164px); height: auto; margin-left: -4px; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .avatar-btn {
   width: 40px; height: 40px; border-radius: 50%; border: var(--px) solid var(--accent);
@@ -1160,7 +1161,7 @@ body.chat-mode .view > .chat { flex: 1 0 auto; }
 @keyframes auth-in { from { transform: translate(-50%, calc(-50% + 24px)); } }
 .auth-x { position: absolute; top: 10px; right: 10px; }
 .auth-head { display: grid; gap: 8px; justify-items: center; }
-.auth-logo { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-d3); letter-spacing: .12em; color: var(--muted); }
+.auth-logo { display: block; width: 168px; height: auto; margin: 0 auto 10px; }
 .auth-head h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-d2); text-transform: uppercase; }
 .auth-head p { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .auth-form { display: grid; gap: 12px; }
@@ -3227,6 +3228,7 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 /* the season's picture fills the screen; the bar sits on its calm bottom, the words with a shadow to read on it */
 .dg-loading-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease-out; }
 .dg-loading.has-art .dg-loading-art { opacity: 1; }
+.dg-loading-logo { display: block; width: 210px; height: auto; margin: 0 auto 6px; filter: drop-shadow(0 3px 5px rgba(5, 12, 30, .6)); }
 .dg-loading.has-art { place-items: end center; }
 .dg-loading.has-art .dg-loading-box { position: relative; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh); text-shadow: 0 2px 4px rgba(0,0,0,.7); }
 

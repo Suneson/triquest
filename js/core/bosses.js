@@ -15,7 +15,7 @@ const boss = (id, name, sport, body = 'male', reward = null) => ({
   id, name, sport, body, reward,
   model: `models/chars/boss-${id}.glb`, clips: `models/chars/${body}-clips.glb`,
   warmup: ['idle', 'taunt1', 'squat', 'idle', 'taunt2'],
-  poses: ['wave', 'taunt1', 'idle', 'taunt2', 'victory'],
+  poses: ['taunt2', 'taunt1'],   // not 'wave': that clip twists the feet on every body
 });
 
 /** The bosses, in the order they come (the weekend Siege, the coffee shop). Names nod to the greats; they're made up. */

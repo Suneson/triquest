@@ -20,7 +20,7 @@ export const CUSTOMERS = {
   gold: mech('gold'),
   // every boss (js/core/bosses.js BOSSES), on his own clips or his body's
   ...Object.fromEntries(BOSSES.map((b) => [b.id, { model: b.model, clips: b.clips,
-    idle: ['Idle', 'idle'], talk: ['Talking', 'laugh', 'taunt2'], happy: ['Happy', 'victory'], sad: ['Disappointed', 'taunt1'], wave: ['Wave', 'wave'], walk: ['walk'] }])),
+    idle: ['Idle', 'idle'], talk: ['Talking', 'laugh', 'taunt2'], happy: ['Happy', 'victory'], sad: ['Disappointed', 'taunt1'], wave: ['Wave', 'taunt2'], walk: ['walk'] }])),
 };
 
 /** Mount the counter's customer in `host` (a box over the counter). Returns { show(id), act(kind), leave(), dispose() } or null. */

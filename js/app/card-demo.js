@@ -21,7 +21,7 @@ const CLUB = '#ffffff';
 const FOE = '#ff5a5f';
 const HIT = '#6EA8FF';
 const COLS = 5;
-const ROWS = 2;
+const ROWS = 2;   // a card's scene; the fights' own (PLAY) have 3
 
 /** The cards with a demo. */
 export const DEMO_CARDS = ['sprint', 'shield', 'rally', 'baton', 'aid-drop', 'weak-spot', 'draft-line', 'second-wind', 'ring-entry', 'fort-wall', 'scout', 'shove', 'flag-grab'];
@@ -136,24 +136,59 @@ const SCENES = {
 };
 
 /**
+ * The two fights in four beats (the rules window's video, siege-view.js): up the board, as on the real one.
+ * Keep them to the real rules (js/core/siege.js): drops pay for hexes and cards, the workout itself is the hit.
+ */
+const PLAY = {
+  siege: {
+    rows: 3, pad: 1.42, hold: 1500, boss: [2, 0], hp: [2, 0],
+    cast: { me: [0, 2], mate: [4, 2] },
+    tiles: { '2,0': 'arena' },
+    beats: [
+      async (d) => { d.play('me', 'run'); d.play('mate', 'run'); await wait(700); await d.drops(null, 'me', 3); d.float('me', '+3', 'drop'); await wait(400); },
+      async (d) => { d.lit([[1, 1]]); d.float('me', '−1', 'drop'); await wait(450); await d.hop('me', [[1, 1]]); d.unlit(); await wait(250); await d.card('me', 'rally'); d.float('me', '+10%'); await wait(300); },
+      async (d) => { d.lit([[2, 1]]); d.float('me', '−1', 'drop'); await wait(350); await d.hop('me', [[2, 1]]); d.unlit(); d.pulse('me'); d.ring('me', 2); d.float('me', '+20%', 'depth'); await wait(500); },
+      async (d) => { d.play('me', 'taunt1'); await d.hit('me', 13, true, 'boss'); d.hp(0.45); d.flinch('boss'); await wait(350); await d.hit('mate', 8, false, 'boss'); d.hp(0); d.flinch('boss'); await wait(300); d.play('me', 'victory'); d.play('mate', 'victory'); await wait(700); },
+    ],
+  },
+  war: {
+    rows: 3, pad: 1.42, hold: 1500, fort: [2, 0], hp: [2, 0],
+    cast: { me: [0, 2], mate: [4, 2], foe: [3, 0] },
+    tiles: { '2,0': 'fort-away', '2,1': 'flag' },
+    fog: (c, r) => r < 1 || (r === 1 && c % 2 === 0),
+    beats: [
+      async (d) => { d.play('me', 'run'); d.play('mate', 'run'); await wait(700); await d.drops(null, 'me', 3); d.float('me', '+3', 'drop'); await wait(400); },
+      async (d) => { d.lit([[1, 1]]); d.float('me', '−1', 'drop'); await wait(350); await d.hop('me', [[1, 1]]); d.unlit(); await d.clearFog([1, 1], 3); d.pulse('foe'); await wait(300); },
+      async (d) => { d.lit([[2, 1]]); d.float('me', '−1', 'drop'); await wait(350); await d.hop('me', [[2, 1]]); d.unlit(); d.ring('me', 2.4); d.float('me', '+8%', 'flag'); d.pulse('mate'); d.float('mate', '+8%', 'flag'); await wait(500); },
+      async (d) => { d.play('me', 'taunt1'); await d.hit('me', 12, true, [2, 0]); d.hp(0.45); await wait(350); await d.hit('mate', 8, false, [2, 0]); d.hp(0); d.burst([2, 0], FOE); await wait(300); d.play('me', 'victory'); d.play('mate', 'victory'); await wait(700); },
+    ],
+  },
+};
+
+/** Play a fight's four steps ('siege' | 'war') in `host`. `boss`: this week's. `onStep(i)`: the step now playing. */
+export const mountPlayDemo = (host, mode, { boss = null, onStep = null } = {}) => mountScene(host, PLAY[mode], { lines: `siege.play.${mode}`, boss, onStep });
+
+/**
  * Play card `id`'s demo in `host` (an empty element, as wide as the window). Returns { dispose }, or null when
  * there's no scene for it or the device moves nothing (reduced motion: the window's text says it all).
  */
-export function mountCardDemo(host, id) {
-  const scene = SCENES[id];
+export const mountCardDemo = (host, id) => mountScene(host, SCENES[id], { id, lines: `siege.cards.demo.${id}` });
+
+function mountScene(host, scene, { id = null, lines, boss = null, onStep = null }) {
   if (!scene || prefersReducedMotion() || document.body.classList.contains('rm')) return null;
-  const beats = scene.beats.map((_, i) => t(`siege.cards.demo.${id}.${i}`));
+  const beats = scene.beats.map((_, i) => t(`${lines}.${i}`));
   const w = Math.max(240, Math.min(380, host.clientWidth || 320));
-  const T = w / 4; const RS = T * 0.62; const PAD = T * 0.8;
-  const H = PAD + (ROWS - 1) * RS + RS / 2 + T * 0.42;
+  const T = w / 4; const RS = T * 0.62; const PAD = T * (scene.pad || 0.8); const rows = scene.rows || ROWS;
+  const H = PAD + (rows - 1) * RS + RS / 2 + T * 0.42;
   const centre = (c, r) => [c * 0.75 * T + T / 2, PAD + r * RS + (c % 2) * RS / 2];
   const terrain = (c, r) => scene.tiles?.[`${c},${r}`] || 'grass';
+  const fogged = (c, r) => (typeof scene.fog === 'function' ? scene.fog(c, r) : !!scene.fog);
   const tiles = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) tiles.push([c, r]);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) tiles.push([c, r]);
   host.innerHTML = `<div class="cd-stage" style="width:${w}px;height:${H}px;--tile:${T}px">
       ${tiles.map(([c, r]) => {
     const tr = terrain(c, r); const [x, y] = centre(c, r);
-    return `<span class="sg-tile cd-tile${scene.fog ? ' is-fog' : ''}" data-cd-tile="${c},${r}" style="left:${x - T / 2}px;top:${y - (FACE_Y[tr] || 0.33) * T}px;z-index:${Math.round(y)}"><img src="${ART}/hex-${TILE_ART[tr] || tr}.webp" alt="" draggable="false" decoding="async">${scene.fog ? `<img class="sg-cloud" src="${ART}/mark-fog.webp" alt="" draggable="false">` : ''}</span>`;
+    return `<span class="sg-tile cd-tile${fogged(c, r) ? ' is-fog' : ''}" data-cd-tile="${c},${r}" style="left:${x - T / 2}px;top:${y - (FACE_Y[tr] || 0.33) * T}px;z-index:${Math.round(y)}"><img src="${ART}/hex-${TILE_ART[tr] || tr}.webp" alt="" draggable="false" decoding="async">${scene.fog ? `<img class="sg-cloud" src="${ART}/mark-fog.webp" alt="" draggable="false">` : ''}</span>`;
   }).join('')}
       <div class="sg-fx cd-fx"></div>
     </div>
@@ -178,9 +213,9 @@ export function mountCardDemo(host, id) {
   };
   const d = {
     /** The card flies up from the bottom and lands on a piece or a hex. */
-    async card(who) {
+    async card(who, cid = id) {
       const [x, y] = Array.isArray(who) ? centre(...who) : chest(who);
-      const c = img(`${CART}/card-${id}.webp`, 'cd-card', [w / 2, H + T * 0.4], T * 0.62);
+      const c = img(`${CART}/card-${cid}.webp`, 'cd-card', [w / 2, H + T * 0.4], T * 0.62);
       await c.animate([
         { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 0 },
         { transform: 'translate(-50%,-50%) scale(1.08) rotate(-4deg)', opacity: 1, offset: 0.25 },
@@ -269,6 +304,8 @@ export function mountCardDemo(host, id) {
       num.textContent = `−${n}`;
       num.animate([{ transform: 'translate(-50%,0) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-30px) scale(1)', opacity: 0 }], { duration: 1100, easing: EASE_OUT, fill: 'forwards' }).finished.then(() => num.remove());
     },
+    /** What's left of the boss's or the fort's HP (0 to 1). */
+    hp(k) { const b = stage.querySelector('.cd-hp i'); if (b) b.style.transform = `scaleX(${k})`; },
     /** The fog lifts hex by hex out to `reach` round a hex. */
     async clearFog([c0, r0], reach) {
       const dist = ([c, r]) => { // odd-q offset to cube
@@ -289,7 +326,8 @@ export function mountCardDemo(host, id) {
     for (const m of marks.splice(0)) m.remove();
     fx.querySelectorAll('.cd-float, .sg-num').forEach((e) => e.remove());
     d.unlit();
-    if (scene.fog) stage.querySelectorAll('[data-cd-tile]').forEach((e) => e.classList.add('is-fog'));
+    d.hp(1);
+    if (scene.fog) stage.querySelectorAll('[data-cd-tile]').forEach((e) => e.classList.toggle('is-fog', fogged(...e.dataset.cdTile.split(',').map(Number))));
     for (const [who, home] of Object.entries(scene.cast)) {
       if (String(at[who]) !== String(home)) { at[who] = home; await d3?.hop(who, [centre(...home)], { ms: 1, lift: 0, squash: 0 }); }
       if (scene.fog && who === 'foe') d3?.show(who, false);
@@ -300,11 +338,13 @@ export function mountCardDemo(host, id) {
     await wait(700);   // the figures' models a moment to come in
     while (!gone) {
       for (let i = 0; i < scene.beats.length && !gone; i++) {
+        if (!host.isConnected) { stop(); return; }   // its screen closed without a word
         step.textContent = String(i + 1);
+        onStep?.(i);
         line.textContent = beats[i];
         line.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: EASE_OUT });
         await scene.beats[i](d);
-        await wait(900);
+        await wait(scene.hold || 900);
       }
       if (gone) return;
       stage.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 700, easing: 'ease-in-out' });
@@ -314,6 +354,11 @@ export function mountCardDemo(host, id) {
     }
   };
 
+  if (scene.hp) {
+    const [x, y] = centre(...scene.hp);
+    const b = el('span', 'cd-hp', { left: `${x}px`, top: `${Math.max(4, y - T * 1.36)}px`, width: `${T * 0.95}px` });
+    b.innerHTML = '<i></i>';
+  }
   // the guard bot (a picture, as on the board)
   if (scene.guard) {
     const [x, y] = centre(...scene.guard);
@@ -325,6 +370,12 @@ export function mountCardDemo(host, id) {
     if (gone) { v?.dispose(); return; }
     d3 = v;
     if (!d3) return;
+    const prop = (n, hex, width) => d3.addProp(n, { url: `models/siege/${n}.glb`, at: centre(...hex), width: T * width }).catch(() => 0);
+    if (scene.fort) prop('fort-red', scene.fort, 0.82);
+    if (scene.boss && boss) {
+      at.boss = scene.boss;
+      prop('boss-arena', scene.boss, 0.86).then((raise) => { if (!gone) d3.add('boss', { at: centre(...scene.boss), model: boss.model, clips: boss.clips, scale: 1.3, base: false, raise, face: 0 }); });
+    }
     const look = loadLook();
     const SKIN = { mate: 'tan', mate2: 'deep', foe: 'light' };
     const HAIR = { mate: 'black', mate2: 'brown', foe: 'blonde' };
@@ -341,7 +392,6 @@ export function mountCardDemo(host, id) {
   }).catch(() => { /* no 3D: the beats still play their marks and lines */ });
   run();
 
-  return {
-    dispose() { gone = true; d3?.dispose(); d3 = null; host.innerHTML = ''; },
-  };
+  function stop() { gone = true; d3?.dispose(); d3 = null; host.innerHTML = ''; }
+  return { dispose: stop };
 }

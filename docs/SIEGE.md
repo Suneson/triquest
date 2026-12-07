@@ -91,3 +91,13 @@ The pictures are in `MOSKE APP/Characters/Photos/Robots/Robots/UI/siege/`.
 | 9 | `hex-camp.jpg` | A soft light glides across the checkered floor and the logo glints once. Nothing moves. Flat green background. Static camera, seamless loop. |
 
 Save each as `UI/siege/loops/<name>.mp4`.
+
+## How it's explained (7 Dec)
+
+- The core is four steps: train, spend drops to get close, take the bonuses there, hit. `rulesWindow` (siege-view.js) acts them
+  out on a little board (`PLAY` in card-demo.js, one scene a fight) and keeps the finer rules in a fold. It opens from the i in
+  the lobby and on both boards, and by itself the first time (localStorage `moske-siege-howto`).
+- The boss says two lines, then that window opens. On the first turn one line says what to press next and that button pulses;
+  the bonus numbers stay hidden until the first hit (`coachLine`).
+- Standing closer adds 5% a row in Club Wars too, so "get close, hit harder" holds in both fights.
+- The whole board fits the screen where it can (tiles at 3/4 size at least).

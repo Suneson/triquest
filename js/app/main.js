@@ -511,6 +511,7 @@ function onClick(e) {
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
     case 'open-wardrobe': openWardrobe(); break;
+    case 'ai-plan': startAIPlan(); break;
     case 'open-battle-pass': import('./battle-pass-view.js').then((m) => m.openBattlePass()); break;
     case 'open-chests': openChestQueue(); break;
     case 'open-trophies': openTrophyCase(el.dataset.sport); break;
@@ -1134,7 +1135,6 @@ async function boot() {
   document.addEventListener('input', onInput);
   document.addEventListener('submit', onSubmit);
   // the floating button builds the plan with AI (Home only); a session is added by hand from a day's card
-  document.getElementById('fab').addEventListener('click', () => startAIPlan());
   document.getElementById('settings-btn')?.addEventListener('click', openSettings); // gear now lives in the profile hub
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });

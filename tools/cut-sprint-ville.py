@@ -83,9 +83,12 @@ def main(only):
     if not only or 'icon' in only:
         a = Image.open(os.path.join(ART, 'sprint-ville', 'icon-athlete.jpg')).convert('RGB')
         for n in (180, 192, 512): a.resize((n, n), Image.LANCZOS).save(os.path.join(ROOT, 'icons', f'icon-{n}.png'), optimize=True)
-    f = os.path.join(ART, 'events', 'hero-marathon.png')
-    if os.path.exists(f) and (not only or 'hero-marathon' in only):
-        h = Image.open(f).convert('RGB'); save(h.resize((1000, round(h.height * 1000 / h.width)), Image.LANCZOS), 'UI/events/hero-marathon', 82)
+    for n in ('hero-race', 'hero-xmas-5k', 'hero-xmas-10k'):
+        f = os.path.join(ART, 'events', n + '.png')
+        if os.path.exists(f) and (not only or n in only):
+            h = Image.open(f).convert('RGB')
+            if n == 'hero-xmas-10k': h = h.crop((round(h.width * .08), round(h.height * .16), round(h.width * .92), h.height))  # less sky: the runners stay above the words
+            save(h.resize((1000, round(h.height * 1000 / h.width)), Image.LANCZOS), 'UI/events/' + n, 82)
 
 
 if __name__ == '__main__': main(sys.argv[1:])

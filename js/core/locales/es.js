@@ -4008,3 +4008,10 @@ es.privacy = {
 };
 es.chx.tpl['xp-run'] = "Semana de carrera";
 es.chx.tpl['xp-bike'] = "Finde en bici";
+es.ranked.v = { title: "1v1", trophies: "Trofeos", openN: "{n} duelos", find: "Buscar rival", looking: "Buscando rival…", stop: "Parar", first: "Publica el primer duelo",
+  waiting: "Esperando rival", tomorrow: "Empieza mañana", fight: "Pelear", live: "En juego", won: "Ganado", lost: "Perdido" };
+es.baseShop = { build: "Listo para montar", decor: "Decoración de hoy", train: "Entrenar", recover: "Recuperar", stands: "Puestos", builders: "Obreros", locked: "Base Nv {n}", level: "Nivel",
+  upgrade: "Mejorar", upgradeAria: "Mejorar {name}", inStash: "Está en tu inventario. Haz sitio en tu base para colocarlo." };
+Object.assign(es.gear.err, { hall_low: "Mejora tu base primero.", not_owned: "Móntalo primero.", not_today: "Hoy no está en la tienda.", shop_only: "Eso solo se vende en su propia tienda." });
+Object.assign(es.gear.tab, { base: "Esencial" });
+es.clubRoom = { "sit": "Sentarse", "full": "Ya hay alguien sentado ahí.", "failed": "No se ha guardado. La sala del club vuelve a estar como estaba." };

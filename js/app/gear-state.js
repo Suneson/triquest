@@ -4,6 +4,7 @@
 // the workshop can be browsed offline and the boosts show at once on reload.
 // Buying always needs a connection.
 
+import { baseShopItem, whyNotBase } from '../core/base-shop.js';
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
@@ -19,7 +20,7 @@ import { stallItemById, stallFor, stallDay } from '../core/stall.js';
 import { kitById, demoShelf, kitDay } from '../core/kit-shop.js';
 import { weekOf, missionsToClaim, MISSION_RULES } from '../core/missions.js';
 import { addDays, todayISO } from '../core/dates.js';
-import { whyNot, startRow as jobRow, abilityWhyNot, useAbility as useAbilityOn } from '../core/jobs.js';
+import { whyNot, levelOf, HALL, startRow as jobRow, abilityWhyNot, useAbility as useAbilityOn } from '../core/jobs.js';
 import { ISLAND_RULES, isIslandPiece, isStandSpot, islandRow, pieceState, standOf, startRow } from '../core/island.js';
 import { MARKET_RULES, marketIn, marketStock, marketCollect, isMarketSlot, marketNext, marketUpgrade } from '../core/markets.js';
 import { EXPANSION_RULES, expandedSize, nextExpansion } from '../core/expansions.js';
@@ -412,6 +413,16 @@ function demoCall(fn, args) {
     listeners.forEach((f) => f(s));
     return s;
   }
+  if (fn === 'buy_base_item') {
+    const why = whyNotBase({ id: args.p_item, level: levelOf(s.builds, HALL, serverNow()), day: stallDay(serverNow()), inventory: s.inventory, coins: s.wallet.coins });
+    if (why) throw new Error(why);
+    const { cost } = baseShopItem(args.p_item);
+    s.spends.push({ item_id: args.p_item, coins: cost, currency: 'coins', created_at: new Date().toISOString() });
+    s.inventory.push({ item_id: args.p_item, acquired_at: new Date().toISOString() });
+    s.wallet = { ...s.wallet, coins: s.wallet.coins - cost };
+    listeners.forEach((f) => f(s));
+    return s;
+  }
   if (fn === 'buy_stall') {
     const it = stallItemById(args.p_item);
     if (!it) throw new Error('gear:unknown_item');
@@ -629,6 +640,8 @@ export async function kitShelf(body) {
   } catch { return local; }
 }
 /** Buy today's item from the stall (docs/LOOP.md §5.3). */
+/** Buy something for the base: a machine your base's level unlocks, or today's decor (0060, base-shop.js). */
+export const buyBaseItem = (id) => call('buy_base_item', { p_item: id });
 export const buyStall = (id) => call('buy_stall', { p_item: id });
 
 /**

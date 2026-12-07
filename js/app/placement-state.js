@@ -8,6 +8,7 @@ import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
 import { PLACEABLES } from '../core/placement.js';
 import { testerItemRows } from './level-tester.js';
+import { clubDoc, canEditClub, putClubItem } from './club-room-state.js';
 
 const KEY = 'moske-placements';
 const OWNED = 'moske-base-items';
@@ -18,13 +19,28 @@ function readAll() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* private mode */ } }
 
 /** Saved positions: { itemId: { room, u, v, face?, stashed? } } (face: 'a' or 'b', for items with two facings). */
-export const savedPlacements = () => readAll()[uid()] || {};
+export function savedPlacements() {
+  const mine = readAll()[uid()] || {};
+  // in a club, the club room is the club's: its items stand where the club has them, the rest of yours wait in your stash
+  const d = clubDoc();
+  if (!d) return mine;
+  const out = {};
+  for (const [id, p] of Object.entries(mine)) if (!d.items[id]) out[id] = p.room === 'club' ? { ...p, stashed: true } : p;
+  for (const [id, p] of Object.entries(d.items)) out[id] = { room: 'club', u: p.u, v: p.v, ...(p.face ? { face: p.face } : {}) };
+  return out;
+}
 
 export function onPlacements(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 const emit = () => listeners.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
 
 /** Remember a move (and send it to the server when signed in). */
 export async function savePlacement(itemId, p) {
+  const d = clubDoc();
+  if (d && (p.room === 'club' || d.items[itemId])) {
+    if (!canEditClub()) return;
+    putClubItem(itemId, p.room === 'club' && !p.stashed ? p : null);
+    if (p.room === 'club' && !p.stashed) return;   // (taken out of the room: its own row says it's in your stash)
+  }
   const all = readAll();
   all[uid()] = { ...(all[uid()] || {}), [itemId]: { room: p.room, u: p.u, v: p.v, ...(p.face ? { face: p.face } : {}), ...(p.stashed ? { stashed: true } : {}) } };
   writeAll(all);
@@ -42,6 +58,11 @@ export async function savePlacement(itemId, p) {
 /** Put an item away in the stash. Its spot and facing are kept on its row; it stands nowhere until it's set down again. */
 export const stashPlacement = (itemId, p) => savePlacement(itemId, { ...p, stashed: true });
 
+/** The base items that are really yours (chest finds): none of the testers' or the club room's. In the demo: none. */
+export function ownBaseRows() {
+  if (isDemo()) return [];
+  try { return (JSON.parse(localStorage.getItem(OWNED)) || {})[uid()] || []; } catch { return []; }
+}
 /** The base items you own (user_base_items, 0031_base_items.sql), as inventory rows; demo mode has them all. */
 export function baseItemRows() {
   if (isDemo()) return PLACEABLES.filter((p) => p.stashFirst).map((p) => ({ item_id: p.id }));
@@ -49,7 +70,10 @@ export function baseItemRows() {
   try { rows = (JSON.parse(localStorage.getItem(OWNED)) || {})[uid()] || []; } catch { /* private mode */ }
   // testers (level-tester.js) own every levelled item, to set them down and look at their levels
   const extra = testerItemRows().filter((r) => !rows.some((x) => x.item_id === r.item_id));
-  return extra.length ? [...rows, ...extra] : rows;
+  if (extra.length) rows = [...rows, ...extra];
+  // what stands in the club room is there for every member to see, whoever put it there
+  const club = Object.keys(clubDoc()?.items || {}).filter((id) => !rows.some((x) => x.item_id === id));
+  return club.length ? [...rows, ...club.map((item_id) => ({ item_id }))] : rows;
 }
 
 /** Read the server's copy (the newer device wins nothing: the server is the record). */

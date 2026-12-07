@@ -3266,3 +3266,9 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .fp-mat:disabled { opacity: .45; }
 /* while a wall's picked up its hint goes under the gauges, off the floor you're building on */
 .dg-hint:has(~ .dg-wmenu:not([hidden])) { bottom: auto; top: calc(var(--safe-t) + 152px); }
+
+/* the clubmates in the club room (diorama-view.js syncPeople): their name over their head */
+.dg-names { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.dg-name { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 9999px; transform-origin: 50% 100%; background: rgba(11, 26, 58, .82); color: #fff; white-space: nowrap;
+  font: 800 10px/1.3 var(--font-header); font-style: normal; box-shadow: inset 0 0 0 1.5px #57C785; }
+.dg-name.is-away { opacity: .7; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }

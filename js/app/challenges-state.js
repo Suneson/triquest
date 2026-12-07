@@ -137,7 +137,8 @@ export async function refreshChallenges({ quiet = false } = {}) {
   if (!challengesEnabled()) return state;
   try {
     const c = await client();
-    await c.rpc('resolve_due').catch(() => {});
+    // (a query builder has `then` but no `catch`: calling it threw, and no signed-in player ever saw a challenge)
+    await c.rpc('resolve_due').then(() => {}, () => {});
     const since = addDays(todayISO(), -30);
     // a search that's on looks again first, so a match it finds is in the list below (0057)
     const look = await c.rpc('ranked_search_look').then((r) => (r.error ? null : r.data), () => null);

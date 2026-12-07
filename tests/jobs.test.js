@@ -19,7 +19,7 @@ test('levels count finished jobs only', () => {
 test('whyNot: the same checks as the server', () => {
   const base = { jobs: [], inventory: [], coins: 10000, target: 'gel-stand', builder: 'blue', now: NOW };
   assert.equal(whyNot(base), null);
-  assert.equal(whyNot({ ...base, target: 'pool' }), 'gear:unknown_target');
+  assert.equal(whyNot({ ...base, target: 'no-such' }), 'gear:unknown_target');
   assert.equal(whyNot({ ...base, builder: 'red' }), 'gear:not_hired');
   assert.equal(whyNot({ ...base, inventory: [{ item_id: 'builder-red' }], builder: 'red' }), null);
   assert.equal(whyNot({ ...base, coins: 10 }), 'gear:insufficient');

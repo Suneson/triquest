@@ -70,7 +70,7 @@ test('a job: paid when it starts, the level goes up when it finishes', { skip },
 test('only hired builders work, and not past the top', { skip }, async () => {
   const db = await freshDb(200000);
   await fails(db, `select public.start_builder_job('coffee-shop', 'red')`, 'gear:not_hired');
-  await fails(db, `select public.start_builder_job('pool', 'blue')`, 'gear:unknown_target');
+  await fails(db, `select public.start_builder_job('no-such', 'blue')`, 'gear:unknown_target');
   await db.query(`select public.buy_builder('builder-red')`);
   await start(db, 'coffee-shop', 'red');
   await start(db, 'gel-stand', 'blue');

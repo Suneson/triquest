@@ -48,7 +48,9 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
   const unWake = onWake(kick);
   const speed = SPEED * (body?.size ?? 1);
 
+  let seat = null;   // sitting: on this seat, its tile (pos) is where it gets up to
   const place = () => {
+    if (seat) return;
     if (body) { body.at(pos[0] + 0.5, pos[1] + 0.5); return; }
     const [x, y] = toPx(pos[0] + 0.5, pos[1] + 0.5);
     // moved by transform: no layout work for the page while it walks
@@ -99,6 +101,7 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
       if (t) go(t); else rest();
     }
     // turn smoothly towards where it's going
+    if (seat) { cancelAnimationFrame(raf); raf = 0; return; }
     let a = want - yaw; a = Math.atan2(Math.sin(a), Math.cos(a));
     if (Math.abs(a) > 1e-3) { yaw += a * Math.min(1, dt * 10); r3d.setYaw(yaw); return; }
     // standing, turned: no frames till its rest is over (none at all while the base is asleep)
@@ -109,9 +112,10 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
   };
 
   /** Walk to a tile; `cb` when it's there (at once if it can't get there or motion is off). */
-  function go(t, cb = null) {
+  function go(t, cb = null, way = null) {
+    stand();
     const g = grid();
-    const p = still ? null : findPath(g, here(), t);
+    const p = still ? null : way || findPath(g, here(), t);
     if (!p) { jump(t); cb?.(); return; }
     path = p.slice(1); done = cb;
     if (path.length) { r3d.play('walk', { fade: 0.2 }); kick(); } else { done = null; cb?.(); }
@@ -126,8 +130,15 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     if (still || !g.free(u, v)) { jump(ts[0]); arrive(performance.now()); return; }
     go(ts[0]);
   }
+  function stand() { if (!seat) return; seat = null; r3d.sit?.(null); yaw = want; place(); r3d.setYaw(yaw); kick(); }
+  /** Sit on a seat (seats.js seatAt) from the tile it stands on; null: get up. */
+  function sit(s) {
+    if (!s || !r3d.sit) { stand(); return; }
+    path = []; done = null; want = yaw = s.yaw; r3d.play('idle', { fade: 0.2 }); seat = s; r3d.sit(s);
+  }
   /** Stand on a tile at once. */
   function jump(t) {
+    stand();
     path = []; done = null; pos = [t[0], t[1]]; place(); onMove(here()); r3d.play('idle', { fade: 0 }); rest(); kick();
   }
 
@@ -138,8 +149,13 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     goTo: go,
     jump,
     /** Let it wander between rests, or keep it still (it's waiting at a machine). */
-    wander: (on) => { roam = on && !still; rest(); clearTimeout(timer); timer = 0; kick(); },
+    /** `keep`: don't start its rest again (the base redraws often). */
+    wander: (on, keep = false) => { if (keep && roam === (on && !still)) return; roam = on && !still; rest(); clearTimeout(timer); timer = 0; kick(); },
     follow,
+    sit,
+    seated: () => !!seat,
+    /** Stay put this long before wandering off again (seconds): you sent it there. */
+    hold: (s) => { restUntil = performance.now() + s * 1000; },
     tile: here,
     walking: () => path.length > 0,
     model: char.key || char.model,

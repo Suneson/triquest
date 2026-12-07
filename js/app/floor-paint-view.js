@@ -14,11 +14,12 @@ import { ROOM_GEOMETRY, tileToPct } from '../core/placement.js';
 import { MATERIALS, REPEAT, kindOf, texture, swatch, keyOf, paintable, clean, line, rect, shapes } from '../core/floor-paint.js';
 import * as W from '../core/walls.js';
 import { wallsOf, wallBudget, drawWalls } from './wall-edit.js';
+import { clubDoc, putClubPart } from './club-room-state.js';
 
 const KEY = 'floorPaint';   // settings: { [geom]: { 'u,v': material } }
 const all = () => store.getSettings()[KEY] || {};
 /** A floor's saved paint, made safe. */
-export const paintOf = (geom) => clean(all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
+export const paintOf = (geom) => clean(geom === 'club-32' && clubDoc() ? clubDoc().floor : all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
 
 // The tray's Walls tab (wall-edit.js, docs/WALLS.md): tap a style and a new wall stands in the middle of the screen,
 // picked up, to be grown and moved where it is.
@@ -92,7 +93,7 @@ export function wireTray(root, { onWall }) {
   });
 }
 
-const save = (geom, paint) => store.setSetting(KEY, { ...all(), [geom]: paint });
+const save = (geom, paint) => (geom === 'club-32' && clubDoc() ? putClubPart('floor', paint) : store.setSetting(KEY, { ...all(), [geom]: paint }));
 
 // ---- a stroke (diorama-view.js: the finger's tile, { u, v } whole tiles, or null off the floor) ----
 

@@ -1,5 +1,5 @@
 /* ranked.css: the stadium's Ranked arena (js/app/ranked-view.js).
-   The screen takes its rank's colour (data-tier) until the board backgrounds of challenge-board.csv arrive. */
+   The screen takes its rank's colour and its quilt (data-tier, icons/UI/ranked/bg-*.webp). */
 
 .rk-screen { --rk: #8A93A6; --rk-deep: #2B3245; background: linear-gradient(180deg, color-mix(in srgb, var(--rk) 38%, var(--bg)) 0, var(--bg) 340px); }
 .rk-screen[data-tier="bronze"]   { --rk: #B9774A; --rk-deep: #4A2A17; }
@@ -9,31 +9,76 @@
 .rk-screen[data-tier="diamond"]  { --rk: #6C9BFF; --rk-deep: #1B2F6B; }
 .rk-screen[data-tier="champion"] { --rk: #A271E6; --rk-deep: #35195E; }
 
-.rk-screen > .rk-card, .rk-screen > .ch-new-row, .rk-screen > .gw-row, .rk-screen > .gw-note, .rk-screen > .cho-rules,
+.rk-screen > .ch-new-row, .rk-screen > .gw-row, .rk-screen > .gw-note, .rk-screen > .cho-rules,
 .rk-screen > .rk-form { margin: 0 16px var(--sp-section); }
 
-/* your rank: the badge, the tier, trophies and the bar to the next one */
-.rk-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--rk) 30%, var(--bg-2)), var(--bg-2));
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rk) 70%, transparent), 0 4px 0 var(--rk-deep); border-radius: 14px; }
-.rk-badge { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
-.rk-who { display: grid; gap: 6px; min-width: 0; }
-.rk-tier { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--fg); }
-.rk-trophies { display: flex; gap: 6px; align-items: center; color: var(--fg); }
-.rk-trophies .ic { width: 18px; height: 18px; color: var(--rk); flex: none; }
-.rk-bar { height: 10px; border-radius: 6px; background: var(--rk-deep); overflow: hidden; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25); }
-.rk-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, color-mix(in srgb, var(--rk) 60%, #fff), var(--rk));
-  transition: width .5s cubic-bezier(.2, .8, .2, 1); }
-.rk-next { color: var(--muted); font-size: var(--fs-small); }
-.rk-place { margin-top: 0; }
+/* your rank: the badge in its light, the tier, and the bar to the next one */
+.rk-hero { display: grid; justify-items: center; gap: 6px; margin: 0 16px 16px; padding-top: 4px; background: radial-gradient(closest-side, color-mix(in srgb, var(--rk) 60%, #fff) 0, transparent 100%) 50% -20px / 260px 190px no-repeat; }
+.rk-badge { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .22)); }
+.rk-tier { font: 900 26px/1 var(--font-header); color: #fff; -webkit-text-stroke: 5px #16264D; paint-order: stroke fill; }
+.rk-bar { position: relative; width: min(260px, 100%); height: 26px; border-radius: 13px; background: #16264D; overflow: hidden; box-shadow: inset 0 0 0 3px #16264D, 0 3px 0 rgba(0, 0, 0, .25); }
+.rk-bar > i { position: absolute; left: 3px; top: 3px; bottom: 3px; max-width: calc(100% - 6px); border-radius: 10px; background: linear-gradient(180deg, #FFE08A, #F2B632 60%, #D9962A); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.rk-bar > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; color: #fff; font: 900 14px/1 var(--font-header); -webkit-text-stroke: 3px #16264D; paint-order: stroke fill; }
+.rk-bar .ic { width: 15px; height: 15px; }
+
+/* Run, Bike, Swim: three tabs standing on the panel they open */
+.rk-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 12px; align-items: end; }
+.rk-tabs button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 6px 4px 8px; border: 0; border-radius: 18px 18px 0 0; cursor: pointer;
+  background: linear-gradient(180deg, #7C8BA8, #56647F); color: #E8EEF8; font: 900 14px/1 var(--font-header); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .25); }
+.rk-tabs .ui3 { width: 46px; height: 46px; object-fit: contain; }
+.rk-tabs button[aria-selected="true"] { min-height: 92px; color: #fff; }
+.rk-tabs button[aria-selected="true"] .ui3 { width: 58px; height: 58px; }
+.rk-tabs [data-rk-sport="run"][aria-selected="true"] { background: linear-gradient(180deg, #F0645A, #CC2F2C); }
+.rk-tabs [data-rk-sport="bike"][aria-selected="true"] { background: linear-gradient(180deg, #F8CB3C, #D69A0C); }
+.rk-tabs [data-rk-sport="swim"][aria-selected="true"] { background: linear-gradient(180deg, #55B7F5, #1F76CF); }
+.rk-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.rk-tabs span { text-shadow: 0 1px 0 rgba(8, 18, 44, .5), 0 0 5px rgba(8, 18, 44, .45); }
+.rk-n { position: absolute; top: -6px; right: 4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #E5383B; color: #fff; font: 900 13px/24px var(--font-header); font-style: normal; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.rk-panel { display: grid; gap: 14px; margin: 0 12px 16px; padding: 14px 12px; border-radius: 0 0 22px 22px; background: linear-gradient(180deg, #24407A, #16264D); box-shadow: 0 4px 0 #0A1530; }
+.rk-tabs:has([data-rk-sport="run"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #CC2F2C; }
+.rk-tabs:has([data-rk-sport="bike"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #D69A0C; }
+.rk-tabs:has([data-rk-sport="swim"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #1F76CF; }
+.rk-go { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; }
+.rk-seek { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; color: #fff; }
+.rk-seek b { font: 900 17px/1.2 var(--font-header); }
+
+/* a duel: them, what it's about, you */
+.rk-duels { display: grid; gap: 10px; }
+.rk-duel { display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 18px; cursor: pointer; text-align: center;
+  background: linear-gradient(100deg, #F4DDD6 0 32%, #F7F4EE 46% 54%, #D8E7FB 68%); color: #16264D; box-shadow: inset 0 -3px 0 rgba(22, 38, 77, .12), 0 3px 0 #0A1530; transition: transform .1s ease-out; }
+.rk-duel.is-mine { background: linear-gradient(100deg, #D8E7FB 0 32%, #F7F4EE 46% 54%, #F4DDD6 68%); box-shadow: inset 0 0 0 3px #F2B632, 0 3px 0 #0A1530; }
+.rk-duel:active { transform: translateY(2px); }
+.rk-duel:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.rk-face { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.rk-face i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: #fff; font: 900 23px/1 var(--font-header); font-style: normal; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), 0 0 0 3px #fff, 0 3px 4px 2px rgba(22, 38, 77, .3); }
+.rk-face.is-them i { background: linear-gradient(180deg, #F0645A, #C5302F); }
+.rk-face.is-you i { background: linear-gradient(180deg, #5EA8F5, #1F62C4); }
+.rk-face.is-none i { background: #A9B3C6; }
+.rk-face b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 13px/1.2 var(--font-header); }
+.rk-mid { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.rk-mid > b { font: 900 18px/1.1 var(--font-header); }
+.rk-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font: 800 14px/1 var(--font-header); }
+.rk-facts > span { display: inline-flex; align-items: center; gap: 4px; }
+.rk-facts :is(img, .ic) { width: 17px; height: 17px; }
+.rk-st { padding: 6px 12px; border-radius: 99px; background: rgba(22, 38, 77, .1); font: 800 13px/1.1 var(--font-header); }
+.rk-st.is-live { background: #D92F32; color: #fff; } .rk-st.is-won { background: #23803C; color: #fff; } .rk-st.is-lost { background: #56647F; color: #fff; }
+.rk-duels.is-past .rk-duel { filter: saturate(.6); opacity: .85; box-shadow: 0 3px 0 #0A1530; }
+.rk-empty { display: grid; justify-items: center; gap: 6px; padding: 18px; border: 3px dashed rgba(255, 255, 255, .35); border-radius: 18px; background: none; color: #fff; cursor: pointer; font: 900 16px/1.2 var(--font-header); }
+.rk-empty .ui3 { width: 72px; height: 72px; object-fit: contain; opacity: .8; }
+.rk-info { display: grid; justify-items: center; gap: 12px; margin: 0 16px 24px; }
+.rk-i { width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; background: linear-gradient(180deg, #5EA8F5, #1F62C4); color: #fff; font: 900 22px/44px Georgia, serif; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 0 0 3px #fff, 0 4px 0 2px #14305E; }
+.rk-info ul { margin: 0; padding: 14px 16px 14px 32px; border-radius: 16px; background: #F7F4EE; color: #16264D; font-size: 14px; line-height: 1.45; display: grid; gap: 8px; }
+.rk-info ul[hidden] { display: none; }
 
 /* posting a duel: chips for what, sport, distance and days; a slider for the coins */
 .rk-form { display: grid; gap: 10px; }
 .rk-form .gw-row-h { margin: 6px 0 0; }
 .rk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.rk-chip { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--bg-2); color: var(--fg);
+.rk-chip { border: 0; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--bg-2); color: var(--fg);
   box-shadow: inset 0 0 0 2px var(--line-soft), 0 3px 0 var(--shade); transition: transform .12s ease-out; }
 .rk-chip .ic { width: 18px; height: 18px; flex: none; }
+.rk-chip .ui3 { width: 30px; height: 30px; object-fit: contain; }
+.rk-form .pop-btn { width: 100%; }
 .rk-chip:active { transform: translateY(2px); }
 .rk-chip[aria-pressed="true"] { background: var(--rk); color: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rk) 60%, #fff), 0 3px 0 var(--rk-deep);
   text-shadow: 0 1px 0 var(--rk-deep); }
@@ -45,25 +90,28 @@
 
 @media (prefers-reduced-motion: reduce) { .rk-bar > i, .rk-chip { transition: none; } }
 
-/* Find a match: the sport and Search on one navy card; a search that's on pulses */
-.rk-screen > .rk-match { margin: 0 16px 12px; }
-.rk-match { display: grid; gap: 12px; padding: 14px; border-radius: 18px; color: #fff; background: linear-gradient(160deg, #2B5CA8, #14305E);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 4px 0 #0A1C3D; }
-.rk-m-txt { display: grid; gap: 2px; }
-.rk-m-txt h3 { margin: 0; font: 900 20px/1.15 var(--font-header); color: #fff; text-transform: none; }
-.rk-match small { color: #DCE9FA; font-size: 13px; line-height: 1.35; }
-.rk-sports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.rk-sports button { display: grid; justify-items: center; gap: 4px; min-height: 64px; align-content: center; border: 0; border-radius: 14px; cursor: pointer;
-  background: rgba(8, 22, 52, .45); color: #DCE9FA; font: 800 13px/1 var(--font-header); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
-.rk-sports .ic { width: 28px; height: 28px; }
-.rk-sports button[aria-pressed="true"] { background: #F7F4EE; color: #16264D; box-shadow: inset 0 0 0 3px #6FAEF6; }
-.rk-sports button:active { transform: translateY(2px); }
-.rk-match.is-on { grid-template-columns: 64px minmax(0, 1fr); align-items: center; }
-.rk-match.is-on > div { display: grid; gap: 4px; }
-.rk-match.is-on b { font: 900 16px/1.2 var(--font-header); }
+/* a search that's on pulses */
 .rk-radar { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #F7F4EE; color: #16264D; }
 .rk-radar .ic { width: 34px; height: 34px; }
 .rk-radar::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px #8FC3FF; animation: rk-ping 1.8s cubic-bezier(.2, .7, .3, 1) infinite; }
 @keyframes rk-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
-.rk-stop { grid-column: 1 / -1; min-height: 44px; border: 0; border-radius: 12px; cursor: pointer; background: rgba(8, 22, 52, .5); color: #fff; font: 800 15px/1 var(--font-header); }
 @media (prefers-reduced-motion: reduce) { .rk-radar::after { animation: none; opacity: .6; } }
+
+.rk-hero { background-size: 300px 170px; background-position: 50% 0; }
+.rk-info { padding-bottom: 96px; }
+.rk-screen .rk-chip.rk-chip[aria-pressed="true"] { background: linear-gradient(180deg, #FFE07A, #F2AE2B); color: #3B2500; text-shadow: none; border-color: #fff; box-shadow: 0 3px 0 #A86A10; }
+.rk-chips:has([data-rk-f="sport"]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rk-chips [data-rk-f="sport"] { flex-direction: column; padding: 8px 4px; font-size: 14px; }
+.rk-chips [data-rk-f="sport"] .ui3 { width: 48px; height: 48px; }
+.rk-screen .rk-stake input[type="range"] { padding: 0; border: 0; background: none; box-shadow: none; accent-color: #F2AE2B; }
+.rk-screen .chn-preview { border-radius: 14px; }
+.modal.ch-join { padding: 22px 18px calc(18px + var(--safe-b, 0px)); }
+.modal.ch-join .cho-rules { margin: 0 0 10px; } .modal.ch-join .cho-rules summary { color: #16264D; }
+.layer .fh-screen.rk-screen[data-tier="bronze"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-bronze.webp') center top / cover no-repeat; }
+.layer .fh-screen.rk-screen[data-tier="silver"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-silver.webp') center top / cover no-repeat; }
+.layer .fh-screen.rk-screen[data-tier="gold"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-gold.webp') center top / cover no-repeat; }
+.layer .fh-screen.rk-screen[data-tier="platinum"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-platinum.webp') center top / cover no-repeat; }
+.layer .fh-screen.rk-screen[data-tier="diamond"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-diamond.webp') center top / cover no-repeat; }
+.layer .fh-screen.rk-screen[data-tier="champion"] { background: var(--rk-deep) url('../icons/UI/ranked/bg-champion.webp') center top / cover no-repeat; }
+.rk-screen .rk-form :is(.gw-row-h, .rk-stake) { color: #fff; text-shadow: 0 1px 2px rgba(8, 18, 44, .8), 0 0 6px rgba(8, 18, 44, .6); }
+.rk-screen > .rk-form { padding: 8px 14px 16px; border-radius: 22px; background: linear-gradient(180deg, #24407A, #16264D); box-shadow: 0 4px 0 #0A1530; }

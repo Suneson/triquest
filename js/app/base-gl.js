@@ -90,6 +90,8 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     setView: (...a) => { pending.view = a; api?.setView(...a); },
     /** The athlete for walker.js: { at(u, v), setYaw(r), play(name, o), dispose() }. */
     body: (char) => api.body(char),
+    /** Your athlete's skin and eye colour now. */
+    tint: (char) => api?.tint(char),
     /** A builder at work, another figure like the athlete: { at, setYaw, play, dispose } for walker.js, or null. */
     worker: (char) => api?.worker(char) ?? null,
     /** The athlete on a machine ({ u, v, y, yaw, scale } in tiles), or off it (null). */
@@ -1054,12 +1056,26 @@ function build(L, canvas, layer, reduced, lite) {
   let mode = null;   // 'walk' | 'machine' | null
   let clipNow = { name: 'idle', o: { fade: 0 } };
   const want = { u: 0, v: 0, y: 0, yaw: 0, scale: 2.52 };
+  // On a seat: hips on the cushion, and the figure slid along the camera's own line, which leaves it at the same place
+  // on the screen but in front of the seat's flat picture (or behind it, when its back is to us).
+  const HIP = 0.5; const camDir = new THREE.Vector3();
+  const seatRig = (r, s) => {
+    const n = s.back ? 1.1 : -1.5;
+    camera.getWorldDirection(camDir);
+    r.position.set(s.u, s.y - HIP * WALK_SCALE, s.v).addScaledVector(camDir, n);
+    r.rotation.y = s.yaw; r.scale.setScalar(WALK_SCALE / CHAR_HEIGHT);
+  };
+  let seat = null;
+  // the skin and eye colour, kept outside the figure: a new colour shows at once, without loading it again
+  const figTint = { uSkin: { value: new THREE.Vector3(1, 1, 1) }, uEye: { value: new THREE.Vector3(0.3, 0.2, 0.1) } };
   function athlete(char) {
     const k = char.key || char.model;
-    if (k === figKey) return loading;
+    const tint = () => { if (char.skin) figTint.uSkin.value.set(...char.skin); if (char.eye) figTint.uEye.value.set(...char.eye); };
+    if (k === figKey) { tint(); dirty = true; wake(); return loading; }
+    tint();
     figKey = k;
     loading = (async () => {
-      const uniforms = { uSkin: { value: new THREE.Vector3(...(char.skin || [1, 1, 1])) }, uEye: { value: new THREE.Vector3(...(char.eye || [0.3, 0.2, 0.1])) } };
+      const uniforms = figTint;
       const { spawnChar } = await import('./char3d.js');
       const f = await spawnChar(L, { model: char.model, clips: char.clips, uniforms, gear: char.gear || [], hair: char.hair || null });
       if (figKey !== k) { f.dispose(); return; }
@@ -1067,7 +1083,8 @@ function build(L, canvas, layer, reduced, lite) {
       figure = f;
       rig.add(f.root);
       f.play(clipNow.name, { fade: 0, ...(clipNow.o || {}) });
-      if (reduced()) f.update(0.2);
+      if (seat) f.sit(true, true);
+      f.update(0.2);   // in its pose at once, even while nothing moves (asleep)
       putAthlete();
     })().catch((e) => console.warn('athlete', e));
     return loading;
@@ -1082,6 +1099,7 @@ function build(L, canvas, layer, reduced, lite) {
     shadow.position.set(want.u, 0.01 + up, want.v);
     const r = mode === 'machine' ? 1.2 : 1.8;
     shadow.scale.set(r, 1, r);
+    if (seat && mode === 'walk') { seatRig(rig, seat); shadow.visible = false; }
     soft = true; wake();
   }
   const play = (name, o = {}) => { clipNow = { name, o }; if (figure) { figure.play(name, o); if (reduced()) figure.update(0.2); } dirty = true; wake(); };
@@ -1095,7 +1113,8 @@ function build(L, canvas, layer, reduced, lite) {
       at: (u, v) => { if (!mine) return; want.u = u; want.v = v; putAthlete(); },
       setYaw: (r) => { if (!mine) return; want.yaw = r; putAthlete(); },
       play: (name, o) => { if (mine) play(name, o); },
-      dispose: () => { if (!mine) return; mine = false; if (mode === 'walk') { mode = null; putAthlete(); } },
+      sit: (s) => { if (!mine) return; seat = s; figure?.sit(!!s, reduced() || asleep()); if (reduced() || asleep()) figure?.update(0.001); putAthlete(); },
+      dispose: () => { if (!mine) return; mine = false; seat = null; figure?.sit(false, true); if (mode === 'walk') { mode = null; putAthlete(); } },
     };
   }
   function machine(spot, clip, char) {
@@ -1158,7 +1177,7 @@ function build(L, canvas, layer, reduced, lite) {
   // a clip the builder hasn't got: the nearest one they have (the blue builder only has a happy walk)
   const clipFor = (f, name) => (f.has(name) ? name : name === 'walk' && f.has('walk-happy') ? 'walk-happy' : name);
   function worker(char) {
-    const w = { rig: new THREE.Group(), sh: new THREE.Mesh(shadow.geometry, shadow.material), fig: null, u: 0, v: 0, yaw: 0, clip: 'idle', gone: false };
+    const w = { rig: new THREE.Group(), sh: new THREE.Mesh(shadow.geometry, shadow.material), fig: null, u: 0, v: 0, yaw: 0, clip: 'idle', gone: false, seat: null };
     w.rig.visible = false; w.sh.visible = false; w.sh.renderOrder = -6;
     scene.add(w.rig, w.sh);
     workers.add(w);
@@ -1167,14 +1186,17 @@ function build(L, canvas, layer, reduced, lite) {
       w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw; w.rig.scale.setScalar(WALK_SCALE / CHAR_HEIGHT);
       w.rig.visible = w.sh.visible = !!w.fig;
       w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(1.8 * WALK_SCALE / 2.52, 1, 1.8 * WALK_SCALE / 2.52);
+      if (w.seat) { seatRig(w.rig, w.seat); w.sh.visible = false; }
       soft = true; wake();
     };
     (async () => {
       const { spawnChar } = await import('./char3d.js');
-      const f = await spawnChar(L, { model: char.model, clips: char.clips });
+      // (a clubmate in the club room comes with their look; a builder is as painted)
+      const uniforms = char.skin ? { uSkin: { value: new THREE.Vector3(...char.skin) }, uEye: { value: new THREE.Vector3(...char.eye) } } : null;
+      const f = await spawnChar(L, { model: char.model, clips: char.clips, uniforms, gear: char.gear || [], hair: char.hair || null });
       if (w.gone) { f.dispose(); return; }
       w.fig = f; w.rig.add(f.root);
-      f.play(clipFor(f, w.clip), { fade: 0 }); if (reduced()) f.update(0.2);
+      f.play(clipFor(f, w.clip), { fade: 0 }); if (w.seat) f.sit(true, true); f.update(0.2);
       put();
     })().catch((e) => console.warn('builder', e));
     return {
@@ -1182,6 +1204,7 @@ function build(L, canvas, layer, reduced, lite) {
       at: (u, v) => { w.u = u; w.v = v; put(); },
       setYaw: (r) => { w.yaw = r; put(); },
       play: (name, o) => { w.clip = name; if (w.fig) { w.fig.play(clipFor(w.fig, name), o); if (reduced()) w.fig.update(0.2); } dirty = true; wake(); },
+      sit: (s) => { w.seat = s; w.fig?.sit(!!s, reduced() || asleep()); if (reduced() || asleep()) w.fig?.update(0.001); put(); },
       dispose: () => { if (w.gone) return; w.gone = true; workers.delete(w); scene.remove(w.rig, w.sh); w.fig?.dispose(); dirty = true; wake(); },
     };
   }
@@ -1287,7 +1310,7 @@ function build(L, canvas, layer, reduced, lite) {
   }
 
   return {
-    setRoom, setView, body, machine, worker, pick, pickWall,
+    setRoom, setView, body, machine, tint: athlete, worker, pick, pickWall,
     loading: () => ({ ...stats, spareMB: Math.round(spareBytes / 1048576) }),
     /** What one frame costs (for checking from the console): draw calls, triangles, textures, and a timed redraw. */
     cost: () => {

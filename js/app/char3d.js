@@ -62,18 +62,16 @@ export function letGo(urls) {
 /** The files loaded now, and how many figures use each (for checking what's let go). */
 export const loadedFiles = () => [...files.keys()].map((u) => [u, users.get(u) || 0]);
 
-/** The skin and iris tint, patched into three.js's standard material after its map is read. */
+/** The skin tint (eyes stay as painted: half the models have no iris in their mask), patched into three.js's standard material after its map is read. */
 export function tintable(mat, uniforms) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uSkin = uniforms.uSkin;
-    shader.uniforms.uEye = uniforms.uEye;
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform vec3 uSkin;\nuniform vec3 uEye;\nvoid main() {')
+      .replace('void main() {', 'uniform vec3 uSkin;\nvoid main() {')
       .replace('#include <map_fragment>', `#include <map_fragment>
       #ifdef USE_EMISSIVEMAP
         vec2 mk = texture2D(emissiveMap, vEmissiveMapUv).rg;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uSkin, smoothstep(0.35, 0.9, mk.r));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uEye * 5.0, smoothstep(0.25, 0.8, mk.g));
       #endif`);
   };
   mat.customProgramCacheKey = () => 'moske-tint';
@@ -140,9 +138,31 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
       const side = !b.isBone ? 0 : /LeftArm$/.test(b.name) ? 1 : /RightArm$/.test(b.name) ? -1 : 0;
       if (!side || !b.parent) return;
       const axis = new THREE.Vector3(0, 0, 1).applyQuaternion(rootQ).applyQuaternion(b.parent.getWorldQuaternion(pq).invert());
-      spread.push({ b, q: new THREE.Quaternion().setFromAxisAngle(axis.normalize(), side * SKIN_ARM_SPREAD), was: null });
+      spread.push({ b, q: new THREE.Quaternion().setFromAxisAngle(axis.normalize(), side * SKIN_ARM_SPREAD), was: null, base: b.quaternion.clone() });
     });
   }
+  // Sitting, with no clip for it: the idle plays on above the hips while the thighs turn up to level, the shins hang
+  // down and the hands come to the lap, each bone turned about the body's side-to-side axis (bind pose, as above).
+  let sit = 0; let sitTo = 0; let joints = null;
+  const ONE = new THREE.Quaternion(); const tq = new THREE.Quaternion();
+  const SIT = [[/(Left|Right)UpLeg$/, -1.45], [/(Left|Right)Leg$/, 1.4], [/(Left|Right)Arm$/, -0.35], [/(Left|Right)ForeArm$/, -0.75]];
+  const findJoints = () => {
+    const out = []; const pq = new THREE.Quaternion();
+    for (const [re, a] of SIT) for (const j of rest) if (re.test(j.b.name)) {
+      const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(j.parent.clone().invert()).normalize();
+      out.push({ b: j.b, q: pq.clone().setFromAxisAngle(axis, a), was: null, base: j.b.quaternion.clone() });
+    }
+    return out;
+  };
+  const rest = [];
+  root.updateMatrixWorld(true);
+  { const inv = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+    root.traverse((b) => { if (b.isBone && b.parent) rest.push({ b, parent: inv.clone().multiply(b.parent.getWorldQuaternion(new THREE.Quaternion())) }); }); }
+  // turn a bone by q on top of the pose its clip gave it (the mixer only writes a bone when its value changes)
+  const bend = (s, q) => {
+    if (!s.was || !s.b.quaternion.equals(s.was)) s.base.copy(s.b.quaternion);
+    s.b.quaternion.copy(s.base).premultiply(q); (s.was ||= s.b.quaternion.clone()).copy(s.b.quaternion);
+  };
   let now = null; let done = false;
   return {
     root, mixer, urls,
@@ -162,12 +182,16 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
     },
     update: (dt) => {
       mixer.update(dt);
-      // only onto a pose the clip has just set: with no clip playing it would turn further every frame
-      for (const s of spread) {
-        if (s.was && s.b.quaternion.equals(s.was)) continue;
-        s.b.quaternion.premultiply(s.q); (s.was ||= s.b.quaternion.clone()).copy(s.b.quaternion);
+      if (sit !== sitTo) sit = sitTo > sit ? Math.min(1, sit + dt * 4) : Math.max(0, sit - dt * 6);
+      if (sit || joints) {
+        joints ||= findJoints();
+        for (const j of joints) bend(j, tq.copy(ONE).slerp(j.q, sit * (2 - sit)));
+        if (!sit && !sitTo) joints = null;
       }
+      if (!sit) for (const s of spread) bend(s, s.q);   // (a seated skin's arms are already off its sides)
     },
+    /** Sit down or stand up; `now` at once. Returns nothing: the figure's holder moves it onto the seat. */
+    sit(on, now = false) { sitTo = on ? 1 : 0; if (now) sit = sitTo; },
     dispose() {
       if (done) return;
       done = true;

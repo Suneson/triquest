@@ -126,8 +126,8 @@ export function openSiegeLobby() {
   return root;
 }
 
-/** The lobby's cards inside `root`: both in the fortress's layer, or one of them as a page of the Battle tab. */
-export function mountLobby(root, { modes = ['siege', 'war'], page = false } = {}) {
+/** The lobby's card inside `root`: the fortress's layer, or a page of the Battle tab. (Club Wars, 'war', made way for the club race, bluff-view.js.) */
+export function mountLobby(root, { modes = ['siege'], page = false } = {}) {
   const state = { siege: null, war: null, busy: null, status: {} };
   const now = Date.now();
   const boss = bossOfWeek(now);
@@ -241,7 +241,7 @@ function rulesWindow(root, mode, { boss, status = '', from = null, first = false
 }
 
 // A window over the board (the shop, a wager's stake): the rules window's look, a Close under it.
-function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', onClose = null, label = '', closeText = '' } = {}) {
+export function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', onClose = null, label = '', closeText = '' } = {}) {
   const box = document.createElement('div');
   box.className = `sg-pop${cls ? ` ${cls}` : ''}`;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); if (label) box.setAttribute('aria-label', label);
@@ -997,7 +997,7 @@ function mountGame(root, mode, switchTo, live = null) {
     const c = C.CARDS[id];
     if (!c) return;
     const short = drops() < c.cost;
-    const game = c.modes.length > 1 ? t('siege.cards.view.both') : t(`siege.cards.view.${c.modes[0]}`);
+    const game = t('siege.cards.view.siege');
     const how = short ? t('siege.cards.short', { n: c.cost - drops() }) : t(c.on === 'none' ? 'siege.cards.view.dragBoard' : 'siege.cards.view.dragHex');
     haptic('select');
     const head = `<div class="sg-cv" aria-hidden="true"><span class="sg-cv-rays"></span><div class="sg-cv-flip">

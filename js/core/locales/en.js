@@ -4040,3 +4040,29 @@ Object.assign(en.guide.journal, { name: 'Journal', lines: [
   'Welcome! I\'m your coach. This is your Journal: log your workouts here or sync Strava.',
   'Tap AI plan and I\'ll build your weeks. Events, at the top, has races you run where you live.',
   'Every workout earns XP, and new parts of the game open as you level up.' ] });
+// the club race, Call the bluff (js/app/bluff-view.js): Battle, PvP
+en.bl = { title: 'Call the bluff', motto: 'Call it.|Do it.|Catch them bluffing.', how: 'How it works', you: 'You', someone: 'Athlete', club: 'Club', yourClub: 'Your club', us: 'Your club', them: 'Rivals', bosses: 'Bosses', hidden: 'Hidden in the fog',
+  till: { call: '{t} to call', race: 'Fog in {t}', fog: 'Line in {t}', count: 'Result in {t}', done: 'Next call in {t}' },
+  day: { call: 'Thursday', race: 'Friday', fog: 'Sunday', count: 'Sunday', done: 'Sunday night' },
+  callIt: 'Call your weekend', go: 'Call it', called: 'Your call', secret: 'Secret until Friday.', change: 'Change it', in: 'Who\'s in', or: 'or', less: 'One less', more: 'One more',
+  open: 'Open your box', train: 'Work out to open your box.', pick: 'Pick one', nobody: 'Nobody to give it to.',
+  item: { banana: 'Banana', gel: 'Gel' }, what: { banana: 'For a rival you think will miss.', gel: 'For a teammate you think will make it.' },
+  who: { banana: 'Who\'s bluffing?', gel: 'Who makes it?' }, sent: { banana: 'Your banana waits for {name}.', gel: 'Your gel is with {name}.' },
+  doubted: '{name} thinks you\'ll miss. Prove it!', spot: { reserve: 'Reserve', out: 'Swapped out' },
+  mySpot: { reserve: 'You\'re in reserve. Train: you step in on Sunday if a teammate hasn\'t.', out: 'A reserve took your place.' },
+  emotes: 'Emotes', emote: { laugh: 'Laugh', doubt: 'Doubt', shh: 'Shh', flex: 'Flex', banana: 'Banana', gg: 'Good game' },
+  notIn: 'You didn\'t call this time. Cheer your club on!', counting: 'Over the line! Counting the last workouts.', madeIt: 'Made it', caught: 'Caught bluffing', missed: 'Missed it',
+  won: { us: 'You won!', them: 'They won', tie: 'A tie' }, replay: 'Watch the finish', practice: 'Practice race', again: 'Race again',
+  toFriday: 'On to Friday', toSunday: 'On to Sunday', didYou: 'Did you do what you called?', yesMade: 'Yes', noMissed: 'No',
+  signIn: 'Sign in and join a club to race.', noClub: 'Join a club to race.', next: 'Calls open on Thursday.', retry: 'Try again',
+  rule: [{ t: 'Thursday: call it', d: 'Say how much you\'ll train from Friday to Sunday. It\'s secret until Friday.' }, { t: 'Friday: do it', d: 'Your first workout opens a box.' },
+    { t: 'Banana', d: 'For a rival who\'s bluffing. They slip if they miss, and jump it if they make it.' }, { t: 'Gel', d: 'A boost for a teammate who makes it.' },
+    { t: 'Sunday: the finish', d: 'Fog from midday. Then you see who made it and who slipped.' }],
+  sc: { made: 'Made it', jump: 'Jumped a banana', gel: 'With a gel', slip: 'Slipped' }, fine: 'More',
+  fineprint: ['1 point is 1 km of running, 3 km on the bike or 333 m of swimming. 30 points a day at most.', 'Your lowest call is about 90% of what you did last week.', 'Miss your call without a banana and you lose nothing.',
+    'Win and you get 150 coins if you trained. Making your call is 50 coins.', 'Fog: Sunday 12:00 UTC. The line: 20:00. The result: 21:00.', 'No rival club of your size? You race a team of bosses.'],
+  err: { generic: 'That didn\'t work. Try again.', closed: 'Calls are closed. The next one is on Thursday.', fog: 'The fog is in: no more items.', taken: 'Somebody already got them.', range: 'That call is too low or too high.', nobox: 'Work out first to open your box.', used: 'You\'ve used your box.', target: 'You can\'t pick that.', out: 'You\'re not in this race.', club: 'Join a club to race.', auth: 'Sign in and join a club to race.' } };
+en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
+en.siege.cards.shield.d = "Tonight's strike misses them.";
+en.siege.lobby.title = 'The Siege';
+en.island.name.fort = 'The Siege';

@@ -17,7 +17,7 @@ a = np.asarray(Image.open(os.path.join(APP, 'Rooms', 'references', 'moske-logo.p
 m = ((255 - a[..., 0]) / (255 - a[..., 0].min())).clip(0, 1)
 ys, xs = np.where(m > .5); LOGO = Image.fromarray((m[ys.min():ys.max() + 1, xs.min():xs.max() + 1] * 255).astype(np.uint8))
 
-HERO = [(807, 702, 62, -3, NAVY, (786, 680, 834, 720)), (1238, 678, 52, 2, WHITE, (1224, 664, 1254, 691)), (2083, 724, 46, 5, NAVY, (2081, 714, 2101, 741))]
+HERO = [(807, 702, 62, -3, NAVY, (786, 680, 834, 720)), (1238, 678, 52, 2, WHITE, (1224, 664, 1254, 691)), (2083, 724, 46, 5, NAVY, (2081, 714, 2101, 741)), (1710, 651, 24, 0, WHITE, (1697, 640, 1719, 663))]
 JOBS = {
     'events/hero-race.png': HERO,
     'bluff-race/refs/hero-race.png': HERO,

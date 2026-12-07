@@ -43,8 +43,13 @@ def sheet(file, cols, names, size):
 
 
 sheet('sheet-items.png', 3, ['banana', 'peel', 'box', 'box-open', 'baton', 'call', 'card-back', 'made', 'caught'], 192)
-sheet('sheet-emotes.png', 3, [f'emote-{e}' for e in ('laugh', 'doubt', 'shh', 'flex', 'banana', 'gg')], 160)
-save(Image.open(src('lobby-kling.png')).convert('RGB'), 'lobby', 1000, q=82)
+# one picture each from H3 (bluff-race-h3.csv); the two badges replace the sheet's
+# (the part of its height to keep, from the top: the face is what you read in a small button)
+for n, h in (('laugh', .74), ('doubt', .74), ('shh', .84), ('flex', .86), ('banana', .86), ('gg', .84)):
+    im = clean(sv.cut(src(f'emote-{n}.jpg'))); im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox())
+    h = round(im.height * h); x = max(0, (im.width - h) // 2); save(im.crop((x, 0, im.width - x, h)), f'emote-{n}', 160, True)
+for f, n in (('badge-caught', 'caught'), ('badge-made-clean', 'made')): save(clean(sv.cut(src(f + '.jpg'))), n, 192, True)
+save(Image.open(src('lobby.jpg')).convert('RGB'), 'lobby', 1000, q=82)
 save(Image.open(src('backdrop.jpg')).convert('RGB').crop((500, 250, 2900, 1344)), 'backdrop', 1100, q=80)
 # the houses' feet were painted into a road: cut above it
 for n, top, l, r, drop in (('house', .75, .26, .74, None), ('shop', .86, .19, .79, None), ('palm', 1, .3, .7, PINK)):

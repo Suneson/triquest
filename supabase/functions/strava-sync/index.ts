@@ -4,7 +4,8 @@
 // Deploy WITH JWT verification (default):
 //   supabase functions deploy strava-sync
 
-import { adminClient, validAccessToken, fetchActivity, matchAndWrite, json, CORS } from "../_shared/util.ts";
+import { adminClient, validAccessToken, json, CORS } from "../_shared/util.ts";
+import { fetchActivity, matchAndWrite } from "../_shared/match.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -21,8 +22,8 @@ Deno.serve(async (req) => {
   const token = await validAccessToken(admin, userId);
   if (!token) return json({ error: "strava not connected" }, 400);
 
-  // Default: activities in the last 30 days (or ?days=N).
-  const days = Math.min(90, Math.max(1, Number(new URL(req.url).searchParams.get("days")) || 30));
+  // The last 30 days. Those whose 7 days here are over are frozen and stay so (strava_rows).
+  const days = 30;
   const after = Math.floor((Date.now() - days * 86400_000) / 1000);
 
   let activities: any[] = [];
@@ -41,9 +42,9 @@ Deno.serve(async (req) => {
   // fetched once in full, up to DETAIL_BUDGET per sync; the rest get theirs
   // on the next sync. One already stored in detail is left alone.
   const DETAIL_BUDGET = 25;
-  const { data: stored } = await admin.from("workouts").select("strava_activity_id, actual")
-    .eq("user_id", userId).in("strava_activity_id", activities.map((a) => a.id));
-  const detailed = new Set((stored || []).filter((w: any) => w.actual?.detail).map((w: any) => Number(w.strava_activity_id)));
+  const { data: stored, error: storedErr } = await admin.rpc("strava_rows", { p_user: userId, p_activities: activities.map((a) => a.id) });
+  if (storedErr) return json({ error: "rows" }, 500);
+  const detailed = new Set((stored || []).filter((w: any) => w.detail || w.frozen).map((w: any) => Number(w.activity)));
   let fetched = 0;
 
   const results: Record<string, number> = { link: 0, insert: 0, update: 0, detail: 0 };

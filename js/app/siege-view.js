@@ -317,9 +317,7 @@ function mountGame(root, mode, switchTo, live = null) {
   // the club on the board
   const fromPiece = (p, foe) => {
     const lk = { body: p.look?.body === 'female' ? 'female' : 'male', outfit: p.look?.outfit, gear: {} };
-    const last = p.last ? { sport: p.last.sport, at: Date.parse(p.last.at), km: Number(p.last.km) } : { sport: 'run', at: now - 72 * H, km: 0 };
-    return { id: p.user_id, name: p.name, url: modelFor(lk, ALL_OUTFITS), body: lk.body, at: [p.c, p.r], foe, km24: Number(p.km24 || 0),
-      sport: last.sport, km: last.km, ago: Math.max(0, Math.round((now - last.at) / H)), last };
+    return { id: p.user_id, name: p.name, url: modelFor(lk, ALL_OUTFITS), body: lk.body, at: [p.c, p.r], foe, km24: Number(p.km24 || 0) };
   };
   const others = real ? [...live.pieces.map((p) => fromPiece(p, false)), ...(war ? live.foe.pieces.map((p) => fromPiece(p, true)) : [])]
     : DEMO[mode].map((d) => ({ ...d, last: { sport: d.sport, at: now - d.ago * H, km: d.km } }));
@@ -346,8 +344,8 @@ function mountGame(root, mode, switchTo, live = null) {
   // the boss's guards, one on each arena ring hex: they block their hexes till they're broken
   st.guards = war ? {} : real ? { ...(live.board.guards || {}) } : (saved?.guards || C.guardsFor(st.max));
   // the bar's colours: what each sport has done so far (the club's real damage, or the demo's share; your hits on top)
-  const dealt = real ? { swim: 0, bike: 0, run: 0, ...Object.fromEntries(Object.entries(live.dealt || {}).map(([k, v]) => [k, Number(v)])) }
-    : saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 };
+  const dealt = real ? { swim: 0, bike: 0, run: 0, club: 0, ...Object.fromEntries(Object.entries(live.dealt || {}).map(([k, v]) => [k, Number(v)])) }
+    : { club: 0, ...(saved?.dealt || { swim: 0.38, bike: 0.36, run: 0.26 }) };
   const save = () => {
     if (!real) store(mode, { key: saveKey, used: st.used, gift: st.gift, at: st.at, hp: st.hp, dealt, queue: st.queue, fx: st.fx, guards: st.guards, aids: st.aids });
   };
@@ -431,8 +429,8 @@ function mountGame(root, mode, switchTo, live = null) {
   }
   function segs() {
     const done = 1 - st.hp / st.max;
-    const tot = dealt.swim + dealt.bike + dealt.run || 1;
-    return ['swim', 'bike', 'run'].map((sp) => `<i class="sg-seg" data-sp="${sp}" style="--c:${S.SPORT_COLOUR[sp]};width:${(done * dealt[sp] / tot) * 100}%"></i>`).join('');
+    const tot = dealt.club + dealt.swim + dealt.bike + dealt.run || 1;
+    return ['club', 'swim', 'bike', 'run'].map((sp) => `<i class="sg-seg" data-sp="${sp}" style="--c:${S.SPORT_COLOUR[sp]};width:${(done * dealt[sp] / tot) * 100}%"></i>`).join('');
   }
 
   // ---- the board's geometry ----
@@ -601,7 +599,7 @@ function mountGame(root, mode, switchTo, live = null) {
       relay: rel.some((r) => r.includes('me')),
       nearAid: held.some((a) => S.distance([a.c, a.r], st.at) <= S.RULES.aidRange && !(a.c === st.at[0] && a.r === st.at[1])),
       onAid: S.cellAt(board, ...st.at)?.terrain === 'aid',
-      clubHour: S.clubHour(others.map((o) => o.last.at), myLast.at),
+      clubHour: S.clubHour(real ? Number(live.hour || 0) : 0),
       flags: war ? S.flagsHeld(board, friends()) : 0,
       shieldUp: st.shieldUp,
       bonked: real ? !!live.me.bonked : false,
@@ -1402,7 +1400,7 @@ function mountGame(root, mode, switchTo, live = null) {
     } else {
       const was = [...track.querySelectorAll('.sg-seg')].reduce((s, el) => s + parseFloat(el.style.width || '0'), 0);
       ghost.style.left = `${was}%`; ghost.style.width = `${Math.max(0, done * 100 - was)}%`;
-      const tot = dealt.swim + dealt.bike + dealt.run;
+      const tot = dealt.club + dealt.swim + dealt.bike + dealt.run;
       for (const el of track.querySelectorAll('.sg-seg')) el.style.width = `${(done * dealt[el.dataset.sp] / tot) * 100}%`;
     }
     if (!reduced()) ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 700, easing: EASE_OUT, fill: 'forwards' });

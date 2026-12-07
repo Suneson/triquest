@@ -2209,12 +2209,12 @@ en.feat = {
     "blurb": "42.2 km in one run."
   },
   "run-month-50": {
-    "name": "50 km month",
-    "blurb": "Fifty kilometres of running in a calendar month."
+    "name": "Running month",
+    "blurb": "400 XP from running in a calendar month."
   },
   "run-month-100": {
-    "name": "100 km month",
-    "blurb": "A hundred kilometres of running in a calendar month."
+    "name": "Big running month",
+    "blurb": "800 XP from running in a calendar month."
   },
   "bike-50": {
     "name": "50 km ride",
@@ -2241,12 +2241,12 @@ en.feat = {
     "blurb": "A whole HC climb in one effort."
   },
   "bike-month-200": {
-    "name": "200 km month",
-    "blurb": "Two hundred kilometres of riding in a calendar month."
+    "name": "Riding month",
+    "blurb": "800 XP from riding in a calendar month."
   },
   "bike-month-500": {
-    "name": "500 km month",
-    "blurb": "Five hundred kilometres of riding in a calendar month."
+    "name": "Big riding month",
+    "blurb": "2,000 XP from riding in a calendar month."
   },
   "swim-1k": {
     "name": "1 km swim",
@@ -2265,8 +2265,8 @@ en.feat = {
     "blurb": "A kilometre or more at 1:45 per 100 m."
   },
   "swim-month-10": {
-    "name": "10 km month",
-    "blurb": "Ten kilometres of swimming in a calendar month."
+    "name": "Swimming month",
+    "blurb": "300 XP from swimming in a calendar month."
   },
   "gym-25": {
     "name": "25 sessions",
@@ -2856,7 +2856,7 @@ en.season = {
   "label": "Season · {year}",
   "name": { "almendro": "Almond Blossom", "alisio": "Trade Winds", "calima": "Calima", "mar-de-nubes": "Sea of Clouds" },
   "daysLeft": { "one": "Last day of the season", "other": "{n} days left in the season" },
-  "stat": { "sessions": "sessions", "hours": "hours", "km": "km", "missions": "missions", "feats": "feats", "coins": "coins" },
+  "stat": { "xp": "XP", "sessions": "sessions", "hours": "hours", "km": "km", "missions": "missions", "feats": "feats", "coins": "coins" },
   "kit": "{name} kit",
   "kitOwned": "Yours for good. Wear it from the Kit tab.",
   "kitHow": "Finish {n} weekly missions this season to win it.",
@@ -2936,7 +2936,7 @@ en.club = {
   "relayAria": "{n} of {of} km covered",
   "mapAlt": "Map of Gran Canaria with the club’s relay route",
   "nextRoute": "Start the next route: {name}",
-  "relayNote": "Every verified kilometre anyone runs, rides or swims moves the club along. No stakes, no deadline.",
+  "relayNote": "The XP anyone earns running, riding or swimming moves the club along. No stakes, no deadline.",
   "members": "Who’s in",
   "owner": "started it",
   "privacy": "The club sees its totals and your name, never your days.",
@@ -3491,7 +3491,7 @@ en.ranked = {
   "board": "{tier} board",
   "boardEmpty": "Nobody on your board has posted a duel yet. Post the first one!",
   "boardNote": "You only see duels from athletes of your rank.",
-  "honest": "Only Strava workouts count: raw kilometres, the longest session or the fastest effort. No boosts, no gear, no bonuses.",
+  "honest": "Only Strava workouts count: the XP they earn, or the days you train. Every workout counts at the same intensity. No boosts, no gear, no bonuses.",
   "how": "How Ranked works",
   "term": {
     "trophies": "Win +{win} trophies, lose −{loss}. A tie changes nothing. Not turning up loses.",
@@ -3927,7 +3927,7 @@ en.ranked.m = {
   looking: { run: "Looking for a runner near your rank…", bike: "Looking for a rider near your rank…", swim: "Looking for a swimmer near your rank…" },
   lookingNote: "You can leave this screen. The search runs for 24 hours after you last had the app open.",
   found: "Duel found!", notif: "Duel found: you against {name}", locked: "Drawn by Find a match: it can’t be dropped.",
-  how: "Find a match draws the duel: most km, the longest session or the fastest effort. It starts at midnight UTC and runs 48 hours. No coins, no backing out.",
+  how: "Find a match finds you a rival in the same sport. Most XP wins. It starts at midnight UTC and runs 48 hours. No coins, no backing out.",
 };
 en.chx.err.matched = "This duel was drawn by Find a match. It can’t be dropped.";
 // the Ranks scoreboard
@@ -3951,3 +3951,60 @@ en.siege.play = {
 };
 en.siege.coach = { move: "Tap Move to get closer.", hex: "Tap a lit hex. Its number is the drops.", hit: "Now tap Hit: it sends your workout.", train: "Go train: your next workout gives you drops and a hit." };
 en.siege.war2 = "Every row closer to their fort adds 5% to your hit. Every flag held on the middle row adds 8% to the whole club's hits.";
+
+// privacy, consent, support (js/app/privacy-view.js)
+en.privacy = {
+  "title": "Privacy and support",
+  "policy": "Privacy policy",
+  "cancel": "Cancel",
+  "faded": "This workout's details are on Strava. They show here while Strava is connected and you're online.",
+  "c": {
+    "title": "Before you connect Strava",
+    "what": "What we read",
+    "whatD": "Your activities, private ones too: sport, date, time, distance, climbing, pace, heart rate, power and segment times. Never your route map or your password.",
+    "how": "How",
+    "howD": "From Strava's own connection, when you finish an activity and when you sync. We never post or change anything on Strava.",
+    "who": "Who sees it",
+    "whoD": "Only you see your activities. Other players see game numbers such as XP, levels, trophies and damage. It never goes to an AI.",
+    "keep": "How long",
+    "keepD": "We keep the details for up to 7 days. After that only what the workout earned in the game stays, with its day and sport.",
+    "stop": "Stopping and deleting",
+    "stopD": "Disconnect in Settings at any time. Your Strava data is deleted at once and the app confirms it. Deleting your account deletes the game progress too.",
+    "agree": "I agree to MOSKE reading my Strava activities this way."
+  },
+  "d": {
+    "title": "Disconnect Strava?",
+    "text": "Your Strava data is deleted from MOSKE for good. Your XP, coins, items and trophies stay. To delete those too, use Delete my account in Settings.",
+    "done": "Your Strava data was deleted.",
+    "doneD": "Strava has been told to end our access. The workouts you did still count for what they earned."
+  },
+  "s": {
+    "title": "Contact support",
+    "topic": "About",
+    "body": "Your message",
+    "reply": "Email for the answer",
+    "replyNote": "We only use it to answer this message. Leave it empty if you need no answer.",
+    "signIn": "Sign in to send us a message.",
+    "send": "Send",
+    "sent": "Sent. We'll get back to you.",
+    "many": "That's 5 messages today. Try again tomorrow.",
+    "failed": "That didn't send. Check your connection and try again.",
+    "t": {
+      "help": "Help with the app",
+      "bug": "Something is broken",
+      "privacy": "My data and privacy",
+      "other": "Something else"
+    }
+  },
+  "x": {
+    "title": "Delete my account",
+    "text": "This deletes your account for good: workouts, XP, coins, items, outfits, messages and your place in your club. Open bets are paid back. It cannot be undone.",
+    "word": "DELETE",
+    "type": "Type {word} to go on",
+    "go": "Delete for good",
+    "done": "Your account and all its data were deleted.",
+    "failed": "That didn't work. Nothing more was deleted. Try again, or contact support."
+  }
+};
+en.chx.tpl['xp-run'] = "Running week";
+en.chx.tpl['xp-bike'] = "Weekend on the bike";

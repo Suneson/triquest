@@ -21,16 +21,19 @@ export async function stravaStatus() {
   return Array.isArray(data) ? (data[0] || { connected: false }) : data;
 }
 
-/** Kick off the Strava OAuth flow (redirects away). */
+/** Kick off the Strava OAuth flow (redirects away). Only from the consent screen (privacy-view.js). */
 export async function connectStrava() {
-  const s = await session();
+  await session();
+  // a one-time code for this sign-in; asking for it records that you agreed to the consent screen (0059)
+  const { data: code, error } = await (await client()).rpc('strava_begin');
+  if (error) throw error;
   const url = new URL('https://www.strava.com/oauth/authorize');
   url.searchParams.set('client_id', CONFIG.stravaClientId);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('redirect_uri', `${functionsBaseUrl()}/strava-callback`);
   url.searchParams.set('approval_prompt', 'auto');
   url.searchParams.set('scope', 'activity:read_all');
-  url.searchParams.set('state', s.access_token); // verified server-side
+  url.searchParams.set('state', code);
   location.href = url.toString();
 }
 
@@ -52,15 +55,14 @@ export async function syncNow() {
   return out;
 }
 
-/** Disconnect: the server deletes your Strava data and tokens and keeps what it earned in the game
- *  (strava_disconnect, 0053_strava_forget.sql); then your workouts are read again, so this phone's copy loses
- *  the Strava data too and never sends it back. */
+/** Disconnect: Strava takes our access away and the server deletes your Strava data and tokens, keeping what it earned
+ *  in the game (the strava-disconnect Edge Function); then your workouts are read again, so this phone's copy loses
+ *  the Strava data too. */
 export async function disconnectStrava() {
-  const c = await client();
-  const { data: { user } } = await c.auth.getUser();
-  if (!user) throw new Error(t('misc.signInFirst'));
-  const { error } = await c.rpc('strava_disconnect');
-  if (error) throw error;
+  const s = await session();
+  const res = await fetch(`${functionsBaseUrl()}/strava-disconnect`, { method: 'POST', headers: { Authorization: `Bearer ${s.access_token}` } });
+  if (!res.ok) throw new Error(t('main.disconnectFailed'));
+  (await import('./strava-live.js')).forgetLive();
   const store = await import('./store.js');
   await store.refresh();
 }

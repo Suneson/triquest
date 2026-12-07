@@ -72,7 +72,7 @@ function seasonBlock(today, claims) {
       <div><small>${t('season.label', { year: s.year })}</small><h3 id="mb-sea-h">${esc(t(`season.name.${s.theme.id}`))}</h3>
         <span class="mb-sea-left">${t('season.daysLeft', { n: seasonDaysLeft(today) })}</span></div>
     </header>
-    <ul class="mb-stats">${stat('sessions', fmtNum(r.sessions))}${stat('hours', fmtNum(r.hours))}${stat('km', fmtNum(r.km))}${stat('missions', fmtNum(r.missions))}${stat('feats', fmtNum(r.feats))}</ul>
+    <ul class="mb-stats">${stat('sessions', fmtNum(r.sessions))}${stat('xp', fmtNum(r.xp))}${stat('missions', fmtNum(r.missions))}${stat('feats', fmtNum(r.feats))}</ul>
     <div class="mb-kit${owned ? ' is-owned' : ''}">
       <img src="${kitArt(kitId)}" width="72" height="72" alt="">
       <div><b>${esc(t('season.kit', { name: t(`season.name.${s.theme.id}`) }))}</b>
@@ -137,7 +137,7 @@ export function openSeasonRecap(id) {
           <img class="sr-art" src="${SEASON_ART(s.theme.id)}" width="160" height="160" alt="">
           <small>${t('season.label', { year: s.year })}</small>
           <h3>${esc(t(`season.name.${s.theme.id}`))}</h3>
-          <ul class="mb-stats">${stat('sessions', fmtNum(r.sessions))}${stat('hours', fmtNum(r.hours))}${stat('km', fmtNum(r.km))}${stat('missions', fmtNum(r.missions))}${stat('feats', fmtNum(r.feats))}${stat('coins', fmtNum(r.coins))}</ul>
+          <ul class="mb-stats">${stat('sessions', fmtNum(r.sessions))}${stat('xp', fmtNum(r.xp))}${stat('missions', fmtNum(r.missions))}${stat('feats', fmtNum(r.feats))}${stat('coins', fmtNum(r.coins))}</ul>
           ${r.kit ? `<div class="mb-kit is-owned"><img src="${kitArt(r.kit)}" width="72" height="72" alt=""><div><b>${esc(t('season.kit', { name: t(`season.name.${s.theme.id}`) }))}</b><span>${t('season.kitOwned')}</span></div></div>` : ''}
           <p class="mb-note">${t('season.recapKeep')}</p>
         </div>

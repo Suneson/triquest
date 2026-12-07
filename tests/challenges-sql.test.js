@@ -9,13 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { generatedBlock, BEGIN, END, MIGRATION } from '../tools/challenges-sql.mjs';
-import { scoreFor, placesFor, settle } from '../js/core/challenges.js';
-
-test('the generated block in 0019_challenges.sql matches js/core/challenges.js', () => {
-  const sql = readFileSync(MIGRATION, 'utf8');
-  assert.equal(sql.slice(sql.indexOf(BEGIN), sql.indexOf(END) + END.length), generatedBlock(), 'run: node tools/challenges-sql.mjs');
-});
+import { scoreFor, placesFor, settle, CHALLENGE_RULES, KINDS, LOWER_WINS } from '../js/core/challenges.js';
 
 let PGlite = null;
 try { ({ PGlite } = await import('@electric-sql/pglite')); } catch { /* not installed */ }
@@ -64,7 +58,7 @@ const history = () => [-20, -18, -16, -14, -12, -10].map((k) => st(day(k), 'run'
 
 async function create(db, uid, over = {}) {
   await as(db, uid);
-  const p = { kind: 'distance', sport: 'run', params: {}, starts_on: day(1), ends_on: day(7), stake: 50, payout: 'winner', visibility: 'room', ...over };
+  const p = { kind: 'xp', sport: 'run', params: {}, starts_on: day(1), ends_on: day(7), stake: 50, payout: 'winner', visibility: 'room', ...over };
   return (await db.query('select public.create_challenge($1) as id', [p])).rows[0].id;
 }
 // move a challenge's window so it ran from `from` to `to` days from today
@@ -72,6 +66,8 @@ const backdate = (db, id, from, to) => db.query(`update public.challenges set st
 
 test('JS and SQL give the same scores', { skip: !PGlite && 'PGlite not installed' }, async () => {
   const db = await freshDb();
+  // the rules as they are after every migration are js/core/challenges.js's
+  assert.deepEqual((await db.query('select public.challenge_rules() as r')).rows[0].r, JSON.parse(JSON.stringify({ ...CHALLENGE_RULES, kinds: KINDS, lowerWins: [...LOWER_WINS] })));
   const ws = [...history(),
     st(day(-6), 'run', 30, 160), st(day(-5), 'run', 12, 60, { trainer: true }), st(day(-4), 'run', 8, 40, { bestEfforts: { '5k': 1350 } }),
     st(day(-3), 'run', 10.2, 49), st(day(-2), 'bike', 40, 90, { elevationGainM: 900, segments: [{ id: 42, sec: 700, cat: 2, gainM: 200, m: 4000 }] })];
@@ -115,7 +111,7 @@ test('escrow: stakes in, a win out, the fee burned, balances stay derived', { sk
   assert.equal(await coins(db, U.caro), before.caro - 50, 'a no-show loses the stake to the pot');
   // the same money as settle() in the client
   const rows = r.rows.map((x) => ({ user: x.user, score: x.score == null ? null : Number(x.score) }));
-  const js = settle('distance', 'winner', placesFor('distance', rows), new Map(r.rows.map((x) => [x.user, x.stake])));
+  const js = settle('xp', 'winner', placesFor('xp', rows), new Map(r.rows.map((x) => [x.user, x.stake])));
   for (const x of r.rows) assert.equal(x.payout, js.payouts.get(x.user));
   // settling twice changes nothing
   assert.equal((await db.query('select public.resolve_challenge($1) as s', [id])).rows[0].s, 'settled');
@@ -150,7 +146,7 @@ test('escrow: a tie splits, a void refunds, too few cancels, leaving refunds', {
   assert.equal((await db.query('select public.resolve_due() as n', [])).rows[0].n >= 1, true);
   assert.equal((await db.query('select state from public.challenges where id = $1', [lone])).rows[0].state, 'cancelled');
   // leaving before the start brings the stake back
-  const leave = await create(db, U.ana, { stake: 25, kind: 'climb', sport: 'bike' });
+  const leave = await create(db, U.ana, { stake: 25, kind: 'sessions', sport: 'bike' });
   await as(db, U.caro); await db.query('select public.join_challenge($1)', [leave]);
   await db.query('select public.decline_challenge($1)', [leave]);
   await as(db, U.ana); await db.query('select public.cancel_challenge($1)', [leave]);
@@ -190,6 +186,7 @@ test('the guards: age, history, share, the week, the pair, full, closed, refusal
   assert.equal(await code(db.query('select public.join_challenge($1)', [second])), 'pair');
   // what a challenge may be
   assert.equal(await code(create(db, U.caro, { sport: 'gym', stake: 0 })), 'sport');
+  assert.equal(await code(create(db, U.caro, { kind: 'distance', stake: 0 })), 'kind', 'no contests in km');
   assert.equal(await code(create(db, U.caro, { starts_on: day(0), stake: 0 })), 'start');
   assert.equal(await code(create(db, U.caro, { ends_on: day(40), stake: 0 })), 'window');
   // direct challenges can be switched off

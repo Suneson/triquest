@@ -6,7 +6,7 @@ import { t } from '../core/i18n.js';
 
 /** Workouts that didn't come from Strava (logged in the app). Strava's API agreement bars its data from AI
  *  models, so nothing from Strava goes to the plan wizard's AI (docs/STRAVA-AUDIT.md). */
-export const notStrava = (workouts) => workouts.filter((w) => !w.strava_activity_id && w.source !== 'strava' && !w.actual?.stravaId);
+export const notStrava = (workouts) => workouts.filter((w) => !w.strava_activity_id && w.source !== 'strava' && !w.kept && !w.actual?.stravaId);
 
 /** Compact summary of the user's recent training logged in the app (never Strava's). */
 export function stravaSummary(workouts) {

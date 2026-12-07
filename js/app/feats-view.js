@@ -72,7 +72,8 @@ const clock = (sec) => {
 export function featValue(f, v) {
   if (v == null || !Number.isFinite(Number(v))) return '';
   switch (f.kind) {
-    case 'distance': case 'month': case 'race': return t('feat.ui.km', { n: fmtNum(v, { maximumFractionDigits: 1 }) });
+    case 'month': return t('chx.xp', { n: fmtNum(v) });
+    case 'distance': case 'race': return t('feat.ui.km', { n: fmtNum(v, { maximumFractionDigits: 1 }) });
     case 'time': return clock(v);
     case 'climb': case 'segment': return t('feat.ui.m', { n: fmtNum(v) });
     case 'speed': return t('feat.ui.kmh', { n: fmtNum(v, { maximumFractionDigits: 1 }) });

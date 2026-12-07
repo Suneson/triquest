@@ -369,3 +369,22 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 .b2.is-dark { --img: url('../icons/UI/buttons/btn-dark.webp'); --sl: 72; }
 .b2.is-danger { --img: url('../icons/UI/buttons/btn-danger.webp'); --sl: 65; }
 .b2.is-pass { --img: url('../icons/UI/buttons/btn-pass.webp'); --sl: 57; --ink: #FFE7C2; }
+
+/* consent, support, delete account (js/app/privacy-view.js) */
+.pv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pv-list li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.pv-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #16264D; color: #F1ECE1; }
+.pv-ico svg { width: 20px; height: 20px; }
+.pv-list b { display: block; font-size: 16px; }
+.pv-list p, .pv-text { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+.pv-more { margin: 14px 0 4px; }
+.pv-more a { display: inline-block; padding: 10px 0; color: inherit; text-decoration: underline; }
+.pv-agree { display: flex; gap: 12px; align-items: center; min-height: 48px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.pv-agree input { width: 24px; height: 24px; flex: none; accent-color: #16264D; }
+.pv-foot { display: flex; justify-content: center; gap: 10px; }
+.pv-foot .strava-connect-btn:disabled { opacity: .4; cursor: default; }
+.pv-form { display: grid; gap: 12px; } .pv-form .pv-note { margin: 0; color: #4A5674; font-size: 14px; line-height: 1.4; }
+.pv-done { display: flex; gap: 8px; align-items: center; font-size: 17px; margin: 0 0 8px; }
+.pv-done svg { width: 22px; height: 22px; flex: none; }
+
+.wd-tiles[hidden] { display: none; }

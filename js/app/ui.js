@@ -99,12 +99,12 @@ function sessionPanel(w, units) {
   const long = (w.durationMin >= 90) && ['run', 'bike', 'brick'].includes(w.type);
   return `<section class="wd-panel wd-sum">
     <div class="wd-tags">${tags}</div>
-    <div class="wd-tiles">
+    <div class="wd-tiles"${w.faded ? ' hidden' : ''}>
       ${wdTile(t('ui.actual.time'), formatDuration(w.durationMin))}
       ${km ? wdTile(t('ui.actual.distance'), fmtKm(km, units)) : ''}
       ${wdTile(t('ui.wd.kcal'), fmtNum(kcalEst(w)))}
     </div>
-    ${pace ? `<p class="wd-tip">${svg('spark')}<span>${esc(pace)}</span></p>` : ''}
+    ${pace && !w.faded ? `<p class="wd-tip">${svg('spark')}<span>${esc(pace)}</span></p>` : ''}
     ${long ? `<p class="wd-tip is-fuel" title="${t('ui.fuelTitle')}">${svg('flame')}<span>${t('ui.fuelText')}</span></p>` : ''}
   </section>`;
 }
@@ -320,10 +320,10 @@ export function sessionCard(w, units, { isNext = false, workouts = null } = {}) 
     </div>
     <h3 class="jr-card-title">${esc(planTitle(w.title))}</h3>
     <div class="jh-stats">
-      ${stat('clock', `${w.durationMin || 0}`, 'min')}
+      ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
       ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
       ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
-      ${stat('flame', `${kcalEst(w)}`, 'kcal')}
+      ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
     </div>
     ${bentoXp(w, workouts)}
   </article>`;
@@ -344,7 +344,8 @@ export function renderWorkoutDetail(w, units, ctx) {
   const detail = w.type === 'bike' ? (powerChart(w, ftp) || structuredBlocks(w)) : structuredBlocks(w);
   const segs = segmentBar(w.segments);
   const logger = hasLogger(w) ? renderLogger(w, ctx?.workouts || []) : '';
-  const actuals = w.strava_activity_id ? actualsPanel(w, units) : actualEntry(w);
+  const actuals = w.faded ? `<section class="wd-panel"><p class="wd-tip">${svg('clock')}<span>${esc(t('privacy.faded'))}</span></p></section>`
+    : w.strava_activity_id || w.kept ? actualsPanel(w, units) : actualEntry(w);
   // the logger's session bar goes first so it can stick to the top of the sheet
   const [bar, exercises] = logger ? logger.split('<!--gl-split-->') : ['', ''];
   return `${bar}
@@ -356,7 +357,7 @@ export function renderWorkoutDetail(w, units, ctx) {
     ${exercises}
     ${actuals}
     ${packingPanel(w, ctx?.settings)}
-    ${w.completed && (w.strava_activity_id || w.source === 'strava')
+    ${w.completed && !w.faded && (w.strava_activity_id || w.source === 'strava')
       ? `<button class="btn primary block" data-action="share-card" data-id="${esc(w.id)}">${svg('upload')} ${t('ui.shareCard')}</button>` : ''}
     <div class="card-foot">
       <button class="btn tiny ghost" data-action="edit" data-id="${esc(w.id)}">${svg('edit')} ${t('ui.edit')}</button>
@@ -474,12 +475,12 @@ function journalWorkout(ctx, iso) {
         <span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>
         ${proofBadges(w, workouts)}
         <span class="jh-state">${w.completed ? `${svg('check')} ${t('ui.done')}` : esc(INTENSITIES[w.intensity] || '')}</span></div>
-      <h3 class="jh-title">${esc(planTitle(w.title))} <span class="jh-min">— ${t('ui.minLong', { n: w.durationMin || 0 })}</span></h3>
+      <h3 class="jh-title">${esc(planTitle(w.title))}${w.faded ? '' : ` <span class="jh-min">— ${t('ui.minLong', { n: w.durationMin || 0 })}</span>`}</h3>
       <div class="jh-stats">
-        ${stat('clock', `${w.durationMin || 0}`, 'min')}
+        ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
         ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
         ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
-        ${stat('flame', `${kcalEst(w)}`, 'kcal')}
+        ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
       </div>
       ${pace ? `<p class="jh-sub">${svg('spark')} ${esc(pace)}</p>` : ''}
       <button class="jh-go" data-action="open-workout" data-id="${esc(w.id)}"><h3 class="sr">${esc(planTitle(w.title))}</h3>${w.completed ? t('ui.viewSession') : `${svg('play')} ${t('ui.startWorkout')}`}</button>

@@ -6,7 +6,7 @@
 // drops a trophy on the sport's board, and the big ones unlock an item.
 //
 // Every feat is data, { id, sport, tier, kind, …params, repeatable, reward },
-// so the SQL copy is generated from this file (tools/feats-sql.mjs) and the
+// and the SQL copy must equal this one (tests/feats-sql.test.js compares them), so the
 // two can't drift. The rules for a session to count at all:
 //   - Strava proof, not typed in by hand, not on a machine (for run, bike and
 //     cross feats), dated from FEATS_SINCE, not on a planned rest day;
@@ -16,7 +16,7 @@
 // is a *rejection*: never awarded, and logged with the reason.
 
 import { t } from './i18n.js';
-import { earnsXp, hasStravaProof, MANUAL_SINCE } from './xp-rules.js';
+import { earnsXp, hasStravaProof, contestXp, MANUAL_SINCE } from './xp-rules.js';
 import { plannedDaySet, isRestDay } from './rest.js';
 import { startOfWeek, addDays } from './dates.js';
 
@@ -45,8 +45,8 @@ export const FEAT_RULES = {
   swimFastestSecPer100: 65,
   swimFastestMinM: 400,
   swimMaxM: 15000,
-  // a month counts each day at most this far (and flags the rest)
-  dayCapKm: { run: 45, bike: 200, swim: 6 },
+  // a month counts each day at most this much XP
+  dayCapXp: { run: 350, bike: 800, swim: 180 },
   // lifts
   liftMaxRatio: { bench: 2.5, squat: 3.5, dead: 4 },
   liftJump: 1.15,            // an estimated 1RM more than 15% over your best in…
@@ -69,7 +69,7 @@ const feat = (f) => Object.defineProperties({ repeatable: false, reward: null, .
  * The catalog. Kinds:
  *   distance  one session ≥ km
  *   time      a distance (best effort, else whole-activity pace) in ≤ sec
- *   month     a calendar month's distance (each day capped) ≥ km; once a season
+ *   month     a calendar month's XP in the sport (each day capped) ≥ xp; once a season
  *   climb     one ride's elevation ≥ m
  *   speed     ≥ km at ≥ kmh moving average, whole activity
  *   segment   a Strava segment effort of climb category ≥ cat (5 = HC)
@@ -92,8 +92,8 @@ export const FEATS = [
   feat({ id: 'run-half', sport: 'run', tier: 2, kind: 'distance', km: 21.1, reward: 'cap-run' }),
   feat({ id: 'run-30k', sport: 'run', tier: 3, kind: 'distance', km: 30 }),
   feat({ id: 'run-marathon', sport: 'run', tier: 4, kind: 'distance', km: 42.2, reward: 'shirt-finisher' }),
-  feat({ id: 'run-month-50', sport: 'run', tier: 1, kind: 'month', km: 50, repeatable: true }),
-  feat({ id: 'run-month-100', sport: 'run', tier: 3, kind: 'month', km: 100, repeatable: true }),
+  feat({ id: 'run-month-50', sport: 'run', tier: 1, kind: 'month', xp: 400, repeatable: true }),
+  feat({ id: 'run-month-100', sport: 'run', tier: 3, kind: 'month', xp: 800, repeatable: true }),
   // bike
   feat({ id: 'bike-50', sport: 'bike', tier: 1, kind: 'distance', km: 50 }),
   feat({ id: 'bike-100', sport: 'bike', tier: 2, kind: 'distance', km: 100 }),
@@ -101,14 +101,14 @@ export const FEATS = [
   feat({ id: 'bike-climb-2000', sport: 'bike', tier: 3, kind: 'climb', m: 2000 }),
   feat({ id: 'bike-40kph', sport: 'bike', tier: 3, kind: 'speed', km: 20, kmh: 40 }),
   feat({ id: 'bike-hc', sport: 'bike', tier: 4, kind: 'segment', cat: 5, reward: 'cap-climber' }),
-  feat({ id: 'bike-month-200', sport: 'bike', tier: 1, kind: 'month', km: 200, repeatable: true }),
-  feat({ id: 'bike-month-500', sport: 'bike', tier: 3, kind: 'month', km: 500, repeatable: true }),
+  feat({ id: 'bike-month-200', sport: 'bike', tier: 1, kind: 'month', xp: 800, repeatable: true }),
+  feat({ id: 'bike-month-500', sport: 'bike', tier: 3, kind: 'month', xp: 2000, repeatable: true }),
   // swim
   feat({ id: 'swim-1k', sport: 'swim', tier: 1, kind: 'distance', km: 1 }),
   feat({ id: 'swim-1k-steady', sport: 'swim', tier: 2, kind: 'steady', m: 1000, ratio: 1.1 }),
   feat({ id: 'swim-2k', sport: 'swim', tier: 2, kind: 'distance', km: 2, reward: 'trisuit-limited' }),
   feat({ id: 'swim-1k-145', sport: 'swim', tier: 3, kind: 'pace', m: 1000, sec: 105 }),
-  feat({ id: 'swim-month-10', sport: 'swim', tier: 2, kind: 'month', km: 10, repeatable: true }),
+  feat({ id: 'swim-month-10', sport: 'swim', tier: 2, kind: 'month', xp: 300, repeatable: true }),
   // gym
   feat({ id: 'gym-25', sport: 'gym', tier: 1, kind: 'count', n: 25 }),
   feat({ id: 'gym-100', sport: 'gym', tier: 3, kind: 'count', n: 100 }),
@@ -166,7 +166,7 @@ export function baseReason(w, sport, planned) {
   if (A(w).manual === true) return 'manual';
   if (!earnsXp(w) || !hasStravaProof(w)) return 'proof';
   const types = FEAT_RULES.sportTypes[sport];
-  if (types && (A(w).trainer === true || !types.includes(sportTypeOf(w)))) return 'machine';
+  if (types && (A(w).trainer === true || w.kept?.mach || !types.includes(sportTypeOf(w)))) return 'machine';
   if (onRestDay(w, planned)) return 'restDay';
   return null;
 }
@@ -294,7 +294,7 @@ export function evaluateFeats(workouts, ctx = {}) {
         if (!done) { award(f, w, c.value, w.date, c.whole ? { whole: true } : {}); done = true; }
       }
     } else if (f.kind === 'month') {
-      const cap = FEAT_RULES.dayCapKm[f.sport] * 1000;
+      const cap = FEAT_RULES.dayCapXp[f.sport];
       const days = new Map();
       for (const w of ws) {
         if (w.type !== f.sport || baseReason(w, f.sport, planned) || sessionBound(w, f.sport)) continue;
@@ -302,18 +302,18 @@ export function evaluateFeats(workouts, ctx = {}) {
       }
       const months = new Map();
       for (const [date, list] of [...days.entries()].sort()) {
-        const counted = Math.min(cap, list.reduce((n, w) => n + distM(w), 0));
+        const counted = Math.min(cap, list.reduce((n, w) => n + contestXp(w), 0));
         const mo = monthOf(date);
         const cur = months.get(mo) || { m: 0, hitOn: null, w: null };
         cur.m += counted;
-        if (!cur.hitOn && cur.m >= f.km * 1000) { cur.hitOn = date; cur.w = list[list.length - 1]; }
+        if (!cur.hitOn && cur.m >= f.xp) { cur.hitOn = date; cur.w = list[list.length - 1]; }
         months.set(mo, cur);
       }
       const seasons = new Set();
       for (const [, cur] of [...months.entries()].sort()) {
         if (!cur.hitOn || seasons.has(seasonOf(cur.hitOn))) continue;
         seasons.add(seasonOf(cur.hitOn));
-        award(f, cur.w, Math.round(cur.m) / 1000, cur.hitOn);
+        award(f, cur.w, Math.round(cur.m), cur.hitOn);
       }
     } else if (f.kind === 'count') {
       const gym = ws.filter((w) => w.type === 'gym' && earnsXp(w) && String(w.date) >= FEATS_SINCE && !onRestDay(w, planned));
@@ -428,10 +428,10 @@ export function nearMiss(f, workouts) {
     for (const w of ws) {
       if (w.type !== f.sport || baseReason(w, f.sport, planned) || sessionBound(w, f.sport)) continue;
       const k = monthOf(w.date);
-      by.set(k, (by.get(k) || 0) + distM(w));
+      by.set(k, (by.get(k) || 0) + contestXp(w));
     }
-    if (by.size) best = Math.round(Math.max(...by.values())) / 1000;
-    return best == null ? null : { best, target: f.km, unit: 'km', whole };
+    if (by.size) best = Math.round(Math.max(...by.values()));
+    return best == null ? null : { best, target: f.xp, unit: 'xp', whole };
   }
   for (const w of ws) {
     const c = checkSession(f, w, planned);

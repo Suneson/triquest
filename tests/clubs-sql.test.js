@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { generatedBlock, BEGIN, END, MIGRATION } from '../tools/clubs-sql.mjs';
 import { CLUB_RULES, RELAY_ROUTES } from '../js/core/clubs.js';
+import { contestXp } from '../js/core/xp-rules.js';
 
 test('the generated block in 0026_clubs.sql matches js/core', () => {
   const sql = readFileSync(MIGRATION, 'utf8');
@@ -111,8 +112,10 @@ test('the board counts verified work only and holds totals, not anyone\'s days',
   await put(1, 'd', 'gym', 60, null, 3);
   const b = (await one(db, 'select public.club_board() as b')).b;
   // a share done, never the members' summed minutes or km (their Strava data: 0052_strava_privacy.sql)
-  assert.equal(Number(b.week_pct), Math.round(((120 + 45 + 60) / (2 * 180)) * 1000) / 1000);
-  assert.equal(Number(b.relay.pct), Math.round((69.5 / RELAY_ROUTES[0].km) * 1000) / 1000);
+  const xp = (type, durationMin, distanceKm) => contestXp({ type, durationMin, metrics: { distanceKm }, strava_activity_id: 1, completed: true, date: today });
+  const all = xp('bike', 120, 60) + xp('run', 45, 9.5);
+  assert.equal(Number(b.week_pct), Math.round((Math.floor((all + xp('gym', 60, null)) / 1.4) / (2 * 180)) * 1000) / 1000);
+  assert.ok(Math.abs(Number(b.relay.pct) - all / 6 / RELAY_ROUTES[0].km) < 0.002);
   assert.equal(b.week_minutes, undefined); assert.equal(b.relay.km, undefined);
   assert.equal(b.members.length, 2);
   // nothing per member beyond a name and their Ranked standing (game numbers): no minutes, no days

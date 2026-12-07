@@ -62,8 +62,8 @@ also drops its trophy on the board.
 | `run-half` | 2 | ≥ 21.1 km in one run | once | MOSKE run cap |
 | `run-30k` | 3 | ≥ 30 km in one run | once | — |
 | `run-marathon` | 4 | ≥ 42.2 km in one run | once | **Finisher shirt** |
-| `run-month-50` | 1 | 50 km of running in a calendar month | each season | — |
-| `run-month-100` | 3 | 100 km of running in a calendar month | each season | — |
+| `run-month-50` | 1 | 400 XP from running in a calendar month | each season | — |
+| `run-month-100` | 3 | 800 XP from running in a calendar month | each season | — |
 
 ### Bike (`Ride`, `GravelRide`, `MountainBikeRide`; no trainer, no e-bike)
 
@@ -75,8 +75,8 @@ also drops its trophy on the board.
 | `bike-climb-2000` | 3 | ≥ 2,000 m climbing in one ride | once | — |
 | `bike-40kph` | 3 | ≥ 20 km at ≥ 40 km/h moving average, **whole activity** | once | — |
 | `bike-hc` | 4 | A Strava HC climb segment completed in one go | once | Climber's cap |
-| `bike-month-200` | 1 | 200 km of riding in a calendar month | each season | — |
-| `bike-month-500` | 3 | 500 km of riding in a calendar month | each season | — |
+| `bike-month-200` | 1 | 800 XP from riding in a calendar month | each season | — |
+| `bike-month-500` | 3 | 2,000 XP from riding in a calendar month | each season | — |
 
 **"A 1,000 m climb unbroken" became `bike-hc`.** We can't see "unbroken"
 without the ride's full GPS and altitude streams, which cost a request each and
@@ -92,7 +92,7 @@ the same idea, already verified by Strava. It means one climb done in one effort
 | `swim-1k-steady` | 2 | ≥ 1 km in one swim with elapsed time ≤ 110% of moving time | once | — |
 | `swim-2k` | 2 | ≥ 2 km in one swim | once | **Limited trisuit** |
 | `swim-1k-145` | 3 | ≥ 1 km at ≤ 1:45 /100 m moving pace, whole activity | once | — |
-| `swim-month-10` | 2 | 10 km of swimming in a calendar month | each season | — |
+| `swim-month-10` | 2 | 300 XP from swimming in a calendar month | each season | — |
 
 **"1 km unbroken" became `swim-1k-steady`.**
 - Strava doesn't say whether you stopped at the wall. Lap data is only there when the watch records lengths.

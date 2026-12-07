@@ -15,7 +15,7 @@
 //   - a window is 1 to 28 days, and every volume kind has a ceiling.
 
 import { t, fmtNum } from './i18n.js';
-import { earnsXp, hasStravaProof, xpForWorkout } from './xp-rules.js';
+import { earnsXp, hasStravaProof, contestXp } from './xp-rules.js';
 import { FEAT_RULES } from './feats.js';
 import { plannedDaySet, isRestDay } from './rest.js';
 import { addDays } from './dates.js';
@@ -57,14 +57,10 @@ export const CHALLENGE_RULES = {
 };
 
 /** The kinds, and the sports each takes ('any' = run, bike or swim, never gym). */
+/** What can be started: game numbers only, never one athlete's km or times against another's (docs/STRAVA-AUDIT.md). */
 export const KINDS = {
-  distance: ['run', 'bike', 'swim'],
   xp: ['any', 'run', 'bike', 'swim'],
   sessions: ['any', 'run', 'bike', 'swim'],
-  fastest: ['run', 'bike', 'swim'],
-  longest: ['run', 'bike', 'swim'],
-  climb: ['bike', 'run'],
-  segment: ['run', 'bike'],
 };
 /** Lower score wins for these. */
 export const LOWER_WINS = new Set(['fastest', 'segment']);
@@ -74,13 +70,10 @@ const SPORTS_ANY = ['run', 'bike', 'swim', 'brick'];
 
 /** Suggestions, one tap each; the custom form takes it from there. */
 export const TEMPLATES = [
-  { id: 'weekend-long', kind: 'longest', sport: 'bike', params: { targetMin: 180 }, days: 2, startDow: 6 },
-  { id: 'fast-5k', kind: 'fastest', sport: 'run', params: { dist: '5k' }, days: 7 },
-  { id: 'km-week', kind: 'distance', sport: 'run', params: {}, days: 7, startDow: 1 },
-  { id: 'consistent', kind: 'sessions', sport: 'any', params: {}, days: 14 },
   { id: 'xp-sprint', kind: 'xp', sport: 'any', params: {}, days: 7 },
-  { id: 'climb-month', kind: 'climb', sport: 'bike', params: {}, days: 28 },
-  { id: 'segment-king', kind: 'segment', sport: 'bike', params: {}, days: 7 },
+  { id: 'xp-run', kind: 'xp', sport: 'run', params: {}, days: 7, startDow: 1 },
+  { id: 'xp-bike', kind: 'xp', sport: 'bike', params: {}, days: 2, startDow: 6 },
+  { id: 'consistent', kind: 'sessions', sport: 'any', params: {}, days: 14 },
 ];
 
 // ---- one session, as a challenge sees it ----------------------------------------
@@ -196,7 +189,7 @@ export function scoreFor(c, workouts) {
     const r = cappedSum(c, q, ws, elev, R.climbDayCap[c.sport], R.climbWeekFloor[c.sport]);
     return { score: Math.round(r.total), sessions: ids, cut: r.cut };
   }
-  if (c.kind === 'xp') return { score: q.reduce((n, w) => n + xpForWorkout(w), 0), sessions: ids, cut: false };
+  if (c.kind === 'xp') return { score: q.reduce((n, w) => n + contestXp(w), 0), sessions: ids, cut: false };
   if (c.kind === 'sessions') return { score: new Set(q.map((w) => w.date)).size, sessions: ids, cut: false };
   if (c.kind === 'longest') {
     const cap = Math.min(Number(c.params?.targetMin) || 0, R.longestMaxMin[c.sport]) * 60;

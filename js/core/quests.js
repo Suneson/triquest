@@ -37,7 +37,7 @@ export const QUEST_POOL = [
     id: 'min-45', kind: 'training', xp: 30, since: QUESTS_SINCE,
     // from REST_SINCE it no longer asks you to train on a planned rest day
     eligible: (d) => !(d.date >= REST_SINCE && d.isRestDay),
-    done: (d) => d.verified.reduce((a, w) => a + minutesOf(w), 0) >= 45,
+    done: (d) => d.verified.some((w) => w.kept?.d45) || d.verified.reduce((a, w) => a + minutesOf(w), 0) >= 45,
   },
   {
     id: 'two-disc', kind: 'training', xp: 50, since: QUESTS_SINCE,
@@ -52,7 +52,7 @@ export const QUEST_POOL = [
   {
     id: 'km-10', kind: 'training', xp: 30, since: QUESTS_SINCE,
     eligible: (d) => d.planned.some((w) => DISTANCE_TYPES.has(w.type)),
-    done: (d) => d.verified.reduce((a, w) => a + kmOf(w), 0) >= 10,
+    done: (d) => d.verified.some((w) => w.kept?.d10) || d.verified.reduce((a, w) => a + kmOf(w), 0) >= 10,
   },
   {
     id: 'brick', kind: 'training', xp: 50, since: QUESTS_SINCE,

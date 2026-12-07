@@ -2209,12 +2209,12 @@ es.feat = {
     "blurb": "42,2 km en una sola carrera."
   },
   "run-month-50": {
-    "name": "Mes de 50 km",
-    "blurb": "Cincuenta kilómetros corriendo en un mes natural."
+    "name": "Mes de carrera",
+    "blurb": "400 XP corriendo en un mes natural."
   },
   "run-month-100": {
-    "name": "Mes de 100 km",
-    "blurb": "Cien kilómetros corriendo en un mes natural."
+    "name": "Gran mes de carrera",
+    "blurb": "800 XP corriendo en un mes natural."
   },
   "bike-50": {
     "name": "Salida de 50 km",
@@ -2241,12 +2241,12 @@ es.feat = {
     "blurb": "Un puerto HC entero de un tirón."
   },
   "bike-month-200": {
-    "name": "Mes de 200 km",
-    "blurb": "Doscientos kilómetros en bici en un mes natural."
+    "name": "Mes de bici",
+    "blurb": "800 XP en bici en un mes natural."
   },
   "bike-month-500": {
-    "name": "Mes de 500 km",
-    "blurb": "Quinientos kilómetros en bici en un mes natural."
+    "name": "Gran mes de bici",
+    "blurb": "2.000 XP en bici en un mes natural."
   },
   "swim-1k": {
     "name": "1 km nadando",
@@ -2265,8 +2265,8 @@ es.feat = {
     "blurb": "Un kilómetro o más a 1:45 los 100 m."
   },
   "swim-month-10": {
-    "name": "Mes de 10 km",
-    "blurb": "Diez kilómetros nadando en un mes natural."
+    "name": "Mes de natación",
+    "blurb": "300 XP nadando en un mes natural."
   },
   "gym-25": {
     "name": "25 sesiones",
@@ -2856,7 +2856,7 @@ es.season = {
   "label": "Temporada · {year}",
   "name": { "almendro": "Almendro en flor", "alisio": "Alisios", "calima": "Calima", "mar-de-nubes": "Mar de nubes" },
   "daysLeft": { "one": "Último día de la temporada", "other": "Quedan {n} días de temporada" },
-  "stat": { "sessions": "sesiones", "hours": "horas", "km": "km", "missions": "misiones", "feats": "hazañas", "coins": "monedas" },
+  "stat": { "xp": "XP", "sessions": "sesiones", "hours": "horas", "km": "km", "missions": "misiones", "feats": "hazañas", "coins": "monedas" },
   "kit": "Equipación {name}",
   "kitOwned": "Tuya para siempre. Póntela desde la pestaña Equipación.",
   "kitHow": "Completa {n} misiones semanales esta temporada para ganarla.",
@@ -2936,7 +2936,7 @@ es.club = {
   "relayAria": "{n} de {of} km recorridos",
   "mapAlt": "Mapa de Gran Canaria con la ruta del relevo del club",
   "nextRoute": "Empezar la siguiente ruta: {name}",
-  "relayNote": "Cada kilómetro verificado que alguien corre, pedalea o nada hace avanzar al club. Sin apuestas ni plazos.",
+  "relayNote": "La XP que cada uno gana corriendo, en bici o nadando hace avanzar al club. Sin apuestas ni plazos.",
   "members": "Quién está",
   "owner": "lo creó",
   "privacy": "El club ve los totales y tu nombre, nunca tus días.",
@@ -3491,7 +3491,7 @@ es.ranked = {
   "board": "Tablón {tier}",
   "boardEmpty": "Nadie de tu rango ha publicado un duelo todavía. ¡Publica el primero!",
   "boardNote": "Solo ves duelos de deportistas de tu rango.",
-  "honest": "Solo cuentan entrenos de Strava: kilómetros tal cual, la sesión más larga o el esfuerzo más rápido. Sin potenciadores, sin equipo, sin bonus.",
+  "honest": "Solo cuentan entrenos de Strava: la XP que ganan, o los días que entrenas. Cada entreno cuenta con la misma intensidad. Sin potenciadores, sin equipo, sin bonus.",
   "how": "Cómo funciona la Clasificatoria",
   "term": {
     "trophies": "Ganar da +{win} trofeos, perder −{loss}. Un empate no cambia nada. No presentarse es perder.",
@@ -3927,7 +3927,7 @@ es.ranked.m = {
   looking: { run: "Buscando un corredor de tu nivel…", bike: "Buscando un ciclista de tu nivel…", swim: "Buscando un nadador de tu nivel…" },
   lookingNote: "Puedes salir de esta pantalla. La búsqueda sigue 24 horas desde la última vez que abriste la app.",
   found: "¡Duelo encontrado!", notif: "Duelo encontrado: tú contra {name}", locked: "Sorteado por Buscar rival: no se puede dejar.",
-  how: "Buscar rival sortea el duelo: más km, la sesión más larga o el esfuerzo más rápido. Empieza a medianoche UTC y dura 48 horas. Sin monedas y sin echarse atrás.",
+  how: "Buscar rival te busca un rival de tu deporte. Gana quien haga más XP. Empieza a medianoche UTC y dura 48 horas. Sin monedas y sin echarse atrás.",
 };
 es.chx.err.matched = "Este duelo lo sorteó Buscar rival. No se puede dejar.";
 // el marcador de Ranks
@@ -3951,3 +3951,60 @@ es.siege.play = {
 };
 es.siege.coach = { move: "Toca Mover para acercarte.", hex: "Toca un hexágono. Su número son las gotas.", hit: "Ahora toca Golpe: lanza tu entreno.", train: "Ve a entrenar: tu próximo entreno te da gotas y un golpe." };
 es.siege.war2 = "Cada fila más cerca de su fuerte suma un 5% a tu golpe. Cada bandera de la fila central suma un 8% a los golpes de todo el club.";
+
+// privacy, consent, support (js/app/privacy-view.js)
+es.privacy = {
+  "title": "Privacidad y ayuda",
+  "policy": "Política de privacidad",
+  "cancel": "Cancelar",
+  "faded": "Los detalles de este entreno están en Strava. Se ven aquí con Strava conectado y con conexión.",
+  "c": {
+    "title": "Antes de conectar Strava",
+    "what": "Qué leemos",
+    "whatD": "Tus actividades, también las privadas: deporte, fecha, tiempo, distancia, desnivel, ritmo, pulso, potencia y tiempos en segmentos. Nunca el mapa de tu ruta ni tu contraseña.",
+    "how": "Cómo",
+    "howD": "Por la conexión oficial de Strava, al terminar una actividad y al sincronizar. Nunca publicamos ni cambiamos nada en Strava.",
+    "who": "Quién lo ve",
+    "whoD": "Solo tú ves tus actividades. Los demás ven números del juego: XP, niveles, trofeos y daño. Nunca va a una IA.",
+    "keep": "Cuánto tiempo",
+    "keepD": "Guardamos los detalles 7 días como máximo. Después solo queda lo que el entreno ganó en el juego, con su día y su deporte.",
+    "stop": "Parar y borrar",
+    "stopD": "Desconecta en Ajustes cuando quieras. Tus datos de Strava se borran al momento y la app te lo confirma. Borrar tu cuenta borra también tu progreso.",
+    "agree": "Acepto que MOSKE lea mis actividades de Strava de esta forma."
+  },
+  "d": {
+    "title": "¿Desconectar Strava?",
+    "text": "Tus datos de Strava se borran de MOSKE para siempre. Tu XP, monedas, objetos y trofeos se quedan. Para borrarlos también, usa Borrar mi cuenta en Ajustes.",
+    "done": "Tus datos de Strava se han borrado.",
+    "doneD": "Hemos pedido a Strava que termine nuestro acceso. Tus entrenos siguen contando por lo que ganaron."
+  },
+  "s": {
+    "title": "Contactar con ayuda",
+    "topic": "Sobre",
+    "body": "Tu mensaje",
+    "reply": "Correo para la respuesta",
+    "replyNote": "Solo lo usamos para responder a este mensaje. Déjalo vacío si no necesitas respuesta.",
+    "signIn": "Inicia sesión para enviarnos un mensaje.",
+    "send": "Enviar",
+    "sent": "Enviado. Te responderemos.",
+    "many": "Ya van 5 mensajes hoy. Prueba mañana.",
+    "failed": "No se ha enviado. Revisa tu conexión y prueba otra vez.",
+    "t": {
+      "help": "Ayuda con la app",
+      "bug": "Algo no funciona",
+      "privacy": "Mis datos y privacidad",
+      "other": "Otra cosa"
+    }
+  },
+  "x": {
+    "title": "Borrar mi cuenta",
+    "text": "Esto borra tu cuenta para siempre: entrenos, XP, monedas, objetos, conjuntos, mensajes y tu sitio en el club. Las apuestas abiertas se devuelven. No se puede deshacer.",
+    "word": "BORRAR",
+    "type": "Escribe {word} para seguir",
+    "go": "Borrar para siempre",
+    "done": "Tu cuenta y todos sus datos se han borrado.",
+    "failed": "No ha funcionado. No se ha borrado nada más. Prueba otra vez o contacta con ayuda."
+  }
+};
+es.chx.tpl['xp-run'] = "Semana de carrera";
+es.chx.tpl['xp-bike'] = "Finde en bici";

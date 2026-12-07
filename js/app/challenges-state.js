@@ -9,11 +9,12 @@
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
+import { MATCH_RULES } from '../core/ranked.js';
 import { t } from '../core/i18n.js';
 import { addDays, todayISO } from '../core/dates.js';
 import { refreshGear } from './gear-state.js';
 
-const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), ranked: null, error: null };
+const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), ranked: null, search: null, error: null };
 let state = { ...EMPTY, standings: new Map() };
 const listeners = new Set();
 let channel = null;
@@ -54,6 +55,10 @@ export const standingsOf = (id) => state.standings.get(id) || null;
 export const myStatus = (id) => peopleOf(id).find((p) => p.user_id === me())?.status || null;
 /** Your Ranked standing ({ trophies, duels, tier, board }), or null till it's read (or the server hasn't Ranked yet). */
 export const myRanked = () => state.ranked;
+/** Your Find a match search ({ sport, since }), or null. */
+export const mySearch = () => state.search;
+/** The duels Find a match drew for you, newest first. */
+export const myMatches = () => state.list.filter((c) => c.matched && myStatus(c.id) === 'joined').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 /** The most people a challenge takes: a ranked duel is two. */
 export const maxPeopleOf = (c) => (c?.visibility === 'ranked' ? 2 : null);
 
@@ -134,6 +139,8 @@ export async function refreshChallenges({ quiet = false } = {}) {
     const c = await client();
     await c.rpc('resolve_due').catch(() => {});
     const since = addDays(todayISO(), -30);
+    // a search that's on looks again first, so a match it finds is in the list below (0057)
+    const look = await c.rpc('ranked_search_look').then((r) => (r.error ? null : r.data), () => null);
     const [ch, rk, pp, rs, rme] = await Promise.all([
       c.from('challenges').select('*').neq('visibility', 'ranked').gte('ends_on', since).order('starts_on', { ascending: true }).limit(60),
       c.from('challenges').select('*').eq('visibility', 'ranked').gte('ends_on', since).order('created_at', { ascending: false }).limit(120),
@@ -148,7 +155,7 @@ export async function refreshChallenges({ quiet = false } = {}) {
     const ids = new Set(list.map((x) => x.id));
     const people = (pp.data || []).filter((p) => ids.has(p.challenge_id));
     state = {
-      ...state, ready: true, error: null, list, ranked: rme.error ? null : rme.data || null,
+      ...state, ready: true, error: null, list, ranked: rme.error ? null : rme.data || null, search: look?.state === 'searching' ? look : null,
       people: people.map((p) => ({ ...p, display_name: p.user_id === me() ? t('chx.you') : p.display_name || t('chx.athlete') })),
       results: (rs.data || []).filter((r) => ids.has(r.challenge_id)),
     };
@@ -209,6 +216,49 @@ async function call(fn, args) {
 export const createChallenge = (p) => call('create_challenge', { p });
 /** A ranked duel on your board: { kind, sport, days, stake, params } (it starts tomorrow). */
 export const createRanked = (p) => call('create_ranked', { p });
+
+/** Find a match (0057): search, look again, stop. `true` when a duel was found (it's the first of myMatches()). */
+export async function searchMatch(sport) {
+  if (isDemo()) { state.search = { sport, since: new Date().toISOString(), looks: 0 }; emit('load'); return false; }
+  if (!challengesEnabled()) throw new Error('ch:not_signed_in');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('ch:offline');
+  const c = await client();
+  const { data, error } = await c.rpc('ranked_search', { p_sport: sport });
+  if (error) throw error;
+  if (data?.state === 'matched') { await refreshChallenges({ quiet: true }); return true; }
+  state.search = data; emit('load');
+  return false;
+}
+export async function lookMatch() {
+  const s = state.search;
+  if (!s) return false;
+  if (isDemo()) {
+    if (++s.looks < 1) return false;
+    demoMatch(s.sport); return true;
+  }
+  const c = await client();
+  const { data, error } = await c.rpc('ranked_search_look');
+  if (error || data?.state === 'searching') return false;
+  // found, or over: the list says which
+  const before = myMatches()[0]?.id;
+  await refreshChallenges({ quiet: true });
+  return !state.search && !!myMatches()[0] && myMatches()[0].id !== before;
+}
+export async function stopMatch() {
+  if (!isDemo()) { const c = await client(); const { error } = await c.rpc('ranked_search_stop'); if (error) throw error; }
+  state.search = null; emit('load');
+}
+function demoMatch(sport) {
+  const draws = MATCH_RULES.draws[sport]; const { kind, ...params } = draws[Math.floor(Math.random() * draws.length)];
+  const id = `demo-${Date.now()}`; const today = todayISO();
+  state.list.push({ id, creator: 'd-14', kind, sport, params, starts_on: addDays(today, 1), ends_on: addDays(today, MATCH_RULES.days), stake: 0, payout: 'winner',
+    visibility: 'ranked', rank_tier: state.ranked?.board || 'bronze', matched: true, state: 'open', created_at: new Date().toISOString() });
+  const foe = state.people.find((p) => p.user_id === 'd-14')?.display_name || 'Yusuf';
+  state.people.push({ challenge_id: id, user_id: 'd-14', status: 'joined', stake: 0, display_name: foe }, { challenge_id: id, user_id: 'demo-me', status: 'joined', stake: 0, display_name: t('chx.you') });
+  state.search = null;
+  emit('load');
+}
+
 export const joinChallenge = (id) => call('join_challenge', { p_id: id });
 export const declineChallenge = (id) => call('decline_challenge', { p_id: id });
 export const cancelChallenge = (id) => call('cancel_challenge', { p_id: id });

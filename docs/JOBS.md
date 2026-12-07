@@ -37,6 +37,11 @@ building's: `HALL_CAPS` in js/core/jobs.js (hall level → the others' top level
 locker level is needed, and the locker's own sheet says what its next level opens up. Its Upgrade
 button sits on the locker room's plate at the top of the base.
 
+**Since 0055 the hall is the statue** (`hall-statue` in js/core/placement.js): it always stands on the platform, can't be
+stashed, and tapping it opens the upgrade sheet (base, platform and walls go up together, to level 10). The plate's Upgrade
+button is gone. No price is over what the wallet holds (10,000). Its art per level is listed in `HALL_STATUES`; until a level
+is in, the level-10 statue stands there.
+
 ## While a builder works (PR 128)
 
 - The builder walks out of their hut (or from the middle of the plot) to the building and keeps walking

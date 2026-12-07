@@ -187,7 +187,8 @@ export function openChallenge(id) {
     }
     let acts = '';
     if (phase === 'open') {
-      if (mine === 'joined' && c.creator === me()) acts = `<button class="btn ghost danger" data-ch-cancel>${t('chx.cancel')}</button>`;
+      if (c.matched && mine === 'joined') acts = `<p class="gw-note">${svg('lock')} ${t('ranked.m.locked')}</p>`;
+      else if (mine === 'joined' && c.creator === me()) acts = `<button class="btn ghost danger" data-ch-cancel>${t('chx.cancel')}</button>`;
       else if (mine === 'joined') acts = `<button class="btn ghost" data-ch-leave>${t(c.stake ? 'chx.leaveRefund' : 'chx.leave')}</button>`;
       else if (people.length < (maxPeopleOf(c) || CHALLENGE_RULES.maxParticipants)) {
         acts = `<button class="btn primary" data-ch-join>${c.stake ? t('chx.joinFor', { n: fmtNum(c.stake) }) : t('chx.joinFree')}</button>

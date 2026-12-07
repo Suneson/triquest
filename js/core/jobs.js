@@ -22,7 +22,8 @@ const L = (coins, hours) => ({ coins, hours });
  */
 export const TARGETS = {
   // the locker room is the base's hall: its level caps every other building's (HALL_CAPS)
-  locker: { levels: [null, null, L(1000, 4), L(2500, 12), L(5000, 24), L(9000, 36), L(15000, 48)] },
+  // (10 levels, a platform theme and a statue each; none costs more than the wallet holds, GEAR_RULES.storageCap)
+  locker: { levels: [null, null, L(1000, 4), L(2500, 12), L(4000, 24), L(5000, 36), L(6000, 48), L(7000, 72), L(8000, 96), L(9000, 120), L(10000, 168)] },
   'gel-stand': { levels: [null, null, L(400, 2), L(900, 6), L(1800, 12), L(3500, 24), L(6000, 36)] },
   'coffee-shop': { levels: [null, null, L(500, 2), L(1000, 6), L(2000, 12), L(4000, 24), L(7000, 36)] },
 };
@@ -30,7 +31,7 @@ export const isTarget = (id) => Object.hasOwn(TARGETS, id);
 /** The hall: the building whose level caps all the others. */
 export const HALL = 'locker';
 /** The highest level the other buildings can reach, by the hall's level. */
-export const HALL_CAPS = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 6 };
+export const HALL_CAPS = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 6, 7: 6, 8: 6, 9: 6, 10: 6 };
 /** A target's top level. */
 export const maxLevel = (target) => (isTarget(target) ? TARGETS[target].levels.length - 1 : 1);
 

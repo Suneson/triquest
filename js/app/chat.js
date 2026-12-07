@@ -18,7 +18,7 @@ import { sheetHead } from './sheet.js';
 import { onRoom, unreadRoom } from './room.js';
 import { mountRoom, unmountRoom } from './room-view.js';
 import { drawClub } from './clubs-view.js';
-import { clubState, clubRoom, onClub } from './clubs-state.js';
+import { clubState, clubRoom, onClub, clubRequests } from './clubs-state.js';
 
 // a club room's unread count, once it's loaded
 const clubUnread = () => {
@@ -41,6 +41,9 @@ const handle = (r) => (r?.username ? `@${r.username}` : '');
 const NOTIF_EN = { friend_accepted: ' accepted your friend request', friend_request: ' wants to be friends' };
 function notifTitle(n) {
   if (n.kind === 'club_invite' && n.data?.club) return t('club.notifInvite', { name: n.data.from || '', club: n.data.club });
+  if (n.kind === 'club_request' && n.data?.club) return t('club.notifRequest', { name: n.data.from || '', club: n.data.club });
+  if (n.kind === 'club_joined' && n.data?.club) return t('club.notifJoined', { club: n.data.club });
+  if (n.kind === 'ranked_match') return t('ranked.m.notif', { name: n.data?.from || '' });
   const tail = NOTIF_EN[n.kind];
   if (!tail || !String(n.title || '').endsWith(tail)) return n.title;
   const name = n.title.slice(0, -tail.length);
@@ -91,7 +94,7 @@ export function chatMode() {
 export function setChatMode(m) { try { localStorage.setItem(MODE_KEY, m); } catch { /* private mode */ } }
 
 function segHtml(mode) {
-  const n = { general: unreadRoom(), direct: socialState().ready ? unreadMessages() : 0, club: clubUnread() };
+  const n = { general: unreadRoom(), direct: socialState().ready ? unreadMessages() : 0, club: clubUnread() + clubRequests().length };
   // each switch has its 3D icon (icons/UI/chat; Direct is the dock's chat icon)
   const art = { general: 'icons/UI/chat/chat-general.webp', direct: 'icons/UI/nav/nav-chat.webp', club: 'icons/UI/chat/chat-club.webp' };
   const opt = (id, label) => `<button class="ch-seg-btn${mode === id ? ' on' : ''}" role="tab" aria-selected="${mode === id}" data-ch="mode" data-mode="${id}">
@@ -220,8 +223,8 @@ function drawThread(root, uid) {
     })}</div>
     <ol class="ch-msgs" id="ch-msgs" aria-live="polite">${bubbles(uid)}</ol>
     <form class="ch-compose" data-ch-form="send" autocomplete="off">
-      <textarea class="ch-in" name="body" rows="1" maxlength="1000" placeholder="${esc(t('chat.messagePh', { name: f?.display_name || '' }))}" aria-label="${t('chat.message')}">${esc(draft)}</textarea>
-      <button class="btn primary ch-send" type="submit" aria-label="${t('chat.send')}">${svg('send')}</button>
+      <textarea class="ch-in" name="body" rows="1" maxlength="1000" aria-label="${esc(t('chat.messagePh', { name: f?.display_name || '' }))}">${esc(draft)}</textarea>
+      <button class="btn primary ch-send" type="submit" aria-label="${t('chat.send')}">${svg('send-plane')}</button>
     </form>`;
   wireChat(root);
   scrollToEnd();
@@ -450,11 +453,12 @@ export function openBell() {
     const updates = notes.filter((n) => n.kind !== 'friend_request');
     const unread = new Set(unreadNotifications().map((n) => n.id));
     const row = (n) => {
-      const ic = n.kind === 'app_update' ? 'star' : n.kind.startsWith('friend') || n.kind === 'club_invite' ? 'friend' : 'bell';
+      const ic = n.kind === 'app_update' ? 'star' : n.kind === 'ranked_match' ? 'trophy' : /^(friend|club)/.test(n.kind) ? 'friend' : 'bell';
       const uid = n.data?.user_id;
       const msg = n.kind === 'friend_accepted' && uid && relationTo(uid) === 'friends'
         ? `<button class="btn tiny secondary" data-bell="chat" data-uid="${esc(uid)}">${svg('chat')} ${t('chat.message')}</button>`
-        : n.kind === 'club_invite' ? `<button class="btn tiny secondary" data-bell="club">${t('club.see')}</button>` : '';
+        : n.kind === 'ranked_match' && n.data?.challenge_id ? `<button class="btn tiny secondary" data-bell="duel" data-id="${esc(n.data.challenge_id)}">${t('club.see')}</button>`
+        : /^club_/.test(n.kind) ? `<button class="btn tiny secondary" data-bell="club">${t('club.see')}</button>` : '';
       return `<li class="bl-row ${unread.has(n.id) ? 'is-new' : ''}">
         <span class="bl-ico">${svg(ic)}</span>
         <span class="ch-txt"><b>${esc(notifTitle(n))}</b>${n.body ? `<small>${esc(n.body)}</small>` : ''}<small class="muted">${esc(chatTime(n.created_at))}</small></span>
@@ -484,7 +488,12 @@ export function openBell() {
     try {
       if (b.dataset.bell === 'accept') { await respondFriend(Number(b.dataset.fid), true); toast(t('chat.friendAdded'), { icon: svg('friend') }); }
       else if (b.dataset.bell === 'decline') await respondFriend(Number(b.dataset.fid), false);
-      else if (b.dataset.bell === 'club') {
+      else if (b.dataset.bell === 'duel') {
+        closeLayer(root);
+        const [s, v] = await Promise.all([import('./challenges-state.js'), import('./challenges-view.js')]);
+        await s.refreshChallenges();
+        v.openChallenge(b.dataset.id);
+      } else if (b.dataset.bell === 'club') {
         closeLayer(root);
         setChatMode('club');
         document.dispatchEvent(new CustomEvent('moske:open-chat', { detail: null }));

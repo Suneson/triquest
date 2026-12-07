@@ -3139,7 +3139,7 @@ es.wardrobe = {
   "tab": {
     "look": "Aspecto",
     "outfits": "Equipaciones",
-    "gear": "Accesorios"
+    "gear": "Extras"
   },
   "class": "Clase",
   "classNote": "Tu clase define tus estadísticas. Algunas equipaciones son solo para una clase.",
@@ -3741,7 +3741,7 @@ es.siege.strikesShort = "{n} golpes en";
 es.siege.tiles = {
   moves: { t: "Movimientos", d: "Cada 20 minutos en movimiento es un movimiento, hasta 6 al día." },
   terrain: { t: "Terreno", d: "Agua, colinas y carreteras se abren si nadaste, rodaste o corriste en las últimas 48 h." },
-  hit: { t: "Tu golpe", d: "Cada km que entrenas golpea: nadar ×3 · bici ×⅓ · correr ×1." },
+  hit: { t: "Tu golpe", d: "Cada km que entrenas golpea:" },
   bonus: { t: "Bonus", d: "Ponte en el fondo, usa su deporte débil, rebufo o relevo: hasta +60%." },
   strike: { t: "Golpes de noche", d: "Las casillas rojas reciben un golpe cada noche. Una pieza allí cuenta la mitad." },
   shield: { t: "Escudo", d: "A media vida levanta un escudo. Solo su deporte débil lo rompe." },
@@ -3908,3 +3908,36 @@ es.guide = {
     "Tus trofeos también cuentan para tu club, en el tablón del club.",
   ] },
 };
+es.siege.hitSport = { swim: 'Nadar', bike: 'Bici', run: 'Correr' };
+// walls edited where they stand (wall-edit.js), and the statue that is the base's hall
+Object.assign(es.walls, {"addAria": "Muro nuevo: {style}", "how": "Elige un estilo para añadir un muro y tira de sus flechas para construir.", "name": "Muro", "nameN": "{n} muros", "hint": "Arrastra una flecha para construir, o el muro para moverlo", "hintRow": "Arrastra la fila para moverla", "hintFull": "Ya tienes todos tus muros. Arrastra este para moverlo", "row": "Elegir fila", "style1": "Estilo", "remove": "Quitar", "noRow": "Aún no hay muros al lado de este", "noRoom": "No hay sitio libre para un muro aquí", "editOpen": "Editar tu base", "edit": "Editar"});
+es.cp.item['hall-statue'] = 'Estatua del campeón';
+// buscar club, quién puede entrar, solicitudes, ascender y expulsar (0056_club_door.sql)
+Object.assign(es.club, {
+  pitch: "Un club es un equipo de hasta {n} con su propia sala y chat. Los trofeos de Ranked de todos suman para el club.",
+  noneFound: "No hay ningún club con ese nombre. Podrías crearlo.",
+  notifRequest: "{name} quiere entrar en {club}", notifJoined: "¡Ya estás en {club}!",
+  f: { search: "Buscar clubes por nombre", all: "Todos los clubes", n: { one: "{n} club", other: "{n} clubes" }, loading: "Buscando clubes…", none: "Aún no hay clubes. ¡Crea el primero!",
+    ask: "Pedir", asked: "Pedido", full: "Lleno", private: "Con invitación", yours: "Tu club", door: { open: "Abierto", request: "Con solicitud" },
+    joinAria: "Entrar en {name}", askAria: "Pedir entrar en {name}", cancelAria: "Retirar tu solicitud a {name}", sent: "Enviado. Responderán los líderes de {name}." },
+  door: { title: "Quién puede entrar", open: "Cualquiera", request: "Con solicitud", private: "Con invitación",
+    openNote: "Abierto: cualquiera entra al momento.", requestNote: "La gente pide entrar. El líder o un colíder responde en el chat del club.", privateNote: "Solo con invitación: nadie puede pedir entrar." },
+  req: { title: "Quiere entrar", accept: "Aceptar", decline: "Rechazar", accepted: "¡Ya está dentro!", declined: "Solicitud rechazada.", gone: "Esa solicitud ya no está abierta." },
+  m: { promote: "Hacer colíder", demote: "Hacer miembro", lead: "Ceder el liderazgo", remove: "Expulsar del club",
+    leadSure: "¿Hacer líder a {name}? Tú pasas a colíder.", removeSure: "¿Expulsar a {name} del club?",
+    done: { co_leader: "{name} ahora es colíder.", member: "{name} ahora es miembro.", owner: "{name} ahora lidera el club.", remove: "{name} ya no está en el club." } },
+});
+es.club.cr.role.co_leader = "Colíder";
+Object.assign(es.club.err, { gone: "Ese club ha cerrado.", private: "Ese club es solo con invitación.", too_many: "Ya has pedido entrar en 5 clubes. Espera una respuesta.", asked: "Ya se lo has pedido hoy. Prueba mañana.",
+  not_leader: "Solo los líderes del club pueden hacerlo.", bad_role: "Eso no se puede cambiar.", not_in_club: "Ya no está en el club.", privacy: "Elige quién puede entrar." });
+// Buscar rival (0057_ranked_match.sql)
+es.ranked.m = {
+  title: "Buscar rival", sub: "Alguien de tu nivel, un duelo sorpresa, 48 horas.", search: "Buscar", stop: "Dejar de buscar",
+  looking: { run: "Buscando un corredor de tu nivel…", bike: "Buscando un ciclista de tu nivel…", swim: "Buscando un nadador de tu nivel…" },
+  lookingNote: "Puedes salir de esta pantalla. La búsqueda sigue 24 horas desde la última vez que abriste la app.",
+  found: "¡Duelo encontrado!", notif: "Duelo encontrado: tú contra {name}", locked: "Sorteado por Buscar rival: no se puede dejar.",
+  how: "Buscar rival sortea el duelo: más km, la sesión más larga o el esfuerzo más rápido. Empieza a medianoche UTC y dura 48 horas. Sin monedas y sin echarse atrás.",
+};
+es.chx.err.matched = "Este duelo lo sorteó Buscar rival. No se puede dejar.";
+// el marcador de Ranks
+Object.assign(es.lb, { prizeShort: "1.er puesto: 20 % en MOSKE", col: { name: "Atleta", level: "Niv" }, lv: "Niv {n}", ahead: "Justo delante", behind: "Te persigue" });

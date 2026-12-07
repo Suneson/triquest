@@ -16,6 +16,8 @@ import { toast } from './effects.js';
 import { openLayer, closeLayer } from './nav.js';
 import { sheetHead } from './sheet.js';
 import { general } from './room.js';
+import { onClub, clubRequests, respondRequest, clubError } from './clubs-state.js';
+import { tierOf } from '../core/ranked.js';
 import { t, fmtDate } from '../core/i18n.js';
 import { challengeCard, trophyCard, openChallenge, openChallenges, openNewChallenge } from './challenges-view.js';
 import { challengeById, challengesState, onChallenges, refreshChallenges, challengesEnabled } from './challenges-state.js';
@@ -59,6 +61,15 @@ function menu(m, a) {
       ${items.map(([v, text]) => `<option value="${v}">${esc(text)}</option>`).join('')}
     </select></label>`;
 }
+
+/** People asking to join, at the end of the club's chat, for its leader and co-leaders to answer. */
+const requestCards = () => (R.clubId ? clubRequests() : []).map((r) => {
+  const tier = r.tier || tierOf(Number(r.trophies) || 0, Number(r.duels) || 0);
+  return `<li class="rm-req"><button class="rm-av" data-rm="profile" data-uid="${esc(r.user_id)}" data-name="${esc(r.display_name)}" aria-label="${esc(t('room.openProfile', { name: r.display_name }))}">${avatarOf(r)}</button>
+    <span class="rm-req-txt"><small>${t('club.req.title')}</small><b>${esc(r.display_name)}</b>
+      <span><img src="icons/UI/ranks/rank-${tier}.webp" width="20" height="20" alt="${esc(t(`ranked.tier.${tier}`))}"> ${esc(t('club.cr.trophiesN', { n: Number(r.trophies) || 0 }))}</span></span>
+    <span class="rm-req-act"><button data-rm="req-yes" data-req="${r.id}">${t('club.req.accept')}</button><button class="is-no" data-rm="req-no" data-req="${r.id}">${t('club.req.decline')}</button></span></li>`;
+}).join('');
 
 function listHtml() {
   const st = R.roomState();
@@ -104,7 +115,7 @@ function listHtml() {
   }).join('');
   const top = st.hasMore ? `<li class="rm-top" data-rm-top><span class="muted small">${t('room.loadingEarlier')}</span></li>`
     : `<li class="rm-top"><span class="muted small">${t(R.clubId ? 'club.roomStart' : 'room.start')}</span></li>`;
-  return items.length ? top + rows : `${top}<li class="ch-hello muted">${t('room.empty')}</li>`;
+  return (items.length ? top + rows : `${top}<li class="ch-hello muted">${t('room.empty')}</li>`) + requestCards();
 }
 
 function skeleton() {
@@ -128,8 +139,8 @@ function draw() {
     <form class="ch-compose rm-compose${R.clubId ? ' no-ch' : ''}" data-rm-form autocomplete="off">
       ${st.offline ? `<p class="rm-offline" role="status">${svg('cloud')} ${t('room.offline')}</p>` : ''}
       ${R.clubId ? '' : `<button class="btn ghost rm-ch-btn" type="button" data-rm="challenge" aria-label="${t('chx.newAria')}" ${st.offline ? 'disabled' : ''}>${svg('flag')}</button>`}
-      <textarea class="ch-in" name="body" rows="1" maxlength="500" placeholder="${t('room.ph')}" aria-label="${t('room.phAria')}" ${st.offline ? 'disabled' : ''}>${esc(draft)}</textarea>
-      <button class="btn primary ch-send" type="submit" aria-label="${t('room.send')}" ${st.offline ? 'disabled' : ''}>${svg('send')}</button>
+      <textarea class="ch-in" name="body" rows="1" maxlength="500" aria-label="${t('room.phAria')}" ${st.offline ? 'disabled' : ''}>${esc(draft)}</textarea>
+      <button class="btn primary ch-send" type="submit" aria-label="${t('room.send')}" ${st.offline ? 'disabled' : ''}>${svg('send-plane')}</button>
     </form>`;
   watchTop();
 }
@@ -196,7 +207,13 @@ function wire(root) {
     if (act === 'profile') {
       const a = R.author(b.dataset.uid);
       const from = b.closest('.rm-msg')?.querySelector('.lb-avatar');
-      document.dispatchEvent(new CustomEvent('moske:open-athlete', { detail: { uid: b.dataset.uid, name: a?.display_name || t('room.athlete'), avatar: a?.avatar || null, from } }));
+      document.dispatchEvent(new CustomEvent('moske:open-athlete', { detail: { uid: b.dataset.uid, name: a?.display_name || b.dataset.name || t('room.athlete'), avatar: a?.avatar || null, from } }));
+    } else if (act === 'req-yes' || act === 'req-no') {
+      b.closest('.rm-req').classList.add('is-busy');
+      try {
+        const r = await respondRequest(Number(b.dataset.req), act === 'req-yes');
+        toast(t(`club.req.${r}`), { icon: svg(r === 'accepted' ? 'friend' : 'check') });
+      } catch (err) { b.closest('.rm-req')?.classList.remove('is-busy'); toast(esc(clubError(err)), { icon: svg('warn') }); }
     } else if (act === 'retry') {
       const m = R.roomState().messages.find((x) => x.pending && x.client_id === b.dataset.cid);
       if (m) R.sendRoom(m.body, { retryOf: m.client_id });
@@ -262,6 +279,7 @@ export function mountRoom(root, view, room = general) {
     _wired = true;
     // the cards follow their challenges
     onChallenges(() => { if (mounted?.root.isConnected) refreshList(); });
+    onClub(() => { if (R.clubId && mounted?.root.isConnected && R.roomState().ready) refreshList(); });
   }
   const st = R.roomState();
   if (!st.ready) R.startRoom();

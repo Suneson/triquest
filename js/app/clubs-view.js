@@ -1,7 +1,8 @@
 // clubs-view.js — the Club side of the Chat tab, and the club board
 // (docs/LOOP.md §6). In a club: its banner (crest, name, trophies and rank, the way
 // into the club room) and the club's own room (General's plumbing, room-view.js).
-// Not in one: your invites, starting a club, and finding one by name. The board is
+// Not in one: your invites, every club there is (search by any part of the name; join, ask to join, or see it's
+// invite only), and starting your own. The board is
 // laid out like a clan screen: the club's banner and numbers, then every member with
 // their Ranked (1v1) badge and trophies, best first. Leaving is one tap, costs
 // nothing and tells no one.
@@ -16,14 +17,14 @@ import { openLayer, closeLayer } from './nav.js';
 import { sheetHead } from './sheet.js';
 import { mountRoom, unmountRoom } from './room-view.js';
 import {
-  clubState, refreshClub, onClub, clubRoom, clubsEnabled, clubError, listClubs, createClub, inviteToClub, respondInvite, leaveClub,
+  clubState, refreshClub, onClub, clubRoom, clubsEnabled, clubError, createClub, inviteToClub, respondInvite, leaveClub,
+  browseClubs, joinClub, cancelClubRequest, setClubPrivacy, setClubRole, removeMember, myClubRole,
 } from './clubs-state.js';
 import { CLUB_RULES, crestArt } from '../core/clubs.js';
 import { tierOf } from '../core/ranked.js';
 import { socialState } from './social.js';
 
 let pickedCrest = CLUB_RULES.crests[0];
-let found = null; // the last search's clubs
 
 const BADGE = (tier) => new URL(`../../icons/UI/ranks/rank-${tier}.webp`, import.meta.url).href;
 const tierOfMember = (m) => m.tier || tierOf(Number(m.trophies) || 0, Number(m.duels) || 0);
@@ -54,6 +55,74 @@ function clubStats(b) {
   </div>`;
 }
 
+// ---- the club finder: every club with people in it, searched as you type --------------------------------
+
+const PRIVACY = ['open', 'request', 'private'];
+const PRIVACY_ICON = { open: 'check', request: 'friend', private: 'lock' };
+
+function clubRow(c, i) {
+  const mineId = clubState().board?.id;
+  const full = c.members >= CLUB_RULES.maxMembers;
+  const act = c.id === mineId ? `<span class="clf-tag is-mine">${t('club.f.yours')}</span>`
+    : c.requested ? `<button class="clf-btn is-quiet" data-cf="cancel" data-id="${c.id}" aria-label="${esc(t('club.f.cancelAria', { name: c.name }))}">${t('club.f.asked')}</button>`
+      : full ? `<span class="clf-tag">${t('club.f.full')}</span>`
+        : c.privacy === 'private' ? `<span class="clf-tag">${svg('lock')} ${t('club.f.private')}</span>`
+          : mineId ? `<span class="clf-tag">${t(`club.f.door.${c.privacy}`)}</span>`
+            : `<button class="clf-btn" data-cf="join" data-id="${c.id}" aria-label="${esc(t(c.privacy === 'open' ? 'club.f.joinAria' : 'club.f.askAria', { name: c.name }))}">${t(c.privacy === 'open' ? 'club.join' : 'club.f.ask')}</button>`;
+  return `<li class="clf-row${c.id === mineId ? ' is-mine' : ''}" style="--i:${Math.min(i, 8)}">
+    <img src="${crestArt(c.crest)}" width="40" height="40" alt="" loading="lazy">
+    <span class="clf-txt"><b>${esc(c.name)}</b><small>${svg('friend')} ${c.members}/${CLUB_RULES.maxMembers}<i></i>${svg('trophy')} ${fmtNum(Number(c.trophies) || 0)}</small></span>
+    ${act}</li>`;
+}
+
+/** The finder's markup; wireFinder() fills it and keeps it live. */
+const finder = () => `<section class="clf" aria-labelledby="clf-h">
+    <header class="clf-head"><h3 id="clf-h">${t('club.find')}</h3><small data-clf-n></small></header>
+    <label class="clf-search">${svg('search')}<input type="search" data-clf-q enterkeyhint="search" autocomplete="off" maxlength="40" aria-label="${esc(t('club.f.search'))}"></label>
+    <ul class="clf-list" data-clf-list aria-live="polite" aria-busy="true"><li class="clf-none">${t('club.f.loading')}</li></ul>
+  </section>`;
+
+function wireFinder(box) {
+  const q = box.querySelector('[data-clf-q]'); const list = box.querySelector('[data-clf-list]');
+  let clubs = []; let timer = null; let turn = 0;
+  const draw = () => {
+    list.innerHTML = clubs.length ? clubs.map(clubRow).join('') : `<li class="clf-none">${t(q.value.trim() ? 'club.noneFound' : 'club.f.none')}</li>`;
+    box.querySelector('[data-clf-n]').textContent = clubs.length ? t('club.f.n', { n: clubs.length }) : '';
+  };
+  const load = async () => {
+    const n = ++turn;
+    try { const r = await browseClubs(q.value); if (n !== turn) return; clubs = r; draw(); } catch (err) { if (n === turn) list.innerHTML = `<li class="clf-none">${esc(clubError(err))}</li>`; }
+    list.removeAttribute('aria-busy');
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 220); });
+  list.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-cf]');
+    const c = b && clubs.find((x) => x.id === Number(b.dataset.id));
+    if (!c) return;
+    haptic('tick');
+    await busy(b, async () => {
+      try {
+        if (b.dataset.cf === 'cancel') { await cancelClubRequest(c.id); c.requested = false; draw(); return; }
+        const r = await joinClub(c);
+        if (r === 'joined') { playAccept(); haptic('record'); toast(t('club.joined'), { icon: svg('friend') }); return; }
+        c.requested = true; draw();
+        toast(esc(t('club.f.sent', { name: c.name })), { icon: svg('check') });
+      } catch (err) { toast(esc(clubError(err)), { icon: svg('warn') }); }
+    });
+  });
+  load();
+}
+
+/** Every club, over the club board (for someone already in one). */
+function openFinder() {
+  const root = openLayer('club-finder');
+  root.innerHTML = `<div class="modal-backdrop" data-layer-close></div>
+    <div class="modal cl-modal" role="dialog" aria-modal="true" aria-labelledby="cfs-h">
+      ${sheetHead({ icon: 'search', title: t('club.f.all'), id: 'cfs-h' })}
+      <div class="modal-body">${finder()}</div></div>`;
+  wireFinder(root.querySelector('.clf'));
+}
+
 // ---- the Club side of the Chat tab ------------------------------------------------------
 
 function noClub(st) {
@@ -70,23 +139,14 @@ function noClub(st) {
           <button class="icon-btn tiny" data-cl="decline" data-id="${i.id}" aria-label="${esc(t('club.declineAria', { name: i.name }))}">${svg('close')}</button></span>
       </li>`).join('')}</ul></section>` : ''}
     ${dialogue({ who: t('club.title'), icon: 'friend', text: t('club.pitch', { n: CLUB_RULES.maxMembers }), cls: 'cl-pitch' })}
+    ${finder()}
+    <details class="cl-newbox"><summary>${svg('plus')} ${t('club.start')}</summary>
     <form class="cl-sec cl-new" data-cl-form="create" autocomplete="off">
-      <h3 class="cl-h">${t('club.start')}</h3>
       <label class="cl-field"><span>${t('club.name')}</span>
         <input name="name" maxlength="${CLUB_RULES.nameMax}" minlength="${CLUB_RULES.nameMin}" required placeholder="${esc(t('club.namePh'))}"></label>
       <fieldset class="cl-crests"><legend>${t('club.crestPick')}</legend>${crests}</fieldset>
-      <button class="btn primary" type="submit">${svg('plus')} ${t('club.create')}</button>
-    </form>
-    <section class="cl-sec" aria-labelledby="cl-find-h">
-      <h3 id="cl-find-h" class="cl-h">${t('club.find')}</h3>
-      <form class="cl-search" data-cl-form="find" role="search"><input name="q" placeholder="${esc(t('club.findPh'))}" aria-label="${esc(t('club.findPh'))}">
-        <button class="btn secondary tiny" type="submit">${svg('search')}</button></form>
-      ${found ? (found.length ? `<ul class="cl-list">${found.map((c) => `<li class="cl-row">
-        <img src="${crestArt(c.crest)}" width="44" height="44" alt=""><span class="cl-row-txt"><b>${esc(c.name)}</b>
-        <small>${t('club.membersN', { n: c.members, max: CLUB_RULES.maxMembers })}</small></span></li>`).join('')}</ul>
-        <p class="cl-note">${t('club.inviteOnly', { me: esc(socialState().me?.username ? `@${socialState().me.username}` : t('club.yourUsername')) })}</p>`
-    : `<p class="cl-note">${t('club.noneFound')}</p>`) : ''}
-    </section>`;
+      <button class="btn primary" type="submit">${t('club.create')}</button>
+    </form></details>`;
 }
 
 function inClub(b) {
@@ -120,8 +180,13 @@ export function drawClub(root, view) {
     host.querySelector('#club-room').dataset.club = st.board.id;
     mountRoom(host.querySelector('#club-room'), view, clubRoom());
   } else {
+    // redrawn only when there's something new, so a search being typed isn't wiped
+    const key = (st.invites || []).map((i) => i.id).join();
+    if (host.querySelector('.clf') && host.dataset.inv === key) return;
     unmountRoom();
+    host.dataset.inv = key;
     host.innerHTML = noClub(st);
+    wireFinder(host.querySelector('.clf'));
   }
   wire(host, view);
 }
@@ -146,11 +211,6 @@ function wire(host, view) {
   host.onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.dataset.clForm === 'find') {
-      found = await listClubs(f.q.value.trim());
-      drawClub(document.getElementById('chat-root'), view);
-      return;
-    }
     if (f.dataset.clForm === 'create') {
       const btn = f.querySelector('[type="submit"]');
       await busy(btn, async () => {
@@ -167,9 +227,20 @@ function wire(host, view) {
 // ---- the club board ----------------------------------------------------------------------
 
 /** One member, the clan-screen way: their place, face, name and role, rank badge and trophies. */
+/** What the one looking may do to this member: the leader promotes, demotes, hands over and removes; a co-leader removes members. */
+function memberMenu(m, name, mine) {
+  const me = myClubRole();
+  if (mine || (me !== 'owner' && !(me === 'co_leader' && m.role === 'member'))) return '';
+  const items = me === 'owner' ? [m.role === 'co_leader' ? ['member', t('club.m.demote')] : ['co_leader', t('club.m.promote')], ['owner', t('club.m.lead')], ['remove', t('club.m.remove')]]
+    : [['remove', t('club.m.remove')]];
+  return `<label class="cl-mem-more" title="${t('chat.more')}">${svg('more')}
+    <select data-cb-mem="${esc(m.user_id)}" data-name="${esc(name)}" aria-label="${esc(t('chat.moreFor', { name }))}">
+      <option value="" selected disabled hidden>${t('chat.more')}</option>${items.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>`;
+}
+
 function memberRow(m, i, meId) {
   const tier = tierOfMember(m);
-  const role = m.role === 'owner' ? t('club.cr.role.owner') : t('club.cr.role.member');
+  const role = t(`club.cr.role.${m.role === 'owner' || m.role === 'co_leader' ? m.role : 'member'}`);
   const name = m.display_name || 'Athlete';
   const mine = meId && m.user_id === meId;
   return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: t(`ranked.tier.${tier}`), n: fmtNum(Number(m.trophies) || 0) }))}">
@@ -178,7 +249,19 @@ function memberRow(m, i, meId) {
     <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
     <img class="cl-mem-badge" src="${BADGE(tier)}" width="40" height="40" alt="" aria-hidden="true">
     <span class="cl-mem-tr data-num" aria-hidden="true">${svg('trophy')}${fmtNum(Number(m.trophies) || 0)}</span>
+    ${memberMenu(m, name, mine)}
   </li>`;
+}
+
+/** Who can join: the leader picks, everyone else reads it. */
+function doorCard() {
+  const door = clubState().door;
+  if (!door) return '';
+  const cur = PRIVACY.includes(door.privacy) ? door.privacy : 'request';
+  if (myClubRole() !== 'owner') return `<p class="cl-note">${svg(PRIVACY_ICON[cur])} ${t(`club.door.${cur}Note`)}</p>`;
+  return `<section class="cl-card cl-door"><h4 id="cl-door-h">${t('club.door.title')}</h4>
+    <div class="cl-door-opts" role="group" aria-labelledby="cl-door-h">${PRIVACY.map((p) => `<button type="button" data-cb="door" data-v="${p}" aria-pressed="${p === cur}">${svg(PRIVACY_ICON[p])}<b>${t(`club.door.${p}`)}</b></button>`).join('')}</div>
+    <p>${t(`club.door.${cur}Note`)}</p></section>`;
 }
 
 /** The club board sheet: the banner and its numbers, the way into the room, who's in by rank, invite, leave. */
@@ -205,6 +288,8 @@ export function openClubBoard() {
               <button class="cl-leave-btn" data-cb="leave">${t('club.cr.leave')}</button></header>
             <ol class="cl-mems">${b.members.map((m, i) => memberRow(m, i, meId)).join('')}</ol>
           </section>
+          ${doorCard()}
+          <button class="clf-all" data-cb="all">${svg('search')} ${t('club.f.all')} ${svg('chevron')}</button>
           <p class="cl-note">${svg('trophy')} ${t('club.cr.note')}</p>
           ${b.members.length < CLUB_RULES.maxMembers ? `<form class="cl-invite" data-cb-form="invite" autocomplete="off">
             <label><span>${t('club.inviteLabel')}</span><input name="u" placeholder="@username" required></label>
@@ -220,10 +305,28 @@ export function openClubBoard() {
     const b = e.target.closest('[data-cb]');
     if (!b) return;
     if (b.dataset.cb === 'room') { closeLayer(root); enterClubRoom(); return; }
+    if (b.dataset.cb === 'all') { haptic('tick'); openFinder(); return; }
+    if (b.dataset.cb === 'door') {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      haptic('tick');
+      try { await setClubPrivacy(b.dataset.v); } catch (err) { toast(esc(clubError(err)), { icon: svg('warn') }); }
+      return;
+    }
     if (b.dataset.cb === 'leave') {
       if (!confirm(t('club.leaveConfirm'))) return;
       try { await leaveClub(); closeLayer(root); toast(t('club.left'), { icon: svg('check') }); } catch (err) { toast(esc(clubError(err)), { icon: svg('warn') }); }
     }
+  };
+  root.onchange = async (e) => {
+    const s = e.target.closest('[data-cb-mem]');
+    if (!s) return;
+    const v = s.value; const name = s.dataset.name; s.value = '';
+    if (v === 'owner' && !confirm(t('club.m.leadSure', { name }))) return;
+    if (v === 'remove' && !confirm(t('club.m.removeSure', { name }))) return;
+    try {
+      if (v === 'remove') await removeMember(s.dataset.cbMem); else await setClubRole(s.dataset.cbMem, v);
+      toast(esc(t(`club.m.done.${v}`, { name })), { icon: svg('check') });
+    } catch (err) { toast(esc(clubError(err)), { icon: svg('warn') }); }
   };
   root.onsubmit = async (e) => {
     e.preventDefault();

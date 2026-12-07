@@ -188,6 +188,8 @@ export function openSiegeLobby() {
 // what one km of each sport hits for (S.WEIGHT), as the HUD prints it under the sport icons
 const MULT = { swim: '3', bike: '⅓', run: '1' };
 
+const hitRows = () => `<dl class="sg-hit-rows">${Object.entries(MULT).map(([sp, m]) => `<div><dt>${svg(`g-${sp}`)}${esc(t(`siege.hitSport.${sp}`))}</dt><dd>×${m}</dd></div>`).join('')}</dl>`;
+
 const RULE_TILES = {
   siege: [['moves', icon('moves')], ['terrain', `${ART}/hex-water.webp`], ['hit', icon('depth')], ['bonus', icon('relay')], ['strike', icon('strike')], ['shield', icon('shield')]],
   war: [['when', icon('fort')], ['flags', icon('flag')], ['push', icon('push')], ['defend', icon('defend')], ['fog', icon('fog')]],
@@ -202,12 +204,12 @@ function rulesWindow(root, mode, { boss, status = '', from = null }) {
     <div class="sg-pop-body">
       <h3 id="sg-pop-t">${esc(t(war ? 'siege.lobby.pvp' : 'siege.lobby.pve'))}</h3>
       <p class="sg-pop-note">${esc(t(war ? 'siege.lobby.pvpNote' : 'siege.lobby.pveNote', { name: boss.name }))}</p>
-      <ul class="sg-pop-tiles">${RULE_TILES[mode].map(([k, pic]) => `<li><img src="${pic}" alt="" loading="lazy"><div><b>${esc(t(`siege.tiles.${k}.t`))}</b><span>${esc(t(`siege.tiles.${k}.d`))}</span></div></li>`).join('')}</ul>
+      <ul class="sg-pop-tiles">${RULE_TILES[mode].map(([k, pic]) => `<li><img src="${pic}" alt="" loading="lazy"><div><b>${esc(t(`siege.tiles.${k}.t`))}</b><span>${esc(t(`siege.tiles.${k}.d`))}</span>${k === 'hit' ? hitRows() : ''}</div></li>`).join('')}</ul>
       ${status ? `<p class="sg-pop-status">${esc(status)}</p>` : ''}
     </div>
   </div>
   <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
-  const close = () => { onClose?.(); box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
+  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); } });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   root.append(box);
@@ -221,7 +223,7 @@ function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', 
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   box.innerHTML = `${head}<div class="sg-pop-card"><div class="sg-pop-body">${inner}</div></div>
     <button type="button" class="b2 sg-pop-x" data-sg-pop-close>${esc(t('sheet.close'))}</button>`;
-  const close = () => { box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
+  const close = () => { onClose?.(); box.classList.add('is-out'); setTimeout(() => box.remove(), 160); from?.focus({ preventScroll: true }); };
   box.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target === box || e.target.closest('[data-sg-pop-close]')) { haptic('tick'); close(); return; }

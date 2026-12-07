@@ -35,3 +35,11 @@ export function rivalOf(rows, meId) {
   }
   return null;
 }
+
+/** The athletes either side of me, each with the XP between us: { ahead, behind } (null at an end, or unranked). */
+export function chaseOf(rows, meId) {
+  const i = (rows || []).findIndex((r) => r.user_id === meId);
+  const xp = (r) => Number(r.xp) || 0;
+  const at = (j) => (i >= 0 && rows[j] ? { ...rows[j], gap: Math.abs(xp(rows[j]) - xp(rows[i])) } : null);
+  return { ahead: i > 0 ? at(i - 1) : null, behind: at(i + 1) };
+}

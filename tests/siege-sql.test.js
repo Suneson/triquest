@@ -81,7 +81,7 @@ test('the Siege: moves, terrain, each workout once, the cap, the shield, the rin
   const w = await rpc(db, 'siege_state', 'siege', null);
   assert.deepEqual([w.live, w.open, w.canStart], [false, true, false]);
   await fails(rpc(db, 'siege_start', 'siege'), 'siege:not_leader');
-  await fails(rpc(db, 'club_set_role', A3, 'co_leader'), 'siege:not_leader');   // only the owner sets roles
+  await fails(rpc(db, 'club_set_role', A3, 'co_leader'), 'club:not_leader');   // only the owner sets roles
   await as(db, A1);
   await rpc(db, 'club_set_role', A2, 'co_leader');
   await as(db, A2);

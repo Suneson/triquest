@@ -51,7 +51,9 @@ import { featAwards } from './feats-state.js';
 import { clockLeft } from './gear-view.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
-import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, setWallLevel, paintLayer } from './floor-paint-view.js';
+import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, paintLayer, closePaint } from './floor-paint-view.js';
+import * as WE from './wall-edit.js';
+import { unitOf, snap } from '../core/walls.js';
 import { openTrophyDisplay, trophiesShown } from './trophy-display-view.js';
 import { currentUser } from './auth.js';
 import { haptic } from './haptics.js';
@@ -207,24 +209,10 @@ function hud(ctx, avatarBtn) {
   </header>`;
 }
 
-/**
- * The locker room's upgrade orb in the row under the avatar (where the room expansions were): the platform's
- * level (the hall's, from its builders' jobs: it caps every other building, jobs.js HALL_CAPS), or the builder
- * on it and their clock. A tap opens the hall's upgrade sheet.
- */
-function hallOrb() {
-  const lvl = buildingLevel(HALL); const job = buildingJob(HALL);
-  const badge = job
-    ? `<b class="dg-orb-n is-job"><img src="${face(job.who || 'blue')}" alt="" width="64" height="64" draggable="false"><span data-dg-hall-t>${esc(timeLeft(job.left))}</span></b>`
-    : `<b class="dg-orb-n is-lv">${esc(t('loop.quad.lv', { n: lvl }))}</b>`;
-  return orb('navy', 'icons/UI/side/side-expand.webp',
-    `data-dg-hall aria-label="${esc(job ? t('jobs.hallBusyAria', { n: job.to }) : t('jobs.hallUpAria', { n: lvl }))}"`, badge);
-}
-
 /** The room's own plate: name and level, its trophies, and what's building for it. */
 function roomPill(room, ctx) {
   const lvl = levelOf(room, ctx);
-  if (room === 'locker') return '';   // its level and upgrade are on the hall orb (hallOrb)
+  if (room === 'locker') return '';   // its level and upgrade are on the statue (placement.js hall-statue)
   if (room === 'club') {
     return `<div class="dg-pill"><span class="dg-pill-name" aria-label="${esc(t('cp.roomAlt', { room: roomName('club'), n: lvl }))}"><b>${esc(roomName('club'))}</b><i>${t('loop.quad.lv', { n: lvl })}</i></span></div>`;
   }
@@ -291,8 +279,6 @@ export function renderDiorama(ctx, avatarBtn = '') {
     <div class="dg-row"${club ? ' hidden' : ''}>
       ${orb('navy', 'icons/UI/side/side-target.webp', `data-action="open-next" aria-label="${esc(t('loop.base.next'))}"`)}
       ${trophyOrb(room)}
-      ${orb('navy', 'icons/battle-pass/plate-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
-      <span class="dg-hall-slot" data-dg-hallslot>${hallOrb()}</span>
     </div>
     <div class="dg-side is-left">
       ${orb('gold', 'icons/Pixelart/GEAR/btn-shop.png', `data-action="open-gear" aria-label="${esc(t('gear.shop'))}"`, ready ? `<i class="pg-dot" aria-label="${esc(t('loop.ws.readyN', { n: ready }))}">${ready}</i>` : '')}
@@ -301,9 +287,20 @@ export function renderDiorama(ctx, avatarBtn = '') {
     : orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-inventory" aria-label="${esc(t('gear.inventory'))}"`)}
     </div>
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
-    ${paintOn || club || !isTester() ? '' : `<button class="dg-paint-btn dg-levels-btn" data-dg-levels aria-label="${esc(t('testLevels.title'))}"><b>${esc(t('testLevels.badge'))}</b><span>${esc(t('testLevels.short'))}</span></button>`}
-    ${paintOn ? '' : `<button class="dg-paint-btn dg-walls-btn" data-dg-walls aria-label="${esc(t('walls.open'))}"><i class="wl-sw is-${club ? 'panel' : 'brick'}" aria-hidden="true"></i><span>${esc(t('floorPaint.layer.walls'))}</span></button>`}
-    ${paintOn ? '' : `<button class="dg-paint-btn" data-dg-paint aria-label="${esc(t('floorPaint.open'))}"><img src="icons/Tiles/${club ? 'club-parquet' : 'stone-paving'}-s.webp" alt="" width="56" height="56" draggable="false"><span>${esc(t('floorPaint.short'))}</span></button>`}
+    <div class="dg-side is-right">
+      ${club ? '' : orb('gold', 'icons/battle-pass/plate-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
+      ${orb('gold', 'icons/UI/side/side-edit.svg', `data-dg-edit aria-label="${esc(t('walls.editOpen'))}"`)}
+      ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
+    </div>
+    <div class="dg-menu dg-wmenu" data-dg-wmenu hidden>
+      <h3 class="dg-menu-name" data-dg-wname></h3>
+      <div class="dg-menu-btns">
+        <button class="dg-sq" data-dg-w="row"><i class="wl-ico is-row" aria-hidden="true"></i><span>${esc(t('walls.row'))}</span></button>
+        <button class="dg-sq" data-dg-w="style"><i class="wl-sw" data-dg-wsw aria-hidden="true"></i><span>${esc(t('walls.style1'))}</span></button>
+        <button class="dg-sq" data-dg-w="undo"><i class="wl-ico is-undo" aria-hidden="true"></i><span>${esc(t('floorPaint.undo'))}</span></button>
+        <button class="dg-sq" data-dg-w="remove"><i class="wl-ico is-remove" aria-hidden="true"></i><span>${esc(t('walls.remove'))}</span></button>
+      </div>
+    </div>
     ${trayHtml(geomOf(room))}
   </section>`;
 }
@@ -396,6 +393,14 @@ let lastLevels = {};
 export const itemLevels = () => lastLevels;
 const itemsOwned = () => placeablesFor([...gearState().inventory, ...baseItemRows()], ALL_ROOMS, { plot: plotMode() });
 
+/** Is there a wall on this tile of a floor? (u, v) → bool */
+function wallBusy(geom) {
+  const walls = WE.wallsOf(geom); const n = unitOf(geom);
+  return (u, v) => !!walls[snap(u, v, n).join(',')];
+}
+// what a builder's job on this item is for: the statue's is the hall's (jobs.js)
+const jobTarget = (it) => (it.core ? HALL : it.id);
+
 /** Rooms whose items only ever stand there: taken from the stash anywhere, they go to that room. */
 const OWN_ROOM = new Set(['run']);
 
@@ -417,7 +422,7 @@ export function takeFromStash(id) {
   const saved = savedPlacements();
   const it = orient(base, saved[id]?.face);
   if (!it || !geom) return false;
-  const spot = firstFree(geom, room, it, resolvePlacements(stageLayout(), itemsOwned(), saved));
+  const spot = firstFree(geom, room, it, resolvePlacements(stageLayout(), itemsOwned(), saved), wallBusy(geom));
   if (!spot) return false;
   savePlacement(id, { ...spot, ...(it.faces ? { face: it.face } : {}) });
   view.sel = id;
@@ -451,6 +456,17 @@ function arrows(geom, it, p) {
   };
   const set = [['+u', arrow('u', 1, v + h / 2)], ['-u', arrow('u', -1, v + h / 2)], ['+v', arrow('v', 1, u + w / 2)], ['-v', arrow('v', -1, u + w / 2)]];
   return set.map(([dir, pts]) => poly(pts, 'dg-arrow', ` data-nudge="${dir}" role="button" aria-label="${esc(t(`cp.nudge.${dir}`))}"`)).join('');
+}
+
+/** The green arrow past a ghost wall (wall-edit.js), flat on the floor, pointing the way it grows. */
+function growArrow(geom, g, n) {
+  const ref = [g.u + n / 2, g.v + n / 2];
+  const d = g.dir[0] === '+' ? 1 : -1; const alongU = g.dir[1] === 'u';
+  const base = (alongU ? g.u : g.v) + (d > 0 ? n : 0) + 0.1 * n * d;
+  const mid = alongU ? ref[1] : ref[0];
+  const pts = [[0, -0.22], [0.35, -0.22], [0.35, -0.5], [0.95, 0], [0.35, 0.5], [0.35, 0.22], [0, 0.22]].map(([a, b]) => (alongU
+    ? tileToPct(geom, base + a * n * d, mid + b * n, ref) : tileToPct(geom, mid + b * n, base + a * n * d, ref)));
+  return poly(pts, 'dg-arrow is-grow', ` data-grow="${g.dir}"`);
 }
 
 /**
@@ -527,7 +543,7 @@ export function wireDiorama(root, ctx) {
   applySizes(isTester() ? localSizes() : {});
   const items = itemsOwned();
   const artOpts = { inventory: inv, rider: sceneFor('bike', levelOf('bike', ctx))?.entry?.char || '',
-    levels: { locker: levelOf('locker', ctx), run: levelOf('run', ctx), bike: levelOf('bike', ctx), gels: standLevel(), coffee: shopLevel(), items: testItemLevels() } };
+    levels: { locker: levelOf('locker', ctx), run: levelOf('run', ctx), bike: levelOf('bike', ctx), gels: standLevel(), coffee: shopLevel(), hall: testBaseLevel() || buildingLevel(HALL), items: testItemLevels() } };
   lastLevels = artOpts.levels;
   // an item as it stands now: in its facing (placement.js orient), its footprint turned with it
   const itemAt = (id) => orient(placeableById(id), placements[id]?.face);
@@ -782,6 +798,34 @@ export function wireDiorama(root, ctx) {
       crewWalk.set(who, { w, target, gl: stage.gl, spot: spotOf(target) });
     }
   };
+  // the picked-up wall's footprint, the arrows past its ghosts, and its buttons (wall-edit.js)
+  WE.setBusy((() => {
+    let key = null; let taken = null;
+    return (u, v) => {
+      if (key !== placements) {
+        key = placements; taken = new Set();
+        for (const [id, p] of Object.entries(placements)) { const it = p?.room === room && itemAt(id); if (it) footprint(it, p.u, p.v).forEach(([a, b]) => taken.add(`${a},${b}`)); }
+      }
+      return taken.has(`${u},${v}`);
+    };
+  })());
+  const drawWallSel = () => {
+    const sel = WE.wallSel(geom); const n = unitOf(geom);
+    const menu = root.querySelector('[data-dg-wmenu]');
+    if (menu) menu.hidden = !sel.length;
+    if (!sel.length) return;
+    worldEl.querySelector('.dg-cells').innerHTML = sel.map((k) => { const [u, v] = k.split(',').map(Number); return poly(boxCorners(geom, u, v, n, n), `dg-cell ${WE.wallBad() ? 'is-bad' : 'is-ok'}`); }).join('');
+    const gs = WE.ghosts(geom);
+    worldEl.querySelector('.dg-arrows').innerHTML = gs.map((g) => growArrow(geom, g, n)).join('');
+    if (!menu) return;
+    const max = WE.wallBudget(geom); const have = Object.keys(WE.wallsOf(geom)).length;
+    menu.querySelector('[data-dg-wname]').textContent = `${sel.length > 1 ? t('walls.nameN', { n: sel.length }) : t('walls.name')} · ${have}/${max}`;
+    menu.querySelector('[data-dg-w="row"]').classList.toggle('is-on', WE.wallRow());
+    menu.querySelector('[data-dg-w="undo"]').disabled = !WE.canUndo(geom);
+    menu.querySelector('[data-dg-wsw]').className = `wl-sw is-${WE.nextStyle(geom)}`;
+    hint.textContent = t(sel.length > 1 ? 'walls.hintRow' : have >= max ? 'walls.hintFull' : 'walls.hint');
+    hint.classList.add('on');
+  };
   const draw = () => {
     // the room's picture is up: its first picture, or the sharp one it swaps to once you zoom in
     // (sharpen). Checking only the first made the first tap after a zoom take every item away.
@@ -791,10 +835,12 @@ export function wireDiorama(root, ctx) {
     syncBuilders(shown);
     const here = shown ? items.filter((it) => placements[it.id]?.room === room) : [];
     const chosen = shown && view.sel ? itemAt(view.sel) : null;
+    if (chosen) WE.clearWall();
     worldEl.querySelector('.dg-cells').innerHTML = chosen ? footprint(chosen, placements[view.sel].u, placements[view.sel].v).map(([a, b]) => poly(boxCorners(geom, a, b), 'dg-cell is-ok')).join('') : '';
     const ar = worldEl.querySelector('.dg-arrows');
     ar.innerHTML = chosen ? arrows(geom, chosen, placements[view.sel]) : '';
     ar.style.display = '';
+    drawWallSel();
     // items: keep each one's node (and its decoded picture), update it in place
     const layer = worldEl.querySelector('.dg-items');
     const keep = new Set(here.map((it) => it.id));
@@ -850,11 +896,11 @@ export function wireDiorama(root, ctx) {
         if (busy && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock'; tag.dataset.dgBusy = it.id; el.append(tag); }
         if (!busy) tag?.remove(); else tag.textContent = mmss(busy.left);
       }
-      if (isTarget(it.id)) {
+      if (isTarget(jobTarget(it))) {
         // a builder on it: their face and the time left
-        const b = buildingJob(it.id);
+        const b = buildingJob(jobTarget(it));
         let tag = el.querySelector('.dg-tag.is-job');
-        if (b && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock is-job'; tag.dataset.dgBuild = it.id; tag.innerHTML = '<img alt=""><span></span>'; el.append(tag); }
+        if (b && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock is-job'; tag.dataset.dgBuild = jobTarget(it); tag.innerHTML = '<img alt=""><span></span>'; el.append(tag); }
         if (!b) tag?.remove();
         else { tag.querySelector('img').src = `icons/Builders/face-${b.who}.webp`; tag.querySelector('span').textContent = timeLeft(b.left); }
       }
@@ -872,7 +918,7 @@ export function wireDiorama(root, ctx) {
     if (menu) {
       menu.hidden = !chosen;
       if (chosen) {
-        menu.querySelector('[data-dg-menu-name]').textContent = itemName(chosen.id);
+        menu.querySelector('[data-dg-menu-name]').textContent = chosen.core ? `${itemName(chosen.id)} · ${t('loop.quad.lv', { n: buildingLevel(HALL) })}` : itemName(chosen.id);
         menu.querySelector('[data-dg-rot]').hidden = !chosen.faces;
         const sizeBox = menu.querySelector('[data-dg-sizebox]');
         if (sizeBox) {
@@ -886,9 +932,10 @@ export function wireDiorama(root, ctx) {
         infoBtn.hidden = !crewWho;
         if (crewWho) infoBtn.setAttribute('aria-label', t('crewInfo.infoAria', { who: t(`jobs.who.${crewWho}`) }));
         const upBtn = menu.querySelector('[data-dg-up]');
-        upBtn.hidden = !isTarget(chosen.id);
-        if (isTarget(chosen.id)) {
-          const job = buildingJob(chosen.id);
+        upBtn.hidden = !isTarget(jobTarget(chosen));
+        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core;
+        if (isTarget(jobTarget(chosen))) {
+          const job = buildingJob(jobTarget(chosen));
           upBtn.querySelector('img').src = `icons/Builders/face-${job?.who || 'blue'}.webp`;
           upBtn.querySelector('b').textContent = job ? timeLeft(job.left) : '';
         }
@@ -1048,7 +1095,7 @@ export function wireDiorama(root, ctx) {
     artEl.style.width = `${rw}px`; artEl.style.height = `${rh}px`;
     artEl.style.transform = `matrix(${M.map((n) => +n.toFixed(5)).join(',')})`;
     drawTape(artEl, geom, rw, rh);
-    setWallLevel(geom, levelOf(room, ctx));
+    WE.setWallLevel(geom, levelOf(room, ctx));
     drawPaint(artEl, geom, rw, rh);
     roomImg.alt = t('cp.roomAlt', { room: roomName(room), n: levelOf(room, ctx) });
   };
@@ -1058,10 +1105,16 @@ export function wireDiorama(root, ctx) {
     (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
     if (!roomImg.getAttribute('src')) swap();
   } else showRoom();
-  root.querySelector('[data-dg-paint]')?.addEventListener('click', () => { view.sel = null; openPaint(geom); });
-  root.querySelector('[data-dg-walls]')?.addEventListener('click', () => { view.sel = null; setWallLevel(geom, levelOf(room, ctx)); openPaint(geom, 'walls'); });
+  root.querySelector('[data-dg-edit]')?.addEventListener('click', () => { view.sel = null; WE.clearWall(); WE.setWallLevel(geom, levelOf(room, ctx)); haptic('tick'); openPaint(geom, 'walls'); });
   root.querySelector('[data-dg-levels]')?.addEventListener('click', () => { view.sel = null; openTestLevels(); });
-  wireTray(root);
+  // a new wall: in the middle of the screen, picked up
+  wireTray(root, { onWall: (style) => {
+    const r = box(); const at = paintTile({ clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.45 }) || { u: 0, v: 0 };
+    view.wallNew = true;
+    if (!WE.addWall(geom, style, at.u, at.v)) { view.wallNew = false; haptic('refuse'); toast(esc(t('walls.noRoom'))); return; }
+    haptic('place'); baseSfx.play('item-drop-small', {}, playPlace);
+    view.wallNew = true; closePaint();
+  } });
 
   draw();
   apply();
@@ -1094,16 +1147,17 @@ export function wireDiorama(root, ctx) {
     say(t('cp.selHint', { name: itemName(id) }));
     el?.focus({ preventScroll: true });
   };
-  const deselect = () => { if (!view.sel) return; view.sel = null; draw(); say(''); };
+  const dropWall = () => { if (!WE.wallSel(geom).length) return false; WE.clearWall(); draw(); say(''); return true; };
+  const deselect = () => { dropWall(); if (!view.sel) return; view.sel = null; draw(); say(''); };
 
   const toWorld = (cx, cy) => { const r = box(); return { x: (cx - r.left - view.v.tx) / view.v.s, y: (cy - r.top - view.v.ty) / view.v.s }; };
   // the whole tile under a finger, for painting (null on the platform, which has its own floor)
-  const paintTile = (e) => {
+  const paintTile = (e, walls = true) => {
     const p = toWorld(e.clientX, e.clientY);
     const q = worldToRoomPct(geom, p.x, p.y, env);
     const f = pctToTile(geom, q.x, q.y);
     // (walls stand on the platform too: it's where the base is)
-    return f.raised && paintLayer() !== 'walls' ? null : { u: Math.floor(f.u), v: Math.floor(f.v) };
+    return f.raised && !walls ? null : { u: Math.floor(f.u), v: Math.floor(f.v) };
   };
   const tileAt = (cx, cy, it) => {
     const p = toWorld(cx, cy);
@@ -1135,11 +1189,18 @@ export function wireDiorama(root, ctx) {
     say(t('cp.placed', { name: itemName(id), room: roomName(room) }));
   };
   const refuse = (reason) => { haptic('refuse'); baseSfx.play('item-refuse'); say(t(`cp.why.${reason || 'bounds'}`)); };
+  // an item can't go on a wall
+  const fits = (it, u, v) => {
+    const c = canPlace(geom, room, it, u, v, placements);
+    if (!c.ok) return c;
+    const wall = wallBusy(geom);
+    return c.cells.some(([a, b]) => wall(a, b)) ? { ...c, ok: false, reason: 'occupied' } : c;
+  };
   const nudge = (dir) => {
     const id = view.sel; if (!id) return;
     const it = itemAt(id); const p = placements[id];
     const to = { room, u: p.u + (dir === '+u' ? 1 : dir === '-u' ? -1 : 0), v: p.v + (dir === '+v' ? 1 : dir === '-v' ? -1 : 0) };
-    const c = canPlace(geom, room, it, to.u, to.v, placements);
+    const c = fits(it, to.u, to.v);
     if (c.ok) place(id, to); else refuse(c.reason);
   };
 
@@ -1166,6 +1227,29 @@ export function wireDiorama(root, ctx) {
     const p = toWorld(e.clientX, e.clientY);
     const id = stage.gl.pick(p.x, p.y, (e.pointerType === 'mouse' ? 2 : 8) / view.v.s);
     return id ? worldEl.querySelector(`[data-item="${CSS.escape(id)}"]`) : null;
+  };
+  // the wall (or ghost) under a finger, unless an item stands in front of it: { key } | { ghost }
+  const wallUnder = (e, itemEl) => {
+    if (!isGl() || (e.target.closest(TAP_TARGETS) && !itemEl && layerZ(e.target.closest(TAP_TARGETS)) > ITEMS_Z)) return null;
+    const p = toWorld(e.clientX, e.clientY);
+    let w = stage.gl.pickWall(p.x, p.y);
+    const n = unitOf(geom);
+    // the arrow past a ghost counts as the ghost
+    const tile = paintTile(e, true);
+    if (!w?.ghost && !w?.key && tile) {
+      const g = WE.ghosts(geom).find((q) => {
+        const k = snap(tile.u, tile.v, n); const d = (q.dir[0] === '+' ? 1 : -1) * n;
+        const [bu, bv] = q.dir[1] === 'u' ? [q.u + d, q.v] : [q.u, q.v + d];
+        return (k[0] === q.u && k[1] === q.v) || (k[0] === bu && k[1] === bv);
+      });
+      if (g) w = { ghost: g.dir };
+    }
+    if (w?.key && itemEl) {
+      const it = itemAt(itemEl.dataset.item); const q = placements[itemEl.dataset.item];
+      const [u, v] = w.key.split(',').map(Number);
+      if (it && q && q.u + q.v + (it.w + it.h) / 2 > u + v + n) return null;
+    }
+    return w;
   };
   // A fling: let go of a pan while moving and the camera glides on, slowing like a native scroll
   // view (its speed falls by FRICTION each millisecond), till it stops or meets the world's edge.
@@ -1200,20 +1284,31 @@ export function wireDiorama(root, ctx) {
     if (pts.size === 2) {
       if (g?.mode === 'drag') cancelDrag();
       if (g?.mode === 'paint') strokeCancel();
+      if (g?.mode === 'wall') { WE.wallCancel(); draw(); }
       const [a, b] = [...pts.values()];
       g = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), from: { ...view.v }, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
       return;
     }
     if (pts.size > 2) return;
-    if (painting(geom) && !e.target.closest('.fp-tray')) {
+    if (painting(geom) && paintLayer() === 'floor' && !e.target.closest('.fp-tray')) {
       try { vp.setPointerCapture?.(e.pointerId); } catch { /* a pointer that's already gone */ }
       g = { mode: 'paint' };
-      strokeStart(geom, paintTile(e));
+      strokeStart(geom, paintTile(e, false));
       return;
     }
     const nud = e.target.closest('[data-nudge]');
     if (nud) { g = { mode: 'nudge', dir: nud.dataset.nudge, x0: e.clientX, y0: e.clientY }; return; }
-    const itemEl = itemUnder(e);
+    let itemEl = itemUnder(e);
+    const wall = e.target.closest('.fp-tray, .dg-menu') ? null : wallUnder(e, itemEl);
+    if (wall) itemEl = null;
+    if (wall && e.target.closest(TAP_TARGETS)) swallow = true;
+    if (wall?.ghost || (wall?.key && WE.wallSel(geom).includes(wall.key))) {
+      try { vp.setPointerCapture?.(e.pointerId); } catch { /* a pointer that's already gone */ }
+      if (wall.ghost) { WE.growStart(geom, wall.ghost); haptic('select'); baseSfx.play('item-step'); } else WE.moveStart(geom, paintTile(e));
+      g = { mode: 'wall', key: wall.key, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false };
+      draw();
+      return;
+    }
     if (itemEl && e.target.closest(TAP_TARGETS)) swallow = true;
     // a tap on a building has to reach its button, so the viewport takes the finger only once it moves
     if (!e.target.closest(TAP_TARGETS)) vp.setPointerCapture?.(e.pointerId);
@@ -1222,7 +1317,7 @@ export function wireDiorama(root, ctx) {
       itemEl.classList.add('is-lift');
       return;
     }
-    g = { mode: 'pan', item: itemEl?.dataset.item || null, x0: e.clientX, y0: e.clientY, from: { ...view.v }, moved: false };
+    g = { mode: 'pan', item: itemEl?.dataset.item || null, wall: wall?.key || null, x0: e.clientX, y0: e.clientY, from: { ...view.v }, moved: false };
   };
   vp.addEventListener('pointerdown', () => { vpBox = null; }, { capture: true });
   vp.onpointermove = (e) => {
@@ -1230,7 +1325,7 @@ export function wireDiorama(root, ctx) {
     if (!pts.has(e.pointerId)) { if (e.pointerType === 'mouse' && isGl()) vp.style.cursor = itemUnder(e) ? 'pointer' : ''; return; }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!g) return;
-    if (g.mode === 'paint') { strokeMove(paintTile(e)); return; }
+    if (g.mode === 'paint') { strokeMove(paintTile(e, false)); return; }
     if (g.mode === 'pinch' && pts.size === 2) {
       const [a, b] = [...pts.values()];
       zoomAt(g.from.s * (Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, g.d0)), g.mx, g.my, g.from);
@@ -1246,18 +1341,23 @@ export function wireDiorama(root, ctx) {
       // the finger's last 80 ms, for the fling's speed
       (g.trail ||= []).push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
       while (g.trail.length > 2 && e.timeStamp - g.trail[0].t > 80) g.trail.shift();
+    } else if (g.mode === 'wall' && g.moved) {
+      g.cx = e.clientX; g.cy = e.clientY;
+      if (!g.edgeLoop) g.edgeLoop = requestAnimationFrame(edgePan);
+      trackWall(g);
     } else if (g.mode === 'drag' && g.moved) {
       g.cx = e.clientX; g.cy = e.clientY;
       if (!g.edgeLoop) g.edgeLoop = requestAnimationFrame(edgePan);
       track(g);
     }
   };
+  const trackWall = (d) => { if (WE.wallMove(geom, paintTile({ clientX: d.cx, clientY: d.cy }))) { haptic('tick'); baseSfx.play('item-step'); drawWallSel(); } };
   const edgePan = () => {
-    if (!g || g.mode !== 'drag') return;
+    if (!g || (g.mode !== 'drag' && g.mode !== 'wall')) return;
     const r = box(); const m = 44; const k = 10;
     const dx = g.cx < r.left + m ? k : g.cx > r.right - m ? -k : 0;
     const dy = g.cy < r.top + m ? k : g.cy > r.bottom - m ? -k : 0;
-    if (dx || dy) { view.v = { ...view.v, tx: view.v.tx + dx, ty: view.v.ty + dy }; apply(); track(g); }
+    if (dx || dy) { view.v = { ...view.v, tx: view.v.tx + dx, ty: view.v.ty + dy }; apply(); (g.mode === 'wall' ? trackWall : track)(g); }
     g.edgeLoop = requestAnimationFrame(edgePan);
   };
   // the carried item snaps from tile to tile under the finger; off the floor it
@@ -1265,7 +1365,7 @@ export function wireDiorama(root, ctx) {
   const track = (d) => {
     const hit = tileAt(d.cx, d.cy, d.it);
     const gm = ROOM_GEOMETRY[geom];
-    const c = canPlace(geom, room, d.it, hit.u, hit.v, placements);
+    const c = fits(d.it, hit.u, hit.v);
     const u = Math.max(0, Math.min(hit.u, (gm.limit ?? gm.cols) - d.it.w));
     const v = Math.max(0, Math.min(hit.v, (gm.limit ?? gm.rows) - d.it.h));
     const was = d.at;
@@ -1285,6 +1385,13 @@ export function wireDiorama(root, ctx) {
     const done = g; g = null;
     if (done.mode === 'paint') { strokeEnd(); return; }
     if (done.edgeLoop) cancelAnimationFrame(done.edgeLoop);
+    if (done.mode === 'wall') {
+      const r = WE.wallEnd(geom);
+      if (r.bad) refuse('occupied'); else if (r.changed) { haptic('place'); baseSfx.play('item-drop-small', {}, playPlace); }
+      draw();
+      if (r.full) { haptic('refuse'); toast(esc(t('walls.full'))); }
+      return;
+    }
     if (done.mode === 'nudge') { nudge(done.dir); return; }
     if (done.mode === 'drag') {
       done.el.classList.remove('is-lift', 'is-bad');
@@ -1300,7 +1407,12 @@ export function wireDiorama(root, ctx) {
       setTimeout(draw, reduced() ? 0 : 460);
       return;
     }
-    if (done.mode === 'pan' && !done.moved) { if (done.item) select(done.item); else deselect(); }
+    if (done.mode === 'pan' && !done.moved) {
+      if (done.wall) {
+        view.sel = null; WE.selectWall(geom, done.wall); haptic('select'); baseSfx.warm(); baseSfx.play('item-select');
+        if (painting(geom)) { view.wallNew = true; closePaint(); } else { draw(); focusWall(); }
+      } else if (done.item) { WE.clearWall(); select(done.item); } else deselect();
+    }
     if (done.mode === 'pan' && done.moved && done.trail?.length > 1 && pts.size === 0) {
       const a = done.trail[0]; const b = done.trail[done.trail.length - 1];
       const dt = b.t - a.t;
@@ -1309,12 +1421,13 @@ export function wireDiorama(root, ctx) {
     }
   };
   vp.onpointerup = end;
-  vp.onpointercancel = (e) => { if (g?.mode === 'drag') cancelDrag(); pts.delete(e.pointerId); g = null; };
+  vp.onpointercancel = (e) => { if (g?.mode === 'drag') cancelDrag(); if (g?.mode === 'wall') { WE.wallCancel(); draw(); } pts.delete(e.pointerId); g = null; };
   const cancelDrag = () => { const d = g; g = null; if (!d) return; if (d.edgeLoop) cancelAnimationFrame(d.edgeLoop); d.el.classList.remove('is-lift'); draw(); };
   vp.onwheel = (e) => { e.preventDefault(); zoomAt(view.v.s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); };
   vp.onkeydown = (e) => {
     const itemEl = e.target.closest?.('[data-item]');
     if ((e.key === 'Enter' || e.key === ' ') && itemEl) { e.preventDefault(); select(itemEl.dataset.item); return; }
+    if (e.key === 'Escape' && dropWall()) { e.preventDefault(); e.stopPropagation(); return; }
     if (!view.sel) return;
     const dir = { ArrowRight: '+u', ArrowLeft: '-u', ArrowDown: '+v', ArrowUp: '-v' }[e.key];
     if (dir) { e.preventDefault(); nudge(dir); worldEl.querySelector(`[data-item="${view.sel}"]`)?.focus({ preventScroll: true }); }
@@ -1328,18 +1441,19 @@ export function wireDiorama(root, ctx) {
     const who = view.sel && builderById(view.sel)?.who;
     if (who) import('./builder-info.js').then((m) => m.openBuilderInfo(who));
   };
+  root.querySelector('[data-dg-wmenu]').onclick = (e) => {
+    const b = e.target.closest('[data-dg-w]'); if (!b) return;
+    e.stopPropagation(); haptic('tick');
+    const what = b.dataset.dgW;
+    if (what === 'row') { const was = WE.wallRow(); if (!WE.selectRow(geom) && !was) toast(esc(t('walls.noRow'))); draw(); return; }
+    if (what === 'style') WE.restyle(geom); else if (what === 'undo') WE.undoWall(geom); else { WE.removeSel(geom); baseSfx.play('item-stash', {}, playPlace); say(''); }
+    draw();
+  };
   // a building's next level: the builders' upgrade sheet
   root.querySelector('[data-dg-up]').onclick = (e) => {
     e.stopPropagation(); haptic('tick');
-    const it = view.sel && itemAt(view.sel); if (!it || !isTarget(it.id)) return;
-    openUpgrade({ target: it.id, name: itemName(it.id), art: (n) => it.art({ ...artOpts, levels: { ...artOpts.levels, gels: n, coffee: n }, face: 'a' }) });
-  };
-  // the locker room's level: the hall's upgrade sheet
-  const hallEl = root.querySelector('[data-dg-hallslot]');
-  if (hallEl) hallEl.onclick = (e) => {
-    if (!e.target.closest('[data-dg-hall]')) return;
-    e.stopPropagation(); haptic('tick');
-    openUpgrade({ target: HALL, name: roomName('locker'), art: () => 'icons/UI/sports/sport-locker.webp' });
+    const it = view.sel && itemAt(view.sel); if (!it || !isTarget(jobTarget(it))) return;
+    openUpgrade({ target: jobTarget(it), name: itemName(it.id), art: (n) => it.art({ ...artOpts, levels: { ...artOpts.levels, gels: n, coffee: n, hall: n }, face: 'a' }) });
   };
   // put the picked-up item away in the inventory's Stash tab
   root.querySelector('[data-dg-stash]').onclick = (e) => {
@@ -1412,6 +1526,18 @@ export function wireDiorama(root, ctx) {
     view.v = { s, tx: r.width / 2 - c[0] * s, ty: r.height * 0.45 - c[1] * s };
     apply();
   };
+  // a wall picked up from far away: the camera comes close enough to grab its arrows
+  const focusWall = () => {
+    const k = WE.wallSel(geom)[0]; if (!k) return;
+    const [u, v] = k.split(',').map(Number); const n = unitOf(geom);
+    const r = box(); const s = Math.min(maxZoom(r.width, r.height, env), homeView(r.width, r.height, env).s * 2.4);
+    if (view.v.s > s * 0.6) return;
+    const m = tileToPct(geom, u + n / 2, v + n / 2); const c = toWorld_(geom, m.x, m.y);
+    if (!reduced()) { [worldEl, stage.front].forEach((el) => el?.classList.add('is-easing')); setTimeout(() => [worldEl, stage.front].forEach((el) => el?.classList.remove('is-easing')), 300); }
+    view.v = { s, tx: r.width / 2 - c[0] * s, ty: r.height * 0.42 - c[1] * s };
+    apply();
+  };
+  if (view.wallNew) { view.wallNew = false; requestAnimationFrame(() => requestAnimationFrame(() => { if (worldEl.isConnected) focusWall(); })); }
   if (view.travel?.from === room && view.travel.to !== room && !stage.moving) {
     // (the item isn't in this room, so it isn't picked up here: its id travels with the move)
     const { to, id } = view.travel;
@@ -1450,7 +1576,7 @@ export function wireDiorama(root, ctx) {
   // the gel stand went up a level: its new picture
   const onGels = () => {
     artOpts.levels.gels = standLevel(); artOpts.levels.coffee = shopLevel();
-    const hp = root.querySelector('[data-dg-hallslot]'); if (hp) hp.innerHTML = hallOrb();
+    artOpts.levels.hall = testBaseLevel() || buildingLevel(HALL);
     draw();
   };
   // a builder's job started or finished: the clocks and the pictures
@@ -1478,14 +1604,12 @@ export function wireDiorama(root, ctx) {
       const b = buildingJob(tag.dataset.dgBuild);
       if (b) tag.querySelector('span').textContent = timeLeft(b.left); else tag.remove();
     });
-    const hallJob = buildingJob(HALL); const hallT = root.querySelector('[data-dg-hall-t]');
-    if (hallT && hallJob) hallT.textContent = timeLeft(hallJob.left);
     const lv = levelsNow();
     if (lv !== jobLevels) { jobLevels = lv; haptic('levelUp'); buildsChanged(); }
     // and on the picked-up machine's Train / Recover button
     const sel = view.sel && itemAt(view.sel);
-    const upB = sel && isTarget(sel.id) && root.querySelector('[data-dg-up] b');
-    if (upB) { const j = buildingJob(sel.id); upB.textContent = j ? timeLeft(j.left) : ''; }
+    const upB = sel && isTarget(jobTarget(sel)) && root.querySelector('[data-dg-up] b');
+    if (upB) { const j = buildingJob(jobTarget(sel)); upB.textContent = j ? timeLeft(j.left) : ''; }
     if (sel && (sel.opens === 'drill' || sel.opens === 'recovery')) {
       const b = root.querySelector('[data-dg-open] b'); const busy = busyOn(sel);
       if (b) b.textContent = busy ? mmss(busy.left) : '';
@@ -1501,4 +1625,4 @@ export function wireDiorama(root, ctx) {
 }
 
 /** Forget the selection (leaving the tab). */
-export const resetDiorama = () => { view.sel = null; };
+export const resetDiorama = () => { view.sel = null; WE.clearWall(); };

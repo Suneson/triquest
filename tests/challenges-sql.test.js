@@ -83,7 +83,7 @@ test('JS and SQL give the same scores', { skip: !PGlite && 'PGlite not installed
   ];
   for (const k of kinds) {
     const c = { id: 'p', starts_on: day(-7), ends_on: day(-1), stake: 0, payout: 'winner', state: 'open', ...k };
-    const sql = (await db.query(`select score, cut from public.challenge_score(row(gen_random_uuid(), $1, $2, $3, $4, $5, $6, 0, 'winner', 'room', 'open', now(), null, null)::public.challenges, $1)`,
+    const sql = (await db.query(`select score, cut from public.challenge_score(row(gen_random_uuid(), $1, $2, $3, $4, $5, $6, 0, 'winner', 'room', 'open', now(), null, null, null)::public.challenges, $1)`,
       [U.ana, c.kind, c.sport, c.params, c.starts_on, c.ends_on])).rows[0];
     const js = scoreFor(c, ws);
     assert.equal(sql.score == null ? null : Number(sql.score), js.score, `${c.kind} score`);

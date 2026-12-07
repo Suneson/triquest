@@ -29,6 +29,20 @@ export const RANKED_RULES = {
   kinds: { distance: ['run', 'bike', 'swim'], longest: ['run', 'bike', 'swim'], fastest: ['run', 'bike', 'swim'] },
 };
 
+/**
+ * Find a match (0057_ranked_match.sql, match_rules()): someone searching the same sport, within `near` trophies
+ * (wider by `widenPerHour` for each hour waited). The duel is drawn from `draws` and runs `days` whole days from
+ * the next midnight. A search nobody has looked at for `idleHours` is over.
+ */
+export const MATCH_RULES = {
+  days: 2, near: 300, widenPerHour: 100, idleHours: 24,
+  draws: {
+    run: [{ kind: 'distance' }, { kind: 'fastest', dist: '1k' }, { kind: 'fastest', dist: '5k' }, { kind: 'longest', targetMin: 90 }],
+    bike: [{ kind: 'distance' }, { kind: 'fastest', dist: '10k' }, { kind: 'fastest', dist: '20k' }, { kind: 'longest', targetMin: 180 }],
+    swim: [{ kind: 'distance' }, { kind: 'fastest', dist: '400m' }, { kind: 'fastest', dist: '1k' }, { kind: 'longest', targetMin: 60 }],
+  },
+};
+
 export const TIERS = RANKED_RULES.tiers.map(([id]) => id);
 
 /** Your tier: 'placement' for the first duels, then by trophies. */

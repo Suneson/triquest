@@ -157,9 +157,9 @@ export function demoClubBoard(now = Date.now()) {
   const names = { 'd-01': 'Marta Eklund', 'd-05': 'Amara Okafor', 'd-07': 'Lucía Fernández', 'd-09': 'Elin Bergström' };
   const d = new Date(now); const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
   return {
-    id: 9, name: 'Los Alisios', crest: 'wave', created_at: new Date(now - 40 * 864e5).toISOString(), me: 'member',
+    id: 9, name: 'Los Alisios', crest: 'wave', created_at: new Date(now - 40 * 864e5).toISOString(), me: 'owner',
     // with their Ranked standing, best first (0054_club_ranks.sql)
-    members: Object.entries(names).map(([user_id, display_name], i) => ({ user_id, display_name, username: null, avatar: null, role: i ? 'member' : 'owner',
+    members: Object.entries(names).map(([user_id, display_name], i) => ({ user_id, display_name, username: null, avatar: null, role: ['co_leader', 'member', 'owner', 'member'][i],
       ...[{ trophies: 1340, duels: 41, tier: 'platinum' }, { trophies: 760, duels: 22, tier: 'gold' }, { trophies: 410, duels: 15, tier: 'silver' }, { trophies: 60, duels: 2, tier: 'placement' }][i] })),
     trophies: 2570, place: 3, clubs: 41,
     week: mon.toISOString().slice(0, 10), week_pct: 0.56, target_minutes: null,
@@ -167,10 +167,17 @@ export function demoClubBoard(now = Date.now()) {
   };
 }
 
-/** Clubs anyone can find, in list_clubs()'s shape. */
+/** Your club's door, in club_door()'s shape: who can join, and who's asking. */
+export const demoClubDoor = (now = Date.now()) => ({ privacy: 'request', requests: [
+  { id: 1, user_id: 'd-11', display_name: 'Hannah Schäfer', username: 'hannah_s', avatar: null, created_at: new Date(now - 12 * 6e4).toISOString(), trophies: 340, duels: 12, tier: 'silver' },
+] });
+
+/** Clubs anyone can find, in browse_clubs()'s shape. */
 export const demoClubList = () => [
-  { id: 9, name: 'Los Alisios', crest: 'wave', members: 4 },
-  { id: 11, name: 'Calima Crew', crest: 'sun', members: 7 },
-  { id: 12, name: 'Pico Riders', crest: 'peak', members: 3 },
-  { id: 14, name: 'Telde Tri', crest: 'bolt', members: 12 },
+  { id: 14, name: 'Telde Tri', crest: 'bolt', members: 9, privacy: 'open', trophies: 6240 },
+  { id: 9, name: 'Los Alisios', crest: 'wave', members: 4, privacy: 'request', trophies: 2570 },
+  { id: 11, name: 'Calima Crew', crest: 'sun', members: 7, privacy: 'request', trophies: 2110 },
+  { id: 12, name: 'Pico Riders', crest: 'peak', members: 3, privacy: 'open', trophies: 480 },
+  { id: 15, name: 'Maspalomas Wheelers', crest: 'wheel', members: 12, privacy: 'open', trophies: 8050 },
+  { id: 16, name: 'Night Swimmers', crest: 'bird', members: 5, privacy: 'private', trophies: 1300 },
 ];

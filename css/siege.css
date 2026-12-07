@@ -149,9 +149,9 @@
 .sg-rules summary { color: var(--sg-cream); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-mark.is-strike > img,   .sg-seg, .sg-fort-track > i:first-child, .sg-cap > i { transition: none; }
+  .sg-mark.is-strike > img, .sg-seg, .sg-fort-track > i:first-child, .sg-cap > i { transition: none; }
 }
-body.rm .sg-mark.is-strike > img, body.rm 
+body.rm .sg-mark.is-strike > img { animation: none; transition: none; }
 /* the way in, on the stadium's Ranked screen */
 .sg-entry { display: grid; grid-template-columns: 64px 1fr; gap: 6px 12px; align-items: center; margin: 0 0 var(--sp-section, 16px); padding: 12px;
   border-radius: 18px; background: linear-gradient(135deg, #16264D, #24386a); color: #fff; box-shadow: 0 4px 0 rgba(5, 12, 30, .3); }
@@ -474,3 +474,11 @@ body.rm .sg-pop, body.rm .sg-pop-card { animation: none; }
 .cd-cap { display: flex; align-items: center; gap: 8px; min-height: 2.6em; padding: 0 12px; width: 100%; box-sizing: border-box; }
 .cd-step { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #F1ECE1; color: #16264D; font-weight: 900; font-size: 13px; }
 .cd-line { color: #fff; font-weight: 800; line-height: 1.25; font-size: .95rem; text-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
+
+/* the rules window's "Your hit": a line a sport */
+.sg-hit-rows { margin: 6px 0 0; display: grid; gap: 4px; }
+.sg-hit-rows div { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid rgba(22, 38, 77, .12); }
+.sg-hit-rows div:last-child { padding-bottom: 0; border-bottom: 0; }
+.sg-hit-rows dt { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--sg-navy); }
+.sg-hit-rows dt svg { width: 16px; height: 16px; }
+.sg-hit-rows dd { margin: 0; font: 800 .95rem/1 var(--font-display, inherit); color: #2350B4; }

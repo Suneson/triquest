@@ -4016,3 +4016,24 @@ es.nav.battle = 'Batalla';
 es.battle = { duel: '1v1', war: 'PvP', siege: 'PvE' };
 es.gear.tab.moske = 'MOSKE';
 es.guide.ranked.name = 'Batallas 1v1';
+// Eventos (js/app/events-view.js): la primera pestaña
+es.nav.journal = 'Eventos';
+es.ev = { events: 'Eventos', training: 'Mi entreno', waiting: 'Hay un cofre esperando', signIn: 'Inicia sesión para apuntarte a una carrera.', none: 'La próxima carrera está en camino.', again: 'Reintentar',
+  join: 'Apuntarme', handIn: 'Entregar mi carrera', better: 'Entregar una más rápida', leave: 'Salir de esta carrera', medal: 'Medalla', bib: 'Tu dorsal: {n}', testers: 'Solo testers',
+  in: 'Empieza en {n} días', tomorrow: 'Empieza mañana', left: 'Quedan {n} días', last: 'Último día', ends: 'Termina mañana', late: 'Última oportunidad para entregar', over: 'Terminada',
+  place: 'Puesto {n}', top: 'Top {n} %', shelf: 'Mis medallas', board: 'Resultados', all: 'Todos', club: 'Mi club', first: 'Todavía no ha terminado nadie.', you: 'Tú',
+  fair: 'Tiempo justo', ran: 'Corriste', climb: 'Subida', hills: 'Recorrido', how: 'Cómo funciona', reading: 'Leyendo tu carrera…', hold: 'Estamos revisando tu carrera. Después tendrás tu puesto.', slower: 'Esta fue de {time}. Se queda tu carrera más rápida.',
+  check: 'Carreras por revisar', ok: 'Vale', no: 'No vale', credit: 'Alturas: Mapzen Terrain Tiles en AWS, con datos de SRTM, USGS, Copernicus y otros.',
+  rule: { 1: 'Corre {km} km al aire libre, donde quieras, cualquier día de la carrera. Grábalo con tu reloj o móvil.',
+    2: 'Entrega el archivo: FIT, GPX o el zip en el que venía. En la web de Garmin Connect o Strava, abre la carrera y elige Exportar.',
+    3: 'Puedes correr más: cuentan tus {km} km más rápidos. Las pausas cuentan como tiempo.',
+    4: 'Las cuestas se compensan. Subir quita tiempo, bajar lo suma, y el tiempo justo decide tu puesto.',
+    5: 'Tu meta puede estar como mucho {drop} m más baja que tu salida.',
+    6: 'En los resultados salen tu nombre, tu tiempo y tu subida. Tu ruta nunca se guarda.' },
+  err: { generic: 'No ha funcionado. Inténtalo otra vez.', offline: 'No tienes conexión. Inténtalo cuando tengas señal.', map: 'El mapa de alturas no responde. Inténtalo en un minuto.', file: 'No podemos leer ese archivo. Elige un FIT o GPX.', big: 'Ese archivo es demasiado grande.', sport: 'Ese archivo no es de una carrera a pie.',
+    gps: 'Esa carrera no tiene ruta GPS, así que no puede contar.', short: 'Esa carrera es de solo {km} km.', downhill: 'Demasiada bajada: la meta está {drop} m más baja. El máximo es {max} m.', fast: 'Es más rápido que el récord del mundo, así que no puede contar.',
+    day: 'Esa carrera no fue durante el evento.', taken: 'Otra persona ya entregó esta carrera.', tries: 'Ya van 20 intentos hoy. Prueba mañana.', soon: 'Esta carrera aún no ha empezado.', over: 'Esta carrera ha terminado.', gone: 'Esta carrera ya no está.' } };
+Object.assign(es.guide.journal, { name: 'Eventos y entreno', lines: [
+  '¡Bienvenido! Soy tu entrenador. Estas son nuestras carreras: apúntate, corre donde vives y gana una medalla.',
+  'En Mi entreno, arriba, está tu plan de la semana. Registra ahí tus entrenos o sincroniza Strava.',
+  'Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.' ] });

@@ -15,6 +15,7 @@
 // this phone, nothing on it gives or takes anything, and the other pieces are a demo club. Your own moves and
 // terrain come from your real Strava workouts this weekend when you have some, else a practice set.
 
+import { battleMusic } from './village-music.js';
 import { openLayer } from './nav.js';
 import { sheetHead } from './sheet.js';
 import { esc } from './ui.js';
@@ -249,12 +250,13 @@ function popUp(root, inner, { from = null, onClick = null, head = '', cls = '', 
 
 export function openSiege(startMode = 'siege') {
   let g = null;   // the mounted game: { dispose() }
-  const root = openLayer('siege', { className: 'gear-layer sg-layer', instant: true, reuse: false, onClose: () => g?.dispose() });
+  const root = openLayer('siege', { className: 'gear-layer sg-layer', instant: true, reuse: false, onClose: () => { battleMusic(null); g?.dispose(); } });
   let asked = 0;
   // your club's real board when there is one (siege-live.js), else the practice board
   const open = async (mode) => {
     const n = ++asked;
     g?.dispose(); g = null;
+    battleMusic(mode === 'war' ? 'war' : 'siege');
     const live = await liveSiege(mode, loadLook());
     if (n !== asked || !root.isConnected) return;
     g = mountGame(root, mode, open, live);

@@ -63,10 +63,10 @@ import { sfxBank } from './sfx-bank.js';
 // moving things round the base (audio/base/, chest-base-sounds.csv): a heavy lift and a heavy drop; the old
 // synth blip stands in till the files are there
 // (base-sfx.csv, 2 Dec: softer and shorter; select, step and stash are new and stay silent till their files are in)
-const baseSfx = sfxBank('audio/base', { 'item-select': 0.45, 'item-lift': 0.45, 'item-step': 0.16, 'item-drop': 0.6, 'item-drop-small': 0.5, 'item-turn': 0.3, 'item-refuse': 0.4, 'item-stash': 0.45 });
+const baseSfx = sfxBank('audio/base', { 'item-select': 0.45, 'item-lift': 0.45, 'item-step': 0.16, 'item-step-2': 0.16, 'item-step-3': 0.16, 'item-drop': 0.6, 'item-drop-small': 0.5, 'item-turn': 0.3, 'item-refuse': 0.4, 'item-stash': 0.45 });
 // the tick from tile to tile, quiet and at most 8 a second, so a fast drag doesn't rattle
-let lastStep = 0;
-const stepSound = () => { const now = performance.now(); if (now - lastStep < 120) return; lastStep = now; baseSfx.play('item-step'); };
+let lastStep = 0; let stepTake = 0;
+const stepSound = () => { const now = performance.now(); if (now - lastStep < 120) return; lastStep = now; stepTake = (stepTake + 1) % 3; baseSfx.play(['item-step', 'item-step-2', 'item-step-3'][stepTake]); };
 const dropSound = (it) => baseSfx.play(it && it.w * it.h >= 4 ? 'item-drop' : 'item-drop-small', {}, playPlace);
 import * as store from './store.js';
 import { boardCount, openMissionBoard, BOARD_ART } from './missions-view.js';

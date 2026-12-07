@@ -23,7 +23,7 @@ import { shopShell, loadShop } from './shop.js';
 import { openPublicProfile } from './profile.js';
 import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avatarButton } from './profile-game.js';
 import { openWhatNext } from './base-view.js';
-import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom } from './diorama-view.js';
+import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom, activeRoom } from './diorama-view.js';
 import { refreshPlacements, onPlacements } from './placement-state.js';
 import { PRESTIGE, canPrestige } from '../core/collections.js';
 import { onSwipe, nextSport } from './swipe.js';
@@ -308,7 +308,7 @@ function render() {
   document.body.classList.toggle('shop-mode', appState.tab === 'shop');
   document.body.classList.toggle('lb-mode', appState.tab === 'leaderboards');
 
-  villageMusic(appState.tab === 'progress' && appState.pgView === 'base');
+  villageMusic(appState.tab === 'progress' && appState.pgView === 'base', activeRoom() === 'club');
 
   const view = document.getElementById('view');
   if (appState.tab === 'leaderboards') {

@@ -1,0 +1,82 @@
+/* art.css: the painted icons, plates and frames of ui-and-statue.csv (tools/cut-ui-statue.py).
+   The frames stretch with border-image; Safari paints none on a zero-width border, so each keeps one. */
+.ui3 { display: block; flex: none; object-fit: contain; image-rendering: auto; }
+
+/* ---- the base ------------------------------------------------------------------------------------------ */
+.dg-wmenu .dg-sq { position: relative; }
+.dg-wmenu .dg-sq img { object-fit: contain; }
+/* the look the wall changes to next, small in the corner */
+.dg-wmenu .dg-sq .wl-sw { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 5px; box-shadow: 0 0 0 2px #fff; }
+
+/* ---- Ranks: the scoreboard's frame, the painted podium, the header plate and your own row -------------------- */
+.rb { position: relative; margin-inline: 4px; border-radius: 14px; box-shadow: 0 8px 18px rgba(8, 25, 60, .4); }
+.rb::after { content: ''; position: absolute; inset: -8px; z-index: 2; pointer-events: none; border: 21px solid transparent;
+  border-image: url('../icons/UI/ranks/rank-frame.webp') 82 / 21px stretch; }
+.rb-season, .rb > #lb-body:first-child .rb-stage { border-radius: 14px 14px 0 0; }
+.rb-season { padding: 12px 18px 8px; }
+.rb-stage { --ph: 118px; position: relative; grid-template-columns: 31.4% 34.8% 31.4%; justify-content: center; padding: 16px 8px 0;
+  background: url('../icons/UI/ranks/rank-podium.webp') 50% 100% / calc(100% - 16px) var(--ph) no-repeat, linear-gradient(#1C3F7A, #2F62AE); }
+.rb-pod .rb-step, .rb-pod.is-r1 .rb-step, .rb-pod.is-r2 .rb-step, .rb-pod.is-r3 .rb-step { margin-top: 6px; padding-bottom: calc(var(--ph) * .06); border-radius: 0; background: none; box-shadow: none; }
+.rb-pod.is-r1 .rb-step { height: var(--ph); padding-top: 12px; }
+.rb-pod.is-r2 .rb-step { height: calc(var(--ph) * .75); padding-top: 12px; }
+.rb-pod.is-r3 .rb-step { height: calc(var(--ph) * .59); padding-top: 12px; }
+.rb-h { min-height: 34px; color: #fff; background: #F7F4EE; border: 1px solid transparent;
+  border-image: url('../icons/UI/ranks/rank-header.webp') 0 96 fill / 0 14px stretch; }
+.rb-list { border-radius: 0 0 14px 14px; padding-bottom: 8px; }
+.rb-h, .rb-row { padding: 0 16px 0 10px; }
+.rb-me { min-height: 58px; padding: 0 22px 2px 16px; background: none; border: 1px solid transparent; border-radius: 29px;
+  border-image: url('../icons/UI/ranks/rank-me.webp') 0 110 fill / 0 30px stretch; box-shadow: none; filter: drop-shadow(0 6px 8px rgba(8, 25, 60, .45)); }
+
+/* ---- the Journal: the quests on their clipboard; the plain cards in a stitched frame --------------------------- */
+.jh .quests-panel:not(.q-folded) { position: relative; margin-top: 12px; border-image: url('../icons/UI/frames/quest-frame.webp') 96 / 20px round; }
+.jh .quests-panel:not(.q-folded)::before { content: ''; position: absolute; left: 50%; top: -30px; width: 66px; height: 38px; margin-left: -33px;
+  background: url('../icons/UI/frames/quest-clip.webp') center / contain no-repeat; }
+.jh .quests-panel .q-head { align-items: center; padding-top: 6px; }
+.quests-panel .q-head .ui3 { width: 34px; height: 34px; }
+.jh :is(.tg-card, .jh-prog, .ai-row), body.shop-mode .shop-card { border-image: url('../icons/UI/frames/card-frame.webp') 100 / 20px round; }
+.wd-xp-ico { background: none; } .wd-xp-ico .ui3 { width: 34px; height: 36px; }
+
+/* ---- chat: the message bar ------------------------------------------------------------------------------------ */
+body.chat-mode .view:has(.ch-compose) { padding-bottom: 84px; }
+body.chat-mode .ch-compose { grid-template-columns: minmax(0, 1fr) 55px; gap: 8px; align-items: stretch; padding: 14px 15px 15px 19px; border: 1px solid transparent;
+  border-image: url('../icons/UI/chat/chat-bar.webp') 84 300 84 104 fill / 23px 84px 23px 29px stretch; }
+body.chat-mode .rm-compose:not(.no-ch) { grid-template-columns: 40px minmax(0, 1fr) 55px; column-gap: 0; }
+body.chat-mode .rm-compose:not(.no-ch) .ch-send { margin-left: 8px; width: 47px; }
+body.chat-mode .rm-compose.no-ch { grid-template-columns: minmax(0, 1fr) 55px; }
+body.chat-mode .ch-compose .ch-in { padding: 11px 10px; background: none; box-shadow: none; }
+body.chat-mode .ch-compose .ch-in:focus { box-shadow: inset 0 0 0 2px #2F78E0; }
+body.chat-mode .ch-compose .rm-ch-btn { align-self: center; min-width: 40px; padding: 0; background: none; box-shadow: none; color: #16264D; }
+body.chat-mode .ch-compose .ch-send { align-self: center; width: 55px; background: none; box-shadow: none; display: grid; place-items: center; }
+.ch-send .ui3 { width: 36px; height: 34px; }
+body.chat-mode .ch-compose .ch-send:active { transform: scale(.9); box-shadow: none; }
+body.chat-mode .ch-compose .rm-offline { position: absolute; left: 8px; right: 8px; bottom: 100%; }
+
+/* ---- clubs ---------------------------------------------------------------------------------------------------- */
+.clf-tag .ui3 { width: 24px; height: 26px; }
+.clf-head { align-items: center; } .clf-head h3 { display: flex; align-items: center; gap: 8px; } .clf-head .ui3 { width: 36px; height: 30px; }
+.cl-note .ui3 { width: 28px; height: 30px; } .cl-note:has(.ui3) { align-items: center; }
+.cl-door-opts .ui3 { width: 42px; height: 44px; } .cl-door-opts button { min-height: 80px; }
+.cl-mem-txt small .ui3 { display: inline-block; width: 18px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+:is(.clf-row, .cl-crest-opt, .rm-req-txt) img { object-fit: contain; image-rendering: auto; }
+
+/* ---- Ranked: Find a match, and a duel's card ---------------------------------------------------------------------- */
+.rk-m-txt { grid-template-columns: 72px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.rk-m-txt .ui3 { grid-row: 1 / 3; width: 72px; height: 46px; }
+.rk-sports .ui3 { width: 48px; height: 44px; } .rk-sports button { min-height: 84px; }
+.rk-radar .ui3 { width: 44px; height: 42px; }
+article.chc.is-duel { padding: 16px 18px 14px; border: 1px solid transparent; border-radius: 12px; background: none; box-shadow: none; filter: drop-shadow(0 4px 4px rgba(8, 25, 60, .4));
+  border-image: url('../icons/UI/frames/duel-frame.webp') 52 fill / 16px stretch; }
+.chc-ico:has(.ui3) { background: none; } .chc-ico .ui3 { width: 28px; height: 32px; }
+
+/* what's on the new cream: navy words, never pale blue */
+.jh :is(.tg-card, .jh-prog, .ai-row), .jh .quests-panel, body.shop-mode .shop-card { background: #F7F4EE; color: #16264D; }
+.jh .jh-prog :is(.jh-prog-top, .jh-prog-top *, .jh-prog-note), .jh .ai-row p, .jh .q-fold-text small { color: #41527A; text-shadow: none; }
+.jh .jh-prog .jh-prog-top b, .jh .q-fold-text b, .jh .ai-row b { color: #16264D; text-shadow: none; }
+.jh .jh-track { background: #C9D5E8; }
+.jh .quests-panel .q-row.done .q-text { color: #5B6A8C; opacity: 1; }
+/* a duel's card is navy wherever it shows, so its words are light */
+body article.chc.is-duel { color: #fff; box-shadow: none; }
+body article.chc.is-duel :is(.chc-kind, .chc-rule, .chc-state) { color: #fff; text-shadow: none; }
+body article.chc.is-duel :is(.chc-meta, .chc-phase) { color: #C9DCF5; }
+body article.chc.is-duel .cur-amt { color: #FFD34D; } body article.chc.is-duel .chc-face { background: #3D5C92; color: #fff; }
+body article.chc.is-duel .btn.chc-cta { color: #16264D; }

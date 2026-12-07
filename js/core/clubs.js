@@ -19,7 +19,7 @@ export const CLUB_RULES = {
   crests: ['wave', 'bolt', 'peak', 'sun', 'wheel', 'bird'],
 };
 
-export const crestArt = (id) => `icons/Pixelart/NEW/CLUBS/crest-${CLUB_RULES.crests.includes(id) ? id : 'wave'}.png`;
+export const crestArt = (id) => `icons/UI/club/crest-${CLUB_RULES.crests.includes(id) ? id : 'wave'}.webp`;
 export const RELAY_MAP = 'icons/Pixelart/NEW/CLUBS/relay-gran-canaria.webp';
 
 // places on the map, as fractions of the picture (x right, y down)

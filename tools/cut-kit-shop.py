@@ -9,7 +9,7 @@
                    Outfits/stills/<id>.png). Rerun when more mannequins arrive.
 The green cut is tools/cut-race-ui.py's. Build-time only (Pillow, numpy).
 """
-import glob, importlib.util, os
+import glob, importlib.util, os, sys
 import numpy as np
 from PIL import Image
 
@@ -57,7 +57,7 @@ def outfits():
     race.OUT = OUT
     race.DEFAULT = PIC
     made = {os.path.splitext(os.path.basename(f))[0]: f for f in glob.glob(os.path.join(ART, 'Outfits', 'shop', '*.jpg'))}
-    made.pop('mannequin', None)
+    made.pop('mannequin', None); made.pop('mannequin-female', None)
     n = {'mannequin': 0, 'still': 0}
     for f in sorted(glob.glob(os.path.join(ART, 'Outfits', 'stills', '*.png'))):
         oid = os.path.splitext(os.path.basename(f))[0]
@@ -70,9 +70,12 @@ def outfits():
         os.makedirs(OUT, exist_ok=True)
         im.save(os.path.join(OUT, f'{oid}.webp'), quality=86, method=4)
         n['still'] += 1
+    # the ones with no 3D still of their own (ui-and-statue.csv: the earned kits and the boss sets)
+    for oid in sorted(set(made) - {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(ART, 'Outfits', 'stills', '*.png'))}):
+        cut(made[oid], oid); n['mannequin'] += 1
     print(f"outfits: {n['mannequin']} mannequins, {n['still']} 3D stills")
 
 
 if __name__ == '__main__':
-    ui()
+    if 'outfits' not in sys.argv: ui()
     outfits()

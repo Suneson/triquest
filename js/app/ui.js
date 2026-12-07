@@ -119,7 +119,7 @@ function rewardPanel(w, workouts) {
   const parts = [[b.base, t('ui.wd.base')], [b.gear, t('ui.wd.gear')], [b.gel, t('ui.wd.fuel')]].filter(([n], i) => i === 0 || n);
   return `<section class="wd-panel wd-xp">
     <div class="wd-xp-top">
-      <span class="wd-xp-ico">${svg('xp')}</span>
+      <span class="wd-xp-ico"><img class="ui3" src="icons/UI/journal/xp.webp" width="190" height="220" alt="" draggable="false"></span>
       <b class="data-num">+${fmtNum(b.total)} XP</b>
       ${proofOf(w) === 'strava' ? `<span class="wd-ok">${svg('check')} ${t('ui.wd.stravaBonus')}</span>` : ''}
     </div>
@@ -531,7 +531,7 @@ export function questsPanel(ctx) {
         <span class="q-xp">+${q.xp}</span></li>`).join('')}</ul>`
     : `<p class="q-empty">${t('ui.noQuests')}</p>`;
   return `<section class="dlg quests-panel" aria-label="${t('ui.dailyQuests')}">
-    <div class="q-head"><h3>${svg('scroll')} ${t('ui.dailyQuests')}</h3>
+    <div class="q-head"><h3><img class="ui3" src="icons/UI/journal/quests.webp" width="215" height="220" alt="" draggable="false"> ${t('ui.dailyQuests')}</h3>
       <span class="q-reset" data-quest-reset title="${t('ui.resetsAtMidnight')}">${t('ui.resetsIn', { time: formatCountdown(msUntilReset()) })}</span></div>
     ${rows}
     <div class="q-coach">${coachMini()}<p class="coach-line"><span class="dlg-who">${esc(COACH.name)}</span>${esc(line)}</p></div>

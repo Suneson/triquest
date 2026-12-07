@@ -76,7 +76,8 @@ function rankCard(s) {
   </section>`;
 }
 
-const SPORT_GLYPH = { run: 'g-run', bike: 'g-bike', swim: 'g-swim' };
+const SPORTS = ['run', 'bike', 'swim'];
+const ui3 = (name) => `<img class="ui3" src="icons/UI/ranked/${name}.webp" width="220" height="220" alt="" draggable="false">`;
 let matchSport = 'run';
 
 /** Find a match: the sport and Search, or the search that's on. */
@@ -84,13 +85,13 @@ function matchCard() {
   const s = mySearch();
   if (s) {
     return `<section class="rk-match is-on" aria-live="polite">
-      <span class="rk-radar" aria-hidden="true">${svg(SPORT_GLYPH[s.sport])}</span>
+      <span class="rk-radar" aria-hidden="true">${ui3(`sport-${s.sport}`)}</span>
       <div><b>${t(`ranked.m.looking.${s.sport}`)}</b><small>${t('ranked.m.lookingNote')}</small></div>
       <button type="button" class="rk-stop" data-rk-stop>${t('ranked.m.stop')}</button></section>`;
   }
   return `<section class="rk-match" aria-labelledby="rk-m-h">
-    <div class="rk-m-txt"><h3 id="rk-m-h">${t('ranked.m.title')}</h3><small>${t('ranked.m.sub')}</small></div>
-    <div class="rk-sports" role="group" aria-label="${esc(t('ranked.f.sport'))}">${Object.keys(SPORT_GLYPH).map((sp) => `<button type="button" data-rk-sport="${sp}" aria-pressed="${sp === matchSport}">${svg(SPORT_GLYPH[sp])}<span>${esc(t(`chx.sport.${sp}`))}</span></button>`).join('')}</div>
+    <div class="rk-m-txt">${ui3('match')}<h3 id="rk-m-h">${t('ranked.m.title')}</h3><small>${t('ranked.m.sub')}</small></div>
+    <div class="rk-sports" role="group" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map((sp) => `<button type="button" data-rk-sport="${sp}" aria-pressed="${sp === matchSport}">${ui3(`sport-${sp}`)}<span>${esc(t(`chx.sport.${sp}`))}</span></button>`).join('')}</div>
     <button type="button" class="btn primary block" data-rk-search>${svg('search')} ${t('ranked.m.search')}</button></section>`;
 }
 

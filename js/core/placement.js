@@ -266,7 +266,7 @@ export const CLUB_DIVIDERS = [
 ];
 
 /** The base levels whose statue is painted (icons/Items/hall-statue-lv<n>-<face>.webp). */
-export const HALL_STATUES = [];
+export const HALL_STATUES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const hallArt = (level, face = 'a') => (HALL_STATUES.includes(level) ? `${ITEM3D}/hall-statue-lv${level}-${face}.webp` : `${ITEM3D}/legend-statue-lv1-${face}.webp`);
 
 const ITEMS = [
@@ -340,8 +340,8 @@ const ITEMS = [
   })),
   // the champion statue: the heart of the base, as a town hall (jobs.js HALL). Everyone's, always standing (`core`:
   // it can be moved, never stashed); its upgrade is the base's level: the platform, the walls round the lawn and the
-  // statue itself, from a skinny, cracked figure to the marble champion (levels: hall-statue.csv; till they're
-  // painted every level shows the champion, HALL_STATUES).
+  // statue itself, from a skinny, cracked figure to the marble champion (levels 1-9:
+  // tools/cut-ui-statue.py, HALL_STATUES; level 10 is the champion).
   { id: 'hall-statue', w: 3, h: 3, grow: 0, home: 'locker', plot: true, gift: true, core: true, fit: 0.86, faces: true, face: 'a', spot: [10, 10],
     art: (o) => hallArt(o?.levels?.hall, o?.face) },
   // the gel stand (gel-stand.js, docs/KITCHEN.md): everyone's, on the single-plot base's lawn. Tap it to make

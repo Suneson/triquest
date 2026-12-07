@@ -140,7 +140,7 @@ function draw() {
       ${st.offline ? `<p class="rm-offline" role="status">${svg('cloud')} ${t('room.offline')}</p>` : ''}
       ${R.clubId ? '' : `<button class="btn ghost rm-ch-btn" type="button" data-rm="challenge" aria-label="${t('chx.newAria')}" ${st.offline ? 'disabled' : ''}>${svg('flag')}</button>`}
       <textarea class="ch-in" name="body" rows="1" maxlength="500" aria-label="${t('room.phAria')}" ${st.offline ? 'disabled' : ''}>${esc(draft)}</textarea>
-      <button class="btn primary ch-send" type="submit" aria-label="${t('room.send')}" ${st.offline ? 'disabled' : ''}>${svg('send-plane')}</button>
+      <button class="btn primary ch-send" type="submit" aria-label="${t('room.send')}" ${st.offline ? 'disabled' : ''}><img class="ui3" src="icons/UI/chat/send.webp" width="220" height="190" alt="" draggable="false"></button>
     </form>`;
   watchTop();
 }

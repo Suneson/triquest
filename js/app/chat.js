@@ -224,7 +224,7 @@ function drawThread(root, uid) {
     <ol class="ch-msgs" id="ch-msgs" aria-live="polite">${bubbles(uid)}</ol>
     <form class="ch-compose" data-ch-form="send" autocomplete="off">
       <textarea class="ch-in" name="body" rows="1" maxlength="1000" aria-label="${esc(t('chat.messagePh', { name: f?.display_name || '' }))}">${esc(draft)}</textarea>
-      <button class="btn primary ch-send" type="submit" aria-label="${t('chat.send')}">${svg('send-plane')}</button>
+      <button class="btn primary ch-send" type="submit" aria-label="${t('chat.send')}"><img class="ui3" src="icons/UI/chat/send.webp" width="220" height="190" alt="" draggable="false"></button>
     </form>`;
   wireChat(root);
   scrollToEnd();

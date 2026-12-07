@@ -74,9 +74,9 @@ export function challengeCard(c, { compact = false } = {}) {
   else if (phase === 'settled' && myRow) act = `<span class="chc-state ${myRow.payout ? 'is-won' : ''}">${myRow.payout ? t('chx.wonCoins', { n: fmtNum(myRow.payout) }) : t('chx.settled')}</span>`;
   else act = `<span class="chc-state">${t(`chx.phase.${phase}`)}</span>`;
   const faces = people.slice(0, 5).map((p) => `<i class="chc-face" title="${esc(p.display_name || '')}">${esc((p.display_name || '?').charAt(0).toUpperCase())}</i>`).join('');
-  return `<article class="chc phase-${phase}${compact ? ' is-compact' : ''}" data-ch-open="${esc(c.id)}" role="button" tabindex="0"
+  return `<article class="chc phase-${phase}${compact ? ' is-compact' : ''}${c.visibility === 'ranked' ? ' is-duel' : ''}" data-ch-open="${esc(c.id)}" role="button" tabindex="0"
       aria-label="${esc(t('chx.cardAria', { rule: ruleText(c, fmtDay) }))}">
-    <header class="chc-head"><span class="chc-ico" aria-hidden="true">${svg(KIND_ICON[c.kind] || 'flag')}</span>
+    <header class="chc-head"><span class="chc-ico" aria-hidden="true">${c.matched ? '<img class="ui3" src="icons/UI/ranked/clock-48.webp" width="183" height="220" alt="">' : svg(KIND_ICON[c.kind] || 'flag')}</span>
       <b class="chc-kind">${t(`chx.kind.${c.kind}`)}</b><span class="chc-phase">${t(`chx.phase.${phase}`)}</span></header>
     <p class="chc-rule">${esc(ruleText(c, fmtDay))}</p>
     <div class="chc-meta">

@@ -103,10 +103,8 @@ function stateLine(state, kind, look) {
   return `<small class="wr-state">${svg('lock')}${esc(t(`wardrobe.how.${kind}`))}</small>`;
 }
 
-/** The kit shop's picture of an outfit (icons/kit); the few without one (the boss sets) keep the drawing. */
-const NO_PIC = /-set$/;
-const NO_PICS = new Set(['base', 'aero-suit', 'tri-pro', 'storm-shell', 'gold-line', 'marathon-elite', 'forge', 'first-finisher', 'streak-keeper', 'clan-champion']);
-const outfitPic = (id) => (NO_PICS.has(id) || (NO_PIC.test(id) && BOSS_SET_OUT.has(id)) ? kitSvg(OUTFIT_COLOURS[id] || ['#8A93A3', '#16264D'])
+/** The kit shop's picture of an outfit (icons/kit); only what you start in keeps the drawing. */
+const outfitPic = (id) => (id === 'base' ? kitSvg(OUTFIT_COLOURS[id] || ['#8A93A3', '#16264D'])
   : `<span class="wr-outfit"><img src="icons/kit/${id}.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>`);
 
 function outfitsPanel(look, owned) {

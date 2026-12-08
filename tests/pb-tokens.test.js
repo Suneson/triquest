@@ -14,7 +14,7 @@ const st = (date, type, km, min, actual = {}, over = {}) => ({
   ...over,
 });
 
-test('twelve distances, the duel ones', () => assert.equal(PB_DISTANCES.length, 12));
+test('twelve distances', () => assert.equal(PB_DISTANCES.length, 12));
 
 test('the first effort sets the mark; only beating it earns a token', () => {
   const r = pbTokens([st(D(0), 'run', 5, 30), st(D(2), 'run', 5, 31), st(D(4), 'run', 5, 28)]);

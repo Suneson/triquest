@@ -165,3 +165,8 @@ button.du-side { cursor: pointer; } button.du-side:focus-visible { outline: 3px 
 .rl-card dt { font: 750 14px/1.1 var(--font-header); } .rl-card dd { display: inline-flex; align-items: center; gap: 5px; margin: 0; font: 900 16px/1 var(--font-data, var(--font-header)); } .rl-card dd img { width: 18px; height: 18px; }
 .rl-card .rl-bonus dd { font-size: 24px; } .rl-card .rl-bonus img { width: 24px; height: 24px; }
 .rl-left { margin: 6px 16px 90px; color: #fff; text-align: center; font: 800 16px/1.3 var(--font-header); }
+/* a new duel fits above the Close button: what it's about on one line each, the prize in a row */
+.rkn-row.is-kind button { grid-auto-flow: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 6px; } .rkn-row.is-kind .ui3 { width: 52px; height: 52px; } .rkn-row.is-kind b { font-size: 16px; text-align: left; }
+.rkn-body { gap: 8px; padding: 12px; } .rkn-body > div + h3 { margin-top: 4px; }
+.rkn .du-win { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 6px 12px; padding: 10px 14px 12px; } .rkn .du-win p { grid-column: 1 / -1; } .rkn .du-win > b { font-size: 32px; } .rkn .du-win > b img { width: 30px; height: 30px; }
+form > .rkn { margin-bottom: 12px; }

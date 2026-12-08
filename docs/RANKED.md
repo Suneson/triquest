@@ -29,6 +29,6 @@ The rules are in `js/core/ranked.js` and `ranked_rules()` in `supabase/migration
 
 ## Screens
 
-- `js/app/ranked-view.js`: through the steel gates; the rank card (badge from `icons/UI/ranks`, cut by `tools/cut-ranks.py`), Post a duel, your duels, your board. The screen takes its rank's colour (css/ranked.css).
-- A duel opens the ordinary challenge screen (challenges-view.js); the general challenge list shows only ranked duels you're in.
+- `js/app/ranked-view.js`: through the steel gates; the rank card, a tap on it opens every rank (badge from `icons/UI/ranks`, cut by `tools/cut-ranks.py`), Post a duel, your duels, your board. The screen takes its rank's colour (css/ranked.css).
+- A duel opens the challenge layer (challenges-view.js), drawn by `js/app/duel-view.js`; the general challenge list shows only ranked duels you're in.
 - Still to come: the board's art from challenge-board.csv (rank backgrounds, the card, coin pot, seals), local/global boards (needs the athlete's country).

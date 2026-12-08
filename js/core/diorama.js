@@ -34,8 +34,8 @@ const clubEnv = (geom) => {
     maxS: TILE_ZOOM / (floorW / g.cols), tower: [], rail: null };
 };
 // The base: the Ville (ville-art.js), a town on one level with the gym in the middle, its floor the locker room's
-// 48 x 48 (placement.js 'plot-48'). You swipe along it: the smallest zoom fills the screen's height with the town,
-// and that's how it opens, on the gym. `pickS`: how close the camera comes when you pick something up.
+// 48 x 48 (placement.js 'plot-48'). You swipe along it: the smallest zoom fills the screen's height with the town.
+// It opens a little closer, on the gym: `openH` world px fill the screen's height. `pickS`: how close the camera comes when you pick something up.
 let plotOn = false;
 export const setPlotMode = (on) => { plotOn = !!on; };
 export const plotMode = () => plotOn;
@@ -47,7 +47,7 @@ const townEnv = () => {
   const { world, floor: f, tileW } = VILLE;
   return { src: TOWN_TILES[0].src, tiles: TOWN_TILES, w: world.w, h: world.h,
     plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
-    maxS: TOWN_ZOOM / tileW, pickS: 26 / tileW, sharpAt: 0.46, tower: [], rail: null, plotBase: true };
+    maxS: TOWN_ZOOM / tileW, pickS: 26 / tileW, sharpAt: 0.46, openH: 5800, tower: [], rail: null, plotBase: true };
 };
 export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? townEnv() : room === 'club' ? clubEnv(geom) : ENV);
 
@@ -126,11 +126,11 @@ export function clampView(v, vw, vh, env = ENV) {
   return { s, tx: fit(v.tx, w, vw, x0), ty: fit(v.ty, h, vh, y0) };
 }
 
-/** The opening view: the smallest zoom (on a slab, enough to fill the screen with it), centred on the plot. */
+/** The opening view: the smallest zoom (on a slab, enough to fill the screen with it; in the town, `openH`), centred on the plot. */
 export function homeView(vw, vh, env = ENV) {
   // on a slab: zoomed so the slab is a little wider than the screen (swipe to see its corners)
   const fit = env.slabView ? (env.slabView * vw) / (env.plot.right[0] - env.plot.left[0]) : 0;
-  const s = Math.max(minZoom(vw, vh, env), fit);
+  const s = Math.max(minZoom(vw, vh, env), fit, env.openH ? vh / env.openH : 0);
   const cx = (env.plot.left[0] + env.plot.right[0]) / 2;
   const cy = (env.plot.top[1] + env.plot.bottom[1]) / 2;
   return clampView({ s, tx: vw / 2 - cx * s, ty: vh / 2 - cy * s }, vw, vh, env);

@@ -49,7 +49,7 @@ test('Strava detail: best efforts and segment efforts are kept; a summary carrie
       { elapsed_time: 3500, segment: { id: 2, climb_category: 5, elevation_high: 2100, elevation_low: 900, distance: 20000 } },
     ],
   });
-  assert.deepEqual(detail.bestEfforts, { '5k': 1190, half: 5400 });
+  assert.deepEqual(detail.bestEfforts, { '5k': 1190, '1k': 200, half: 5400 });
   assert.deepEqual(detail.segments.map((s) => [s.id, s.sec, s.cat, s.gainM]), [[2, 3500, 5, 1200], [1, 900, 0, 20]]);
   assert.equal(detail.detail, true);
   assert.deepEqual(effortsFromActivity({ id: 1, distance: 5000 }), {});

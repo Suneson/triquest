@@ -4073,3 +4073,16 @@ en.guide.war = { name: 'Club race', lines: ['The club race: your club against an
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';
 en.island.name.fort = 'The Siege';
+
+// 1v1: any distance, the bet, the ranks (js/app/duel-view.js, ranked-view.js)
+Object.assign(en.ranked, { post: 'Post duel', kind: { distance: 'Most km', fastest: 'Fastest time' }, bonus: 'rank bonus', bet: 'Bet', leave: 'Call it off', have: 'You have', less: 'Bet less', more: 'Bet more',
+  dist: { '400m': '400 m', '1k': '1 km', '5k': '5 km', '10k': '10 km', '15k': '15 km', half: '21 km', marathon: '42 km' },
+  no: { age: 'You can bet once your account is 14 days old. Find match is open to you now.', verified: 'You can bet after 6 Strava workouts in 30 days. Find match is open to you now.' },
+  st: { up: "You're ahead", down: '{name} is ahead', none: 'Nobody has trained yet', tie: "It's a tie", won: 'You won!', lost: 'You lost', void: 'Nobody trained. Coins returned.', few: 'Nobody took it. Coins returned.', off: 'Called off. Coins returned.',
+    tomorrow: 'Get ready', take: 'Will you take it?', starts: 'Starts {date}', last: 'Last day', left: { one: '{n} day left', other: '{n} days left' }, result: 'Result on {date}', got: 'You got' },
+  ranks: 'Ranks', startHere: 'You start here', youHere: 'You', winBonus: 'Every win', weekMax: 'Most in a week', topBet: 'Highest bet', bonusLeft: { one: 'Your next win pays the bonus.', other: 'Your next {n} wins pay the bonus.' } });
+en.ranked.f.dist = 'Distance'; en.ch.dist['15k'] = '15 km'; en.chx.err.ranked_min = 'Put some coins on it first.';
+en.ranked.rule.strava.t = 'Most km or fastest time';
+en.ranked.rule.trophies = { t: 'Trophies and a bonus', d: 'Win +{win}, lose −{loss}. Your first {n} wins in 7 days also pay coins: more at a higher rank.' };
+en.ranked.fine.times = "A run's fastest stretch over the distance counts, as Strava measures it. The bonus needs a rival who trained too.";
+en.ranked.bonusDone = "This week's bonuses are done.";

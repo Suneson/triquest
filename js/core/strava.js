@@ -56,7 +56,7 @@ export function actualsFromActivity(activity) {
 }
 
 // Strava's best-effort names → the distances feats and challenges use
-export const BEST_EFFORT_KEYS = { '5k': '5k', '10k': '10k', 'Half-Marathon': 'half', '30k': '30k', Marathon: 'marathon' };
+export const BEST_EFFORT_KEYS = { '400m': '400m', '1k': '1k', '5k': '5k', '10k': '10k', '15k': '15k', 'Half-Marathon': 'half', '30k': '30k', Marathon: 'marathon' };
 export const MAX_SEGMENTS = 60;
 
 /**

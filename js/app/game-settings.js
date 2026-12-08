@@ -11,6 +11,8 @@ import { playAccept, playRestDone } from './effects.js';
 import { musicOn, restOn } from './sound-levels.js';
 import { refreshMusic } from './village-music.js';
 import { langToggle } from './lang-toggle.js';
+import { socialEnabled, socialState } from './social.js';
+import { editUsername } from './chat.js';
 
 const S = () => store.getSettings();
 // id, icon, whether it's on, how it's set, its volume's setting, what to play as a sample
@@ -53,11 +55,13 @@ export function openGameSettings() {
         <h3>${esc(t('gameSet.feelH'))}</h3>${ROWS.feel.map(rowHtml).join('')}
         <h3>${esc(t('gameSet.moreH'))}</h3>
         ${langToggle()}
+        ${socialEnabled() ? `<button type="button" class="row-btn" data-gset-name>${svg('friend')} <span>${esc(t('gameSet.username'))}</span><span class="spacer"></span><b>${socialState().me?.username ? `@${esc(socialState().me.username)}` : esc(t('chat.setUsername'))}</b></button>` : ''}
         <button class="btn ghost block" data-action="guide-replay">${svg('coach')} ${esc(t('guide.settings.replay'))}</button>
       </div>
       <footer class="modal-foot"><span class="spacer"></span><button class="btn primary" data-gset-close>${esc(t('main.done'))}</button></footer>
     </div>`;
   root.querySelectorAll('[data-gset-close]').forEach((b) => b.addEventListener('click', () => closeLayer(root)));
+  root.querySelector('[data-gset-name]')?.addEventListener('click', (e) => { const b = e.currentTarget.querySelector('b'); editUsername(() => { b.textContent = `@${socialState().me?.username || ''}`; }); });
   const rows = [...ROWS.sound, ...ROWS.feel];
   const find = (id) => rows.find((r) => r.id === id);
   root.querySelectorAll('[data-gset]').forEach((el) => el.addEventListener('change', () => {

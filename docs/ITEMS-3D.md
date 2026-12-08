@@ -367,14 +367,6 @@ The first nine models are in the base, as pictures in `icons/Items/` (`<item>-<a
 - **Measuring:** `tools/measure-items.py` measures these pictures by the object only (alpha above 200), leaving out the soft ground shadow.
 - **Smart bike:** the rollers bike replaces the old animated rider.
 
-## Front layers
-
-A machine's picture is one flat card, so the athlete on it is drawn over all of it, even the handrail and the console in front of them. The front layer fixes that: the same picture cut to the parts nearer the camera than the athlete, drawn on the same quad just in front of them (`syncFront` in `js/app/base-gl.js`).
-
-- **The mask:** `tools/render-items/render-fronts.py` renders the item's model from its picture's camera, white where it is in front of an upright slice through where the athlete stands, black behind. The levelled items use the `-lv1` model, turned as `render-levels.py` turns it. Run it from PowerShell (Git Bash rewrites the paths in `ARGS`).
-- **The cut:** `node tools/cut-fronts.mjs <masks dir>` lays each mask on the picture (fitting the front parts' outline to the picture's, which allows for a repaint drawn a little wider or leaning), and writes `icons/Items/<name>-front.webp` and its room copy, and `js/core/front-list.js`. A mask more than 2% of the picture's size off is skipped.
-- **Done:** the treadmills (t1 to t3, and lv1 to lv10). Bikes and the rower are next: add them to `ITEMS` or `LEVELLED` in `render-fronts.py`, with the slice where their athlete sits.
-
 ## Getting an item into the app
 
 - **Cut it:** add its sheet to `BATCH` in `tools/render-items/cutout-green.py`, and run that. Left is facing a, right is facing b. Then run `tools/measure-items.py`.

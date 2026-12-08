@@ -2844,219 +2844,109 @@ export const ITEM_FIT = {
     "mid": 0.574,
     "pad": 0.025
   },
-  "icons/Items/treadmill-lv1-a-front.webp": {
-    "w": 0.666,
-    "mid": 0.347,
-    "pad": 0.062
-  },
   "icons/Items/treadmill-lv1-a.webp": {
     "w": 0.973,
     "mid": 0.5,
     "pad": 0.047
-  },
-  "icons/Items/treadmill-lv1-b-front.webp": {
-    "w": 0.593,
-    "mid": 0.577,
-    "pad": 0.07
   },
   "icons/Items/treadmill-lv1-b.webp": {
     "w": 0.862,
     "mid": 0.444,
     "pad": 0.066
   },
-  "icons/Items/treadmill-lv10-a-front.webp": {
-    "w": 0.676,
-    "mid": 0.353,
-    "pad": 0.059
-  },
   "icons/Items/treadmill-lv10-a.webp": {
     "w": 0.971,
     "mid": 0.501,
     "pad": 0.035
-  },
-  "icons/Items/treadmill-lv10-b-front.webp": {
-    "w": 0.576,
-    "mid": 0.549,
-    "pad": 0.1
   },
   "icons/Items/treadmill-lv10-b.webp": {
     "w": 0.86,
     "mid": 0.438,
     "pad": 0.051
   },
-  "icons/Items/treadmill-lv2-a-front.webp": {
-    "w": 0.671,
-    "mid": 0.35,
-    "pad": 0.06
-  },
   "icons/Items/treadmill-lv2-a.webp": {
     "w": 0.972,
     "mid": 0.501,
     "pad": 0.047
-  },
-  "icons/Items/treadmill-lv2-b-front.webp": {
-    "w": 0.591,
-    "mid": 0.576,
-    "pad": 0.065
   },
   "icons/Items/treadmill-lv2-b.webp": {
     "w": 0.861,
     "mid": 0.443,
     "pad": 0.062
   },
-  "icons/Items/treadmill-lv3-a-front.webp": {
-    "w": 0.581,
-    "mid": 0.336,
-    "pad": 0.038
-  },
   "icons/Items/treadmill-lv3-a.webp": {
     "w": 0.979,
     "mid": 0.499,
     "pad": 0.035
-  },
-  "icons/Items/treadmill-lv3-b-front.webp": {
-    "w": 0.604,
-    "mid": 0.569,
-    "pad": 0.046
   },
   "icons/Items/treadmill-lv3-b.webp": {
     "w": 0.882,
     "mid": 0.448,
     "pad": 0.037
   },
-  "icons/Items/treadmill-lv4-a-front.webp": {
-    "w": 0.671,
-    "mid": 0.344,
-    "pad": 0.057
-  },
   "icons/Items/treadmill-lv4-a.webp": {
     "w": 0.971,
     "mid": 0.492,
     "pad": 0.035
-  },
-  "icons/Items/treadmill-lv4-b-front.webp": {
-    "w": 0.59,
-    "mid": 0.549,
-    "pad": 0.071
   },
   "icons/Items/treadmill-lv4-b.webp": {
     "w": 0.864,
     "mid": 0.44,
     "pad": 0.033
   },
-  "icons/Items/treadmill-lv5-a-front.webp": {
-    "w": 0.675,
-    "mid": 0.352,
-    "pad": 0.064
-  },
   "icons/Items/treadmill-lv5-a.webp": {
     "w": 0.97,
     "mid": 0.5,
     "pad": 0.045
-  },
-  "icons/Items/treadmill-lv5-b-front.webp": {
-    "w": 0.591,
-    "mid": 0.566,
-    "pad": 0.063
   },
   "icons/Items/treadmill-lv5-b.webp": {
     "w": 0.861,
     "mid": 0.441,
     "pad": 0.051
   },
-  "icons/Items/treadmill-lv6-a-front.webp": {
-    "w": 0.673,
-    "mid": 0.351,
-    "pad": 0.059
-  },
   "icons/Items/treadmill-lv6-a.webp": {
     "w": 0.971,
     "mid": 0.5,
     "pad": 0.04
-  },
-  "icons/Items/treadmill-lv6-b-front.webp": {
-    "w": 0.598,
-    "mid": 0.549,
-    "pad": 0.083
   },
   "icons/Items/treadmill-lv6-b.webp": {
     "w": 0.861,
     "mid": 0.44,
     "pad": 0.055
   },
-  "icons/Items/treadmill-lv7-a-front.webp": {
-    "w": 0.67,
-    "mid": 0.351,
-    "pad": 0.061
-  },
   "icons/Items/treadmill-lv7-a.webp": {
     "w": 0.971,
     "mid": 0.501,
     "pad": 0.047
-  },
-  "icons/Items/treadmill-lv7-b-front.webp": {
-    "w": 0.594,
-    "mid": 0.576,
-    "pad": 0.069
   },
   "icons/Items/treadmill-lv7-b.webp": {
     "w": 0.864,
     "mid": 0.443,
     "pad": 0.063
   },
-  "icons/Items/treadmill-lv8-a-front.webp": {
-    "w": 0.599,
-    "mid": 0.308,
-    "pad": 0.097
-  },
   "icons/Items/treadmill-lv8-a.webp": {
     "w": 0.981,
     "mid": 0.499,
     "pad": 0.048
-  },
-  "icons/Items/treadmill-lv8-b-front.webp": {
-    "w": 0.688,
-    "mid": 0.609,
-    "pad": 0.091
   },
   "icons/Items/treadmill-lv8-b.webp": {
     "w": 0.981,
     "mid": 0.501,
     "pad": 0.048
   },
-  "icons/Items/treadmill-lv9-a-front.webp": {
-    "w": 0.678,
-    "mid": 0.352,
-    "pad": 0.061
-  },
   "icons/Items/treadmill-lv9-a.webp": {
     "w": 0.981,
     "mid": 0.499,
     "pad": 0.04
-  },
-  "icons/Items/treadmill-lv9-b-front.webp": {
-    "w": 0.596,
-    "mid": 0.551,
-    "pad": 0.069
   },
   "icons/Items/treadmill-lv9-b.webp": {
     "w": 0.859,
     "mid": 0.441,
     "pad": 0.053
   },
-  "icons/Items/treadmill-t1-a-front.webp": {
-    "w": 0.732,
-    "mid": 0.441,
-    "pad": 0.025
-  },
   "icons/Items/treadmill-t1-a.webp": {
     "w": 0.919,
     "mid": 0.533,
-    "pad": 0.025
-  },
-  "icons/Items/treadmill-t1-b-front.webp": {
-    "w": 0.726,
-    "mid": 0.628,
     "pad": 0.025
   },
   "icons/Items/treadmill-t1-b.webp": {
@@ -3064,40 +2954,20 @@ export const ITEM_FIT = {
     "mid": 0.536,
     "pad": 0.023
   },
-  "icons/Items/treadmill-t2-a-front.webp": {
-    "w": 0.685,
-    "mid": 0.477,
-    "pad": 0.018
-  },
   "icons/Items/treadmill-t2-a.webp": {
     "w": 0.86,
     "mid": 0.563,
     "pad": 0.016
-  },
-  "icons/Items/treadmill-t2-b-front.webp": {
-    "w": 0.726,
-    "mid": 0.63,
-    "pad": 0.018
   },
   "icons/Items/treadmill-t2-b.webp": {
     "w": 0.914,
     "mid": 0.536,
     "pad": 0.017
   },
-  "icons/Items/treadmill-t3-a-front.webp": {
-    "w": 0.674,
-    "mid": 0.472,
-    "pad": 0.02
-  },
   "icons/Items/treadmill-t3-a.webp": {
     "w": 0.861,
     "mid": 0.565,
     "pad": 0.016
-  },
-  "icons/Items/treadmill-t3-b-front.webp": {
-    "w": 0.712,
-    "mid": 0.638,
-    "pad": 0.02
   },
   "icons/Items/treadmill-t3-b.webp": {
     "w": 0.91,

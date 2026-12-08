@@ -100,17 +100,26 @@ function loadingScreen(gl) {
   el.className = 'dg-loading';
   el.innerHTML = `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()"><div class="dg-loading-box"><img class="dg-loading-logo" src="icons/UI/brand/logo-line.webp" width="560" height="120" alt="" draggable="false"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
   document.body.appendChild(el);
-  const bar = el.querySelector('i');
+  // an iPhone that keeps its status bar above the page paints it in the page's colour: here, the top of the picture
+  const art = el.querySelector('.dg-loading-art'); const doc = document.documentElement;
+  const tint = () => { try {
+    const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d');
+    x.drawImage(art, 0, 0, art.naturalWidth, 12, 0, 0, 1, 1); const top = `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(',')})`;
+    el.style.setProperty('--top', top); doc.style.backgroundColor = document.body.style.backgroundColor = top;
+  } catch { /* the page's own colour */ } };
+  if (art.complete && art.naturalWidth) tint(); else art.addEventListener('load', tint, { once: true });
+  const untint = () => { art.removeEventListener('load', tint); doc.style.backgroundColor = document.body.style.backgroundColor = ''; };
+  const bar = el.querySelector('.dg-loading-bar i');
   const t0 = Date.now(); let seen = false;
   const tick = () => {
     const { done, total } = gl.loading();
     if (total) seen = true;
     bar.style.transform = `scaleX(${total ? Math.max(0.05, done / total) : seen ? 1 : 0.05})`;
     const over = (!total && Date.now() - t0 > (seen ? 600 : 2500)) || Date.now() - t0 > 12000 || !gl.on();
-    if (over && Date.now() - t0 > 300) { el.classList.add('is-out'); setTimeout(() => el.remove(), 350); return; }
+    if (over && Date.now() - t0 > 300) { untint(); el.classList.add('is-out'); setTimeout(() => el.remove(), 350); return; }
     setTimeout(tick, 150);
   };
-  gl.ready.then((ok) => { if (!ok) { el.remove(); return; } tick(); });
+  gl.ready.then((ok) => { if (!ok) { untint(); el.remove(); return; } tick(); });
 }
 
 const ROOM_KEY = 'moske-room';

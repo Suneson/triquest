@@ -246,6 +246,7 @@ function memberRow(m, i, meId) {
   const mine = meId && m.user_id === meId;
   return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: t(`ranked.tier.${tier}`), n: fmtNum(Number(m.trophies) || 0) }))}">
     <span class="cl-mem-n data-num" aria-hidden="true">${i + 1}</span>
+    ${mine ? '' : `<button type="button" class="cl-mem-open" data-athlete="${esc(m.user_id)}" data-name="${esc(name)}" aria-label="${esc(t('room.openProfile', { name }))}"></button>`}
     <span class="lb-avatar" aria-hidden="true">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(name.charAt(0).toUpperCase())}</span>
     <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${ROLE_BAND[m.role] ? ui3(ROLE_BAND[m.role]) : ''}${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
     <img class="cl-mem-badge" src="${BADGE(tier)}" width="40" height="40" alt="" aria-hidden="true">

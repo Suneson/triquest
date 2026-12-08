@@ -3,198 +3,246 @@
 export const VILLE = {
  "world": {
   "w": 15000,
-  "h": 5800
+  "h": 7250
  },
  "tiles": [
   {
-   "small": "icons/Ville/town-0-0-r1.webp",
-   "src": "icons/Ville/near-0-0-r1.webp",
+   "small": "icons/Ville/town-0-0-r2.webp",
+   "src": "icons/Ville/near-0-0-r2.webp",
    "x": 0.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-0-1-r1.webp",
-   "src": "icons/Ville/near-0-1-r1.webp",
+   "small": "icons/Ville/town-0-1-r2.webp",
+   "src": "icons/Ville/near-0-1-r2.webp",
    "x": 2500.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-0-2-r1.webp",
-   "src": "icons/Ville/near-0-2-r1.webp",
+   "small": "icons/Ville/town-0-2-r2.webp",
+   "src": "icons/Ville/near-0-2-r2.webp",
    "x": 5000.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-0-3-r1.webp",
-   "src": "icons/Ville/near-0-3-r1.webp",
+   "small": "icons/Ville/town-0-3-r2.webp",
+   "src": "icons/Ville/near-0-3-r2.webp",
    "x": 7500.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-0-4-r1.webp",
-   "src": "icons/Ville/near-0-4-r1.webp",
+   "small": "icons/Ville/town-0-4-r2.webp",
+   "src": "icons/Ville/near-0-4-r2.webp",
    "x": 10000.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-0-5-r1.webp",
-   "src": "icons/Ville/near-0-5-r1.webp",
+   "small": "icons/Ville/town-0-5-r2.webp",
+   "src": "icons/Ville/near-0-5-r2.webp",
    "x": 12500.0,
    "y": 0.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-0-r1.webp",
-   "src": "icons/Ville/near-1-0-r1.webp",
+   "small": "icons/Ville/town-1-0-r2.webp",
+   "src": "icons/Ville/near-1-0-r2.webp",
    "x": 0.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-1-r1.webp",
-   "src": "icons/Ville/near-1-1-r1.webp",
+   "small": "icons/Ville/town-1-1-r2.webp",
+   "src": "icons/Ville/near-1-1-r2.webp",
    "x": 2500.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-2-r1.webp",
-   "src": "icons/Ville/near-1-2-r1.webp",
+   "small": "icons/Ville/town-1-2-r2.webp",
+   "src": "icons/Ville/near-1-2-r2.webp",
    "x": 5000.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-3-r1.webp",
-   "src": "icons/Ville/near-1-3-r1.webp",
+   "small": "icons/Ville/town-1-3-r2.webp",
+   "src": "icons/Ville/near-1-3-r2.webp",
    "x": 7500.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-4-r1.webp",
-   "src": "icons/Ville/near-1-4-r1.webp",
+   "small": "icons/Ville/town-1-4-r2.webp",
+   "src": "icons/Ville/near-1-4-r2.webp",
    "x": 10000.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-1-5-r1.webp",
-   "src": "icons/Ville/near-1-5-r1.webp",
+   "small": "icons/Ville/town-1-5-r2.webp",
+   "src": "icons/Ville/near-1-5-r2.webp",
    "x": 12500.0,
    "y": 1450.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-0-r1.webp",
-   "src": "icons/Ville/near-2-0-r1.webp",
+   "small": "icons/Ville/town-2-0-r2.webp",
+   "src": "icons/Ville/near-2-0-r2.webp",
    "x": 0.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-1-r1.webp",
-   "src": "icons/Ville/near-2-1-r1.webp",
+   "small": "icons/Ville/town-2-1-r2.webp",
+   "src": "icons/Ville/near-2-1-r2.webp",
    "x": 2500.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-2-r1.webp",
-   "src": "icons/Ville/near-2-2-r1.webp",
+   "small": "icons/Ville/town-2-2-r2.webp",
+   "src": "icons/Ville/near-2-2-r2.webp",
    "x": 5000.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-3-r1.webp",
-   "src": "icons/Ville/near-2-3-r1.webp",
+   "small": "icons/Ville/town-2-3-r2.webp",
+   "src": "icons/Ville/near-2-3-r2.webp",
    "x": 7500.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-4-r1.webp",
-   "src": "icons/Ville/near-2-4-r1.webp",
+   "small": "icons/Ville/town-2-4-r2.webp",
+   "src": "icons/Ville/near-2-4-r2.webp",
    "x": 10000.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-2-5-r1.webp",
-   "src": "icons/Ville/near-2-5-r1.webp",
+   "small": "icons/Ville/town-2-5-r2.webp",
+   "src": "icons/Ville/near-2-5-r2.webp",
    "x": 12500.0,
    "y": 2900.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-0-r1.webp",
-   "src": "icons/Ville/near-3-0-r1.webp",
+   "small": "icons/Ville/town-3-0-r2.webp",
+   "src": "icons/Ville/near-3-0-r2.webp",
    "x": 0.0,
    "y": 4350.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-1-r1.webp",
-   "src": "icons/Ville/near-3-1-r1.webp",
+   "small": "icons/Ville/town-3-1-r2.webp",
+   "src": "icons/Ville/near-3-1-r2.webp",
    "x": 2500.0,
    "y": 4350.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-2-r1.webp",
-   "src": "icons/Ville/near-3-2-r1.webp",
+   "small": "icons/Ville/town-3-2-r2.webp",
+   "src": "icons/Ville/near-3-2-r2.webp",
    "x": 5000.0,
    "y": 4350.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-3-r1.webp",
-   "src": "icons/Ville/near-3-3-r1.webp",
+   "small": "icons/Ville/town-3-3-r2.webp",
+   "src": "icons/Ville/near-3-3-r2.webp",
    "x": 7500.0,
    "y": 4350.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-4-r1.webp",
-   "src": "icons/Ville/near-3-4-r1.webp",
+   "small": "icons/Ville/town-3-4-r2.webp",
+   "src": "icons/Ville/near-3-4-r2.webp",
    "x": 10000.0,
    "y": 4350.0,
    "w": 2500.0,
    "h": 1450.0
   },
   {
-   "small": "icons/Ville/town-3-5-r1.webp",
-   "src": "icons/Ville/near-3-5-r1.webp",
+   "small": "icons/Ville/town-3-5-r2.webp",
+   "src": "icons/Ville/near-3-5-r2.webp",
    "x": 12500.0,
    "y": 4350.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-0-r2.webp",
+   "src": "icons/Ville/near-4-0-r2.webp",
+   "x": 0.0,
+   "y": 5800.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-1-r2.webp",
+   "src": "icons/Ville/near-4-1-r2.webp",
+   "x": 2500.0,
+   "y": 5800.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-2-r2.webp",
+   "src": "icons/Ville/near-4-2-r2.webp",
+   "x": 5000.0,
+   "y": 5800.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-3-r2.webp",
+   "src": "icons/Ville/near-4-3-r2.webp",
+   "x": 7500.0,
+   "y": 5800.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-4-r2.webp",
+   "src": "icons/Ville/near-4-4-r2.webp",
+   "x": 10000.0,
+   "y": 5800.0,
+   "w": 2500.0,
+   "h": 1450.0
+  },
+  {
+   "small": "icons/Ville/town-4-5-r2.webp",
+   "src": "icons/Ville/near-4-5-r2.webp",
+   "x": 12500.0,
+   "y": 5800.0,
    "w": 2500.0,
    "h": 1450.0
   }
@@ -204,19 +252,19 @@ export const VILLE = {
  "floor": {
   "back": [
    7548.8,
-   2130.0
+   2480.0
   ],
   "right": [
    9965.6,
-   3306.0
+   3656.0
   ],
   "front": [
    7548.8,
-   4482.0
+   4832.0
   ],
   "left": [
    5131.9,
-   3306.0
+   3656.0
   ]
  },
  "places": [
@@ -225,27 +273,27 @@ export const VILLE = {
    "pts": [
     [
      940,
-     3086
+     3436
     ],
     [
      2350,
-     3772
+     4122
     ],
     [
      3659,
-     3134
+     3484
     ],
     [
      3659,
-     2312
+     2662
     ],
     [
      2249,
-     1626
+     1976
     ],
     [
      940,
-     2263
+     2613
     ]
    ]
   },
@@ -254,27 +302,27 @@ export const VILLE = {
    "pts": [
     [
      7926,
-     1505
+     1855
     ],
     [
      8656,
-     1860
+     2210
     ],
     [
      9286,
-     1554
+     1904
     ],
     [
      9286,
-     922
+     1272
     ],
     [
      8556,
-     566
+     916
     ],
     [
      7926,
-     873
+     1223
     ]
    ]
   },
@@ -283,27 +331,27 @@ export const VILLE = {
    "pts": [
     [
      8782,
-     1922
+     2272
     ],
     [
      9512,
-     2277
+     2627
     ],
     [
      10142,
-     1971
+     2321
     ],
     [
      10142,
-     1338
+     1688
     ],
     [
      9412,
-     983
+     1333
     ],
     [
      8782,
-     1289
+     1639
     ]
    ]
   },
@@ -312,27 +360,27 @@ export const VILLE = {
    "pts": [
     [
      9638,
-     2338
+     2688
     ],
     [
      10368,
-     2694
+     3044
     ],
     [
      10998,
-     2387
+     2737
     ],
     [
      10998,
-     1755
+     2105
     ],
     [
      10268,
-     1400
+     1750
     ],
     [
      9638,
-     1706
+     2056
     ]
    ]
   },
@@ -341,27 +389,27 @@ export const VILLE = {
    "pts": [
     [
      11627,
-     3704
+     4054
     ],
     [
      13037,
-     4390
+     4740
     ],
     [
      14246,
-     3802
+     4152
     ],
     [
      14246,
-     3043
+     3393
     ],
     [
      12836,
-     2357
+     2707
     ],
     [
      11627,
-     2945
+     3295
     ]
    ]
   },
@@ -370,27 +418,27 @@ export const VILLE = {
    "pts": [
     [
      6340,
-     1395
+     1745
     ],
     [
      6869,
-     1652
+     2002
     ],
     [
      7398,
-     1395
+     1745
     ],
     [
      7398,
-     921
+     1271
     ],
     [
      6869,
-     663
+     1013
     ],
     [
      6340,
-     921
+     1271
     ]
    ]
   },
@@ -399,27 +447,27 @@ export const VILLE = {
    "pts": [
     [
      5535,
-     1787
+     2137
     ],
     [
      6063,
-     2044
+     2394
     ],
     [
      6592,
-     1787
+     2137
     ],
     [
      6592,
-     1313
+     1663
     ],
     [
      6063,
-     1055
+     1405
     ],
     [
      5535,
-     1313
+     1663
     ]
    ]
   },
@@ -428,27 +476,27 @@ export const VILLE = {
    "pts": [
     [
      4729,
-     2179
+     2529
     ],
     [
      5258,
-     2436
+     2786
     ],
     [
      5786,
-     2179
+     2529
     ],
     [
      5786,
-     1705
+     2055
     ],
     [
      5258,
-     1447
+     1797
     ],
     [
      4729,
-     1705
+     2055
     ]
    ]
   },
@@ -457,27 +505,27 @@ export const VILLE = {
    "pts": [
     [
      3924,
-     2571
+     2921
     ],
     [
      4452,
-     2828
+     3178
     ],
     [
      4981,
-     2571
+     2921
     ],
     [
      4981,
-     2097
+     2447
     ],
     [
      4452,
-     1839
+     2189
     ],
     [
      3924,
-     2097
+     2447
     ]
    ]
   }
@@ -517,29 +565,29 @@ export const VILLE = {
  "road": {
   "stop": [
    9345,
-   4198
+   4548
   ],
   "far": [
    16125,
-   778
+   1128
   ]
  },
  "vans": {
   "in": {
-   "src": "icons/Ville/van-in-r1.webp",
+   "src": "icons/Ville/van-in-r2.webp",
    "w": 804,
    "ar": 0.8964
   },
   "out": {
-   "src": "icons/Ville/van-out-r1.webp",
+   "src": "icons/Ville/van-out-r2.webp",
    "w": 804,
    "ar": 0.8464
   }
  },
  "cover": {
-  "src": "icons/Ville/store-roof-r1.webp",
+  "src": "icons/Ville/store-roof-r2.webp",
   "x": 11550.0,
-  "y": 2400.0,
+  "y": 2750.0,
   "w": 2100.0,
   "h": 1100.0
  },
@@ -547,25 +595,25 @@ export const VILLE = {
   "ruins": {
    "club": {
     "pic": {
-     "src": "icons/Ville/club-ruin-r1.webp",
+     "src": "icons/Ville/club-ruin-r2.webp",
      "x": 795.0,
-     "y": 1522.5,
+     "y": 1872.5,
      "w": 3235.0,
      "h": 2460.0
     }
    },
    "store": {
     "pic": {
-     "src": "icons/Ville/store-ruin-r1.webp",
+     "src": "icons/Ville/store-ruin-r2.webp",
      "x": 11295.0,
-     "y": 2295.0,
+     "y": 2645.0,
      "w": 3090.0,
      "h": 2360.0
     },
     "cover": {
-     "src": "icons/Ville/store-ruin-cover-r1.webp",
+     "src": "icons/Ville/store-ruin-cover-r2.webp",
      "x": 11580.0,
-     "y": 2422.5,
+     "y": 2772.5,
      "w": 1590.0,
      "h": 1255.0
     }
@@ -574,9 +622,9 @@ export const VILLE = {
   "rows": [
    {
     "empty": {
-     "src": "icons/Ville/huts-empty-r1.webp",
+     "src": "icons/Ville/huts-empty-r2.webp",
      "x": 4632.5,
-     "y": 565.0,
+     "y": 915.0,
      "w": 2855.0,
      "h": 1915.0
     },
@@ -584,9 +632,9 @@ export const VILLE = {
      {
       "id": "builder-gold",
       "pic": {
-       "src": "icons/Ville/gold-r1.webp",
+       "src": "icons/Ville/gold-r2.webp",
        "x": 6292.5,
-       "y": 615.0,
+       "y": 965.0,
        "w": 1155.0,
        "h": 1095.0
       }
@@ -594,9 +642,9 @@ export const VILLE = {
      {
       "id": "builder-green",
       "pic": {
-       "src": "icons/Ville/green-r1.webp",
+       "src": "icons/Ville/green-r2.webp",
        "x": 5487.5,
-       "y": 1007.5,
+       "y": 1357.5,
        "w": 1150.0,
        "h": 1095.0
       }
@@ -604,9 +652,9 @@ export const VILLE = {
      {
       "id": "builder-red",
       "pic": {
-       "src": "icons/Ville/red-r1.webp",
+       "src": "icons/Ville/red-r2.webp",
        "x": 4682.5,
-       "y": 1400.0,
+       "y": 1750.0,
        "w": 1150.0,
        "h": 1095.0
       }
@@ -615,9 +663,9 @@ export const VILLE = {
    },
    {
     "empty": {
-     "src": "icons/Ville/shops-empty-r1.webp",
+     "src": "icons/Ville/shops-empty-r2.webp",
      "x": 8667.5,
-     "y": 787.5,
+     "y": 1137.5,
      "w": 2460.0,
      "h": 1970.0
     },
@@ -625,9 +673,9 @@ export const VILLE = {
      {
       "id": "coffee-shop",
       "pic": {
-       "src": "icons/Ville/coffee-r1.webp",
+       "src": "icons/Ville/coffee-r2.webp",
        "x": 8720.0,
-       "y": 840.0,
+       "y": 1190.0,
        "w": 1470.0,
        "h": 1495.0
       }
@@ -635,9 +683,9 @@ export const VILLE = {
      {
       "id": "gel-stand",
       "pic": {
-       "src": "icons/Ville/gel-r1.webp",
+       "src": "icons/Ville/gel-r2.webp",
        "x": 9592.5,
-       "y": 1270.0,
+       "y": 1620.0,
        "w": 1485.0,
        "h": 1480.0
       }

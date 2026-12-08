@@ -4086,3 +4086,5 @@ en.ranked.rule.strava.t = 'Most km or fastest time';
 en.ranked.rule.trophies = { t: 'Trophies and a bonus', d: 'Win +{win}, lose −{loss}. Your first {n} wins in 7 days also pay coins: more at a higher rank.' };
 en.ranked.fine.times = "A run's fastest stretch over the distance counts, as Strava measures it. The bonus needs a rival who trained too.";
 en.ranked.bonusDone = "This week's bonuses are done.";
+// an upgrade costs carbs too (js/core/jobs.js)
+en.gear.err.insufficient_carbs = 'Not enough carbs yet. Training earns them.'; Object.assign(en.jobs, { coins: 'coins', carbs: 'carbs' });

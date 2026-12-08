@@ -143,3 +143,5 @@
   .bi-bar::after, .bi-use { transition: none; }
 }
 body.rm .bi-stat, body.rm .bi-job-card, body.rm .bi-stat.is-ready .bi-stat-ico, body.rm .bi-stat.is-used { animation: none; }
+/* its price: the coins and the carbs side by side under the words */
+.up-go { grid-template-columns: auto auto; justify-content: center; column-gap: 16px; } .up-go b { grid-column: 1 / -1; }

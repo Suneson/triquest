@@ -12,6 +12,7 @@ import { haptic } from './haptics.js';
 import { toast } from './effects.js';
 
 const COIN = 'icons/Pixelart/GEAR/coin.png';
+const CARBS = 'icons/Gels/ui-carbs.webp';
 /** A builder's face (rendered from their model). */
 export const face = (who) => `icons/Builders/face-${who}.webp`;
 const ring = face;
@@ -64,7 +65,7 @@ export function openUpgrade({ target, name, art }) {
     const level = levelOf(jobs, target, now);
     const job = jobOn(jobs, target, now);
     const next = nextLevel(jobs, target, now);
-    const coins = walletNow([]).coins;
+    const { coins, carbs } = walletNow([]);
     const team = crew(jobs, inv, now);
     if (!pick || !team.find((c) => c.who === pick && c.hired && !c.job)) pick = freeBuilder(jobs, inv, now);
     let body;
@@ -78,7 +79,7 @@ export function openUpgrade({ target, name, art }) {
       body = `<div class="up-pics"><figure class="up-pic"><img src="${art(level)}" alt="" draggable="false"></figure></div>
         <p class="up-lvl">${esc(t('jobs.top', { n: level }))}</p>`;
     } else {
-      const why = !buildsOpen() ? 'closed' : !pick ? 'nobody' : whyNot({ jobs, inventory: inv, coins, target, builder: pick, now });
+      const why = !buildsOpen() ? 'closed' : !pick ? 'nobody' : whyNot({ jobs, inventory: inv, coins, carbs, target, builder: pick, now });
       const crewHtml = team.map((c) => {
         const state = !c.hired ? 'is-locked' : c.job ? 'is-busy' : c.who === pick ? 'is-on' : '';
         const note = !c.hired ? t('jobs.notHired') : c.job ? timeLeft(left(c.job, now)) : t('jobs.free');
@@ -86,7 +87,7 @@ export function openUpgrade({ target, name, art }) {
           aria-label="${esc(t('jobs.pickAria', { who: t(`jobs.who.${c.who}`), note }))}">
           <img src="${ring(c.who)}" alt="">${!c.hired ? `<span class="up-lock">${svg('lock')}</span>` : ''}<small>${esc(note)}</small></button>`;
       }).join('');
-      const msg = why === 'closed' ? t('jobs.closed') : why === 'nobody' ? t('jobs.nobody') : why === 'gear:insufficient' ? t('gear.err.insufficient')
+      const msg = why === 'closed' ? t('jobs.closed') : why === 'nobody' ? t('jobs.nobody') : why === 'gear:insufficient' ? t('gear.err.insufficient') : why === 'gear:insufficient_carbs' ? t('gear.err.insufficient_carbs')
         : why === 'gear:hall_low' ? t('jobs.hallLow', { n: hallFor(next.to, target) }) : '';
       // the locker room's level caps the others: say what the next one opens up
       const gives = target === HALL && HALL_CAPS[next.to] > HALL_CAPS[level] ? `<p class="up-gives">${svg('lock')}<span>${esc(t('jobs.hallGives', { n: HALL_CAPS[next.to] }))}</span></p>` : '';
@@ -101,7 +102,8 @@ export function openUpgrade({ target, name, art }) {
         <div class="up-crew">${crewHtml}</div>
         ${msg ? `<p class="up-msg">${esc(msg)}</p>` : ''}
         <button class="mk-up up-go" data-up-go ${why ? 'disabled' : ''}><b>${esc(t('jobs.go', { n: next.to }))}</b>
-          <span class="data-num${coins < next.coins ? ' is-short' : ''}">${fmtNum(next.coins)}<img src="${COIN}" alt=""></span></button>`;
+          <span class="data-num${coins < next.coins ? ' is-short' : ''}">${fmtNum(next.coins)}<img src="${COIN}" alt="${esc(t('jobs.coins'))}"></span>
+          <span class="data-num${carbs < next.carbs ? ' is-short' : ''}">${fmtNum(next.carbs)}<img src="${CARBS}" alt="${esc(t('jobs.carbs'))}"></span></button>`;
     }
     root.innerHTML = `<div class="modal-backdrop" data-layer-close></div>
       <div class="mk-info up" role="dialog" aria-modal="true" aria-labelledby="up-h">

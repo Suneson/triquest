@@ -194,12 +194,12 @@ export function openGelStand({ level = null } = {}) {
     }
     const up = nextLevel(myBuilds(), 'gel-stand', serverNow());
     if (!up) return `<p class="gs-up is-top">${esc(t('gels.topLevel'))}</p>`;
-    const coins = walletNow(store.getWorkouts()).coins;
-    const short = coins < up.coins;
+    const { coins, carbs } = walletNow(store.getWorkouts());
+    const short = coins < up.coins || carbs < up.carbs;
     return `<div class="gs-up${short ? ' is-short' : ''}">
       ${img(standArt(level + 1), 'gs-up-art')}
       <span><b>${esc(t('gels.upgrade', { n: level + 1 }))}</b>
-      <small class="gs-up-cost"><img src="${COIN}" alt=""><b class="data-num">${up.coins}</b> · ${esc(t('gels.buildHours', { h: up.hours }))}</small>
+      <small class="gs-up-cost"><img src="${COIN}" alt=""><b class="data-num">${up.coins}</b> <img src="icons/Gels/ui-carbs.webp" alt=""><b class="data-num">${up.carbs}</b> · ${esc(t('gels.buildHours', { h: up.hours }))}</small>
       <small>${esc(t('gels.coinsHave', { n: coins }))}</small></span>
       <button class="gs-up-go" data-gs-up>${esc(t('gels.upgradeGo'))}</button></div>`;
   }

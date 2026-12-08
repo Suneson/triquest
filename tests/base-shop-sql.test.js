@@ -47,6 +47,7 @@ test('the shop: same rules, level and day checked, coins taken', { skip }, async
   const ch = (await one(db, `insert into public.challenges (creator, kind, sport, starts_on, ends_on, visibility, state)
     values ($1, 'xp', 'any', current_date - 10, current_date - 4, 'room', 'settled') returning id`, [A])).id;
   await db.query(`insert into public.coin_moves (user_id, challenge_id, kind, coins) values ($1, $2, 'payout', 5000)`, [A, ch]);
+  await db.query(`insert into public.reward_chests (user_id, source, day, tier, coins, carbs, opened_at) values ($1, 'gift', current_date, 'common', 0, 5000, now())`, [A]);
   const before = await coins();
   const buy = (id) => db.query('select public.buy_base_item($1)', [id]);
   await fails(buy('sauna'), 'gear:hall_low');

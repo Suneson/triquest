@@ -144,7 +144,7 @@ export function walletFold({ workouts = [], quests = [], spends = [], moves = []
   for (const b of builds || []) {
     const t = Date.parse(b?.started_at);
     if (!Number.isFinite(t)) continue;
-    ev.push({ at: new Date(t).toISOString(), rank: 13, key: `job:${b.target}:${b.to_level}`, coins: -(Number(b.cost) || 0), carbs: 0 });
+    ev.push({ at: new Date(t).toISOString(), rank: 13, key: `job:${b.target}:${b.to_level}`, coins: -(Number(b.cost) || 0), carbs: -(Number(b.carbs) || 0) });
   }
   ev.sort((a, b) => a.at.localeCompare(b.at) || a.rank - b.rank || a.key.localeCompare(b.key));
   const cap = GEAR_RULES.storageCap;

@@ -45,7 +45,7 @@ export function actualsFromActivity(a: any) {
   };
 }
 
-const BEST_EFFORT_KEYS: Record<string, string> = { "5k": "5k", "10k": "10k", "Half-Marathon": "half", "30k": "30k", Marathon: "marathon" };
+const BEST_EFFORT_KEYS: Record<string, string> = { "400m": "400m", "1k": "1k", "5k": "5k", "10k": "10k", "15k": "15k", "Half-Marathon": "half", "30k": "30k", Marathon: "marathon" };
 const MAX_SEGMENTS = 60;
 
 /** Best efforts and segment efforts: only a detailed activity has them (mirrors js/core/strava.js). */

@@ -50,7 +50,7 @@ export const CHALLENGE_RULES = {
   longestMaxMin: { run: 180, bike: 360, swim: 120 },
   // fastest: the distances, in metres
   fastest: {
-    run: { '1k': 1000, '5k': 5000, '10k': 10000, half: 21097, marathon: 42195 },
+    run: { '400m': 400, '1k': 1000, '5k': 5000, '10k': 10000, '15k': 15000, half: 21097, marathon: 42195 },
     bike: { '10k': 10000, '20k': 20000, '40k': 40000, '100k': 100000 },
     swim: { '400m': 400, '1k': 1000, '2k': 2000 },
   },

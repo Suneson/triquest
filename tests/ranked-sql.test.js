@@ -59,8 +59,8 @@ async function post(db, uid, over = {}) {
 const backdate = (db, id, from, to) => db.query('update public.challenges set starts_on = $2, ends_on = $3 where id = $1', [id, day(from), day(to)]);
 
 test('tiers and trophies in JS', () => {
-  assert.deepEqual(stakesOf('bronze'), [0, 20, 50, 100, 150, 200]);
-  assert.deepEqual([0, 10, 50, 60, 200].map((n) => stakesName(n, 'bronze')), ['free', 'low', 'low', 'high', 'high']);
+  assert.deepEqual(stakesOf('bronze'), [20, 50, 100, 150, 200]);
+  assert.deepEqual([10, 50, 60, 200].map((n) => stakesName(n, 'bronze')), ['low', 'low', 'high', 'high']);
   assert.equal(tierOf(500, 2), 'placement');
   assert.equal(tierOf(0, 3), 'bronze');
   assert.equal(tierOf(300, 9), 'silver');
@@ -75,7 +75,7 @@ test('tiers and trophies in JS', () => {
 test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies', { skip: !PGlite && 'PGlite not installed' }, async () => {
   const db = await freshDb();
   for (const u of Object.values(U)) await put(db, u, history());
-  assert.deepEqual(await me(db, U.ana), { trophies: 0, duels: 0, tier: 'placement', board: 'bronze' });
+  assert.deepEqual(await me(db, U.ana), { trophies: 0, duels: 0, tier: 'placement', board: 'bronze', bonusLeft: 3 });
   const before = { ana: await coins(db, U.ana), ben: await coins(db, U.ben) };
   const id = await post(db, U.ana);
   const c = (await db.query('select * from public.challenges where id = $1', [id])).rows[0];
@@ -88,7 +88,7 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   await as(db, U.caro);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'full', 'two people only');
   // the same two can't meet again this week
-  const again = await post(db, U.ana, { kind: 'fastest', params: { dist: '5k' }, stake: 0 });
+  const again = await post(db, U.ana, { kind: 'fastest', params: { dist: '15k' }, stake: 20 });
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [again])), 'ranked_pair');
   await as(db, U.ana); await db.query('select public.cancel_challenge($1)', [again]);
@@ -100,12 +100,14 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   const before_ = (await db.query('select * from public.ranked_rivals()')).rows[0];
   const mid = { ana: await coins(db, U.ana), ben: await coins(db, U.ben) };
   assert.equal((await db.query('select public.resolve_challenge($1) as s', [id])).rows[0].s, 'settled');
-  assert.equal(await coins(db, U.ana), mid.ana + 95, 'the pot of 100 less 5%');
+  assert.equal(await coins(db, U.ana), mid.ana + 95 + 20, 'the pot of 100 less 5%, and the Bronze bonus');
   const after = (await db.query('select * from public.ranked_rivals()')).rows[0];
   assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [3000, 600, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [3000, 600, 1]);
   assert.equal(await coins(db, U.ben), mid.ben);
-  assert.deepEqual(await me(db, U.ana), { trophies: 30, duels: 1, tier: 'placement', board: 'bronze' });
-  assert.deepEqual(await me(db, U.ben), { trophies: 0, duels: 1, tier: 'placement', board: 'bronze' });
+  assert.deepEqual(await me(db, U.ana), { trophies: 30, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 2 });
+  assert.deepEqual(await me(db, U.ben), { trophies: 0, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 3 });
+  const rows = (await db.query('select rows from public.challenge_results where challenge_id = $1', [id])).rows[0].rows;
+  assert.deepEqual(rows.map((r) => r.bonus ?? 0), [20, 0]);
 });
 
 test('ranked limits: the board, its cap, the window, three at once', { skip: !PGlite && 'PGlite not installed' }, async () => {
@@ -116,15 +118,16 @@ test('ranked limits: the board, its cap, the window, three at once', { skip: !PG
   assert.equal(await code(post(db, U.ana, { stake: 250 })), 'ranked_stake', 'Bronze bets 200 at most');
   assert.equal(await code(post(db, U.ana, { days: 5 })), 'window');
   assert.equal(await code(post(db, U.ana, { kind: 'climb', sport: 'bike' })), 'kind');
+  assert.equal(await code(post(db, U.ana, { stake: 0 })), 'ranked_min', 'no free bets');
   // a duel on another board can't be taken
-  const id = await post(db, U.ana, { stake: 0 });
+  const id = await post(db, U.ana, { stake: 20 });
   await db.query(`update public.challenges set rank_tier = 'silver' where id = $1`, [id]);
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'ranked_board');
   // three at once
-  await post(db, U.ana, { stake: 0, kind: 'fastest', params: { dist: '5k' } });
-  await post(db, U.ana, { stake: 0, sport: 'bike' });
-  assert.equal(await code(post(db, U.ana, { stake: 0, sport: 'swim' })), 'ranked_active');
+  await post(db, U.ana, { stake: 20, kind: 'fastest', params: { dist: '400m' } });
+  await post(db, U.ana, { stake: 20, sport: 'bike' });
+  assert.equal(await code(post(db, U.ana, { stake: 20, sport: 'swim' })), 'ranked_active');
 });
 
 test('find a match: the same sport and near in trophies, 48 hours, no backing out', { skip: !PGlite && 'PGlite not installed' }, async () => {

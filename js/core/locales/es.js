@@ -4073,3 +4073,16 @@ es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu cl
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';
 es.island.name.fort = 'El Asedio';
+
+// 1v1: cualquier distancia, la apuesta, los rangos (js/app/duel-view.js, ranked-view.js)
+Object.assign(es.ranked, { post: 'Publicar duelo', kind: { distance: 'Más km', fastest: 'Mejor tiempo' }, bonus: 'extra de rango', bet: 'Apostar', leave: 'Cancelar duelo', have: 'Tienes', less: 'Apostar menos', more: 'Apostar más',
+  dist: { '400m': '400 m', '1k': '1 km', '5k': '5 km', '10k': '10 km', '15k': '15 km', half: '21 km', marathon: '42 km' },
+  no: { age: 'Podrás apostar cuando tu cuenta tenga 14 días. Buscar rival ya está abierto.', verified: 'Podrás apostar tras 6 entrenos de Strava en 30 días. Buscar rival ya está abierto.' },
+  st: { up: 'Vas por delante', down: '{name} va por delante', none: 'Nadie ha entrenado aún', tie: 'Empate', won: '¡Has ganado!', lost: 'Has perdido', void: 'Nadie entrenó. Monedas devueltas.', few: 'Nadie lo aceptó. Monedas devueltas.', off: 'Cancelado. Monedas devueltas.',
+    tomorrow: 'Prepárate', take: '¿Lo aceptas?', starts: 'Empieza el {date}', last: 'Último día', left: { one: 'Queda {n} día', other: 'Quedan {n} días' }, result: 'Resultado el {date}', got: 'Te llevas' },
+  ranks: 'Rangos', startHere: 'Empiezas aquí', youHere: 'Tú', winBonus: 'Cada victoria', weekMax: 'Máximo semanal', topBet: 'Apuesta máxima', bonusLeft: { one: 'Tu próxima victoria da el extra.', other: 'Tus próximas {n} victorias dan el extra.' } });
+es.ranked.f.dist = 'Distancia'; es.ch.dist['15k'] = '15 km'; es.chx.err.ranked_min = 'Pon primero unas monedas.';
+es.ranked.rule.strava.t = 'Más km o mejor tiempo';
+es.ranked.rule.trophies = { t: 'Trofeos y un extra', d: 'Ganar +{win}, perder −{loss}. Tus primeras {n} victorias en 7 días también dan monedas: más cuanto mayor es tu rango.' };
+es.ranked.fine.times = 'Cuenta el tramo más rápido de una carrera en esa distancia, según Strava. El extra necesita un rival que también entrenara.';
+es.ranked.bonusDone = 'Ya tienes los extras de esta semana.';

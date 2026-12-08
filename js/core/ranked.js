@@ -1,10 +1,10 @@
 // ranked.js: Ranked 1v1s, the stadium's game (MOSKE APP/SIEGE-AND-CHALLENGES.md §3). Pure.
 //
 // A ranked duel is a challenge (js/core/challenges.js, 0019_challenges.sql) with two people and
-// `visibility: 'ranked'`: you post it on your rank's board, with or without coins on it, and anyone
+// `visibility: 'ranked'`: you post it on your rank's board with coins on it, and anyone
 // of the same rank can take it by putting the same coins down. The server holds both stakes and the
 // winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: the most km in a
-// sport, or the fastest 5 km.
+// sport, or the fastest time over a distance in a run. A win pays a bonus by your rank on top.
 //
 // Trophies come from settled ranked duels, in the order they settled: a win +30, a loss -20 (never
 // below 0), a tie 0; not turning up loses. The first few duels are placement. The server keeps the
@@ -19,6 +19,11 @@ export const RANKED_RULES = {
   tiers: [['bronze', 0], ['silver', 300], ['gold', 700], ['platinum', 1200], ['diamond', 1800], ['champion', 2500]],
   /** the most one duel can have on it, by the board it's on */
   stakeCap: { bronze: 200, silver: 400, gold: 700, platinum: 1200, diamond: 2000, champion: 3000 },
+  /** the least a posted duel has on it, as a share of the cap */
+  minStakeBp: 1000,
+  /** coins on top of the pot for a win, by the winner's rank: the first `bonusWins` wins of 7 days, when the rival turned up too */
+  winBonus: { bronze: 20, silver: 35, gold: 60, platinum: 90, diamond: 130, champion: 200 },
+  bonusWins: 3,
   /** a week's ranked stakes, at most this many times one duel's cap */
   weekCapTimes: 2,
   /** ranked duels you can be in at once (open or running) */
@@ -91,11 +96,13 @@ export function standingFrom(results, me) {
 }
 
 /** What you can put on a duel: set amounts up to your board's cap. */
-const STEPS = [0, 0.1, 0.25, 0.5, 0.75, 1];
+const STEPS = [0.1, 0.25, 0.5, 0.75, 1];
 export const stakesOf = (tier) => STEPS.map((k) => Math.round(stakeCapOf(tier) * k));
-/** How hot a stake is on its board, 0 (free) to 5 (all of it), and what it's called: 'free' | 'low' | 'high'. */
-export const heatOf = (stake, tier) => { const i = stakesOf(tier).findIndex((n) => (Number(stake) || 0) <= n); return i < 0 ? 5 : i; };
-export const stakesName = (stake, tier) => { const h = heatOf(stake, tier); return h ? (h < 3 ? 'low' : 'high') : 'free'; };
+/** What a stake is called on its board: 'low' (up to a quarter of the cap) | 'high'. */
+export const stakesName = (stake, tier) => ((Number(stake) || 0) <= stakeCapOf(tier) / 4 ? 'low' : 'high');
+
+/** The coins a win pays on top at this rank. */
+export const winBonusOf = (tier) => RANKED_RULES.winBonus[boardOf(tier)];
 
 /** The most you can put on one duel on this board. */
 export const stakeCapOf = (tier) => RANKED_RULES.stakeCap[boardOf(tier)];

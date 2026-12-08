@@ -1,5 +1,5 @@
 // pb-tokens.js: PB tokens, a currency of their own (2 Dec 2026). One is earned each time a session beats your own
-// best time on a fastest distance (the duel distances: run 1k to marathon, bike 10-100 km, swim 400 m to 2 km).
+// best time on a fastest distance (run 1, 5, 10 km, half and marathon, bike 10-100 km, swim 400 m to 2 km).
 // The first time you cover a distance only sets the mark; beating it earns the token. Only Strava-proven sessions
 // count (challenges.js provable), so typed-in times earn nothing.
 //
@@ -8,9 +8,11 @@
 
 import { CHALLENGE_RULES, provable, effortSec } from './challenges.js';
 
+/** Duel distances that earn no token: 400 m and 15 km sit between the others and would only pay the same run twice. */
+const NO_TOKEN = new Set(['run:400m', 'run:15k']);
 /** Every (sport, distance) a PB can be set on. */
 export const PB_DISTANCES = Object.entries(CHALLENGE_RULES.fastest)
-  .flatMap(([sport, dists]) => Object.keys(dists).map((dist) => ({ sport, dist })));
+  .flatMap(([sport, dists]) => Object.keys(dists).map((dist) => ({ sport, dist }))).filter((d) => !NO_TOKEN.has(`${d.sport}:${d.dist}`));
 
 /**
  * Your PBs over time: { tokens, bests: { 'run:5k': sec }, earned: [{ date, sport, dist, sec, was }] }.

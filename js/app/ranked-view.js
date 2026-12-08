@@ -6,10 +6,11 @@
 //   - three tabs, Run, Bike and Swim, each with how many duels are open in it;
 //   - Find match (0057_ranked_match.sql) in that sport, and + to post a duel of your own;
 //   - that sport's duels as you against them: yours first (an open one waits for a rival), then the open ones of
-//     athletes of your rank, all of them or only the free, low or high stakes.
+//     athletes of your rank, all of them or only the low or high stakes.
+// A tap on your rank opens every rank, with what a win pays there.
 // How it works is behind the i at the bottom.
 // A duel is a challenge (challenges-state.js), so a tap on
-// one opens the challenge screen with its standings and the join sheet (challenges-view.js). The
+// one opens the challenge screen, drawn by duel-view.js, where you take the bet (challenges-view.js). The
 // server holds the coins and settles; only Strava workouts count.
 
 import { openLayer, closeLayer } from './nav.js';
@@ -22,19 +23,20 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum, fmtDate } from '../core/i18n.js';
 import { todayISO } from '../core/dates.js';
 import { CHALLENGE_RULES, phaseOf, ruleText } from '../core/challenges.js';
-import { RANKED_RULES, tierOf, boardOf, nextTier, stakesOf, heatOf, stakesName } from '../core/ranked.js';
+import { RANKED_RULES, TIERS, tierOf, boardOf, nextTier, stakesOf, stakesName } from '../core/ranked.js';
 import {
   challengesEnabled, challengesState, myStatus, myRanked, me, challengeById, resultOf, onChallenges, refreshChallenges, createRanked, challengeError,
   peopleOf, rivalOf, mySearch, myMatches, searchMatch, lookMatch, stopMatch,
 } from './challenges-state.js';
-import { openChallenge, openJoinSheet, kindName, scoreText } from './challenges-view.js';
+import { COIN, ui3, winBox, myBonus } from './duel-view.js';
+import { openChallenge, duelBlock, kindName, scoreText } from './challenges-view.js';
 import { walletNow } from './gear-state.js';
 import * as store from './store.js';
 
 const BADGE = (tier) => new URL(`../../icons/UI/ranks/rank-${tier}.webp`, import.meta.url).href;
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const KIND_ART = { distance: 'kind-km', fastest: 'clock-48' };
-const STAKES = ['all', 'free', 'low', 'high'];
+const STAKES = ['all', 'low', 'high'];
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
 /** Your standing, or a newcomer's until the server says otherwise. */
@@ -56,8 +58,6 @@ export async function enterRanked() {
 // ---- the arena ------------------------------------------------------------------------------
 
 const SPORTS = ['run', 'bike', 'swim'];
-const ui3 = (name) => `<img class="ui3" src="icons/UI/ranked/${name}.webp" width="220" height="220" alt="" draggable="false">`;
-const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
 let sport = null; let stakes = 'all';
 
 function rankCard(s) {
@@ -66,12 +66,12 @@ function rankCard(s) {
   const placing = s.tier === 'placement';
   const bar = placing ? s.duels / of : next ? (s.trophies - next.from) / (next.at - next.from) : 1;
   const line = placing ? `${fmtNum(s.duels)} / ${fmtNum(of)}` : next ? `${fmtNum(s.trophies)} / ${fmtNum(next.at)}` : fmtNum(s.trophies);
-  return `<section class="rk-hero" aria-label="${esc(t(`ranked.tier.${s.tier}`))}">
+  return `<button type="button" class="rk-hero" data-rk-ranks aria-haspopup="dialog" aria-label="${esc(t(`ranked.tier.${s.tier}`))}, ${line}. ${esc(t('ranked.ranks'))}">
     <img class="rk-badge" src="${BADGE(s.tier)}" alt="" width="132" height="132" decoding="async">
     <b class="rk-tier">${esc(t(`ranked.tier.${s.tier}`))}</b>
-    <div class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}" aria-label="${esc(placing ? t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) }) : t('ranked.v.trophies'))}">
-      <i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i><span class="data-num">${svg(placing ? 'flag' : 'trophy')} ${line}</span></div>
-  </section>`;
+    <span class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}" aria-label="${esc(placing ? t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) }) : t('ranked.v.trophies'))}">
+      <i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i><span class="data-num">${svg(placing ? 'flag' : 'trophy')} ${line}</span></span>
+  </button>`;
 }
 
 const tabs = (counts) => `<div class="rk-tabs" role="tablist" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map((sp) => `<button type="button" role="tab" id="rk-tab-${sp}" aria-controls="rk-panel" data-rk-sport="${sp}" aria-selected="${sp === sport}" tabindex="${sp === sport ? 0 : -1}">
@@ -109,7 +109,7 @@ function duelCard(c, today) {
   const days = Math.max(1, daysTo(c.ends_on, c.starts_on) + 1);
   const left = phase === 'running' ? daysTo(c.ends_on, today) + 1 : days;
   let act;
-  if (phase === 'open') act = me_ ? `<span class="rk-st">${t(them ? 'ranked.v.tomorrow' : 'ranked.v.waiting')}</span>` : `<span class="pop-btn is-green is-sm rk-fight" data-heat="${heatOf(c.stake, c.rank_tier)}">${t('ranked.v.fight')}${c.stake ? ` ${COIN}${fmtNum(c.stake)}` : ''}</span>`;
+  if (phase === 'open') act = me_ ? `<span class="rk-st">${t(them ? 'ranked.v.tomorrow' : 'ranked.v.waiting')}</span>` : `<span class="pop-btn is-green is-sm rk-fight">${t('ranked.v.fight')}${c.stake ? ` ${COIN}${fmtNum(c.stake)}` : ''}</span>`;
   else if (phase === 'running') act = `<span class="rk-st is-live">${t('ranked.v.live')}</span>`;
   else if (phase === 'settled' && row) act = `<span class="rk-st ${row.place === 1 ? 'is-won' : 'is-lost'}">${t(row.place === 1 ? 'ranked.v.won' : 'ranked.v.lost')}</span>`;
   else act = `<span class="rk-st">${t(`chx.phase.${phase}`)}</span>`;
@@ -133,13 +133,13 @@ function duelsIn(sp, board, today) {
 }
 
 /** How it works, in pictures. */
-async function rules(from) {
+export async function rules(from) {
   const { popUp } = await import('./siege-view.js');
   const over = openLayer('ranked-how', { className: 'sg-rules-layer', instant: true, reuse: false });
   const img = (src) => `<img src="${src}" width="96" height="96" alt="">`;
   const rows = [['match', 'icons/UI/ranked/match.webp'], ['coins', 'icons/Pixelart/GEAR/coin.png'], ['trophies', 'icons/UI/ranked/won.webp'], ['strava', 'icons/UI/ranked/sport-run.webp']];
-  popUp(over, `<h3>${esc(t('ranked.v.title'))}</h3><ol class="bl-rules">${rows.map(([k, src]) => `<li>${img(src)}<div><b>${esc(t(`ranked.rule.${k}.t`))}</b><span>${esc(t(`ranked.rule.${k}.d`, { win: RANKED_RULES.win, loss: RANKED_RULES.loss, fee: CHALLENGE_RULES.feeBp / 100 }))}</span></div></li>`).join('')}</ol>
-    <details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${['board', 'limits', 'caps', 'seen'].map((k) => `<li>${esc(t(`ranked.fine.${k}`, { n: RANKED_RULES.placementDuels, max: RANKED_RULES.maxActive }))}</li>`).join('')}</ul></details>`,
+  popUp(over, `<h3>${esc(t('ranked.v.title'))}</h3><ol class="bl-rules">${rows.map(([k, src]) => `<li>${img(src)}<div><b>${esc(t(`ranked.rule.${k}.t`))}</b><span>${esc(t(`ranked.rule.${k}.d`, { win: RANKED_RULES.win, loss: RANKED_RULES.loss, n: RANKED_RULES.bonusWins, fee: CHALLENGE_RULES.feeBp / 100 }))}</span></div></li>`).join('')}</ol>
+    <details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${['board', 'limits', 'times', 'caps', 'seen'].map((k) => `<li>${esc(t(`ranked.fine.${k}`, { n: RANKED_RULES.placementDuels, max: RANKED_RULES.maxActive }))}</li>`).join('')}</ul></details>`,
   { from, cls: 'is-rules', label: t('ranked.how'), onClose: () => setTimeout(() => closeLayer(over), 150) });
 }
 
@@ -200,6 +200,7 @@ export function mountRanked(root, { page = false } = {}) {
   root.onclick = async (e) => {
     const sp = e.target.closest('[data-rk-sport]');
     if (sp) { haptic('tick'); sport = sp.dataset.rkSport; draw(); root.querySelector(`[data-rk-sport="${sport}"]`)?.focus({ preventScroll: true }); return; }
+    if (e.target.closest('[data-rk-ranks]')) { haptic('tick'); openRanks(); return; }
     const info = e.target.closest('[data-rk-info]');
     if (info) { haptic('tick'); rules(info); return; }
     const only = e.target.closest('[data-rk-stakes]');
@@ -214,12 +215,10 @@ export function mountRanked(root, { page = false } = {}) {
     }
     if (e.target.closest('[data-rk-post]')) { haptic('tick'); openNewRanked(); return; }
     const o = e.target.closest('[data-ch-open]');
-    if (o) openDuel(o.dataset.chOpen);
+    if (o) openChallenge(o.dataset.chOpen);
   };
-  // an open duel goes straight to the bet, the rest to its own screen
-  const openDuel = (id) => { const c = challengeById(id); if (c && !myStatus(id) && phaseOf(c, todayISO()) === 'open') openJoinSheet(c); else openChallenge(id); };
   root.onkeydown = (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.rk-duel[data-ch-open]')) { e.preventDefault(); openDuel(e.target.dataset.chOpen); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.rk-duel[data-ch-open]')) { e.preventDefault(); openChallenge(e.target.dataset.chOpen); }
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (step && e.target.matches('[data-rk-sport]')) root.querySelector(`[data-rk-sport="${SPORTS[(SPORTS.indexOf(sport) + step + 3) % 3]}"]`)?.click();
   };
@@ -233,41 +232,54 @@ export function mountRanked(root, { page = false } = {}) {
 function openNewRanked() {
   const root = openLayer('ranked-new', { className: 'gear-layer', instant: true, reuse: false });
   const s = standing();
-  const f = { kind: 'distance', sport: sport || 'run', days: 2, stake: 0 };
-  const toDuel = () => ({ ...f, sport: f.kind === 'fastest' ? 'run' : f.sport, params: f.kind === 'fastest' ? { dist: '5k' } : {} });
-  const pick = (name, values, cur, inner, more = () => '') => `<div class="rkn-${name}" role="group" aria-label="${esc(t(`ranked.f.${name}`))}">${values.map((v) => `<button type="button" data-rk-f="${name}" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}" ${more(v)}>${inner(v)}</button>`).join('')}</div>`;
+  const stakes = stakesOf(s.board);
+  const f = { kind: 'distance', sport: sport || 'run', dist: '5k', days: 2, stake: stakes[0] };
+  const toDuel = () => ({ kind: f.kind, days: f.days, stake: f.stake, sport: f.kind === 'fastest' ? 'run' : f.sport, params: f.kind === 'fastest' ? { dist: f.dist } : {} });
+  const pick = (name, values, inner) => `<div class="rkn-row is-${name}" role="group" aria-label="${esc(t(`ranked.f.${name}`))}">${values.map((v) => `<button type="button" data-rk-f="${name}" data-v="${esc(v)}" aria-pressed="${String(v) === String(f[name])}">${inner(v)}</button>`).join('')}</div>`;
+  const DISTS = Object.keys(CHALLENGE_RULES.fastest.run);
 
   const draw = () => {
     const coins = walletNow(store.getWorkouts()).coins;
-    // at most half of what you have (the server's rule)
-    const tooMuch = (n) => n > coins * CHALLENGE_RULES.maxStakeShareBp / 10000;
-    const stakes = stakesOf(s.board); const prize = f.stake * 2 - Math.floor(f.stake * 2 * CHALLENGE_RULES.feeBp / 10000);
-    root.innerHTML = `<div class="fh-screen gw-screen rk-screen" data-tier="${esc(s.board)}" role="dialog" aria-modal="true" aria-labelledby="rkn-title">
-      ${sheetHead({ lead: 'back', icon: 'plus', title: t('ranked.new'), id: 'rkn-title', action: '' })}
-      <form class="rkn" data-rk-form>
-        ${pick('kind', Object.keys(RANKED_RULES.kinds), f.kind, (k) => `${ui3(KIND_ART[k])}<b>${esc(kindName({ kind: k, params: { dist: '5k' } }))}</b>`)}
-        ${f.kind === 'fastest' ? '' : pick('sport', RANKED_RULES.kinds.distance, f.sport, (sp) => `${ui3(`sport-${sp}`)}<b>${esc(t(`bl.sport.${sp}`))}</b>`)}
-        <h3>${esc(t('ranked.f.days'))}</h3>
-        ${pick('days', RANKED_RULES.windows, f.days, (n) => esc(t('ranked.days', { n })))}
-        <h3>${esc(t('ranked.f.stake'))}<span>${COIN}${fmtNum(coins)}</span></h3>
-        ${pick('stake', stakes, f.stake, (n) => (n ? `${COIN}<b>${fmtNum(n)}</b>` : `<b>${esc(t('ranked.stakes.free'))}</b>`), (n) => `data-heat="${heatOf(n, s.board)}" ${tooMuch(n) ? 'disabled' : ''}`)}
-        ${stakes.some(tooMuch) ? `<p class="rkn-note">${esc(t('ranked.half'))}</p>` : ''}
-        <p class="rkn-win" aria-live="polite">${f.stake ? `${esc(t('ranked.wins'))} ${COIN}<b>${fmtNum(prize)}</b>` : esc(t('ranked.winsFree', { n: RANKED_RULES.win }))}</p>
-        <button class="b2 is-confirm" type="submit" ${online() ? '' : 'disabled'}>${esc(t('ranked.postFree'))}</button>
+    const why = duelBlock(f.stake);
+    const i = stakes.indexOf(f.stake);
+    root.innerHTML = `<div class="fh-screen gw-screen rk-screen du-screen" data-tier="${esc(s.board)}" role="dialog" aria-modal="true" aria-labelledby="rkn-title">
+      ${sheetHead({ lead: 'back', title: t('ranked.new'), id: 'rkn-title', action: '' })}
+      <form data-rk-form>
+        <section class="du rkn">
+          ${pick('kind', Object.keys(RANKED_RULES.kinds), (k) => `${ui3(KIND_ART[k])}<b>${esc(t(`ranked.kind.${k}`))}</b>`)}
+          <div class="rkn-body">
+            ${f.kind === 'fastest' ? `<h3>${esc(t('ranked.f.dist'))}</h3>${pick('dist', DISTS, (d) => esc(t(`ranked.dist.${d}`)))}` : `<h3>${esc(t('ranked.f.sport'))}</h3>${pick('sport', RANKED_RULES.kinds.distance, (sp) => `${ui3(`sport-${sp}`)}<b>${esc(t(`bl.sport.${sp}`))}</b>`)}`}
+            <h3>${esc(t('ranked.f.days'))}</h3>
+            ${pick('days', RANKED_RULES.windows, (n) => esc(t('ranked.days', { n })))}
+            <h3>${esc(t('ranked.f.stake'))}<span>${esc(t('ranked.have'))} ${COIN}${fmtNum(coins)}</span></h3>
+            <div class="rkn-bet" role="group" aria-label="${esc(t('ranked.f.stake'))}">
+              <button type="button" data-rk-bet="-1" aria-label="${esc(t('ranked.less'))}" ${i <= 0 ? 'disabled' : ''}>−</button>
+              <b class="data-num" aria-live="polite">${COIN}${fmtNum(f.stake)}</b>
+              <button type="button" data-rk-bet="1" aria-label="${esc(t('ranked.more'))}" ${i >= stakes.length - 1 || duelBlock(stakes[i + 1]) === 'ranked.half' ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          ${winBox(f.stake, myBonus())}
+        </section>
+        <div class="du-act">${why ? `<p class="du-note" role="alert">${esc(t(why))}</p>` : ''}<button class="b2 is-confirm" type="submit" ${why || !online() ? 'disabled' : ''}>${esc(t('ranked.post'))}</button></div>
       </form>
     </div>`;
   };
+  const again = (focus) => {
+    const top = root.querySelector('.fh-screen')?.scrollTop || 0;
+    draw();
+    root.querySelector('.fh-screen').scrollTop = top;
+    root.querySelector(focus)?.focus({ preventScroll: true });
+  };
 
   root.onclick = (e) => {
+    const step = e.target.closest('[data-rk-bet]');
+    if (step) { haptic('tick'); f.stake = stakes[Math.max(0, Math.min(stakes.length - 1, stakes.indexOf(f.stake) + Number(step.dataset.rkBet)))]; again(`[data-rk-bet="${step.dataset.rkBet}"]`); return; }
     const b = e.target.closest('[data-rk-f]');
     if (!b) return;
     haptic('tick');
     const k = b.dataset.rkF; const v = b.dataset.v;
-    f[k] = k === 'days' || k === 'stake' ? Number(v) : v;
-    const top = root.querySelector('.fh-screen')?.scrollTop || 0;
-    draw();
-    root.querySelector('.fh-screen').scrollTop = top;
-    root.querySelector(`[data-rk-f="${k}"][data-v="${CSS.escape(String(v))}"]`)?.focus({ preventScroll: true });
+    f[k] = k === 'days' ? Number(v) : v;
+    again(`[data-rk-f="${k}"][data-v="${CSS.escape(String(v))}"]`);
   };
   root.onsubmit = async (e) => {
     if (!e.target.matches('[data-rk-form]')) return;
@@ -283,4 +295,26 @@ function openNewRanked() {
     });
   };
   draw();
+}
+
+// ---- the ranks -------------------------------------------------------------------------------
+
+/** Every rank side by side: where it starts and what a win pays there. Opens on yours. */
+function openRanks() {
+  const s = standing();
+  const root = openLayer('ranks', { className: 'gear-layer', instant: true, reuse: false });
+  const at = TIERS.indexOf(s.board);
+  const left = myRanked()?.bonusLeft ?? RANKED_RULES.bonusWins;
+  const fact = (label, value) => `<div><dt>${esc(label)}</dt><dd class="data-num">${value}</dd></div>`;
+  root.innerHTML = `<div class="fh-screen gw-screen rk-screen rl-screen" role="dialog" aria-modal="true" aria-labelledby="rl-title">
+    ${sheetHead({ lead: 'back', title: t('ranked.ranks'), id: 'rl-title', action: '' })}
+    <ol class="rl" tabindex="0" aria-label="${esc(t('ranked.ranks'))}">${RANKED_RULES.tiers.map(([id, from], i) => `<li class="rl-card${i === at ? ' is-me' : ''}" data-tier="${id}" ${i === at ? 'aria-current="true"' : ''}>
+      ${i === at ? `<em>${esc(t(s.tier === 'placement' ? 'ranked.startHere' : 'ranked.youHere'))}</em>` : ''}
+      <img src="${BADGE(id)}" width="132" height="132" alt=""><h3>${esc(t(`ranked.tier.${id}`))}</h3><p>${svg('trophy')}${fmtNum(from)}${i < TIERS.length - 1 ? `–${fmtNum(RANKED_RULES.tiers[i + 1][1] - 1)}` : '+'}</p>
+      <dl><div class="rl-bonus"><dt>${esc(t('ranked.winBonus'))}</dt><dd class="data-num">${COIN}${fmtNum(RANKED_RULES.winBonus[id])}</dd></div>
+        ${fact(t('ranked.weekMax'), `${COIN}${fmtNum(RANKED_RULES.winBonus[id] * RANKED_RULES.bonusWins)}`)}${fact(t('ranked.topBet'), `${COIN}${fmtNum(RANKED_RULES.stakeCap[id])}`)}</dl></li>`).join('')}</ol>
+    <p class="rl-left">${esc(left ? t('ranked.bonusLeft', { n: left }) : t('ranked.bonusDone'))}</p>
+  </div>`;
+  const list = root.querySelector('.rl'); const mine = root.querySelector('.rl-card.is-me');
+  list.scrollLeft = mine.offsetLeft - list.offsetLeft - (list.clientWidth - mine.offsetWidth) / 2;
 }

@@ -25,6 +25,7 @@ import {
   challengesEnabled, challengesState, challengeById, peopleOf, rivalOf, resultOf, standingsOf, myStatus, me, onChallenges,
   refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf,
 } from './challenges-state.js';
+import { duelBody, COIN } from './duel-view.js';
 import { walletNow } from './gear-state.js';
 import { accepted } from './social.js';
 import { currentUser } from './auth.js';
@@ -102,10 +103,11 @@ export function settleText({ challenge, result, row }) {
   const what = esc(challenge ? t(`chx.kind.${challenge.kind}`) : t('chx.title'));
   if (result.outcome === 'cancelled') return `<b>${what}</b><br>${t('chx.toast.cancelled')}`;
   if (result.outcome === 'void') return `<b>${what}</b><br>${t('chx.toast.void')}`;
+  const won = (Number(row?.payout) || 0) + (Number(row?.bonus) || 0);
   if (!row || row.place == null) return `<b>${what}</b><br>${t('chx.toast.noShow')}`;
   const of = result.rows?.length || 0;
-  return row.payout
-    ? `<b>${what}</b><br>${t('chx.toast.won', { place: fmtNum(row.place), of: fmtNum(of), n: fmtNum(row.payout) })}`
+  return won
+    ? `<b>${what}</b><br>${t('chx.toast.won', { place: fmtNum(row.place), of: fmtNum(of), n: fmtNum(won) })}`
     : `<b>${what}</b><br>${t('chx.toast.placed', { place: fmtNum(row.place), of: fmtNum(of) })}`;
 }
 
@@ -166,6 +168,20 @@ export function openChallenge(id) {
     const today = todayISO();
     const phase = phaseOf(c, today);
     const mine = myStatus(id);
+    if (c.visibility === 'ranked') {
+      const full = peopleOf(id).filter((p) => p.status === 'joined').length >= 2;
+      const why = !mine && c.stake ? duelBlock(c.stake) : null;
+      let act = '';
+      if (phase === 'open' && mine === 'joined') act = c.matched ? `<p class="du-note">${t('ranked.m.locked')}</p>` : `<button type="button" class="b2 is-cream" ${c.creator === me() ? 'data-ch-cancel' : 'data-ch-leave'}>${t('ranked.leave')}</button>`;
+      else if (phase === 'open' && !full) act = `${why ? `<p class="du-note" role="alert">${t(why)}</p>` : ''}<button type="button" class="b2 is-confirm" data-ch-bet ${why || !online() ? 'disabled' : ''}>${c.stake ? `${t('ranked.bet')} ${COIN}${fmtNum(c.stake)}` : t('ranked.v.fight')}</button>`;
+      root.innerHTML = `<div class="fh-screen gw-screen rk-screen du-screen" role="dialog" aria-modal="true" aria-labelledby="cho-title">
+        ${sheetHead({ lead: 'back', title: kindName(c), id: 'cho-title', action: '' })}
+        ${duelBody(c, { scoreText, kindName })}
+        ${act ? `<div class="du-act">${act}</div>` : ''}
+        <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-haspopup="dialog" aria-label="${esc(t('ranked.how'))}">i</button></div>
+      </div>`;
+      return;
+    }
     const people = peopleOf(id).filter((p) => p.status === 'joined');
     const pot = people.reduce((n, p) => n + (Number(p.stake) || 0), 0);
     const res = resultOf(id);
@@ -221,6 +237,15 @@ export function openChallenge(id) {
   root.onclick = async (e) => {
     const c = challengeById(id);
     if (e.target.closest('[data-ch-join]')) { openJoinSheet(c); return; }
+    const info = e.target.closest('[data-rk-info]');
+    if (info) { haptic('tick'); (await import('./ranked-view.js')).rules(info); return; }
+    const bet = e.target.closest('[data-ch-bet]');
+    if (bet) {
+      await busy(bet, async () => {
+        try { await joinChallenge(id); playAccept(); haptic('record'); toast(`<b>${t('chx.joined')}</b>`, { icon: svg('flag') }); } catch (err) { toast(esc(challengeError(err)), { icon: svg('warn') }); }
+      });
+      return;
+    }
     const leave = e.target.closest('[data-ch-leave], [data-ch-decline]');
     if (leave) {
       await busy(leave, async () => { try { await declineChallenge(id); toast(t('chx.left'), { icon: svg('check') }); } catch (err) { toast(esc(challengeError(err)), { icon: svg('warn') }); } });
@@ -246,6 +271,14 @@ function myStakeFacts() {
   const verified30 = store.getWorkouts().filter((w) => w.date >= from && earnsXp(w) && hasStravaProof(w)).length;
   const balance = walletNow(store.getWorkouts()).coins;
   return { accountDays, verified30, balance, stakedWeek: 0, pairs: new Map() };
+}
+
+/** Why you can't put this much on a 1v1 (a text's key), as far as the app can tell; the server checks again. */
+export function duelBlock(stake) {
+  const f = myStakeFacts(); const R = CHALLENGE_RULES;
+  if (f.accountDays < R.minAccountDays) return 'ranked.no.age';
+  if (f.verified30 < R.minVerified) return 'ranked.no.verified';
+  return stake > f.balance * R.maxStakeShareBp / 10000 ? 'ranked.half' : null;
 }
 
 /** The join sheet: the rule and the terms in plain words, and a second confirmation before any stake. */

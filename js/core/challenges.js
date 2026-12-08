@@ -153,7 +153,7 @@ function weekCeiling(c, workouts, metric, floor) {
 function cappedSum(c, sessions, workouts, metric, dayCap, floor) {
   const byDay = new Map();
   for (const w of sessions) byDay.set(w.date, (byDay.get(w.date) || 0) + metric(w));
-  const ceiling = weekCeiling(c, workouts, metric, floor);
+  const ceiling = c.visibility === 'ranked' ? Infinity : weekCeiling(c, workouts, metric, floor);   // a duel has only the day's cap
   const byWeek = new Map();
   let cut = false;
   for (const [date, v] of byDay) {

@@ -1,5 +1,6 @@
 // bluff-set.js: the world the club race runs through (bluff3d.js): the road, the pool, the houses, the sea far off, the
-// fog, splashes, bananas and batons. The runners stay where they are; move(d) sends all of it d metres away from us.
+// fog, splashes and bananas. The racers stay where they are; move() sends all of it away from us. Each lane has its own
+// ground, road or pool, at its own speed: a swimmer can race a runner.
 
 const ART = 'icons/UI/bluff';
 /** The pool's water, under the road. */
@@ -27,30 +28,36 @@ export function buildSet(THREE, redraw) {
   const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(56, 56, 80, 48, 1, true)), plain({ map: far, side: THREE.BackSide, fog: false, depthWrite: false }));
   wall.position.y = 28; wall.renderOrder = -1; scene.add(wall);
 
-  // the ground: LAND (the road, grass) and POOL (the water, its ropes, the deck), each placed by its front end
-  const rolls = [];   // textures that run away: [map, metres one picture covers]
-  const LAND = new THREE.Group(); const POOL = new THREE.Group(); scene.add(LAND, POOL);
-  const floor = (to, name, w, size, x, y, across = w / size, wrap = THREE.RepeatWrapping) => {
-    const map = tex(name); map.wrapS = map.wrapT = wrap; map.repeat.set(across, LONG / size); map.anisotropy = 4; rolls.push([map, size]);
+  // the ground, a half each: LAND (the road, grass) and POOL (the water, its ropes, the deck), each placed by its front end
+  const rolls = [[], []];   // textures that run away: [map, metres one picture covers], a lane
+  const halves = () => [-1, 1].map(() => { const g = new THREE.Group(); scene.add(g); return g; });
+  const LAND = halves(); const POOL = halves();
+  const floor = (to, i, name, w, size, x, y, across = w / size, wrap = THREE.RepeatWrapping, from = 0) => {
+    const map = tex(name); map.wrapS = map.wrapT = wrap; map.repeat.set(across, LONG / size); map.offset.x = from; map.anisotropy = 4; rolls[i].push([map, size]);
     const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, LONG)), plain({ map }));
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, -LONG / 2); to.add(m);
   };
-  floor(LAND, 'road', 5.8, 4, 0, 0, 1);
-  floor(LAND, 'grass', 70, 5, 0, -0.02);
-  floor(POOL, 'water', WIDE * 2, 4, 0, WATER, WIDE / 2, THREE.MirroredRepeatWrapping);
-  const tiles = plain({ color: 0x2f9fc4 }); const sideGeo = keep(new THREE.PlaneGeometry(LONG, 0.4));
-  for (const s of [-1, 1]) {
-    floor(POOL, 'deck', 30, 4, s * (WIDE + 15), 0, 7.5, THREE.MirroredRepeatWrapping);
-    const side = new THREE.Mesh(sideGeo, tiles); side.rotation.y = -s * Math.PI / 2; side.position.set(s * WIDE, -0.2, -LONG / 2); POOL.add(side);
-  }
-  const ropeMap = (() => {
+  const tiles = plain({ color: 0x2f9fc4 }); const inner = []; const lineGeo = keep(new THREE.PlaneGeometry(0.1, LONG)); const white = plain({ color: 0xf2f0ea }); const endGeo = keep(new THREE.PlaneGeometry(WIDE, 0.4)); const sideGeo = keep(new THREE.PlaneGeometry(LONG, 0.4)); const stone = keep(new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.6 }));
+  const ropeGeo = keep(new THREE.CylinderGeometry(0.07, 0.07, LONG, 10)); const lipGeo = keep(new THREE.BoxGeometry(WIDE + 0.3, 0.12, 0.42));
+  const ropes = [-1, 1].map(() => {
     const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d');
     g.fillStyle = '#F7F4EE'; g.fillRect(0, 0, 8, 64); g.fillStyle = '#2F7BE0'; g.fillRect(0, 0, 8, 32); g.fillStyle = 'rgba(10,21,48,.25)'; for (const y of [15, 31, 47, 62]) g.fillRect(0, y, 8, 2);
     const x = keep(new THREE.CanvasTexture(c)); x.colorSpace = THREE.SRGBColorSpace; x.wrapT = THREE.RepeatWrapping; x.repeat.y = LONG / 1.2; return x;
-  })();
-  const ropeGeo = keep(new THREE.CylinderGeometry(0.07, 0.07, LONG, 10)); const ropeMat = keep(new THREE.MeshStandardMaterial({ map: ropeMap, roughness: 0.5 }));
-  for (const x of [-WIDE + 0.35, 0, WIDE - 0.35]) { const r = new THREE.Mesh(ropeGeo, ropeMat); r.rotation.x = Math.PI / 2; r.position.set(x, WATER + 0.02, -LONG / 2); POOL.add(r); }
-  const lip = new THREE.Mesh(keep(new THREE.BoxGeometry(WIDE * 2 + 0.6, 0.12, 0.42)), keep(new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.6 }))); lip.position.set(0, -0.02, 0.1); POOL.add(lip);
+  });
+  [-1, 1].forEach((s, i) => {
+    floor(LAND[i], i, 'road', 2.9, 4, s * 1.45, 0, 0.5, THREE.RepeatWrapping, i / 2);
+    const line = new THREE.Mesh(lineGeo, white); line.rotation.x = -Math.PI / 2; line.position.set(s * 0.05, 0.006, -LONG / 2); LAND[i].add(line);
+    floor(LAND[i], i, 'grass', 33, 5, s * 19.4, -0.02);
+    floor(POOL[i], i, 'water', WIDE, 4, s * WIDE / 2, WATER, WIDE / 4, THREE.MirroredRepeatWrapping);
+    floor(POOL[i], i, 'deck', 30, 4, s * (WIDE + 15), 0, 7.5, THREE.MirroredRepeatWrapping);
+    for (const [x, turn] of [[s * WIDE, -s], [0, s]]) { const side = new THREE.Mesh(sideGeo, tiles); side.rotation.y = turn * Math.PI / 2; side.position.set(x, -0.2, -LONG / 2); POOL[i].add(side); if (!x) inner.push(side); }
+    const back = new THREE.Mesh(endGeo, tiles); back.position.set(s * WIDE / 2, -0.2, -LONG); POOL[i].add(back);
+    const ropeMat = keep(new THREE.MeshStandardMaterial({ map: ropes[i], roughness: 0.5 }));
+    for (const x of [s * 0.12, s * (WIDE - 0.35)]) { const r = new THREE.Mesh(ropeGeo, ropeMat); r.rotation.x = Math.PI / 2; r.position.set(x, WATER + 0.02, -LONG / 2); POOL[i].add(r); }
+    for (const z of [0.1, -LONG - 0.1]) { const lip = new THREE.Mesh(lipGeo, stone); lip.position.set(s * WIDE / 2, -0.02, z); POOL[i].add(lip); }
+  });
+  // between a pool and a road: the pool's edge
+  const kerb = new THREE.Mesh(keep(new THREE.BoxGeometry(0.24, 0.1, LONG)), stone); kerb.position.set(0, -0.01, 16 - LONG / 2); kerb.visible = false; scene.add(kerb);
 
   // houses and palms along it; each goes back to the front once it's far away
   const props = [];
@@ -63,7 +70,7 @@ export function buildSet(THREE, redraw) {
     const n = ROW[(i + (side > 0 ? 4 : 0)) % ROW.length];
     const m = new THREE.Mesh(geo[n], pics[n]);
     m.position.set(side * (n === 'palm' ? 4 : 5.9), 0, NEAR - i * GAP); m.scale.x = side > 0 ? -1 : 1;
-    scene.add(m); props.push(m);
+    m.userData.i = side > 0 ? 1 : 0; scene.add(m); props.push(m);
   });
 
   /** A soft round spot. */
@@ -74,7 +81,6 @@ export function buildSet(THREE, redraw) {
   };
   const blob = plain({ map: spot(64, [[0, 'rgba(5,12,30,.6)'], [1, 'rgba(5,12,30,0)']]), transparent: true, depthWrite: false });
   const flat = keep(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2));
-  const stickGeo = keep(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 12)); const stickMat = keep(new THREE.MeshStandardMaterial({ color: 0xf1ece1, roughness: 0.5 }));
   const peelMat = keep(new THREE.SpriteMaterial({ map: tex('peel') }));
   // the fog over the rivals: soft round puffs, thick enough to hide one of them
   const puff = spot(128, [[0, 'rgba(255,255,255,1)'], [0.55, 'rgba(240,246,253,.96)'], [0.8, 'rgba(214,228,243,.55)'], [1, 'rgba(205,222,240,0)']], 58);
@@ -91,18 +97,24 @@ export function buildSet(THREE, redraw) {
 
   return {
     scene, arch, clouds,
-    /** The pool or the road; with `edge`, the pool as far as there and the road from there on. */
-    ground(pool, edge = null) {
-      POOL.visible = pool; POOL.position.z = edge ?? 16; LAND.visible = !pool || edge != null; LAND.position.z = edge == null ? 16 : edge + LONG;
+    /** Each lane 'pool' or 'road'; with `edge`, that as far as there and `front` from there on. */
+    ground(lanes, edge = null, front = 'road') {
+      lanes.forEach((what, i) => {
+        for (const [g, name] of [[POOL[i], 'pool'], [LAND[i], 'road']]) {
+          const back = what === name; const on = edge != null && front === name;
+          g.visible = back || on; g.position.z = back && on ? 16 : back ? edge ?? 16 : (edge ?? 0) + LONG;
+        }
+      });
+      for (const x of inner) x.visible = lanes[0] !== lanes[1];
+      kerb.visible = edge == null && lanes[0] !== lanes[1];
     },
-    /** Everything `d` metres further away, `dt` seconds on. */
+    /** Each lane's world `d[i]` metres further away, `dt` seconds on. */
     move(d, dt, clock) {
-      for (const [map, size] of rolls) map.offset.y = (map.offset.y - d / size) % 2;
-      ropeMap.offset.y = (ropeMap.offset.y + d / 1.2) % 1;
-      for (const p of props) { p.position.z -= d; if (p.position.z < NEAR - DEEP) p.position.z += DEEP; }
-      if (arch.visible) arch.position.z -= d;
+      rolls.forEach((list, i) => { for (const [map, size] of list) map.offset.y = (map.offset.y - d[i] / size) % 2; ropes[i].offset.y = (ropes[i].offset.y + d[i] / 1.2) % 1; });
+      for (const p of props) { p.position.z -= d[p.userData.i]; if (p.position.z < NEAR - DEEP) p.position.z += DEEP; }
+      if (arch.visible) arch.position.z -= Math.max(...d);
       for (const c of clouds) if (c.visible) c.position.x = c.userData.x + Math.sin(clock * 0.7 + c.userData.i * 1.9) * 0.16;
-      for (const x of drops) if (x.s.visible) { x.t -= dt; x.v.y -= 6.5 * dt; x.s.position.addScaledVector(x.v, dt); x.s.position.z -= d; if (x.t < 0) x.s.visible = false; }
+      for (const x of drops) if (x.s.visible) { x.t -= dt; x.v.y -= 6.5 * dt; x.s.position.addScaledVector(x.v, dt); x.s.position.z -= d[x.s.position.x > 0 ? 1 : 0]; if (x.t < 0) x.s.visible = false; }
     },
     /** 0..1: the haze on the horizon comes closer. */
     haze(k) { scene.fog.near = FOG[0] - 9 * k; scene.fog.far = FOG[1] - 18 * k; },
@@ -114,8 +126,6 @@ export function buildSet(THREE, redraw) {
     },
     shadow: () => new THREE.Mesh(flat, blob),
     peel() { const s = new THREE.Sprite(peelMat); s.scale.set(0.5, 0.5, 1); return s; },
-    /** A baton for a hand bone that is `s` times as big as the world. */
-    baton(s) { const b = new THREE.Mesh(stickGeo, stickMat); b.scale.setScalar(1 / s); b.position.set(0, 0.09 / s, 0.03 / s); b.rotation.x = Math.PI / 2; return b; },
     dispose() { for (const x of own) x.dispose(); },
   };
 }

@@ -14,7 +14,7 @@ import { t } from '../core/i18n.js';
 import { addDays, todayISO } from '../core/dates.js';
 import { refreshGear } from './gear-state.js';
 
-const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), ranked: null, search: null, error: null };
+const EMPTY = { ready: false, list: [], people: [], results: [], standings: new Map(), rivals: [], ranked: null, search: null, error: null };
 let state = { ...EMPTY, standings: new Map() };
 const listeners = new Set();
 let channel = null;
@@ -55,6 +55,8 @@ export const standingsOf = (id) => state.standings.get(id) || null;
 export const myStatus = (id) => peopleOf(id).find((p) => p.user_id === me())?.status || null;
 /** Your Ranked standing ({ trophies, duels, tier, board }), or null till it's read (or the server hasn't Ranked yet). */
 export const myRanked = () => state.ranked;
+/** A started duel of yours: { mine, theirs (rounded), ahead }, or null. */
+export const rivalOf = (id) => state.rivals?.find((r) => r.challenge_id === id) || null;
 /** Your Find a match search ({ sport, since }), or null. */
 export const mySearch = () => state.search;
 /** The duels Find a match drew for you, newest first. */
@@ -85,8 +87,9 @@ function demoState() {
     mk('demo-invite', { creator: 'd-12', kind: 'longest', sport: 'bike', params: { targetMin: 180 }, visibility: 'direct', stake: 0 }),
     // Ranked (the stadium): one of yours running, two on your Silver board, one on Gold you never see
     mk('demo-rk-run', { kind: 'distance', sport: 'run', starts_on: addDays(today, -1), ends_on: addDays(today, 1), stake: 150, visibility: 'ranked', rank_tier: 'silver' }),
-    mk('demo-rk-a', { creator: 'd-11', kind: 'fastest', sport: 'run', params: { dist: '10k' }, ends_on: addDays(today, 3), stake: 200, visibility: 'ranked', rank_tier: 'silver' }),
-    mk('demo-rk-b', { creator: 'd-14', kind: 'longest', sport: 'bike', params: { targetMin: 120 }, ends_on: addDays(today, 1), stake: 0, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-a', { creator: 'd-11', kind: 'fastest', sport: 'run', params: { dist: '5k' }, ends_on: addDays(today, 2), stake: 300, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-c', { creator: 'd-13', sport: 'run', ends_on: addDays(today, 4), stake: 40, visibility: 'ranked', rank_tier: 'silver' }),
+    mk('demo-rk-b', { creator: 'd-14', sport: 'bike', ends_on: addDays(today, 1), stake: 0, visibility: 'ranked', rank_tier: 'silver' }),
     mk('demo-rk-gold', { creator: 'd-13', kind: 'distance', sport: 'swim', ends_on: addDays(today, 7), stake: 500, visibility: 'ranked', rank_tier: 'gold' }),
   ];
   const p = (challenge_id, user_id, status = 'joined', stake = 0) => ({ challenge_id, user_id, status, stake, display_name: { 'demo-me': t('chx.you'), 'd-11': 'Hannah', 'd-12': 'Yusuf', 'd-13': 'Leire', 'd-14': 'Marco' }[user_id] });
@@ -96,7 +99,7 @@ function demoState() {
     p('demo-done', 'd-12', 'joined', 30), p('demo-done', 'demo-me', 'joined', 30), p('demo-done', 'd-13', 'joined', 30),
     p('demo-invite', 'd-12', 'joined'), p('demo-invite', 'demo-me', 'invited'),
     p('demo-rk-run', 'demo-me', 'joined', 150), p('demo-rk-run', 'd-12', 'joined', 150),
-    p('demo-rk-a', 'd-11', 'joined', 200), p('demo-rk-b', 'd-14', 'joined', 0), p('demo-rk-gold', 'd-13', 'joined', 500),
+    p('demo-rk-a', 'd-11', 'joined', 200), p('demo-rk-b', 'd-14', 'joined', 0), p('demo-rk-c', 'd-13', 'joined', 40), p('demo-rk-gold', 'd-13', 'joined', 500),
   ];
   const results = [{ challenge_id: 'demo-done', outcome: 'settled', pot: 90, fee: 4, prize: 86, burned: 4, rule: {}, rows: [
     { user: 'demo-me', stake: 30, score: 5, place: 1, payout: 86 }, { user: 'd-12', stake: 30, score: 4, place: 2, payout: 0 },
@@ -110,7 +113,8 @@ function demoState() {
     { user_id: 'demo-me', display_name: t('chx.you'), score: 1240, place: 1, cut: false },
     { user_id: 'd-12', display_name: 'Yusuf', score: 980, place: 2, cut: false }]]]);
   const ranked = { trophies: 412, duels: 17, tier: 'silver', board: 'silver' };
-  return { ready: true, list, people, results, standings, ranked, error: null };
+  const rivals = [{ challenge_id: 'demo-rk-run', mine: 1240, theirs: 1000, ahead: 1 }];
+  return { ready: true, list, people, results, standings, rivals, ranked, error: null };
 }
 
 /** ?demo=1 only: settle the running demo challenge now, as the server would (top 3: 114 / 68 / 45). */
@@ -142,13 +146,14 @@ export async function refreshChallenges({ quiet = false } = {}) {
     const since = addDays(todayISO(), -30);
     // a search that's on looks again first, so a match it finds is in the list below (0057)
     const look = await c.rpc('ranked_search_look').then((r) => (r.error ? null : r.data), () => null);
-    const [ch, rk, pp, rs, rme] = await Promise.all([
+    const [ch, rk, pp, rs, rme, rv] = await Promise.all([
       c.from('challenges').select('*').neq('visibility', 'ranked').gte('ends_on', since).order('starts_on', { ascending: true }).limit(60),
       c.from('challenges').select('*').eq('visibility', 'ranked').gte('ends_on', since).order('created_at', { ascending: false }).limit(120),
       c.rpc('challenge_people', { p_since: since }),
       c.rpc('my_challenge_results'),
       // Ranked (0044): until the server has it, there's simply no standing
       c.rpc('ranked_me').then((r) => r, () => ({ data: null })),
+      c.rpc('ranked_rivals').then((r) => r, () => ({ data: null })),
     ]);
     const err = ch.error || pp.error || rs.error;
     if (err) throw err;
@@ -156,7 +161,7 @@ export async function refreshChallenges({ quiet = false } = {}) {
     const ids = new Set(list.map((x) => x.id));
     const people = (pp.data || []).filter((p) => ids.has(p.challenge_id));
     state = {
-      ...state, ready: true, error: null, list, ranked: rme.error ? null : rme.data || null, search: look?.state === 'searching' ? look : null,
+      ...state, ready: true, error: null, list, ranked: rme.error ? null : rme.data || null, rivals: rv.error ? [] : rv.data || [], search: look?.state === 'searching' ? look : null,
       people: people.map((p) => ({ ...p, display_name: p.user_id === me() ? t('chx.you') : p.display_name || t('chx.athlete') })),
       results: (rs.data || []).filter((r) => ids.has(r.challenge_id)),
     };

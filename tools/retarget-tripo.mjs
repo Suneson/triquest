@@ -42,6 +42,44 @@ async function source(file) {
     world(f) { const w = []; nodes.forEach((n) => { const q = Q(tracks.get(n.name).rotation.slice(f * 4, f * 4 + 4)); w.push(n.p < 0 ? q : w[n.p].clone().multiply(q)); }); return new Map(nodes.map((n, i) => [n.name, w[i]])); } };
 }
 
+// ---- moves made here: no Tripo clip swims a front crawl or dives head first. Same shape as source(): every bone's turn in
+// the world, on a T-pose that looks along +z.
+const X = V([1, 0, 0]); const Y = V([0, 1, 0]); const TAU = Math.PI * 2;
+const rot = (axis, a) => new THREE.Quaternion().setFromAxisAngle(axis, a);
+const mix = (a, b, k) => a + (b - a) * k; const soft = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+/** Where an arm points: 0 over the head, a quarter turn in front, half a turn down by the hip, three quarters behind the back. `out`: away from the body. */
+const armDir = (side, a, out) => V([side * out, Math.cos(a), Math.sin(a)]).normalize();
+const body = (parts) => { const m = new Map(); for (const [names, q] of parts) for (const n of names) m.set(n, q); return m; };
+const MADE = {
+  /** One arm cycle, 1.5 s: the arms opposite, the body rolling with them, a breath to the left, six kicks. */
+  crawl: { T: 1.5, hip: () => [0, 0.3, 0], pose(t) {
+    const c = t / 1.5; const flat = rot(X, Math.PI / 2 - 0.1); const arm = (side) => TAU * ((c + (side > 0 ? 0 : 0.5)) % 1); const roll = -0.62 * Math.sin(arm(1));
+    const trunk = flat.clone().multiply(rot(Y, roll)); const hips = flat.clone().multiply(rot(Y, roll * 0.55)); const breath = soft(c, 0.5, 0.64) * (1 - soft(c, 0.82, 0.97));
+    const parts = [[['Hips', 'Spine1'], hips], [['Spine2', 'Chest'], trunk], [['Neck1', 'Head'], flat.clone().multiply(rot(Y, breath * 1.25)).multiply(rot(X, -0.55 + breath * 0.45))]];
+    for (const side of [1, -1]) {
+      const s = side > 0 ? 'Left' : 'Right'; const a = arm(side); const back = soft(a, Math.PI * 0.95, Math.PI * 1.3) * (1 - soft(a, Math.PI * 1.65, Math.PI * 1.98));
+      const up = armDir(side, a, 0.16 + back * 0.6); const pull = soft(a, 0.15, 1) * (1 - soft(a, 2, 3.1));
+      const low = armDir(side, a + pull * 1.15, 0.16 - pull * 0.35).lerp(V([side * 0.1, 0.45, 0.95]).normalize(), back * 0.9).normalize();
+      const rest = V([side, 0, 0]); const u = trunk.clone().multiply(new THREE.Quaternion().setFromUnitVectors(rest, up)); const l = trunk.clone().multiply(new THREE.Quaternion().setFromUnitVectors(rest, low));
+      parts.push([[`${s}Shoulder`], trunk.clone().multiply(rot(V([0, 0, 1]), side * 0.3 * Math.max(0, Math.cos(a))))], [[`${s}Arm`], u], [[`${s}ForeArm`, `${s}Hand`], l]);
+      const k = TAU * c * 3 + (side > 0 ? 0 : Math.PI); const kick = Math.sin(k) * 0.19; const knee = 0.16 + 0.2 * Math.max(0, Math.cos(k));
+      parts.push([[`${s}Leg`], hips.clone().multiply(rot(X, kick))], [[`${s}Shin`], hips.clone().multiply(rot(X, kick + knee))], [[`${s}Foot`, `${s}ToeBase`], hips.clone().multiply(rot(X, kick + knee + 1))]);
+    }
+    return body(parts);
+  } },
+  /** Down, the arms swing, off the edge and stretched out, head first by the end. The film throws the figure in its arc. */
+  dive: { T: 1.3, hip: (t) => [0, 0.9 - 0.2 * soft(t, 0, 0.32) * (1 - soft(t, 0.4, 0.6)), 0], pose(t) {
+    const down = soft(t, 0, 0.32) * (1 - soft(t, 0.4, 0.62)); const pitch = 0.75 * soft(t, 0, 0.35) + 0.5 * soft(t, 0.4, 0.75) + 0.85 * soft(t, 0.7, 1.2); const legs = mix(0, pitch - 0.15, soft(t, 0.42, 0.85));
+    const trunk = rot(X, pitch); const a = mix(mix(Math.PI, Math.PI * 1.25, soft(t, 0, 0.3)), 0.04, soft(t, 0.32, 0.68)); const parts = [[['Hips'], rot(X, mix(legs, pitch, 0.6))], [['Spine1', 'Spine2', 'Chest'], trunk], [['Neck1', 'Head'], rot(X, pitch - 0.35 * (1 - soft(t, 0.6, 1)))]];
+    for (const side of [1, -1]) {
+      const s = side > 0 ? 'Left' : 'Right'; const q = trunk.clone().multiply(new THREE.Quaternion().setFromUnitVectors(V([side, 0, 0]), armDir(side, a, 0.12)));
+      parts.push([[`${s}Shoulder`], trunk], [[`${s}Arm`, `${s}ForeArm`, `${s}Hand`], q], [[`${s}Leg`], rot(X, legs - down * 0.95)], [[`${s}Shin`], rot(X, legs + down * 0.75)], [[`${s}Foot`, `${s}ToeBase`], rot(X, legs + 1 * soft(t, 0.5, 0.8))]);
+    }
+    return body(parts);
+  } },
+};
+function made(m, like) { const n = Math.round(m.T * 30) + 1; return { ...like, times: Float32Array.from({ length: n }, (_, i) => i / 30), world: (f) => m.pose(Math.min(m.T, f / 30)), hip: (f) => V(m.hip(Math.min(m.T, f / 30))) }; }
+
 const moves = {};
 for (const body of ['male', 'female']) {
   const doc = await io.read(path.join(REPO, 'models/chars', `${body}-clips.glb`)); const root = doc.getRoot();
@@ -54,8 +92,8 @@ for (const body of ['male', 'female']) {
   const fk = (quat, hip) => { const w = []; const p = []; bones.forEach((b, i) => { const q = quat(b, i); w.push(b.p < 0 ? q.clone() : w[b.p].clone().multiply(q)); p.push(b.p < 0 ? hip.clone() : b.pos.clone().applyQuaternion(w[b.p]).add(p[b.p])); }); return { w, p }; };
   const rest = fk((b) => b.q, new THREE.Vector3());
   const buffer = root.listBuffers()[0] || doc.createBuffer();
-  for (const [clip, { file, from = 0, to = 99, turn = 0, loop = 0, stand = false }] of Object.entries(CLIPS)) {
-    const src = await source(file);
+  for (const [clip, { file = null, from = 0, to = 99, turn = 0, loop = 0, stand = false }] of Object.entries(CLIPS)) {
+    const src = MADE[clip] ? made(MADE[clip], await source('ready.glb')) : await source(file);
     const fix = new Map();
     for (const [b, c] of STRAIGHT) fix.set(b, new THREE.Quaternion().setFromUnitVectors(rest.p[at.get(c)].clone().sub(rest.p[at.get(b)]).normalize(), src.at(MAP[c]).sub(src.at(MAP[b])).normalize()));
     for (const s of ['Left', 'Right']) fix.set(`${s}Hand`, fix.get(`${s}ForeArm`));

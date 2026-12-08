@@ -4006,6 +4006,12 @@ es.chx.tpl['xp-run'] = "Semana de carrera";
 es.chx.tpl['xp-bike'] = "Finde en bici";
 es.ranked.v = { title: "1v1", trophies: "Trofeos", openN: "{n} duelos", find: "Buscar rival", looking: "Buscando rival…", stop: "Parar", first: "Publica el primer duelo",
   waiting: "Esperando rival", tomorrow: "Empieza mañana", fight: "Pelear", live: "En juego", won: "Ganado", lost: "Perdido" };
+Object.assign(es.ranked, { fastest: "{dist} más rápidos", wins: "El ganador se lleva", winsFree: "El ganador gana +{n} trofeos", half: "Puedes apostar hasta la mitad de tus monedas.", noneHere: "No hay duelos con esta apuesta.",
+  stakes: { all: "Todas", free: "Gratis", low: "Apuesta baja", high: "Apuesta alta" },
+  rule: { match: { t: "Buscar rival", d: "Un rival cerca de tu rango. 2 días." }, coins: { t: "O publica un duelo", d: "Los dos apuestan lo mismo. El ganador se lo lleva todo, menos un {fee}%." },
+    trophies: { t: "Trofeos", d: "Ganar +{win}, perder −{loss}. No presentarse es perder." }, strava: { t: "Más km o 5 km más rápidos", d: "Con tus entrenos de Strava." } },
+  fine: { board: "Solo ves duelos de tu rango. Tus primeros {n} duelos son en el tablón de Bronce.", limits: "{max} duelos a la vez, y el mismo rival una vez por semana.", caps: "Como mucho 25 km corriendo, 150 km en bici o 5 km nadando al día. Al aire libre o en piscina, sin cinta ni rodillo.", seen: "Tu rival ve tus km y tu tiempo redondeados." } });
+es.ranked.f.stake = "Tu apuesta"; es.chx.kind.distance = "Más km"; es.ranked.m.how = "Un rival cerca de tu rango. 2 días.";
 es.baseShop = { build: "Listo para montar", decor: "Decoración de hoy", train: "Entrenar", recover: "Recuperar", stands: "Puestos", builders: "Obreros", locked: "Base Nv {n}", level: "Nivel",
   upgrade: "Mejorar", upgradeAria: "Mejorar {name}", inStash: "Está en tu inventario. Haz sitio en tu base para colocarlo." };
 Object.assign(es.gear.err, { hall_low: "Mejora tu base primero.", not_owned: "Móntalo primero.", not_today: "Hoy no está en la tienda.", shop_only: "Eso solo se vende en su propia tienda." });
@@ -4042,11 +4048,11 @@ Object.assign(es.guide.journal, { name: 'Diario', lines: [
   'Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.' ] });
 // the club race, Call the bluff (js/app/bluff-view.js): Battle, PvP
 es.bl = { title: 'Pilla el farol', motto: 'Dilo.|Hazlo.|Pilla su farol.', how: 'Cómo funciona', you: 'Tú', someone: 'Atleta', club: 'Club', yourClub: 'Tu club', us: 'Tu club', them: 'Rivales', bosses: 'Jefes', hidden: 'Oculto en la niebla',
-  gap: { up: 'Vais por delante', down: 'Para ponerte por delante', level: 'Empatados' }, part: 'Tu parte del relevo', sport: { swim: 'Nadar', bike: 'Bici', run: 'Correr' }, skip: 'Saltar', close: 'Cerrar',
+  gap: { up: 'Vais por delante', down: 'Para ponerte por delante', level: 'Empatados' }, part: 'Tu deporte', pts: '{n} pts', points: 'puntos', bonus: 'extra', sport: { swim: 'Nadar', bike: 'Bici', run: 'Correr' }, skip: 'Saltar', close: 'Cerrar',
   till: { call: '{t} para decirlo', race: 'Niebla en {t}', fog: 'Meta en {t}', count: 'Resultado en {t}', done: 'Próxima en {t}' },
   day: { call: 'Jueves', race: 'Viernes', fog: 'Domingo', count: 'Domingo', done: 'Domingo noche' },
   callIt: 'Di tu fin de semana', go: 'Dilo', called: 'Has dicho', secret: 'Secreto hasta el viernes.', change: 'Cambiarlo', in: 'Quién corre', or: 'o', less: 'Uno menos', more: 'Uno más',
-  open: 'Abre tu caja', train: 'Entrena para abrir tu caja.', pick: 'Elige uno', nobody: 'No hay a quién dárselo.',
+  open: 'Abre tu caja', train: { swim: 'Nada para abrir tu caja.', bike: 'Sal en bici para abrir tu caja.', run: 'Corre para abrir tu caja.' }, pick: 'Elige uno', nobody: 'No hay a quién dárselo.',
   item: { banana: 'Plátano', gel: 'Gel' }, what: { banana: 'Para un rival que crees que fallará.', gel: 'Para alguien de tu club que crees que cumplirá.' },
   who: { banana: '¿Quién va de farol?', gel: '¿Quién cumplirá?' }, sent: { banana: 'Tu plátano espera a {name}.', gel: 'Tu gel lo tiene {name}.' },
   doubted: '{name} cree que fallarás. ¡Demuéstraselo!', spot: { reserve: 'Reserva', out: 'Fuera' },
@@ -4056,11 +4062,11 @@ es.bl = { title: 'Pilla el farol', motto: 'Dilo.|Hazlo.|Pilla su farol.', how: '
   won: { us: '¡Ganáis!', them: 'Ganan ellos', tie: 'Empate' }, replay: 'Repetir', practice: 'Carrera de práctica', again: 'Otra carrera',
   toFriday: 'Al viernes', toSunday: 'Al domingo', didYou: '¿Hiciste lo que dijiste?', yesMade: 'Sí', noMissed: 'No',
   signIn: 'Inicia sesión y únete a un club para correr.', noClub: 'Únete a un club para correr.', next: 'Se abre el jueves.', retry: 'Reintentar',
-  rule: [{ t: 'Jueves: dilo', d: 'Di cuánto entrenarás de viernes a domingo. Es secreto hasta el viernes.' }, { t: 'Viernes: hazlo', d: 'Tu primer entreno abre una caja.' },
+  rule: [{ t: 'Jueves: dilo', d: 'Elige un deporte y di cuántos km harás hasta el domingo.' }, { t: 'Viernes: hazlo', d: 'Tu primer entreno abre una caja.' },
     { t: 'Plátano', d: 'Para un rival que va de farol. Si falla, resbala; si cumple, lo salta.' }, { t: 'Gel', d: 'Un empujón para alguien de tu club que cumple.' },
     { t: 'Domingo: la meta', d: 'Niebla desde el mediodía. Luego ves quién cumplió y quién resbaló.' }],
   sc: { made: 'Cumplido', jump: 'Plátano saltado', gel: 'Con gel', slip: 'Resbalón' }, fine: 'Más',
-  fineprint: ['Cuenta cualquier entreno, elijas la parte del relevo que elijas.', 'La distancia está redondeada. Nadie ve tus km, solo más o menos cuánto llevas.', '1 punto es 1 km corriendo, 3 km en bici o 333 m nadando. Máximo 30 puntos al día.', 'Lo mínimo que puedes decir es cerca del 90% de lo que hiciste la última semana.', 'Si fallas sin plátano, no pierdes nada.',
+  fineprint: ['Solo cuenta el deporte que elijas.', 'En la pista: quien haya entrenado el último de cada club. Los demás ven tus km redondeados.', '1 punto es 1 km corriendo, 3 km en bici o 333 m nadando. Máximo 30 puntos al día.', 'Lo mínimo que puedes decir es cerca del 90% de lo que hiciste en ese deporte la última semana.', 'Si fallas sin plátano, no pierdes nada.',
     'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir son 50 monedas.', 'Niebla: domingo a las 12:00 UTC. Meta: 20:00. Resultado: 21:00.', '¿No hay un club rival de vuestro tamaño? Corréis contra un equipo de jefes.'],
   err: { generic: 'No ha funcionado. Inténtalo de nuevo.', closed: 'Ya está cerrado. La próxima es el jueves.', fog: 'Hay niebla: no más objetos.', taken: 'Alguien se te adelantó.', range: 'Es demasiado poco o demasiado.', nobox: 'Entrena primero para abrir tu caja.', used: 'Ya has usado tu caja.', target: 'No puedes elegir eso.', out: 'No estás en esta carrera.', club: 'Únete a un club para correr.', auth: 'Inicia sesión y únete a un club para correr.' } };
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };

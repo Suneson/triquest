@@ -4006,6 +4006,12 @@ en.chx.tpl['xp-run'] = "Running week";
 en.chx.tpl['xp-bike'] = "Weekend on the bike";
 en.ranked.v = { title: "1v1", trophies: "Trophies", openN: "{n} duels", find: "Find match", looking: "Looking for a rival…", stop: "Stop", first: "Post the first duel",
   waiting: "Waiting for a rival", tomorrow: "Starts tomorrow", fight: "Fight", live: "Live", won: "Won", lost: "Lost" };
+Object.assign(en.ranked, { fastest: "Fastest {dist}", wins: "Winner takes", winsFree: "Winner gets +{n} trophies", half: "You can bet up to half of your coins.", noneHere: "No duels with these stakes.",
+  stakes: { all: "All", free: "Free", low: "Low stakes", high: "High stakes" },
+  rule: { match: { t: "Find match", d: "A rival near your rank. 2 days." }, coins: { t: "Or post a duel", d: "Both bet the same. The winner takes it all, less {fee}%." },
+    trophies: { t: "Trophies", d: "Win +{win}, lose −{loss}. Not turning up loses." }, strava: { t: "Most km or fastest 5 km", d: "From your Strava workouts." } },
+  fine: { board: "You only see duels of your rank. Your first {n} duels are on the Bronze board.", limits: "{max} duels at once, and the same rival once a week.", caps: "At most 25 km of running, 150 km of riding or 5 km of swimming a day. Outdoors or in the pool, no treadmill or trainer.", seen: "Your rival sees your km and time rounded." } });
+en.ranked.f.stake = "Your bet"; en.chx.kind.distance = "Most km"; en.ranked.m.how = "A rival near your rank. 2 days.";
 en.baseShop = { build: "Ready to build", decor: "Today's decor", train: "Train", recover: "Recover", stands: "Stands", builders: "Builders", locked: "Base Lv {n}", level: "Level",
   upgrade: "Upgrade", upgradeAria: "Upgrade {name}", inStash: "It's in your inventory. Make room on your base to place it." };
 Object.assign(en.gear.err, { hall_low: "Upgrade your base first.", not_owned: "Build it first.", not_today: "That's not in the shop today.", shop_only: "That's only sold in its own shop." });
@@ -4042,11 +4048,11 @@ Object.assign(en.guide.journal, { name: 'Journal', lines: [
   'Every workout earns XP, and new parts of the game open as you level up.' ] });
 // the club race, Call the bluff (js/app/bluff-view.js): Battle, PvP
 en.bl = { title: 'Call the bluff', motto: 'Call it.|Do it.|Catch them bluffing.', how: 'How it works', you: 'You', someone: 'Athlete', club: 'Club', yourClub: 'Your club', us: 'Your club', them: 'Rivals', bosses: 'Bosses', hidden: 'Hidden in the fog',
-  gap: { up: "You're ahead by", down: 'To take the lead', level: 'Neck and neck' }, part: 'Your part of the relay', sport: { swim: 'Swim', bike: 'Bike', run: 'Run' }, skip: 'Skip', close: 'Close',
+  gap: { up: "You're ahead by", down: 'To take the lead', level: 'Neck and neck' }, part: 'Your sport', pts: '{n} pts', points: 'points', bonus: 'bonus', sport: { swim: 'Swim', bike: 'Bike', run: 'Run' }, skip: 'Skip', close: 'Close',
   till: { call: '{t} to call', race: 'Fog in {t}', fog: 'Line in {t}', count: 'Result in {t}', done: 'Next call in {t}' },
   day: { call: 'Thursday', race: 'Friday', fog: 'Sunday', count: 'Sunday', done: 'Sunday night' },
   callIt: 'Call your weekend', go: 'Call it', called: 'Your call', secret: 'Secret until Friday.', change: 'Change it', in: 'Who\'s in', or: 'or', less: 'One less', more: 'One more',
-  open: 'Open your box', train: 'Work out to open your box.', pick: 'Pick one', nobody: 'Nobody to give it to.',
+  open: 'Open your box', train: { swim: 'Swim to open your box.', bike: 'Ride to open your box.', run: 'Run to open your box.' }, pick: 'Pick one', nobody: 'Nobody to give it to.',
   item: { banana: 'Banana', gel: 'Gel' }, what: { banana: 'For a rival you think will miss.', gel: 'For a teammate you think will make it.' },
   who: { banana: 'Who\'s bluffing?', gel: 'Who makes it?' }, sent: { banana: 'Your banana waits for {name}.', gel: 'Your gel is with {name}.' },
   doubted: '{name} thinks you\'ll miss. Prove it!', spot: { reserve: 'Reserve', out: 'Swapped out' },
@@ -4056,11 +4062,11 @@ en.bl = { title: 'Call the bluff', motto: 'Call it.|Do it.|Catch them bluffing.'
   won: { us: 'You won!', them: 'They won', tie: 'A tie' }, replay: 'Replay', practice: 'Practice race', again: 'Race again',
   toFriday: 'On to Friday', toSunday: 'On to Sunday', didYou: 'Did you do what you called?', yesMade: 'Yes', noMissed: 'No',
   signIn: 'Sign in and join a club to race.', noClub: 'Join a club to race.', next: 'Calls open on Thursday.', retry: 'Try again',
-  rule: [{ t: 'Thursday: call it', d: 'Say how much you\'ll train from Friday to Sunday. It\'s secret until Friday.' }, { t: 'Friday: do it', d: 'Your first workout opens a box.' },
+  rule: [{ t: 'Thursday: call it', d: 'Pick a sport and say how many km you\'ll do by Sunday.' }, { t: 'Friday: do it', d: 'Your first workout opens a box.' },
     { t: 'Banana', d: 'For a rival who\'s bluffing. They slip if they miss, and jump it if they make it.' }, { t: 'Gel', d: 'A boost for a teammate who makes it.' },
     { t: 'Sunday: the finish', d: 'Fog from midday. Then you see who made it and who slipped.' }],
   sc: { made: 'Made it', jump: 'Jumped a banana', gel: 'With a gel', slip: 'Slipped' }, fine: 'More',
-  fineprint: ['Any training counts, whichever part of the relay you pick.', 'The gap is rounded. Nobody sees your km, only roughly how full your bar is.', '1 point is 1 km of running, 3 km on the bike or 333 m of swimming. 30 points a day at most.', 'Your lowest call is about 90% of what you did last week.', 'Miss your call without a banana and you lose nothing.',
+  fineprint: ['Only the sport you picked counts.', 'On the course: whoever of each club trained last. The others see your km rounded.', '1 point is 1 km of running, 3 km on the bike or 333 m of swimming. 30 points a day at most.', 'Your lowest call is about 90% of what you did in that sport last week.', 'Miss your call without a banana and you lose nothing.',
     'Win and you get 150 coins if you trained. Making your call is 50 coins.', 'Fog: Sunday 12:00 UTC. The line: 20:00. The result: 21:00.', 'No rival club of your size? You race a team of bosses.'],
   err: { generic: 'That didn\'t work. Try again.', closed: 'Calls are closed. The next one is on Thursday.', fog: 'The fog is in: no more items.', taken: 'Somebody already got them.', range: 'That call is too low or too high.', nobox: 'Work out first to open your box.', used: 'You\'ve used your box.', target: 'You can\'t pick that.', out: 'You\'re not in this race.', club: 'Join a club to race.', auth: 'Sign in and join a club to race.' } };
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };

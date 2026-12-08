@@ -22,7 +22,7 @@ import {
 import { featById } from '../core/feats.js';
 import { earnsXp, hasStravaProof } from '../core/xp-rules.js';
 import {
-  challengesEnabled, challengesState, challengeById, peopleOf, resultOf, standingsOf, myStatus, me, onChallenges,
+  challengesEnabled, challengesState, challengeById, peopleOf, rivalOf, resultOf, standingsOf, myStatus, me, onChallenges,
   refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf,
 } from './challenges-state.js';
 import { walletNow } from './gear-state.js';
@@ -40,6 +40,9 @@ const clock = (sec) => {
   const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = s % 60;
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
 };
+
+/** What it's about: "Most km", "Fastest 5 km". */
+export const kindName = (c) => (c.kind === 'fastest' && c.params?.dist ? t('ranked.fastest', { dist: t(`ch.dist.${c.params.dist}`) }) : t(`chx.kind.${c.kind}`));
 
 /** A score in its kind's unit: "142.3 km", "1,240 m", "312 XP", "5 days", "19:52", "2:45:00". */
 export function scoreText(kind, score) {
@@ -77,7 +80,7 @@ export function challengeCard(c, { compact = false } = {}) {
   return `<article class="chc phase-${phase}${compact ? ' is-compact' : ''}${c.visibility === 'ranked' ? ' is-duel' : ''}" data-ch-open="${esc(c.id)}" role="button" tabindex="0"
       aria-label="${esc(t('chx.cardAria', { rule: ruleText(c, fmtDay) }))}">
     <header class="chc-head"><span class="chc-ico" aria-hidden="true">${c.matched ? '<img class="ui3" src="icons/UI/ranked/clock-48.webp" width="183" height="220" alt="">' : svg(KIND_ICON[c.kind] || 'flag')}</span>
-      <b class="chc-kind">${t(`chx.kind.${c.kind}`)}</b><span class="chc-phase">${t(`chx.phase.${phase}`)}</span></header>
+      <b class="chc-kind">${esc(kindName(c))}</b><span class="chc-phase">${t(`chx.phase.${phase}`)}</span></header>
     <p class="chc-rule">${esc(ruleText(c, fmtDay))}</p>
     <div class="chc-meta">
       ${c.stake ? `<span>${t('chx.stake')} ${coin(c.stake)}</span><span>${t('chx.pot')} ${coin(pot)}</span>` : `<span class="chc-free">${t('chx.free')}</span>`}
@@ -167,12 +170,14 @@ export function openChallenge(id) {
     const pot = people.reduce((n, p) => n + (Number(p.stake) || 0), 0);
     const res = resultOf(id);
     const lower = LOWER_WINS.has(c.kind);
+    // your own score; a duel's rival rounded
+    const rival = rivalOf(id); const shown = (u, score) => (u === me() ? scoreText(c.kind, score) : rival?.theirs ? `~${scoreText(c.kind, Number(rival.theirs))}` : '');
     let board = '';
     if (res && res.outcome !== 'cancelled') {
       const name = (u) => peopleOf(id).find((p) => p.user_id === u)?.display_name || t('chx.athlete');
       board = `<section class="gw-row ch-result" aria-labelledby="chr-h"><h3 id="chr-h" class="gw-row-h">${svg('trophy')} ${t(res.outcome === 'void' ? 'chx.void' : 'chx.result')}</h3>
         <ol class="ch-board">${res.rows.map((r) => `<li class="${r.user === me() ? 'is-me' : ''}"><b class="ch-place">${r.place ?? '–'}</b>
-          <span class="ch-name">${esc(name(r.user))}</span><span class="ch-score data-num">${r.user === me() ? esc(scoreText(c.kind, r.score)) : ''}</span>
+          <span class="ch-name">${esc(name(r.user))}</span><span class="ch-score data-num">${esc(shown(r.user, r.score))}</span>
           <span class="ch-pay">${r.payout ? coin(r.payout) : ''}</span></li>`).join('')}</ol>
         ${res.pot ? `<p class="gw-note">${t('chx.potLine', { pot: fmtNum(res.pot), fee: fmtNum(res.fee), prize: fmtNum(res.prize), burned: fmtNum(res.burned) })}</p>` : ''}</section>`;
     } else if (res?.outcome === 'cancelled') {
@@ -181,7 +186,7 @@ export function openChallenge(id) {
       const s = standingsOf(id);
       board = `<section class="gw-row" aria-labelledby="chs-h"><h3 id="chs-h" class="gw-row-h">${svg('route')} ${t('chx.standings')}</h3>
         ${s ? `<ol class="ch-board">${s.map((r) => `<li class="${r.user_id === me() ? 'is-me' : ''}"><b class="ch-place">${r.place ?? '–'}</b>
-          <span class="ch-name">${esc(r.display_name)}</span><span class="ch-score data-num">${r.user_id === me() ? esc(scoreText(c.kind, r.score)) : ''}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
+          <span class="ch-name">${esc(r.display_name)}</span><span class="ch-score data-num">${esc(shown(r.user_id, r.score))}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
           : `<p class="gw-note">${t('chx.loading')}</p>`}
         <p class="gw-note">${t(lower ? 'chx.lowerWins' : 'chx.higherWins')} · ${t(phase === 'resolving' ? 'chx.settlesOn' : 'chx.endsOn', { date: esc(fmtDay(phase === 'resolving' ? settlesOn(c) : c.ends_on)) })}</p></section>`;
     }
@@ -196,7 +201,7 @@ export function openChallenge(id) {
       }
     }
     root.innerHTML = `<div class="fh-screen gw-screen cho-screen" role="dialog" aria-modal="true" aria-labelledby="cho-title">
-      ${sheetHead({ lead: 'back', icon: KIND_ICON[c.kind] || 'flag', title: t(`chx.kind.${c.kind}`), id: 'cho-title', action: '' })}
+      ${sheetHead({ lead: 'back', icon: KIND_ICON[c.kind] || 'flag', title: kindName(c), id: 'cho-title', action: '' })}
       <section class="cho-rule">
         <p class="chc-rule">${esc(ruleText(c, fmtDay))}</p>
         <dl class="cho-facts">

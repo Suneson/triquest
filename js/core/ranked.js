@@ -3,8 +3,8 @@
 // A ranked duel is a challenge (js/core/challenges.js, 0019_challenges.sql) with two people and
 // `visibility: 'ranked'`: you post it on your rank's board, with or without coins on it, and anyone
 // of the same rank can take it by putting the same coins down. The server holds both stakes and the
-// winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: the XP they
-// earn (every workout at the same intensity, no gear or gels) or the days trained.
+// winner takes the pot less 5% (challenge rules). Only Strava workouts decide it: the most km in a
+// sport, or the fastest 5 km.
 //
 // Trophies come from settled ranked duels, in the order they settled: a win +30, a loss -20 (never
 // below 0), a tie 0; not turning up loses. The first few duels are placement. The server keeps the
@@ -23,10 +23,10 @@ export const RANKED_RULES = {
   weekCapTimes: 2,
   /** ranked duels you can be in at once (open or running) */
   maxActive: 3,
-  /** days a duel runs (it starts tomorrow) */
-  windows: [1, 3, 7],
+  /** days a duel runs (it starts tomorrow). Strava's km last 7 days and a duel settles 2 days after its last: 4 at most */
+  windows: [1, 2, 4],
   /** what a duel can be about */
-  kinds: { xp: ['run', 'bike', 'swim'], sessions: ['run', 'bike', 'swim'] },
+  kinds: { distance: ['run', 'bike', 'swim'], fastest: ['run'] },
 };
 
 /**
@@ -37,9 +37,9 @@ export const RANKED_RULES = {
 export const MATCH_RULES = {
   days: 2, near: 300, widenPerHour: 100, idleHours: 24,
   draws: {
-    run: [{ kind: 'xp' }],
-    bike: [{ kind: 'xp' }],
-    swim: [{ kind: 'xp' }],
+    run: [{ kind: 'distance' }, { kind: 'fastest', params: { dist: '5k' } }],
+    bike: [{ kind: 'distance' }],
+    swim: [{ kind: 'distance' }],
   },
 };
 
@@ -89,6 +89,13 @@ export function standingFrom(results, me) {
   }
   return { trophies, duels, tier: tierOf(trophies, duels) };
 }
+
+/** What you can put on a duel: set amounts up to your board's cap. */
+const STEPS = [0, 0.1, 0.25, 0.5, 0.75, 1];
+export const stakesOf = (tier) => STEPS.map((k) => Math.round(stakeCapOf(tier) * k));
+/** How hot a stake is on its board, 0 (free) to 5 (all of it), and what it's called: 'free' | 'low' | 'high'. */
+export const heatOf = (stake, tier) => { const i = stakesOf(tier).findIndex((n) => (Number(stake) || 0) <= n); return i < 0 ? 5 : i; };
+export const stakesName = (stake, tier) => { const h = heatOf(stake, tier); return h ? (h < 3 ? 'low' : 'high') : 'free'; };
 
 /** The most you can put on one duel on this board. */
 export const stakeCapOf = (tier) => RANKED_RULES.stakeCap[boardOf(tier)];

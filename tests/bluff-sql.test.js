@@ -47,17 +47,17 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   for (const [d, w] of [['2026-12-09T23:59Z', '2026-12-04'], ['2026-12-10T00:00Z', '2026-12-11'], ['2026-12-13T10:00Z', '2026-12-11'], ['2026-12-16T10:00Z', '2026-12-11']])
     assert.equal((await db.query(`select public.bluff_week($1::timestamptz)::text w`, [d])).rows[0].w, w, d);
 
-  // Thursday. A1 did 20 + 30 (45 km, capped) + 20 (60 km ridden) = 70 last week: 30 for three days, 90% = 27
+  // Thursday. A1 ran 20 + 30 (45 km, capped) = 50 last week: 21.4 for three days, 90% = 20. And rode 60 km, 20 points: 8
   await workout(db, A[0], 'run', '2026-12-05T08:00:00Z', 20); await workout(db, A[0], 'run', '2026-12-06T08:00:00Z', 45);
   await workout(db, A[0], 'bike', '2026-12-08T08:00:00Z', 60);
   await at(db, '2026-12-10T10:00:00Z');
   const s0 = await state(A[0]);
-  assert.deepEqual([s0.phase, s0.me.floor, s0.me.call, s0.in.length], ['call', 27, null, 0]);
-  await fails(act(A[0], 'public.bluff_call(26)'), 'bluff:range');
+  assert.deepEqual([s0.phase, s0.me.floors, s0.me.call, s0.in.length], ['call', { swim: 3, bike: 8, run: 20 }, null, 0]);
+  await fails(act(A[0], 'public.bluff_call(19)'), 'bluff:range');
   await fails(act(A[0], 'public.bluff_call(91)'), 'bluff:range');
   assert.equal((await act(A[0], `public.bluff_call(30, null, 'run')`)).me.leg, 'run'); await act(A[0], 'public.bluff_call(30)');
-  for (const u of [...A.slice(1), ...B, C]) await act(u, 'public.bluff_call(20)');
-  const s1 = await act(A[1], 'public.bluff_call(10)');   // changed his mind
+  for (const u of [...A.slice(1), ...B, C]) await act(u, `public.bluff_call(20, null, '${u === B[1] ? 'swim' : 'run'}')`);
+  const s1 = await act(A[1], `public.bluff_call(10, null, 'bike')`);   // changed his mind
   assert.equal(s1.in.length, 4);
   assert.ok(s1.in.every((p) => !('call' in p)), 'the calls are secret');
   await fails(act(A[0], `public.bluff_throw('banana', '${B[0]}')`), 'bluff:out');
@@ -69,6 +69,7 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   assert.deepEqual([s2.phase, s2.race.size, s2.race.teams[0].club.name, s2.race.teams[1].club.name], ['race', 3, 'Alpha', 'Bravo']);
   assert.deepEqual(s2.race.teams[0].players.map((p) => p.spot), ['in', 'in', 'in', 'reserve']);
   assert.equal(s2.me.box, false);
+  assert.deepEqual([s2.me.leg, s2.race.teams.map((t) => t.on)], ['run', [null, null]]);
   const solo = await state(C);
   assert.ok(solo.race.teams[1].bots && solo.race.teams[1].players[0].key.startsWith('bot:'));
   await fails(act(A[0], 'public.bluff_call(40)'), 'bluff:closed');
@@ -77,10 +78,13 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   // boxes
   await workout(db, A[0], 'run', '2026-12-11T10:00:00Z', 32);   // 30 a day at most
   await workout(db, A[1], 'bike', '2026-12-11T10:00:00Z', 30); await workout(db, A[3], 'run', '2026-12-11T10:00:00Z', 21);
-  await workout(db, B[0], 'run', '2026-12-11T10:00:00Z', 18); await workout(db, B[1], 'swim', '2026-12-11T10:00:00Z', 7);
+  await workout(db, A[0], 'bike', '2026-12-11T15:00:00Z', 60);   // not their sport
+  await workout(db, B[0], 'run', '2026-12-11T11:00:00Z', 18); await workout(db, B[1], 'swim', '2026-12-11T10:00:00Z', 7);
   await at(db, '2026-12-12T09:00:00Z');
   const s3 = await state(A[0]);
   assert.deepEqual([Number(s3.me.points), s3.me.box], [30, true]);
+  assert.deepEqual([s3.race.teams.map((t) => Number(t.pts)), s3.race.teams[1].on], [[40, 38], B[0]]);
+  assert.deepEqual((await state(B[0])).race.teams.map((t) => Number(t.pts)), [38, 40]);
   assert.ok(s3.race.teams.every((t) => t.players.every((p) => p.points == null)), 'nobody else sees points');
   // A 30 + 10, B 18 + 21: 1 apart, shown as 2. Parts in quarters
   assert.deepEqual([Number(s3.race.gap), Number((await state(B[0])).race.gap), s3.race.teams[0].players[0].leg], [2, -2, 'run']);
@@ -107,6 +111,7 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   assert.ok(s5.race.teams[1].players.every((p) => p.part == null && p.points == null));
   assert.equal((await state(C)).race.teams[1].players[0].points, null);
   assert.ok(s5.race.teams[0].share > 0);
+  assert.deepEqual([Number(s5.race.teams[0].pts), s5.race.teams[1].pts, s5.race.teams[1].on], [62, null, null]);
   assert.equal(s5.race.teams[0].players.find((p) => p.key === A[2]).spot, 'out');
   await fails(act(B[0], `public.bluff_throw('gel', '${B[1]}')`), 'bluff:fog');
   await workout(db, B[0], 'run', '2026-12-13T20:30:00Z', 25);   // after the line
@@ -117,6 +122,7 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   assert.deepEqual([s6.phase, s6.race.won, Number(s6.me.final), s6.me.coins], ['done', 'us', 37.5, 200]);
   assert.deepEqual(s6.race.teams.map((t) => Number(t.share)), [1, 0.5]);
   assert.equal(Number(s6.race.gap), 36);   // 71.5 - 37 = 34.5
+  assert.deepEqual(s6.race.teams.map((t) => Number(t.pts)), [72, 36]);
   const end = (k) => s6.race.teams.flatMap((t) => t.players).find((p) => p.key === k).end;
   assert.deepEqual([end(A[0]), end(B[0])], [{ made: true, jump: true, slip: false }, { made: false, jump: false, slip: true }]);
   assert.deepEqual([(await state(B[0])).race.won, (await state(B[0])).me.coins, (await state(B[1])).me.coins, (await state(A[2])).me.coins], ['them', 0, 50, 0]);

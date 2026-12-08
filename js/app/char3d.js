@@ -143,7 +143,8 @@ async function spawn(L, { model, clips, moves, uniforms, gear, hair }, urls) {
       spread.push({ b, q: new THREE.Quaternion().setFromAxisAngle(axis.normalize(), side * SKIN_ARM_SPREAD), was: null, base: b.quaternion.clone() });
     });
   }
-  // Sitting, with no clip for it: the idle plays on above the hips while the thighs turn up to level, the shins hang
+  // Sitting plays its own clip (tools/retarget-tripo.mjs: sit-<body>-clips.glb, loaded the first time someone sits).
+  // Until it's in, or for a body without one: the idle plays on above the hips while the thighs turn up to level, the shins hang
   // down and the hands come to the lap, each bone turned about the body's side-to-side axis (bind pose, as above).
   let sit = 0; let sitTo = 0; let joints = null;
   const ONE = new THREE.Quaternion(); const tq = new THREE.Quaternion();
@@ -166,6 +167,14 @@ async function spawn(L, { model, clips, moves, uniforms, gear, hair }, urls) {
     s.b.quaternion.copy(s.base).premultiply(q); (s.was ||= s.b.quaternion.clone()).copy(s.b.quaternion);
   };
   let now = null; let done = false;
+  const sitUrl = /\/(male|female)-clips\.glb$/.test(clips || '') ? clips.replace(/(male|female)-clips\.glb$/, 'sit-$1-clips.glb') : null;
+  let seat = null; let before = null; let sitLoad = null;
+  const swap = (next, fade) => { if (now === next) return; next.reset().play(); if (now && fade) now.crossFadeTo(next, fade, false); else now?.stop(); now = next; };
+  // onto the seat's clip (its file loads the first time), or back to what played before it
+  const seatClip = (fade) => {
+    const clip = seat && byName.get(seat);
+    if (clip) { before ||= now; swap(mixer.clipAction(clip), fade); sitTo = 0; if (!fade) sit = 0; } else if (!seat && before) { const b = before; before = null; swap(b, fade); }
+  };
   return {
     root, mixer, urls,
     has: (name) => byName.has(name),
@@ -177,6 +186,7 @@ async function spawn(L, { model, clips, moves, uniforms, gear, hair }, urls) {
       const next = mixer.clipAction(clip);
       next.timeScale = speed;
       next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once;
+      if (before) { before = next; return true; }   // seated: it plays once they're up
       if (now === next) return true;
       next.reset().play();
       if (now) now.crossFadeTo(next, fade, false);
@@ -193,8 +203,16 @@ async function spawn(L, { model, clips, moves, uniforms, gear, hair }, urls) {
       }
       if (!sit) for (const s of spread) bend(s, s.q);   // (a seated skin's arms are already off its sides)
     },
-    /** Sit down or stand up; `now` at once. Returns nothing: the figure's holder moves it onto the seat. */
-    sit(on, now = false) { sitTo = on ? 1 : 0; if (now) sit = sitTo; },
+    /** Sit down or stand up; `now` at once; `stool`: a seat with no back to lean on. The figure's holder moves it onto the seat. */
+    sit(on, atOnce = false, stool = false) {
+      seat = on ? (stool ? 'sit-stool' : 'sit-sofa') : null;
+      if (!on || !byName.has(seat)) { sitTo = on ? 1 : 0; if (atOnce) sit = sitTo; }
+      seatClip(atOnce ? 0 : 0.35);
+      if (on && sitUrl && !sitLoad) {
+        urls.push(sitUrl); use([sitUrl], 1);
+        sitLoad = loadGltf(L, sitUrl).then((g) => { if (done) return; for (const c of g.animations) byName.set(c.name, c); seatClip(atOnce ? 0 : 0.35); if (atOnce) mixer.update(0.001); }).catch(() => {});
+      }
+    },
     dispose() {
       if (done) return;
       done = true;

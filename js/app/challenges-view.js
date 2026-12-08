@@ -186,7 +186,7 @@ export function openChallenge(id) {
       const s = standingsOf(id);
       board = `<section class="gw-row" aria-labelledby="chs-h"><h3 id="chs-h" class="gw-row-h">${svg('route')} ${t('chx.standings')}</h3>
         ${s ? `<ol class="ch-board">${s.map((r) => `<li class="${r.user_id === me() ? 'is-me' : ''}"><b class="ch-place">${r.place ?? '–'}</b>
-          <span class="ch-name">${esc(r.display_name)}</span><span class="ch-score data-num">${esc(shown(r.user_id, r.score))}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
+          ${r.user_id === me() ? `<span class="ch-name">${esc(r.display_name)}</span>` : `<button type="button" class="ch-name is-link" data-athlete="${esc(r.user_id)}" data-name="${esc(r.display_name)}">${esc(r.display_name)}</button>`}<span class="ch-score data-num">${esc(shown(r.user_id, r.score))}${r.cut ? ` <small class="ch-cut">${t('chx.cut')}</small>` : ''}</span></li>`).join('')}</ol>`
           : `<p class="gw-note">${t('chx.loading')}</p>`}
         <p class="gw-note">${t(lower ? 'chx.lowerWins' : 'chx.higherWins')} · ${t(phase === 'resolving' ? 'chx.settlesOn' : 'chx.endsOn', { date: esc(fmtDay(phase === 'resolving' ? settlesOn(c) : c.ends_on)) })}</p></section>`;
     }

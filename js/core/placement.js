@@ -207,8 +207,8 @@ const buildSite = (face) => `${ITEM3D}/build-site-${face === 'b' ? 'b' : 'a'}.we
 export const tierFor = (level, bands) => 1 + bands.filter((b) => (Number(level) || 1) >= b).length;
 
 /** `runner`: where the 3D runner stands (tiles from the footprint's back corner) and which way it faces. */
-// (on the 3 x 4 treadmill: GROW below; it stands as tall on the belt as the athlete walking the floor)
-const RUNNER = { a: { u: 1.5, v: 1.8, yaw: 0, y: 0.45, scale: 2.52 }, b: { u: 1.8, v: 1.5, yaw: Math.PI / 2, y: 0.45, scale: 2.52 } };
+// (on the 3 x 4 treadmill: GROW below; it stands as tall on the belt as the athlete walking the floor, far enough back that its legs clear the console's posts)
+const RUNNER = { a: { u: 1.35, v: 0.95, yaw: 0, y: 0.4, scale: 2.52 }, b: { u: 0.95, v: 1.35, yaw: Math.PI / 2, y: 0.4, scale: 2.52 } };
 export const TREADMILL_BANDS = [4, 7, 10];
 
 /**

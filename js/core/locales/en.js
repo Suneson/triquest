@@ -3930,7 +3930,7 @@ en.chx.err.matched = "This duel was drawn by Find a match. It can’t be dropped
 Object.assign(en.lb, { prizeShort: "1st place: 20% off at MOSKE", col: { name: "Athlete", level: "Lvl" }, lv: "Lvl {n}", ahead: "Just ahead", behind: "Chasing you" });
 
 // the game's settings (game-settings.js)
-en.gameSet = {
+en.gameSet = { username: "Username",
   title: "Game settings", hint: "Sound & feel", soundH: "Sound", feelH: "Feel", moreH: "More", volume: "{name} volume",
   music: "Music", musicNote: "In the village, the gel stand and the coffee shop", sfx: "Sound effects", sfxNote: "Moving things, chests, rewards",
   rest: "Rest timer", restNote: "The beeps when your rest is over", haptics: "Vibration", hapticsNote: "On this phone",

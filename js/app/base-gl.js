@@ -22,7 +22,6 @@
 import { asleep, onWake } from './motion-budget.js';
 import { loadThree } from './runner3d.js';
 import { KTX } from '../core/ktx-list.js';
-import { FRONTS } from '../core/front-list.js';
 
 const VENDOR = '../../vendor/three/';
 
@@ -1083,7 +1082,7 @@ function build(L, canvas, layer, reduced, lite) {
       figure = f;
       rig.add(f.root);
       f.play(clipNow.name, { fade: 0, ...(clipNow.o || {}) });
-      if (seat) f.sit(true, true);
+      if (seat) f.sit(true, true, seat.stool);
       f.update(0.2);   // in its pose at once, even while nothing moves (asleep)
       putAthlete();
     })().catch((e) => console.warn('athlete', e));
@@ -1099,6 +1098,8 @@ function build(L, canvas, layer, reduced, lite) {
     shadow.position.set(want.u, 0.01 + up, want.v);
     const r = mode === 'machine' ? 1.2 : 1.8;
     shadow.scale.set(r, 1, r);
+    // on a machine: the same place on the screen, but in front of the machine's flat picture, all of it
+    if (mode === 'machine') { camera.getWorldDirection(camDir); rig.position.addScaledVector(camDir, -1.3); }
     if (seat && mode === 'walk') { seatRig(rig, seat); shadow.visible = false; }
     soft = true; wake();
   }
@@ -1113,7 +1114,7 @@ function build(L, canvas, layer, reduced, lite) {
       at: (u, v) => { if (!mine) return; want.u = u; want.v = v; putAthlete(); },
       setYaw: (r) => { if (!mine) return; want.yaw = r; putAthlete(); },
       play: (name, o) => { if (mine) play(name, o); },
-      sit: (s) => { if (!mine) return; seat = s; figure?.sit(!!s, reduced() || asleep()); if (reduced() || asleep()) figure?.update(0.001); putAthlete(); },
+      sit: (s) => { if (!mine) return; seat = s; figure?.sit(!!s, reduced() || asleep(), s?.stool); if (reduced() || asleep()) figure?.update(0.001); putAthlete(); },
       dispose: () => { if (!mine) return; mine = false; seat = null; figure?.sit(false, true); if (mode === 'walk') { mode = null; putAthlete(); } },
     };
   }
@@ -1124,52 +1125,6 @@ function build(L, canvas, layer, reduced, lite) {
     Object.assign(want, { u: spot.u, v: spot.v, y: spot.y ?? 0, yaw: spot.yaw ?? 0, scale: spot.scale ?? 2.52 });
     if (clipNow.name !== clip) play(clip, { fade: 0.3 });
     putAthlete();
-  }
-
-  // ---- the machine's front layer: what's in front of the athlete on it, drawn over them ----
-  // A treadmill's picture is one flat card, so the athlete on it was drawn over all of it, the handrail
-  // and the console in front of them too. Its front layer (tools/cut-fronts.mjs: the picture cut where
-  // the 3D model is nearer the camera than the athlete) goes on the same quad, a little nearer the
-  // camera than the athlete: over them, and still behind whatever stands in front of the machine.
-  // (a room copy of the picture has a room copy of its front next to it)
-  const frontOf = (src) => (FRONTS.has(src.replace(/^icons\/room-items\//, 'icons/')) ? src.replace(/\.webp$/, '-front.webp') : null);
-  let front = null;   // { c, src, mesh, mat }
-  function syncFront() {
-    let c = null;
-    if (mode === 'machine' && figure) {
-      let best = 2.5;   // tiles: the machine the athlete stands on, its middle nearest them
-      for (const k of byId.values()) {
-        if (!k.box || !frontOf(k.src)) continue;
-        const d = Math.hypot(k.box.cu - want.u, k.box.cv - want.v);
-        if (d < best) { best = d; c = k; }
-      }
-    }
-    if (front && (!c || front.src !== frontOf(c.src))) { cards.remove(front.mesh); front.mat.map?.dispose(); front.mat.dispose(); front = null; }
-    if (!c) return;
-    if (!front) {
-      const src = frontOf(c.src);
-      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(cardGeo, mat); mesh.frustumCulled = false; mesh.visible = false;
-      cards.add(mesh);
-      front = { c, src, mesh, mat };
-      const f = front;
-      new THREE.TextureLoader().load(src, (tx) => {
-        if (front !== f) { tx.dispose(); return; }
-        tx.colorSpace = THREE.SRGBColorSpace; mat.map = tx; mat.needsUpdate = true; dirty = true; wake();
-        const { width, height } = tx.image;   // on the GPU: the page's copy let go, as the cards' are
-        tx.onUpdate = () => { tx.source.data = { width, height }; tx.onUpdate = null; };
-      });
-    }
-    front.c = c;
-    const m = c.mesh;
-    // about a tile nearer the camera than the athlete, whichever way the floor runs towards it
-    const z0 = viewOf(want.u, 0, want.v).z;
-    const z = z0 + Math.abs(viewOf(want.u + 1, 0, want.v + 1).z - z0) * 0.7;
-    front.mesh.position.set(m.position.x, m.position.y, z);
-    front.mesh.scale.copy(m.scale);
-    front.mesh.renderOrder = m.renderOrder;
-    front.mesh.visible = m.visible && !!front.mat.map;
-    front.mat.color.copy(c.mat.color); front.mat.opacity = c.mat.opacity;
   }
 
   // ---- the builders at work (diorama-view.js): more figures on the floor, each walked by walker.js ----
@@ -1196,7 +1151,7 @@ function build(L, canvas, layer, reduced, lite) {
       const f = await spawnChar(L, { model: char.model, clips: char.clips, uniforms, gear: char.gear || [], hair: char.hair || null });
       if (w.gone) { f.dispose(); return; }
       w.fig = f; w.rig.add(f.root);
-      f.play(clipFor(f, w.clip), { fade: 0 }); if (w.seat) f.sit(true, true); f.update(0.2);
+      f.play(clipFor(f, w.clip), { fade: 0 }); if (w.seat) f.sit(true, true, w.seat.stool); f.update(0.2);
       put();
     })().catch((e) => console.warn('builder', e));
     return {
@@ -1204,7 +1159,7 @@ function build(L, canvas, layer, reduced, lite) {
       at: (u, v) => { w.u = u; w.v = v; put(); },
       setYaw: (r) => { w.yaw = r; put(); },
       play: (name, o) => { w.clip = name; if (w.fig) { w.fig.play(clipFor(w.fig, name), o); if (reduced()) w.fig.update(0.2); } dirty = true; wake(); },
-      sit: (s) => { w.seat = s; w.fig?.sit(!!s, reduced() || asleep()); if (reduced() || asleep()) w.fig?.update(0.001); put(); },
+      sit: (s) => { w.seat = s; w.fig?.sit(!!s, reduced() || asleep(), s?.stool); if (reduced() || asleep()) w.fig?.update(0.001); put(); },
       dispose: () => { if (w.gone) return; w.gone = true; workers.delete(w); scene.remove(w.rig, w.sh); w.fig?.dispose(); dirty = true; wake(); },
     };
   }
@@ -1232,7 +1187,6 @@ function build(L, canvas, layer, reduced, lite) {
     for (const ch of hide) ch.visible = false;
     renderer.render(floorScene, camera);
     for (const ch of hide) ch.visible = true;
-    syncFront();
     if (!lifting) renderer.render(scene, camera);
     renderer.render(overScene, camera);
     dirty = false;

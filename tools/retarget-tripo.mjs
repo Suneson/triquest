@@ -50,7 +50,20 @@ const mix = (a, b, k) => a + (b - a) * k; const soft = (t, a, b) => { const k = 
 /** Where an arm points: 0 over the head, a quarter turn in front, half a turn down by the hip, three quarters behind the back. `out`: away from the body. */
 const armDir = (side, a, out) => V([side * out, Math.cos(a), Math.sin(a)]).normalize();
 const body = (parts) => { const m = new Map(); for (const [names, q] of parts) for (const n of names) m.set(n, q); return m; };
+/** Sitting, an 8 second loop: breathing, and a slow look to either side. Tripo's sitters all sit on the floor. `lean` of the back, `up` and `low`: where the arms point, `shin` each. */
+const sitting = ({ lean, hip, up, low, shin, open }) => ({ T: 8, hip: () => [0, 0.5, 0], pose(t) {
+  const breath = Math.sin(TAU * t / 4) * 0.014; const look = 0.42 * Math.sin(TAU * t / 8) ** 3; const trunk = rot(X, lean + breath); const parts = [[['Hips'], rot(X, hip)], [['Spine1'], rot(X, mix(hip, lean, 0.6))],
+    [['Spine2', 'Chest'], trunk], [['Neck1'], rot(Y, look * 0.45).multiply(rot(X, lean * 0.45))], [['Head'], rot(Y, look).multiply(rot(X, lean * 0.15 + 0.06))]];
+  for (const side of [1, -1]) {
+    const s = side > 0 ? 'Left' : 'Right'; const to = (d) => new THREE.Quaternion().setFromUnitVectors(V([side, 0, 0]), V([side * d[0], d[1], d[2]]).normalize()); const out = rot(Y, side * open); const sh = shin[side > 0 ? 0 : 1];
+    parts.push([[`${s}Shoulder`], trunk], [[`${s}Arm`], to(up)], [[`${s}ForeArm`], to(low)], [[`${s}Hand`], to([low[0], low[1] - 0.12, low[2]])],
+      [[`${s}Leg`], out.clone().multiply(rot(X, -1.47))], [[`${s}Shin`], out.clone().multiply(rot(X, sh))], [[`${s}Foot`, `${s}ToeBase`], out.clone().multiply(rot(X, Math.max(0, sh) * 0.4))]);
+  }
+  return body(parts);
+} });
 const MADE = {
+  'sit-sofa': sitting({ lean: -0.3, hip: -0.3, up: [0.22, -0.92, 0.25], low: [-0.12, -0.34, 0.93], shin: [0.1, -0.28], open: 0.2 }),
+  'sit-stool': sitting({ lean: 0.4, hip: 0.1, up: [0.12, -0.93, 0.32], low: [-0.55, -0.34, 0.76], shin: [0.12, 0.02], open: 0.26 }),
   /** One arm cycle, 1.5 s: the arms opposite, the body rolling with them, a breath to the left, six kicks. */
   crawl: { T: 1.5, hip: () => [0, 0.3, 0], pose(t) {
     const c = t / 1.5; const flat = rot(X, Math.PI / 2 - 0.1); const arm = (side) => TAU * ((c + (side > 0 ? 0 : 0.5)) % 1); const roll = -0.62 * Math.sin(arm(1));
@@ -81,7 +94,8 @@ const MADE = {
 function made(m, like) { const n = Math.round(m.T * 30) + 1; return { ...like, times: Float32Array.from({ length: n }, (_, i) => i / 30), world: (f) => m.pose(Math.min(m.T, f / 30)), hip: (f) => V(m.hip(Math.min(m.T, f / 30))) }; }
 
 const moves = {};
-for (const body of ['male', 'female']) {
+// `seat` clips go in a file of their own (sit-<body>-clips.glb, loaded when someone sits down), the hips kept at their standing height: the seat places the figure.
+for (const [kind, body] of [['race', 'male'], ['race', 'female'], ['sit', 'male'], ['sit', 'female']]) {
   const doc = await io.read(path.join(REPO, 'models/chars', `${body}-clips.glb`)); const root = doc.getRoot();
   const idle = root.listAnimations().find((a) => a.getName() === 'idle').listChannels().find((c) => c.getTargetPath() === 'translation');
   const el = [0, 0, 0]; idle.getSampler().getOutput().getElement(0, el); const standing = el[1];
@@ -92,7 +106,8 @@ for (const body of ['male', 'female']) {
   const fk = (quat, hip) => { const w = []; const p = []; bones.forEach((b, i) => { const q = quat(b, i); w.push(b.p < 0 ? q.clone() : w[b.p].clone().multiply(q)); p.push(b.p < 0 ? hip.clone() : b.pos.clone().applyQuaternion(w[b.p]).add(p[b.p])); }); return { w, p }; };
   const rest = fk((b) => b.q, new THREE.Vector3());
   const buffer = root.listBuffers()[0] || doc.createBuffer();
-  for (const [clip, { file = null, from = 0, to = 99, turn = 0, loop = 0, stand = false }] of Object.entries(CLIPS)) {
+  for (const [clip, { file = null, from = 0, to = 99, turn = 0, loop = 0, stand = false, seat = false }] of Object.entries(CLIPS)) {
+    if (seat !== (kind === 'sit')) continue;
     const src = MADE[clip] ? made(MADE[clip], await source('ready.glb')) : await source(file);
     const fix = new Map();
     for (const [b, c] of STRAIGHT) fix.set(b, new THREE.Quaternion().setFromUnitVectors(rest.p[at.get(c)].clone().sub(rest.p[at.get(b)]).normalize(), src.at(MAP[c]).sub(src.at(MAP[b])).normalize()));
@@ -121,6 +136,7 @@ for (const body of ['male', 'female']) {
       // how we stand: our own hips, as far under or over their height as theirs
       hips.set([h.x, h.y, h.z], i * 3);
       const feet = Math.min(...fk((_, j) => local[j], h).p.map((x) => x.y)); low = Math.min(low, feet);
+      if (seat) hips.set([h.x, standing + h.y - p0.y * k, h.z], i * 3);
       if (stand) hips[i * 3 + 1] += 0.03 - feet;   // its lowest joint on the ground, all through
     });
     // the straight way it goes is taken out; the sway stays
@@ -136,11 +152,11 @@ for (const body of ['male', 'female']) {
     const add = (node, p, type, arr) => { const s = doc.createAnimationSampler().setInput(input).setOutput(doc.createAccessor().setType(type).setArray(arr).setBuffer(buffer)); anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(p).setSampler(s)); };
     add(bones[0].n, 'translation', 'VEC3', hips);
     for (const [b, arr] of quats) add(bones[at.get(b)].n, 'rotation', 'VEC4', arr);
-    if (body === 'male') moves[clip] = track.some((x) => x) ? track : null;
+    if (body === 'male' && !seat) moves[clip] = track.some((x) => x) ? track : null;
     console.log(body, clip, `${T.toFixed(2)}s, went ${went.at(-1)[1].toFixed(2)} m, lowest joint ${low.toFixed(3)}, legs x${k.toFixed(3)}, idle hips ${standing.toFixed(2)}`);
   }
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   await doc.transform(resample({ tolerance: 1e-4 }), dedup(), prune({ keepLeaves: true }), quantize());
-  const out = path.join(REPO, 'models/chars', `race-${body}-clips.glb`); await io.write(out, doc); console.log(path.basename(out), Math.round(fs.statSync(out).size / 1024), 'KB');
+  const out = path.join(REPO, 'models/chars', `${kind}-${body}-clips.glb`); await io.write(out, doc); console.log(path.basename(out), Math.round(fs.statSync(out).size / 1024), 'KB');
 }
 fs.writeFileSync(path.join(REPO, 'js/core/race-moves.js'), `// race-moves.js: written by tools/retarget-tripo.mjs. How far a clip's figure has gone forward, in metres, every 0.1 s.\nexport const RACE_MOVES = ${JSON.stringify(Object.fromEntries(Object.entries(moves).filter(([, v]) => v)))};\n`);

@@ -101,7 +101,10 @@ function duelCard(c, today) {
   // once it has started: your km or time, and your rival's rounded
   const rv = me_ && them && rivalOf(c.id);
   const did = (cls) => (rv ? `<em class="${rv.ahead === (cls === 'is-you' ? 1 : -1) ? 'is-up' : ''}">${esc(cls === 'is-you' ? scoreOf(c, rv.mine) : `${rv.theirs ? '~' : ''}${scoreOf(c, rv.theirs)}`)}</em>` : '');
-  const face = (p, cls) => (p ? `<span class="rk-face ${cls}"><i>${esc((p.display_name || '?').trim().charAt(0).toUpperCase())}</i><b>${esc(String(p.display_name || '').split(' ')[0])}</b>${did(cls)}</span>`
+  // your rival's face opens their profile
+  const other = (p) => p.user_id !== me(); const tagOf = (p) => (other(p) ? 'button' : 'span');
+  const opens = (p) => (other(p) ? ` type="button" data-athlete="${esc(p.user_id)}" data-name="${esc(p.display_name || '')}" aria-label="${esc(t('room.openProfile', { name: p.display_name || '' }))}"` : '');
+  const face = (p, cls) => (p ? `<${tagOf(p)} class="rk-face ${cls}"${opens(p)}><i>${esc((p.display_name || '?').trim().charAt(0).toUpperCase())}</i><b>${esc(String(p.display_name || '').split(' ')[0])}</b>${did(cls)}</${tagOf(p)}>`
     : `<span class="rk-face is-none ${cls}"><i>?</i><b>${cls === 'is-you' ? esc(t('chx.you')) : '&nbsp;'}</b></span>`);
   const days = Math.max(1, daysTo(c.ends_on, c.starts_on) + 1);
   const left = phase === 'running' ? daysTo(c.ends_on, today) + 1 : days;

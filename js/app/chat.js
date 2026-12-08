@@ -79,7 +79,7 @@ export function mountChat(view) {
 function skeleton() {
   const row = (i) => `<li class="ch-row is-sk" style="--sk-i:${i}"><span class="lb-avatar sk-tile"></span>
     <span class="ch-txt"><b><i class="sk-line" style="width:${[60, 45, 70][i % 3]}%"></i></b><small><i class="sk-line" style="width:80%"></i></small></span></li>`;
-  return `<div class="day-header"><h2>${t('chat.chat')}</h2></div><span class="sr">${t('chat.loading')}</span>
+  return `${segHtml(chatMode())}<span class="sr">${t('chat.loading')}</span>
     <ul class="ch-list" aria-hidden="true">${[0, 1, 2].map(row).join('')}</ul>`;
 }
 
@@ -126,13 +126,8 @@ export function drawChat() {
   const out = outgoing();
   const ts = threads();
   const mode = chatMode();
-  const head = `
-    <div class="day-header ch-header">
-      <div class="ch-title"><h2>${t('chat.chat')}</h2>
-        <button class="link ch-me" data-ch="edit-name" aria-label="${esc(t('chat.yourUsername', { name: me?.username || t('chat.notSet') }))}">${me?.username ? `@${esc(me.username)}` : t('chat.setUsername')} ${svg('edit')}</button></div>
-      ${mode === 'direct' ? `<button class="btn tiny secondary ch-add-btn" data-ch="add-friend">${svg('friend')} ${t('chat.addFriend')}</button>` : ''}
-    </div>
-    ${segHtml(mode)}`;
+  // the three switches stay at the top; your username is in the game's settings (game-settings.js)
+  const head = `<h2 class="sr">${t('chat.chat')}</h2>${segHtml(mode)}`;
   if (mode === 'club') {
     // your club: its own room on General's plumbing, or how to find one (clubs-view.js)
     if (!root.querySelector('#club-root')) {
@@ -155,6 +150,7 @@ export function drawChat() {
   }
   unmountRoom();
   root.innerHTML = `${head}
+    <button class="ch-row ch-add-row" data-ch="add-friend"><span class="ch-add-ico" aria-hidden="true">${svg('friend')}</span><b>${t('chat.addFriend')}</b></button>
     ${inc.length || ts.length || out.length ? `<ul class="ch-list">
       ${inc.map((f) => `<li class="ch-row is-pending">
         ${avatar(f)}<span class="ch-txt"><b>${esc(f.display_name)}</b><small class="muted"><span class="ch-chip">${t('chat.request')}</span>${esc(t('chat.wantsFriends', { handle: handle(f) || f.display_name }))}</small></span>
@@ -311,7 +307,6 @@ function wireChat(root) {
       else if (act === 'accept') { b.setAttribute('aria-busy', 'true'); await respondFriend(Number(b.dataset.fid), true); toast(t('chat.friendAdded'), { icon: svg('friend') }); }
       else if (act === 'decline') { await respondFriend(Number(b.dataset.fid), false); }
       else if (act === 'cancel') { await removeFriend(b.dataset.uid); }
-      else if (act === 'edit-name') editUsername();
       else if (act === 'add-friend') openAddFriend(b);
       else if (act === 'mode' && b.dataset.mode !== chatMode()) { setChatMode(b.dataset.mode); drawChat(); }
       else if (act === 'profile') openProfile(friendRow(ui.open));
@@ -368,12 +363,13 @@ function openProfile(f) {
   document.dispatchEvent(new CustomEvent('moske:open-athlete', { detail: { uid: f.user_id, name: f.display_name, avatar: f.avatar, from } }));
 }
 
-function editUsername() {
+/** Change your username (the row in the game's settings); `done` once it's saved. */
+export function editUsername(done = () => {}) {
   const cur = socialState().me?.username || '';
   const v = prompt(t('chat.usernamePrompt'), cur);
   if (v == null || cleanUsername(v) === cur) return;
   if (!validUsername(v)) { toast(t('chat.usernameRule'), { icon: svg('warn') }); return; }
-  setUsername(cleanUsername(v)).then((n) => { toast(esc(t('chat.nowAt', { name: n })), { icon: svg('check') }); drawChat(); })
+  setUsername(cleanUsername(v)).then((n) => { toast(esc(t('chat.nowAt', { name: n })), { icon: svg('check') }); drawChat(); done(); })
     .catch((err) => toast(esc(err.message), { icon: svg('warn') }));
 }
 

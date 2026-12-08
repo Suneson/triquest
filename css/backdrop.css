@@ -173,7 +173,9 @@ body.lb-mode .lb-legend { margin: 0; color: #fff; }
 
 /* ---- Dec 2026 pass: WhatsApp-sized bubbles, a full-width composer, quiet ⋮ menus --------------------- */
 /* the status bar strip above the header takes the header's navy, not the page's light blue */
-body.jh-mode, body.chat-mode, body.battle-mode, body.lb-mode { background: linear-gradient(#1F3964 0 50%, #4C719E 50% 100%); }
+body.jh-mode, body.chat-mode, body.battle-mode, body.lb-mode { background: #364876 linear-gradient(#364876 0 50%, #4C719E 50% 100%); }
+/* (a plain colour too: an iPhone that keeps its status bar above the page tints it with that, and goes black without) */
+html:has(> body:is(.jh-mode, .chat-mode, .battle-mode, .lb-mode)) { background-color: #364876; }
 
 /* messages: smaller, and clearly yours (right, blue) or theirs (left, cream) */
 body.chat-mode .rm-msgs { gap: 6px; }

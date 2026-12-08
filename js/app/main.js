@@ -1183,6 +1183,13 @@ async function boot() {
     localStorage.setItem('moske-tab', 'chat');
     withTabTransition(from, 'chat', () => { render(); if (e.detail) openThread(e.detail); });
   });
+  // a player's name or face anywhere (a duel, a race, the club): their profile, where you can add them as a friend
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-athlete]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    document.dispatchEvent(new CustomEvent('moske:open-athlete', { detail: { uid: b.dataset.athlete, name: b.dataset.name, from: b.querySelector('.lb-avatar') } }));
+  }, true);
   document.addEventListener('moske:open-athlete', (e) => {
     const a = athleteByUid(e.detail.uid); // the leaderboard's numbers when it has them
     morph([{ name: 'athlete-avatar', from: e.detail.from || null, to: '[data-vt="athlete-avatar"]' }],

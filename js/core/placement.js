@@ -21,7 +21,7 @@ import { ITEM_SIZES } from './item-sizes.js';
 import { CLUB_SIZES } from './club-sizes.js';
 
 import { ROOM32 } from './room32-art.js';
-import { PLOT_ART } from './plot-art.js';
+import { VILLE } from './ville-art.js';
 
 const ART = 'icons/Pixelart/NEW';
 
@@ -68,22 +68,12 @@ for (const [room, r] of Object.entries(ROOM32)) {
   Object.assign(ROOM_SIZE, { [`${room}-32`]: r.size, [`${room}-16`]: r.size, [`${room}-16-tape`]: r.size });
 }
 
-// the single-plot base (?plot=1, docs/PLOT.md): the Navy Club map's 48 x 48 lawn is the locker room's floor.
-// Its picture is the map itself (in tiles, diorama.js plotEnv), so the floor is measured in % of the whole
-// map. The platform's 32 x 32 floor is part of the same grid, raised by `raised.lift` (% of the map's
-// height): a point on it is drawn that much higher. The platform's body round it, and the builders' pads,
-// are blocked (tools/cut-plot.py).
+// the base: the gym in the middle of the Ville (ville-art.js), its 48 x 48 floor the locker room's. Its picture is
+// the town itself (in tiles, diorama.js townEnv), so the floor is measured in % of the whole town.
 {
-  const { world, lawn, grid, platform: pl, blocked, walk = [] } = PLOT_ART;
+  const { world, floor: f, grid } = VILLE;
   const pct = ([x, y]) => [(x / world.w) * 100, (y / world.h) * 100];
-  ROOM_GEOMETRY['plot-48'] = {
-    ...floor(pct(lawn.back), pct(lawn.right), pct(lawn.left), grid, grid, blocked),
-    share: 1,
-    walk,   // blocked tiles you can still walk on (the way up the stairs)
-    // box: the floor you build on; top: all of the platform's top (the floor and its rim); ramp: the stairs,
-    // rising from their foot (high v) to the top
-    raised: { box: [pl.at, pl.at, pl.at + pl.size, pl.at + pl.size], top: pl.top, ramp: pl.ramp, lift: (pl.lift / world.h) * 100 },
-  };
+  ROOM_GEOMETRY['plot-48'] = { ...floor(pct(f.back), pct(f.right), pct(f.left), grid, grid, []), share: 1 };
   ROOM_SIZE['plot-48'] = [world.w, world.h];
 }
 
@@ -210,6 +200,20 @@ export const tierFor = (level, bands) => 1 + bands.filter((b) => (Number(level) 
 /** `runner`: where the 3D runner stands (tiles from the footprint's back corner) and which way it faces. */
 // (on the 3 x 4 treadmill: GROW below; it stands as tall on the belt as the athlete walking the floor, far enough back that its legs clear the console's posts)
 const RUNNER = { a: { u: 1.35, v: 0.95, yaw: 0, y: 0.4, scale: 2.52 }, b: { u: 0.95, v: 1.35, yaw: Math.PI / 2, y: 0.4, scale: 2.52 } };
+/**
+ * How big an item's picture is drawn in the gym, as a share of its footprint (8 Dec): one ruler for all of them, the
+ * lockers about nine tenths of the painted wall. Things that join up tile to tile, or lie flat, keep their own `fit`.
+ */
+const TOWN_FIT = [['massage-table', 1.14], ['ice-bath', 1.14], ['sauna', 1.15], ['hall-statue', 1.2], ['cryo', 1.36], ['rowing', 1.36], ['hot-tub', 1.36], ['contrast', 1.24],
+  ['hydro', 1.3], ['hyper', 1.3], ['float', 1.3], ['pool', 1.3], ['kettle', 1], ['punching', 1.36], ['locker', 1.27], ['trophy', 1.27]];
+export const townFit = (it) => {
+  const fit = it.fit ?? 0.8;
+  if (it.flat || it.divider) return fit;
+  const own = TOWN_FIT.find(([k]) => it.id.startsWith(k));
+  return own ? 0.96 * own[1] : Math.min(1.13, fit * 1.4);
+};
+/** People in the gym, against their size elsewhere (base-gl.js WALK_BASE): as tall on the floor as on the treadmill. */
+export const TOWN_PEOPLE = 1.59;
 export const TREADMILL_BANDS = [4, 7, 10];
 
 /**
@@ -332,28 +336,28 @@ const ITEMS = [
   // the kitchen's first two (Items/z_GLB MODELS/map assets, tools/render-items/render-grounds.py)
   stashed('room-pantry', 'locker', 1, 2, 0.8),
   stashed('room-smoothie-bar', 'locker', 2, 2, 0.9),
-  // the builders' huts on their pads (builders.js): only on the single-plot base, where they stand on the
-  // lawn. The first is everyone's; the others are yours once bought. Moved and turned like any item.
+  // the builders' huts (builders.js). They stand in the town behind the gym now (`town`: part of the painting, tapped
+  // there, town-view.js), so they're never set down or stashed. The first is everyone's; the others once bought.
   ...BUILDERS.map((b) => ({
-    id: builderId(b.who), w: 3, h: 3, home: 'locker', plot: true, fit: 0.96, faces: true, face: b.face, spot: b.spot,
+    id: builderId(b.who), w: 3, h: 3, home: 'locker', plot: true, town: true, fit: 0.96, faces: true, face: b.face, spot: b.spot,
     gift: b.cost === 0, owned: (inv) => hasBuilder(b, inv), art: (o) => `${ITEM3D}/builder-${b.who}-2-${o?.face || b.face}.webp`,
   })),
   // the champion statue: the heart of the base, as a town hall (jobs.js HALL). Everyone's, always standing (`core`:
   // it can be moved, never stashed); its upgrade is the base's level: the platform, the walls round the lawn and the
   // statue itself, from a skinny, cracked figure to the marble champion (levels 1-9:
   // tools/cut-ui-statue.py, HALL_STATUES; level 10 is the champion).
-  { id: 'hall-statue', w: 3, h: 3, grow: 0, home: 'locker', plot: true, gift: true, core: true, fit: 0.86, faces: true, face: 'a', spot: [10, 10],
+  { id: 'hall-statue', w: 4, h: 4, grow: 0, home: 'locker', plot: true, gift: true, core: true, fit: 0.86, faces: true, face: 'a', spot: [22, 22],
     art: (o) => hallArt(o?.levels?.hall, o?.face) },
   // the gel stand (gel-stand.js, docs/KITCHEN.md): everyone's, on the single-plot base's lawn. Tap it to make
   // gels. Its picture is its level's (1-6, `levels.gels`), from a cart to a race-nutrition bar.
-  { id: 'gel-stand', w: 3, h: 3, home: 'locker', plot: true, gift: true, fit: 0.9, faces: true, face: 'a', spot: [33, 5], opens: 'gels',
+  { id: 'gel-stand', w: 3, h: 3, home: 'locker', plot: true, town: true, gift: true, fit: 0.9, faces: true, face: 'a', spot: [33, 5], opens: 'gels',
     art: (o) => `${ITEM3D}/gel-stand-t${Math.max(1, Math.min(6, Number(o?.levels?.gels) || 1))}-${o?.face || 'a'}.webp`,
     // while a builder upgrades it: the fenced build site (Base/repaint2/build-site-1.png, cut by cutout-green.py)
     build: buildSite,
   },
   // the coffee shop (coffee-shop.js, MOSKE APP/Island/COFFEE-SHOP.md): everyone's, beside the gel stand. Tap it to
   // make coffee for the builders (closed) or the bosses (open). Its picture is its level's (1-6, `levels.coffee`).
-  { id: 'coffee-shop', w: 3, h: 3, home: 'locker', plot: true, gift: true, fit: 0.92, faces: true, face: 'a', spot: [33, 12], opens: 'coffee',
+  { id: 'coffee-shop', w: 3, h: 3, home: 'locker', plot: true, town: true, gift: true, fit: 0.92, faces: true, face: 'a', spot: [33, 12], opens: 'coffee',
     art: (o) => `${ITEM3D}/coffee-shop-t${Math.max(1, Math.min(6, Number(o?.levels?.coffee) || 1))}-${o?.face || 'a'}.webp`,
     build: buildSite,   // as the gel stand's
   },
@@ -407,11 +411,11 @@ export const turned = (face, sides = 2) => {
 };
 
 /** The items this athlete has to place: gifts, and anything their inventory gives (in rooms they have). The
- *  builders' huts (`plot`) only on the single-plot base. On the single-plot base there are no run, bike or other
+ *  statue (`plot`) only on the base; what's part of the town (`town`: the huts, the coffee and gel shops) never. On the single-plot base there are no run, bike or other
  *  rooms any more: what used to live in one (the treadmill, the bike) belongs to the plot and starts in the stash,
  *  to be set down where you like (`onPlot`). */
 export const placeablesFor = (inventory, rooms = null, { plot = false } = {}) => PLACEABLES.filter((p) => (p.gift || p.owned?.(inventory))
-  && (!p.needsRoom || !rooms || rooms.includes(p.needsRoom)) && (!p.plot || plot) && !(plot && p.roomsOnly))
+  && (!p.needsRoom || !rooms || rooms.includes(p.needsRoom)) && (!p.plot || plot) && !(plot && (p.roomsOnly || p.town)))
   .map((p) => (plot && p.home !== 'locker' && p.home !== 'club' ? { ...p, home: 'locker', stashFirst: true, onPlot: true } : p));
 
 /** Is this item in the stash? Saved there, or never set down and made to start there. An item moved onto the

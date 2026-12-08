@@ -12,6 +12,8 @@ import { LEVEL_ITEMS } from './item-levels.js';
 export const ITEM_SIZES = {
   // (not the treadmill: the 3D runner on its belt is set for its 3 x 4, placement.js RUNNER)
   ...Object.fromEntries(LEVEL_ITEMS.filter(([id]) => id !== 'treadmill').map(([id, w, h]) => [id, [w, h]])),
+  // drawn bigger than measured, to stand well against the gym's wall (placement.js TOWN_FIT)
+  'ice-bath': [3, 4], 'massage-table': [3, 4], sauna: [4, 4],
 };
 
 // ---- the editor's sizes on this device (testers), on top of the ones above ----------------------

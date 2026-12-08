@@ -2702,6 +2702,7 @@ body.rm .dg-lift-btn.is-on img, body.rm .dg-tower img.is-new { animation: none; 
 .dg-tag { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); min-width: 34px; padding: 2px 8px; border: 2px solid #0B1222; border-radius: 9999px;
   background: linear-gradient(#2a3e6e, #16264d); color: #fff; font: 13px/1.2 var(--font-display); font-style: normal; text-align: center; pointer-events: none;
   box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+.dg-item > .dg-tag { transform: none; translate: -50% 0; scale: calc(var(--job-inv, 1) * .85); transform-origin: 50% 100%; width: max-content; }   /* one size on the screen, near or far */
 .dg-tag.is-all { background: linear-gradient(#FFE78A, #F2C14E); color: #2a1c00; text-shadow: none; }
 .dg-act { position: absolute; left: 50%; bottom: calc(var(--tabs-h) + var(--dg-nav-h) + 14px); transform: translateX(-50%); z-index: 5; display: inline-flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 6px 16px 6px 8px; border: 3px solid #0B1222; border-radius: 9999px; background: linear-gradient(#FFE78A, #F2C14E 60%, #C98F1E);
@@ -2947,6 +2948,12 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 /* the island's plots (island-view.js) */
 /* far off the screen: not drawn (the base's cull, diorama-view.js) */
 .dg-world img.is-culled { display: none; }
+/* the town round the gym (town-view.js): the van over the items, the store's roof over the van */
+.dg-town { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.dg-town img { position: absolute; max-width: none; -webkit-user-drag: none; }
+.dg-screen:has([data-dg-tmenu]:not([hidden])) .cx-float-slot { visibility: hidden; }
+.dg-town.is-away, .dg-isl-hit.is-away, .dg-isl-hit[hidden] { display: none; }
+.dg-front .dg-town-job { translate: -50% -100%; transform: none; scale: var(--inv, 1); transform-origin: 50% 100%; width: max-content; }
 .dg-plots { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .dg-plots img { position: absolute; max-width: none; -webkit-user-drag: none; transform-origin: 50% 75%; }
 /* the forecourt's buildings stand in front of the base and what's round it (the collectors' layer is z-index 4) */

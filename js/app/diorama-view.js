@@ -21,10 +21,10 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import {
   roomArt, ROOM_SIZE, SPORT_OF, tileToPct, liftPctAt, pctToTile, boxCorners, footprint, canPlace, placeablesFor, placeableById, orient, turned,
-  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes,
+  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes, townFit, TOWN_PEOPLE,
 } from '../core/placement.js';
 import { ITEM_SIZES, localSizes, saveLocalSizes } from '../core/item-sizes.js';
-import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode, setPlotLevel } from '../core/diorama.js';
+import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode } from '../core/diorama.js';
 import { expandedSize, EXPANDED_ART, bigArt, midArt, needsFull, tapedRoom } from '../core/expansions.js';
 import { ROOM32 } from '../core/room32-art.js';
 import { STAMINA } from '../core/stamina.js';
@@ -38,7 +38,6 @@ import { loadLook, ownedIds } from './wardrobe-view.js';
 import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../core/wardrobe.js';
 import { tierFor, TREADMILL_BANDS } from '../core/placement.js';
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
-import { builderId, builderById } from '../core/builders.js';
 import { mountWalker } from './walker.js';
 import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom } from './club-room-state.js';
 import { SEATS, canSit, seatAt } from '../core/seats.js';
@@ -52,7 +51,7 @@ import { building } from '../core/base.js';
 import { quadrantLevel } from '../core/workshop.js';
 import { myBuilds, gearState, gearEnabled, serverNow, sportLevelOf, refreshGear, unseenFinished, walletNow, myExpansions } from './gear-state.js';
 import { featAwards } from './feats-state.js';
-import { clockLeft } from './gear-view.js';
+import { clockLeft, openShop } from './gear-view.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
 import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, paintLayer, closePaint } from './floor-paint-view.js';
@@ -82,8 +81,8 @@ import { isDemo } from './demo.js';
 import { roomCopy } from '../core/room-art.js';
 import { passMonthAt } from '../core/battle-pass.js';
 import { passMonth as passMonthSkins } from '../core/skins.js';
-import { PLOT_ART } from '../core/plot-art.js';
-import { mountPlotClub, closeBar as closeIslandBar } from './island-view.js';
+import { VILLE } from '../core/ville-art.js';
+import { mountTown, closeMenu } from './town-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
 // The base's first pictures come in a few at a time (base-gl.js), behind this screen with its bar, so the
@@ -279,7 +278,6 @@ export function renderDiorama(ctx, avatarBtn = '') {
     <div class="dg-menu" data-dg-menu hidden>
       <h3 class="dg-menu-name" data-dg-menu-name></h3>
       <div class="dg-menu-btns">
-        <button class="dg-sq" data-dg-info hidden><span class="dg-sq-i" aria-hidden="true">i</span><span>${esc(t('crewInfo.info'))}</span></button>
         <button class="dg-sq" data-dg-open hidden><img alt="" width="64" height="64" draggable="false"><span></span><b class="dg-sq-n"></b></button>
         <button class="dg-sq" data-dg-sit hidden><img src="icons/Items/clan-chesterfield-armchair-a.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('clubRoom.sit'))}</span></button>
         <button class="dg-sq" data-dg-up hidden><img src="icons/Builders/face-blue.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('jobs.upgrade'))}</span><b class="dg-sq-n"></b></button>
@@ -311,6 +309,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
       ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t('walls.editOpen'))}"`)}
       ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
     </div>
+    <div class="dg-menu" data-dg-tmenu hidden></div>
     <div class="dg-menu dg-wmenu" data-dg-wmenu hidden>
       <h3 class="dg-menu-name" data-dg-wname></h3>
       <div class="dg-menu-btns">
@@ -340,7 +339,9 @@ function athlete(look = loadLook(), owned = ownedIds()) {
 /** Where the athlete stands on a machine (its `runner` spot), in the room's tiles, for base-gl.js. */
 function machineSpot(it, p) {
   const s = { ...RUNNER_SPOT, yaw: 0, ...(it.runner?.[it.face] || {}) };
-  return { u: p.u + s.u, v: p.v + s.v, y: s.y, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale };
+  // the machine is drawn bigger in the gym (townFit), round its footprint's middle: the spot grows with it
+  const k = townFit(it) / (it.fit ?? 0.8); const cu = it.w / 2; const cv = it.h / 2;
+  return { u: p.u + cu + (s.u - cu) * k, v: p.v + cv + (s.v - cv) * k, y: s.y * k, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale * k };
 }
 
 /** A treadmill's tier, 1 to 4: the gift one grows with the run room, the others say it in their id. */
@@ -476,7 +477,8 @@ function arrows(geom, it, p) {
   const { u, v } = p; const w = it.w; const h = it.h; const ref = [u + w / 2, v + h / 2];
   // an arrow in floor units along axis a (the other axis b), from `from` outwards by `dir`
   const arrow = (axis, dir, mid) => {
-    const base = dir > 0 ? (axis === 'u' ? u + w : v + h) + 0.2 : (axis === 'u' ? u : v) - 0.2;
+    const out = geom === 'plot-48' && !it.flat && !it.divider ? 0.6 : 0.2;   // clear of the gym's bigger pictures (townFit)
+    const base = dir > 0 ? (axis === 'u' ? u + w : v + h) + out : (axis === 'u' ? u : v) - out;
     const shape = [[0, -0.18], [0.45, -0.18], [0.45, -0.42], [0.95, 0], [0.45, 0.42], [0.45, 0.18], [0, 0.18]];
     return shape.map(([a, b]) => {
       const along = base + a * dir;
@@ -513,7 +515,7 @@ function itemBox(it, p, geom, src) {
   const minX = Math.min(...xs); const maxX = Math.max(...xs);
   const minY = Math.min(...ys); const maxY = Math.max(...ys);
   const cx = (minX + maxX) / 2; const cy = (minY + maxY) / 2;
-  const fit = it.fit ?? 0.8;
+  const fit = geom === 'plot-48' ? townFit(it) : it.fit ?? 0.8;
   const f = fitOf(src);
   const w = ((maxX - minX) * fit) / f.w;
   return { x: cx + (0.5 - f.mid) * w, y: cy + ((maxY - minY) / 2) * fit, w, pad: f.pad, cx, cy, sw: (maxX - minX) * fit, sh: (maxY - minY) * fit };
@@ -582,9 +584,6 @@ export function wireDiorama(root, ctx) {
   let placements = resolvePlacements(stageLayout(), items, savedPlacements());
   if (view.sel && placements[view.sel]?.room !== room) view.sel = null;
   const [rw, rh] = ROOM_SIZE[geom];
-  // the platform's theme follows the hall's level (?theme=N shows level N's, to compare them)
-  const themeQ = Number(new URLSearchParams(location.search).get('theme'));
-  setPlotLevel(themeQ || testBaseLevel() || buildingLevel(HALL));
   const env = envFor(room, geom);
   stage.env = env;
   const M = roomPlacement(geom, env);
@@ -621,7 +620,7 @@ export function wireDiorama(root, ctx) {
   const glOn = () => !!stage.gl?.on();
   stage.gl?.setRoom(`${geom}|${M.join(',')}`, (u, v) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))), ROOM_GEOMETRY[geom].cols, ROOM_GEOMETRY[geom].rows,
     // the ground's height at a tile, in world px (the plot's raised platform), for the 3D athlete
-    ROOM_GEOMETRY[geom].raised ? (u, v) => toWorld_(geom, 0, liftPctAt(geom, u, v))[1] - toWorld_(geom, 0, 0)[1] : null);
+    ROOM_GEOMETRY[geom].raised ? (u, v) => toWorld_(geom, 0, liftPctAt(geom, u, v))[1] - toWorld_(geom, 0, 0)[1] : null, geom === 'plot-48' ? TOWN_PEOPLE : 1);
   // the world this room stands in (a floor of the city tower, or the terrain)
   worldEl.style.width = `${env.w}px`; worldEl.style.height = `${env.h}px`;
   const envImg = worldEl.querySelector('.dg-env');
@@ -882,14 +881,13 @@ export function wireDiorama(root, ctx) {
     return a;
   };
   /**
-   * The builders at work: each comes out of their hut (or the middle of the plot), walks to the building
-   * they're upgrading and keeps walking round it till the job's done. The locker room's builder walks
-   * the platform. Only drawn by three.js.
+   * The builders (your friends) at work: each comes out of their hut, walks round the gym's corner and in at its
+   * door to what they're upgrading, works round it till the job's done, and walks home. Only drawn by three.js.
    */
-  // the middle of what a builder's working on, in tiles (the hall's: the middle of the floor)
+  // the middle of what a builder's working on, in tiles (the hall's is the statue)
   const workMid = (target) => {
-    if (target === HALL) { const g = gridFor(room); return [g.cols / 2, g.rows / 2]; }
-    const it = itemAt(target); const p = placements[target];
+    const id = target === HALL ? 'hall-statue' : target;
+    const it = itemAt(id); const p = placements[id];
     if (!it || !p) return null;
     const fp = footprint(it, p.u, p.v);
     return [fp.reduce((s, [a]) => s + a, 0) / fp.length + 0.5, fp.reduce((s, [, b]) => s + b, 0) / fp.length + 0.5];
@@ -908,37 +906,60 @@ export function wireDiorama(root, ctx) {
     }
     return [...ring.values()];
   };
+  // what they work on outside the gym: in front of the shop's door, on the street behind the back wall
+  const STREET = { 'coffee-shop': [17, -13], 'gel-stand': [34, -13] };
+  const DOORWAY = VILLE.way[VILLE.way.length - 1];
+  /** A friend's way from their hut's door: round the corner to the gym's door and on to `tile`, or up the street. */
+  const wayFrom = (who, target, tile) => {
+    const door = VILLE.doors[who];
+    if (STREET[target]) return [door, [door[0], -13], STREET[target]];
+    return [door, ...VILLE.way, ...((tile && (wayTo(freeByDistance(gridFor(room), ...DOORWAY)[0], tile) || [tile])) || [])];
+  };
+  const JUST = 90e3;   // a job this new: you see them set off; later they're there already
   const syncBuilders = (shown) => {
     const now = serverNow();
     const want = new Map();
-    if (shown && glOn() && room === 'locker') {
+    const on = shown && glOn() && room === 'locker';
+    if (on) {
       for (const j of myBuilds()) {
         if (Date.parse(j.finishes_at) <= now) continue;
-        if (j.target === HALL || placements[j.target]?.room === room) want.set(j.builder, j.target);
+        if (j.target === HALL || STREET[j.target] || placements[j.target]?.room === room) want.set(j.builder, j);
       }
     }
-    for (const [who, c] of crewWalk) if (want.get(who) !== c.target || c.gl !== stage.gl) { c.w.dispose(); crewWalk.delete(who); }
+    for (const [who, c] of crewWalk) {
+      const same = c.gl === stage.gl;
+      if (c.home) { if (on && same && !want.has(who)) continue; } else if (same && want.get(who)?.target === c.target) continue;
+      // done: they walk back to their hut
+      if (on && same && !c.home && !want.has(who) && !reduced()) {
+        c.home = true; c.w.wander(false);
+        const back = wayFrom(who, c.target, STREET[c.target] ? null : c.w.tile()).reverse();
+        c.w.goTo(back[back.length - 1], () => { c.w.dispose(); if (crewWalk.get(who) === c) crewWalk.delete(who); }, [c.w.tile(), ...back]);
+        continue;
+      }
+      c.w.dispose(); crewWalk.delete(who);
+    }
     // a building moved while it's being worked on: its builder goes after it
     const spotOf = (target) => { const p = placements[target]; return target === HALL || !p ? '' : `${p.u},${p.v},${p.face ?? 0}`; };
-    for (const [, c] of crewWalk) { const k = spotOf(c.target); if (k !== c.spot) { c.spot = k; c.w.follow(); } }
-    for (const [who, target] of want) {
+    for (const [, c] of crewWalk) { const k = spotOf(c.target); if (!c.home && k !== c.spot) { c.spot = k; c.w.follow(); } }
+    for (const [who, job] of want) {
       if (crewWalk.has(who)) continue;
+      const { target } = job;
       const char = builderChar(who);
       const body = stage.gl.worker(char);
       if (!body) continue;
       const g = gridFor(room);
-      const hut = builderId(who);
-      const start = (placements[hut]?.room === room && besideItem(g, itemAt(hut), placements[hut], null)) || entryTile(g);
-      if (!start) { body.dispose(); continue; }
-      const around = target === HALL
-        ? () => freeByDistance(gridFor(room), g.cols / 2, g.rows / 2).slice(0, 60)
-        : () => ringOf(target);
+      // the statue's is worked on round its foot, like anything else
+      const around = STREET[target] ? () => [] : () => ringOf(target === HALL ? 'hall-statue' : target);
+      const there = STREET[target] || freeByDistance(g, ...DOORWAY).find(([a, b]) => around().some(([c, d]) => c === a && d === b)) || entryTile(g);
+      if (!there) { body.dispose(); continue; }
+      const walkIn = !reduced() && now - Date.parse(job.started_at) < JUST;
       const w = mountWalker(worldEl.querySelector('.dg-items'), {
-        at: start, tile: tileVec(), char, still: reduced(), body, around, workAt: () => workMid(target),
+        at: walkIn ? VILLE.doors[who] : there, tile: tileVec(), char, still: reduced(), body, around,
+        workAt: () => (STREET[target] ? [STREET[target][0] + 0.5, -20] : workMid(target)),
         toPx: (u, v) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))),
         grid: () => gridFor(room),
       });
-      if (reduced()) { const first = around().find(([a, b]) => g.free(a, b)); if (first) w.jump(first); }
+      if (walkIn) w.goTo(there, null, wayFrom(who, target, there));
       crewWalk.set(who, { w, target, gl: stage.gl, spot: spotOf(target) });
     }
   };
@@ -1073,11 +1094,6 @@ export function wireDiorama(root, ctx) {
           const base = placeableById(chosen.id);
           sizeBox.querySelectorAll('[data-dg-szv]').forEach((b) => { b.textContent = [base.w, base.h][+b.dataset.dgSzv]; });
         }
-        // a builder's hut: the builder's info sheet (who they are, their ability)
-        const infoBtn = menu.querySelector('[data-dg-info]');
-        const crewWho = builderById(chosen.id)?.who;
-        infoBtn.hidden = !crewWho;
-        if (crewWho) infoBtn.setAttribute('aria-label', t('crewInfo.infoAria', { who: t(`jobs.who.${crewWho}`) }));
         const upBtn = menu.querySelector('[data-dg-up]');
         upBtn.hidden = !isTarget(jobTarget(chosen));
         menu.querySelector('[data-dg-stash]').hidden = !!chosen.core;
@@ -1135,9 +1151,10 @@ export function wireDiorama(root, ctx) {
   worldEl.querySelector('.dg-plots')?.toggleAttribute('hidden', !!env.club);
   stage.front?.toggleAttribute('hidden', !!env.club);
   if (env.plotBase) {
-    // the plot's stadium and club house, behind the lawn (island-view.js)
-    mountPlotClub(worldEl, stage.front, PLOT_ART.club || [], { workouts: () => ctx.workouts, screen: vp.closest('.dg-screen') });
-  } else { closeIslandBar(); worldEl.querySelectorAll('.dg-isl-hit.is-plot').forEach((el) => el.remove()); }
+    // the town's buildings and the delivery van (town-view.js)
+    mountTown(worldEl, stage.front, { screen: vp.closest('.dg-screen'), levels: () => artOpts.levels, shop: (tab) => openShop(ctx, { tab }), deselect: () => deselect() });
+  }
+  worldEl.querySelectorAll('.dg-isl-hit.is-plot, .dg-town').forEach((el) => el.classList.toggle('is-away', !env.plotBase));
   // The view changes at once; the screen follows once a frame, however many touch or wheel
   // events come in between (a phone sends 120 a second).
   let frameAsked = 0; let invAt = 0; let jobInv = 0;
@@ -1180,7 +1197,7 @@ export function wireDiorama(root, ctx) {
     const y0 = -v.ty / v.s - my; const y1 = (r.height - v.ty) / v.s + my;
     // the small tiles hold 0.22 px per px of the world: enough till the screen shows more than that
     // (after a start that crashed, the small tiles only: boot-guard.js)
-    const sharp = bootTier < 1 && v.s * (window.devicePixelRatio || 1) > 0.26;
+    const sharp = bootTier < 1 && v.s * (window.devicePixelRatio || 1) > (env.sharpAt || 0.26);
     for (const el of worldEl.querySelectorAll(CULLED)) {
       const st = el.style;
       const l = parseFloat(st.left); const tp = parseFloat(st.top); const w = parseFloat(st.width);
@@ -1281,7 +1298,7 @@ export function wireDiorama(root, ctx) {
     draw();
     const el = worldEl.querySelector(`[data-item="${id}"]`);
     // picking something up from far away brings it closer
-    const r = box(); const near = homeView(r.width, r.height, env).s;
+    const r = box(); const near = env.pickS || homeView(r.width, r.height, env).s;
     if (el && view.v.s < near * 0.8) {
       if (!reduced()) { [worldEl, stage.front].forEach((el) => el?.classList.add('is-easing')); setTimeout(() => [worldEl, stage.front].forEach((el) => el?.classList.remove('is-easing')), 280); }
       const e = el.getBoundingClientRect();
@@ -1425,6 +1442,7 @@ export function wireDiorama(root, ctx) {
   };
   vp.onpointerdown = (e) => {
     stopGlide();
+    if (!e.target.closest(TAP_TARGETS)) closeMenu();
     panned = false; swallow = false;
     if (e.button !== undefined && e.button > 0) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1589,11 +1607,6 @@ export function wireDiorama(root, ctx) {
   worldEl.onclick = (e) => { const it = e.target.closest('[data-item]'); if (it && e.detail === 0) select(it.dataset.item); };
 
   root.querySelector('[data-dg-open]').onclick = (e) => { e.stopPropagation(); haptic('tick'); openItem(view.sel && itemAt(view.sel)); };
-  root.querySelector('[data-dg-info]').onclick = (e) => {
-    e.stopPropagation(); haptic('tick');
-    const who = view.sel && builderById(view.sel)?.who;
-    if (who) import('./builder-info.js').then((m) => m.openBuilderInfo(who));
-  };
   root.querySelector('[data-dg-wmenu]').onclick = (e) => {
     const b = e.target.closest('[data-dg-w]'); if (!b) return;
     e.stopPropagation(); haptic('tick');
@@ -1674,7 +1687,7 @@ export function wireDiorama(root, ctx) {
     if (!p || !it || p.room !== room) return;
     const c = toWorld_(geom, ...Object.values(tileToPct(geom, p.u + it.w / 2, p.v + it.h / 2)));
     const r = box();
-    const s = Math.min(maxZoom(r.width, r.height, env), homeView(r.width, r.height, env).s * 1.8);
+    const s = Math.min(maxZoom(r.width, r.height, env), Math.max(env.pickS || 0, homeView(r.width, r.height, env).s * 1.8));
     if (!reduced()) { [worldEl, stage.front].forEach((el) => el?.classList.add('is-easing')); setTimeout(() => [worldEl, stage.front].forEach((el) => el?.classList.remove('is-easing')), 300); }
     // the item a little above the middle: the bar under it stays clear
     view.v = { s, tx: r.width / 2 - c[0] * s, ty: r.height * 0.45 - c[1] * s };
@@ -1732,6 +1745,7 @@ export function wireDiorama(root, ctx) {
     artOpts.levels.gels = standLevel(); artOpts.levels.coffee = shopLevel();
     artOpts.levels.hall = testBaseLevel() || buildingLevel(HALL);
     artOpts.levels.items = { ...machineLevels(), ...testItemLevels() };
+    if (env.plotBase) mountTown(worldEl, stage.front, { screen: vp.closest('.dg-screen'), levels: () => artOpts.levels, shop: (tab) => openShop(ctx, { tab }), deselect: () => deselect() });
     draw();
   };
   // a builder's job started or finished: the clocks and the pictures

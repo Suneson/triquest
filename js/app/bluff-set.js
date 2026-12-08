@@ -90,6 +90,10 @@ export function buildSet(THREE, redraw) {
   });
   const arch = new THREE.Mesh(keep(new THREE.PlaneGeometry(6.4, 3.52).translate(0, 1.76, 0)), plain({ map: tex('icons/UI/race/finish-arch.webp'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }));
   arch.visible = false; scene.add(arch);
+  // what its sign says (the cream panel in the picture: 2.42 x 0.62 m)
+  const paper = document.createElement('canvas'); paper.width = 968; paper.height = 248;
+  const ink = keep(new THREE.CanvasTexture(paper)); ink.colorSpace = THREE.SRGBColorSpace;
+  const board = new THREE.Mesh(keep(new THREE.PlaneGeometry(2.42, 0.62)), plain({ map: ink, transparent: true })); board.position.set(0.014, 2.95, 0.01); board.visible = false; arch.add(board);
   // water in the air: drops that fly up and fall
   const dropMat = keep(new THREE.SpriteMaterial({ map: puff, color: 0xdff4fb, opacity: 0.8, transparent: true, depthWrite: false }));
   const drops = Array.from({ length: 44 }, () => { const s = new THREE.Sprite(dropMat); s.visible = false; scene.add(s); return { s, v: new THREE.Vector3(), t: 0 }; }); let next = 0;
@@ -97,15 +101,16 @@ export function buildSet(THREE, redraw) {
 
   return {
     scene, arch, clouds,
-    /** Each lane 'pool' or 'road'; with `edge`, that as far as there and `front` from there on. */
+    /** Each lane 'pool' or 'road'; with `edge`, that as far as there and `front` (or one a lane) from there on. */
     ground(lanes, edge = null, front = 'road') {
+      const next = [].concat(front, front);
       lanes.forEach((what, i) => {
         for (const [g, name] of [[POOL[i], 'pool'], [LAND[i], 'road']]) {
-          const back = what === name; const on = edge != null && front === name;
+          const back = what === name; const on = edge != null && next[i] === name;
           g.visible = back || on; g.position.z = back && on ? 16 : back ? edge ?? 16 : (edge ?? 0) + LONG;
         }
       });
-      for (const x of inner) x.visible = lanes[0] !== lanes[1];
+      for (const x of inner) x.visible = lanes[0] !== lanes[1] || (edge != null && next[0] !== next[1]);
       kerb.visible = edge == null && lanes[0] !== lanes[1];
     },
     /** Each lane's world `d[i]` metres further away, `dt` seconds on. */
@@ -115,6 +120,14 @@ export function buildSet(THREE, redraw) {
       if (arch.visible) arch.position.z -= Math.max(...d);
       for (const c of clouds) if (c.visible) c.position.x = c.userData.x + Math.sin(clock * 0.7 + c.userData.i * 1.9) * 0.16;
       for (const x of drops) if (x.s.visible) { x.t -= dt; x.v.y -= 6.5 * dt; x.s.position.addScaledVector(x.v, dt); x.s.position.z -= d[x.s.position.x > 0 ? 1 : 0]; if (x.t < 0) x.s.visible = false; }
+    },
+    /** Words on the arch, as big as fits ('' for none). */
+    sign(text) {
+      board.visible = !!text; if (!text) return;
+      const g = paper.getContext('2d'); const font = getComputedStyle(document.body).getPropertyValue('--font-header') || 'sans-serif';
+      g.clearRect(0, 0, 968, 248); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#16264D';
+      let size = 168; do { size -= 6; g.font = `900 ${size}px ${font}`; } while (size > 40 && g.measureText(text).width > 880);
+      g.fillText(text, 484, 132); ink.needsUpdate = true;
     },
     /** 0..1: the haze on the horizon comes closer. */
     haze(k) { scene.fog.near = FOG[0] - 9 * k; scene.fog.far = FOG[1] - 18 * k; },

@@ -4088,3 +4088,5 @@ en.ranked.fine.times = "A run's fastest stretch over the distance counts, as Str
 en.ranked.bonusDone = "This week's bonuses are done.";
 // an upgrade costs carbs too (js/core/jobs.js)
 en.gear.err.insufficient_carbs = 'Not enough carbs yet. Training earns them.'; Object.assign(en.jobs, { coins: 'coins', carbs: 'carbs' });
+// the town round the gym (town-view.js)
+en.town = { club: 'Club house', gear: 'Item shop', store: 'MOSKE store', van: 'Delivery van' };

@@ -22,6 +22,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // and the rooms' big and mid pictures
 const PICKS = [
   { dir: 'icons/Plot', test: (f) => /\.webp$/.test(f) && !/-s\.webp$/.test(f) },
+  { dir: 'icons/Ville', test: (f) => /.webp$/.test(f) },
   { dir: 'icons/Pixelart/NEW', deep: true, test: (f) => /\/(big|mid)-\d+\.webp$/.test(f) },
 ];
 // ETC1S at its top quality: on the phone it becomes ETC2 or ASTC, 0.5 to 1 byte a pixel instead of 4

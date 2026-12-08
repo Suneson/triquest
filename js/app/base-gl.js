@@ -29,7 +29,8 @@ const VENDOR = '../../vendor/three/';
 const CHAR_HEIGHT = 1.8 / 1.85;
 /** Your athlete and the builders walk the base at one size (29 Nov: the athlete was 2.52, builders 0.6 of
  *  that; they meet in the middle, about 9 of the platform's stair steps tall). A machine's spot keeps its own. */
-const WALK_SCALE = 1.95;
+const WALK_BASE = 1.95;
+let WALK_SCALE = WALK_BASE;   // the room's own (setRoom)
 /** How far towards us the athlete on a machine stands from where they are, to be in front of its flat picture. */
 const NEARER = 1.3;
 const DIST = 160;
@@ -128,8 +129,8 @@ function build(L, canvas, layer, reduced, lite) {
   let roomKey = '';
   const viewOf = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse);
   let riseAt = null;   // (u, v) → world px the ground is raised there (the plot's platform), or null
-  function setRoom(keyNow, tileToWorld, cols, rows, rise = null) {
-    riseAt = rise;
+  function setRoom(keyNow, tileToWorld, cols, rows, rise = null, people = 1) {
+    riseAt = rise; WALK_SCALE = WALK_BASE * people;
     if (keyNow === roomKey) return;
     roomKey = keyNow;
     const w0 = tileToWorld(0, 0), wu = tileToWorld(cols, 0), wv = tileToWorld(0, rows);

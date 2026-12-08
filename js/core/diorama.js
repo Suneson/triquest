@@ -7,9 +7,7 @@
 // the world's edges outside the viewport's.
 
 import { ROOM_GEOMETRY, ROOM_SIZE } from './placement.js';
-import { PLOT_ART } from './plot-art.js';
-import { PLOT_THEMES } from './plot-themes.js';
-import { PLOT_WALLS } from './plot-walls.js';
+import { VILLE } from './ville-art.js';
 
 export const ENV = {
   src: 'icons/Pixelart/NEW/env-ground-sky.webp',
@@ -35,42 +33,23 @@ const clubEnv = (geom) => {
   return { src: '', tiles: [], w: W, h: H, plot, floorShare: 0.5, club: true, slabView: plotW / (w * 1.04),
     maxS: TILE_ZOOM / (floorW / g.cols), tower: [], rail: null };
 };
-// The single-plot base (?plot=1, docs/PLOT.md): the Navy Club map in tiles, its lawn the locker room's 48 x 48
-// floor (placement.js 'plot-48'), the platform, the builders' pads and huts, and the club's stadium and club house
-// behind the lawn, all as pictures
-// under the items. The opening view shows the lawn's width; the smallest zoom shows all of it on a phone
-// held upright, even where that's past the map's top and bottom (the paving's colour shows there).
+// The base: the Ville (ville-art.js), a town on one level with the gym in the middle, its floor the locker room's
+// 48 x 48 (placement.js 'plot-48'). You swipe along it: the smallest zoom fills the screen's height with the town,
+// and that's how it opens, on the gym. `pickS`: how close the camera comes when you pick something up.
 let plotOn = false;
 export const setPlotMode = (on) => { plotOn = !!on; };
 export const plotMode = () => plotOn;
-// the hall's level picks the platform's theme (plot-themes.js); a level with no theme of its own has the one below
-let plotLevel = 4;
-export const setPlotLevel = (n) => { plotLevel = Math.max(1, Number(n) || 1); };
-/** The platform for a level of the hall: its theme's picture, on the same floor as PLOT_ART.platform. */
-export function platformFor(level) {
-  for (let n = Math.min(level, 99); n >= 1; n--) if (PLOT_THEMES[n]) return { ...PLOT_ART.platform, ...PLOT_THEMES[n] };
-  return PLOT_ART.platform;
-}
-/** The walls round the lawn for a level of the hall (plot-walls.js): { back: [...], front: [...] } pictures. */
-export function wallsFor(level) {
-  for (let n = Math.min(level, 99); n >= 1; n--) if (PLOT_WALLS[n]) return PLOT_WALLS[n];
-  return null;
-}
-const PLOT_TILES = [...PLOT_ART.tiles].sort((p, q) => {
-  const [cx, cy] = PLOT_ART.lawn.front;
-  return Math.hypot(p.x + p.w / 2 - cx, p.y + p.h / 2 - cy) - Math.hypot(q.x + q.w / 2 - cx, q.y + q.h / 2 - cy);
-});
-const plotEnv = () => {
-  const { world, lawn, club = [], tileW } = PLOT_ART;
-  const platform = platformFor(plotLevel);
-  // the club's buildings stand behind the lawn, so they go first: the platform's walls are drawn over them
-  // (the builders' huts are items now: builders.js, placement.js)
-  const pieces = [...club.map((c) => c.pic), platform];
-  return { src: PLOT_TILES[0].src, tiles: PLOT_TILES, w: world.w, h: world.h,
-    plot: { top: lawn.back, right: lawn.right, bottom: lawn.front, left: lawn.left }, floorShare: 1, slabView: 1.02,
-    fitW: (lawn.right[0] - lawn.left[0]) * 1.12, maxS: TILE_ZOOM / tileW, tower: pieces, rail: wallsFor(plotLevel), plotBase: true };
+const TOWN_ZOOM = 52;   // as TILE_ZOOM: the painting has fewer px than the old map had
+const mid = [(VILLE.floor.left[0] + VILLE.floor.right[0]) / 2, (VILLE.floor.back[1] + VILLE.floor.front[1]) / 2];
+const far = (p) => Math.hypot(p.x + p.w / 2 - mid[0], p.y + p.h / 2 - mid[1]);
+const TOWN_TILES = [...VILLE.tiles].sort((p, q) => far(p) - far(q));   // the gym's first
+const townEnv = () => {
+  const { world, floor: f, tileW } = VILLE;
+  return { src: TOWN_TILES[0].src, tiles: TOWN_TILES, w: world.w, h: world.h,
+    plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
+    maxS: TOWN_ZOOM / tileW, pickS: 26 / tileW, sharpAt: 0.46, tower: [], rail: null, plotBase: true };
 };
-export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? plotEnv() : room === 'club' ? clubEnv(geom) : ENV);
+export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? townEnv() : room === 'club' ? clubEnv(geom) : ENV);
 
 export const MAX_ZOOM = 2.5; // × the smallest zoom, in a world with no zoom of its own (the terrain)
 

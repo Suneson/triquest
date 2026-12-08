@@ -245,7 +245,7 @@ export async function refreshGear() {
       // before 0029 is live no room can be expanded
       expansions: ex.error ? [] : ex.data || [], expansionsLive: !ex.error,
       // before 0033 is live nothing on the island can be rebuilt
-      island: il.error ? [] : il.data || [], islandLive: !il.error,
+      island: il.error ? [] : il.data || [], islandLive: !il.error, townLive: !il.error,
       // before 0035 is live there are no markets on the market plot
       shops: sh.error ? [] : sh.data || [], shopsLive: !sh.error, shopSlots: ss.error ? [] : ss.data || [],
       shopStock: st.error ? [] : st.data || [], shopMoves: sm.error ? [] : sm.data || [], shopChests: rc.error ? [] : rc.data || [],
@@ -537,6 +537,8 @@ export async function useBuilderAbility(who) {
 export const myIsland = () => rawState().island || [];
 /** Can the island be rebuilt here? (Demo, or a server with 0033 live.) */
 export const islandOpen = () => isDemo() || (gearEnabled() && rawState().islandLive !== false);
+/** A town building's state (island.js pieceState). Till the account's rows are in, everything counts as built: no ruins flash by. */
+export const townPiece = (piece) => (isDemo() || (gearEnabled() && rawState().townLive) ? pieceState(myIsland(), piece, serverNow()) : { state: 'built', left: 0, frac: 1 });
 export async function startIslandBuild(piece) {
   if (isDemo()) return demoCall('start_island_build', { p_piece: piece });
   await call('start_island_build', { p_piece: piece });

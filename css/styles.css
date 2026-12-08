@@ -2721,6 +2721,8 @@ body.rm .dg-lift-btn.is-on img, body.rm .dg-tower img.is-new { animation: none; 
 .dg-sq span { color: #fff; font: 13px/1 var(--font-display); -webkit-text-stroke: 3px #16264D; paint-order: stroke fill; text-shadow: 0 2px 0 #16264D; }
 .dg-sq-n { position: absolute; top: -8px; right: -6px; padding: 2px 7px; border: 2px solid #0B1222; border-radius: 9999px; background: linear-gradient(#FFE78A, #F2C14E); color: #2a1c00; font: 12px/1.1 var(--font-display); }
 .dg-sq-n:empty { display: none; }
+.dg-sq .dg-sq-coin { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 3px; vertical-align: -2px; }
+.dg-town-note { margin: 6px 0 0; text-align: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
 .dg-sq:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .75), 0 1px 0 rgba(11, 18, 34, .55); }
 .dg-sq:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .dg-size { display: grid; gap: 6px; margin-top: 8px; padding: 8px 10px; border: 3px solid #0B1222; border-radius: 14px; background: #16264D; pointer-events: auto; }
@@ -2953,7 +2955,8 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .dg-town img { position: absolute; max-width: none; -webkit-user-drag: none; }
 .dg-screen:has([data-dg-tmenu]:not([hidden])) .cx-float-slot { visibility: hidden; }
 .dg-town.is-away, .dg-isl-hit.is-away, .dg-isl-hit[hidden] { display: none; }
-.dg-front .dg-town-job { translate: -50% -100%; transform: none; scale: var(--inv, 1); transform-origin: 50% 100%; width: max-content; }
+.dg-front .dg-tag.is-clock.dg-town-job { translate: -50% -100%; transform: none; scale: var(--inv, 1); transform-origin: 50% 100%; width: max-content; }
+.dg-town-job img { width: 22px; height: 22px; flex: none; object-fit: cover; }
 .dg-plots { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .dg-plots img { position: absolute; max-width: none; -webkit-user-drag: none; transform-origin: 50% 75%; }
 /* the forecourt's buildings stand in front of the base and what's round it (the collectors' layer is z-index 4) */

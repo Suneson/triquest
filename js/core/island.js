@@ -1,18 +1,21 @@
-// island.js: the buildings on the island that start in ruins (docs/CITY.md).
+// island.js: the buildings of the town that start unbuilt (town-view.js).
 //
-// The club base, the pool and the market each start destroyed. You pay coins once, the mechanic
-// rebuilds it for a couple of hours, and it stands for good. On the rebuilt market you can buy one
-// stall and place it on any free spot: for now it only stands there.
+// The club house and the MOSKE store start as ruins, the coffee and gel shops as empty plots. You pay coins once, a
+// friend builds it in a few minutes, and it stands for good. (The pool, the market and its stall are the old
+// island's: no longer shown, their rows stay.)
 //
-// The server keeps the same rules (supabase/migrations/0033_island.sql, island_rules()) and is the
+// The server keeps the same rules (supabase/migrations/0068_town_builds.sql, island_rules()) and is the
 // one that charges: tests/island-sql.test.js holds the two together.
 
 export const ISLAND_RULES = {
-  buildHours: 2,
-  pieces: { club: 150, pool: 350, market: 600 },   // the club costs less than the opening purse (300)
-  standCost: 400,                                  // what a market by the base costs (markets.js)
-  spots: [1, 2, 3, 4, 5, 6, 7, 8, 9],              // on the market's plaza: 3 x 3
+  minutes: { club: 2, store: 2, gel: 5, coffee: 10, pool: 120, market: 120 },
+  pieces: { club: 100, store: 100, gel: 200, coffee: 300, pool: 350, market: 600 },   // the two ruins fit the opening purse (300)
+  standCost: 400,
+  spots: [1, 2, 3, 4, 5, 6, 7, 8, 9],
 };
+
+/** The town's places that start unbuilt: place id (ville-art.js) to piece. */
+export const TOWN_PIECES = { club: 'club', store: 'store', 'coffee-shop': 'coffee', 'gel-stand': 'gel' };
 
 export const isIslandPiece = (p) => Object.hasOwn(ISLAND_RULES.pieces, p);
 export const isStandSpot = (s) => ISLAND_RULES.spots.includes(Number(s));
@@ -35,5 +38,5 @@ export const standOf = (rows) => islandRow(rows, 'stand');
 /** A new row for starting a rebuild at `nowMs`. */
 export function startRow(piece, nowMs) {
   return { piece, cost: ISLAND_RULES.pieces[piece], started_at: new Date(nowMs).toISOString(),
-    finishes_at: new Date(nowMs + ISLAND_RULES.buildHours * 3600e3).toISOString(), spot: null };
+    finishes_at: new Date(nowMs + ISLAND_RULES.minutes[piece] * 60e3).toISOString(), spot: null };
 }

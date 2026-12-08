@@ -1,21 +1,24 @@
 // town-view.js: the town round the gym (ville-art.js). Its buildings are part of the painting: each gets a tap
 // area cut to its shape and its name for a moment after a tap. The club house opens the club room,
 // the shops their screens, the coffee and gel shops a small menu (open, upgrade), a friend's hut their info sheet
-// (or the shop while they're not hired). And the delivery van: it waits at the gym's side door while boxes are
+// (or the shop while they're not hired). What isn't built yet (island.js) lies over the painting as a ruin or an empty
+// plot: a tap offers to build it, and while it's being built a clock stands over it. And the delivery van: it waits at the gym's side door while boxes are
 // unopened; a tap opens them, and once the last is opened it has turned round and drives off up the road.
 
 import { esc } from './ui.js';
-import { t } from '../core/i18n.js';
+import { t, fmtNum } from '../core/i18n.js';
+import { svg } from '../core/icons.js';
 import { VILLE } from '../core/ville-art.js';
 import { placeableById } from '../core/placement.js';
 import { builderById, hasBuilder } from '../core/builders.js';
-import { gearState } from './gear-state.js';
+import { ISLAND_RULES, TOWN_PIECES } from '../core/island.js';
+import { gearState, townPiece, startIslandBuild, gearError } from './gear-state.js';
 import { pendingChests, onChests } from './chests-state.js';
 import { openGelStand } from './gel-stand-view.js';
 import { openCoffeeShop } from './coffee-view.js';
 import { openUpgrade, buildingJob, timeLeft } from './upgrade-sheet.js';
 import { haptic } from './haptics.js';
-import { prefersReducedMotion } from './effects.js';
+import { prefersReducedMotion, toast } from './effects.js';
 
 let ctx = { levels: () => ({}), screen: null, world: null, front: null, shop: () => {}, deselect: () => {} };
 const SHOPS = { 'coffee-shop': { icon: 'icons/Coffee/cup-cappuccino.webp', label: 'coffee.title', open: openCoffeeShop }, 'gel-stand': { icon: 'icons/Gels/gel-classic.webp', label: 'gels.menu', open: openGelStand } };
@@ -36,8 +39,47 @@ export function mountTown(worldEl, front, opts) {
     }
     mountVan();
   }
-  clocks();
+  refresh();
 }
+function refresh() { layPieces(ctx.world, townPieces(), !!ctx.world.querySelector('.dg-env .gl-on')); syncCover(); clocks(); }
+
+// ---- what isn't built yet ------------------------------------------------------------------------------
+
+const standing = (id) => (TOWN_PIECES[id] ? townPiece(TOWN_PIECES[id]).state === 'built' : hasBuilder(builderById(id), gearState().inventory));
+/** The ruins and empty plots to lay over the painting. A row with a gap in it is its empty ground, with those that stand drawn on it, back to front. */
+export function townPieces() {
+  const { ruins, rows } = VILLE.unbuilt;
+  const out = Object.keys(ruins).filter((id) => !standing(id)).map((id) => ruins[id].pic);
+  for (const r of rows) if (!r.on.every((o) => standing(o.id))) out.push(r.empty, ...r.on.filter((o) => standing(o.id)).map((o) => o.pic));
+  return out;
+}
+/** Pictures straight on the map, under the gym and its items (diorama-view.js calls it too). */
+export function layPieces(worldEl, pieces, gl) {
+  const el = worldEl.querySelector('.dg-tower'); if (!el) return;
+  const key = pieces.map((p) => `${p.src}@${p.x},${p.y}`).join('|');
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  // drawn by three.js from its own (GPU) copy: the page's copy is never loaded, or the phone would download both
+  el.innerHTML = pieces.map((p) => `<img ${gl ? 'class="gl-on" data-gl-src' : 'src'}="${p.src}" width="${p.w}" height="${p.h}" alt="" draggable="false"
+    style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${p.w}px;height:${p.h}px">`).join('');
+}
+async function build(id) {
+  try {
+    await startIslandBuild(TOWN_PIECES[id]);
+    haptic('record'); refresh();
+  } catch (e) { toast(esc(gearError(e))); }
+}
+// the minutes go by: the clocks count down, and a finished building stands there at once
+let wasUp = '';
+setInterval(() => {
+  if (!ctx.world?.isConnected || document.hidden) return;
+  const up = Object.keys(TOWN_PIECES).concat(VILLE.places.filter((p) => builderById(p.id)).map((p) => p.id)).filter(standing).join();
+  ctx.front.querySelectorAll('[data-town-clock]').forEach((el) => { el.querySelector('span').textContent = timeLeft(townPiece(TOWN_PIECES[el.dataset.townClock]).left); });
+  if (up === wasUp) return;
+  const done = [...ctx.front.querySelectorAll('[data-town-clock]')].map((el) => el.dataset.townClock).filter(standing);
+  wasUp = up; refresh();
+  for (const id of done) { haptic('levelUp'); showTag(id); toast(esc(t('town.done', { name: nameOf(id) })), { icon: svg('wrench') }); }
+}, 1000);
 
 function area(id, b, shape, onTap) {
   const hit = document.createElement('button');
@@ -79,6 +121,7 @@ function tap(id) {
   ctx.deselect();
   const same = menuFor() === id;
   closeMenu(); haptic('tick');
+  if (TOWN_PIECES[id] && !standing(id)) { if (!same) openBuild(id); return; }
   if (SHOPS[id]) { if (!same) openMenu(id); return; }
   showTag(id);
   if (id === 'club') { enterClub(); return; }
@@ -109,8 +152,34 @@ function openMenu(id) {
   };
 }
 
+/** The menu of a ruin or an empty plot: its price and how long it takes, or the time left. */
+function openBuild(id) {
+  const m = menuEl(); if (!m) return;
+  const piece = TOWN_PIECES[id]; const s = townPiece(piece); const going = s.state === 'building';
+  m.dataset.for = id;
+  m.innerHTML = `<h3 class="dg-menu-name">${esc(nameOf(id))}</h3><div class="dg-menu-btns">
+    <button class="dg-sq${going ? ' is-off' : ''}" data-town="build"><img src="icons/Builders/face-blue.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t(id in VILLE.unbuilt.ruins ? 'town.rebuild' : 'town.build'))}</span>
+      <b class="dg-sq-n">${going ? esc(timeLeft(s.left)) : `${fmtNum(ISLAND_RULES.pieces[piece])}<img class="dg-sq-coin" src="icons/Pixelart/GEAR/coin.png" alt="${esc(t('town.coins'))}">`}</b></button></div>
+    <p class="dg-town-note">${esc(t('town.takes', { n: ISLAND_RULES.minutes[piece] }))}</p>`;
+  m.hidden = false;
+  m.onclick = (e) => { if (!e.target.closest('[data-town]')) return; e.stopPropagation(); closeMenu(); if (!going) build(id); };
+}
+
 /** A friend at work on a shop: their face and the time left over it (kept going by the base's own tick). */
 function clocks() {
+  for (const id of Object.keys(TOWN_PIECES)) {
+    const s = townPiece(TOWN_PIECES[id]);
+    let tag = ctx.front.querySelector(`[data-town-clock="${id}"]`);
+    if (s.state !== 'building') { tag?.remove(); continue; }
+    if (!tag) {
+      const b = box(VILLE.places.find((p) => p.id === id).pts);
+      tag = document.createElement('i'); tag.className = 'dg-tag is-clock is-job dg-town-job'; tag.dataset.townClock = id;
+      tag.innerHTML = '<img src="icons/Builders/face-blue.webp" alt=""><span></span>';
+      Object.assign(tag.style, { left: `${b.x + b.w / 2}px`, top: `${b.y + b.h * 0.45}px` });
+      ctx.front.append(tag);
+    }
+    tag.querySelector('span').textContent = timeLeft(s.left);
+  }
   for (const id of Object.keys(SHOPS)) {
     const job = buildingJob(id);
     let tag = ctx.front.querySelector(`.dg-town-job[data-dg-build="${id}"]`);
@@ -145,6 +214,14 @@ function mountVan() {
   van.hit.hidden = true;
   if (!mountVan.on) { mountVan.on = true; onChests(() => syncVan()); }
   syncVan();
+}
+/** The van drives behind the store, or behind what's left of it. */
+function syncCover() {
+  const im = van.el?.querySelector('.is-roof'); if (!im) return;
+  const c = standing('store') ? VILLE.cover : VILLE.unbuilt.ruins.store.cover;
+  if ((im.getAttribute('src') || im.dataset.glSrc) === c.src) return;
+  if (im.classList.contains('gl-on')) { im.removeAttribute('src'); im.dataset.glSrc = c.src; } else im.src = c.src;
+  Object.assign(im.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
 }
 const at = (which, k) => {   // k: 0 at the gym's door, 1 off the map
   const { road, vans } = VILLE; const v = vans[which];

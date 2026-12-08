@@ -1,5 +1,5 @@
-// The island on the server (0033_island.sql) against js/core/island.js: the same rules, charged
-// once, built after its two hours, and one stall on a rebuilt market. Runs every migration in
+// The island on the server (0033_island.sql, 0068_town_builds.sql) against js/core/island.js: the same rules, charged
+// once, built after its minutes, and one stall on a rebuilt market. Runs every migration in
 // PGlite (skips when it isn't installed).
 
 import { test } from 'node:test';
@@ -45,7 +45,7 @@ test('the rules: SQL and JS agree', { skip }, async () => {
   assert.deepEqual((await db.query('select public.island_rules() as r')).rows[0].r, ISLAND_RULES);
 });
 
-test('a rebuild is charged once and takes its two hours', { skip }, async () => {
+test('a rebuild is charged once and takes its minutes', { skip }, async () => {
   const db = await freshDb();
   const before = await coins(db);
   await build(db, 'club');
@@ -53,12 +53,13 @@ test('a rebuild is charged once and takes its two hours', { skip }, async () => 
   assert.equal(await code(build(db, 'club')), 'owned');
   assert.equal(await code(build(db, 'castle')), 'unknown_piece');
   const r = (await db.query('select extract(epoch from finishes_at - started_at) as s from public.user_island where user_id = $1', [UID])).rows[0];
-  assert.equal(Number(r.s), ISLAND_RULES.buildHours * 3600);
+  assert.equal(Number(r.s), ISLAND_RULES.minutes.club * 60);
 });
 
 test('a rebuild you cannot afford is refused', { skip }, async () => {
   const db = await freshDb(0);
   await build(db, 'club');
+  assert.equal(await code(build(db, 'coffee')), 'insufficient');
   assert.equal(await code(build(db, 'market')), 'insufficient');
 });
 
@@ -88,16 +89,16 @@ test('a piece goes from ruin to built by the clock', () => {
   assert.equal(pieceState([], 'club', t0).state, 'ruin');
   const rows = [startRow('club', t0)];
   assert.equal(pieceState(rows, 'club', t0 + 60e3).state, 'building');
-  assert.ok(Math.abs(pieceState(rows, 'club', t0 + 3600e3).frac - 0.5) < 1e-9);
-  assert.equal(pieceState(rows, 'club', t0 + 2 * 3600e3).state, 'built');
-  assert.equal(pieceState(rows, 'pool', t0 + 2 * 3600e3).state, 'ruin');
+  assert.ok(Math.abs(pieceState(rows, 'club', t0 + 60e3).frac - 0.5) < 1e-9);
+  assert.equal(pieceState(rows, 'club', t0 + 120e3).state, 'built');
+  assert.equal(pieceState(rows, 'pool', t0 + 120e3).state, 'ruin');
   assert.equal(standOf(rows), null);
 });
 
-test('the prices climb: club, pool, market, and the club fits the opening purse', () => {
-  const { club, pool, market } = ISLAND_RULES.pieces;
-  assert.ok(club < 300 && club < pool && pool < market);
-  assert.equal(market, 600);
+test('the two ruins fit the opening purse, and everything has its minutes', () => {
+  const { club, store } = ISLAND_RULES.pieces;
+  assert.ok(club + store < 300);
+  assert.deepEqual(Object.keys(ISLAND_RULES.minutes), Object.keys(ISLAND_RULES.pieces));
 });
 
 test('the wallet pays for the island when it starts', () => {

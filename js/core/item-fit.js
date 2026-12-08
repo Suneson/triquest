@@ -395,24 +395,24 @@ export const ITEM_FIT = {
     "pad": 0.011
   },
   "icons/Items/clan-bar-counter-corner-a.webp": {
-    "w": 0.922,
-    "mid": 0.468,
-    "pad": 0.03
+    "w": 0.992,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-bar-counter-corner-b.webp": {
-    "w": 0.904,
-    "mid": 0.54,
-    "pad": 0.028
+    "w": 0.988,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-bar-counter-corner-c.webp": {
-    "w": 0.903,
-    "mid": 0.54,
-    "pad": 0.118
+    "w": 0.992,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-bar-counter-corner-d.webp": {
-    "w": 0.825,
-    "mid": 0.575,
-    "pad": 0.081
+    "w": 0.986,
+    "mid": 0.501,
+    "pad": 0.005
   },
   "icons/Items/clan-bar-counter-long-a.webp": {
     "w": 0.979,
@@ -495,13 +495,13 @@ export const ITEM_FIT = {
     "pad": 0.015
   },
   "icons/Items/clan-brass-till-a.webp": {
-    "w": 0.838,
-    "mid": 0.572,
+    "w": 0.876,
+    "mid": 0.551,
     "pad": 0.008
   },
   "icons/Items/clan-brass-till-b.webp": {
-    "w": 0.876,
-    "mid": 0.551,
+    "w": 0.838,
+    "mid": 0.572,
     "pad": 0.008
   },
   "icons/Items/clan-brass-till-c.webp": {
@@ -515,84 +515,84 @@ export const ITEM_FIT = {
     "pad": 0.011
   },
   "icons/Items/clan-cake-stand-a.webp": {
-    "w": 0.945,
-    "mid": 0.512,
-    "pad": 0.026
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-cake-stand-b.webp": {
-    "w": 0.935,
-    "mid": 0.511,
-    "pad": 0.026
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-cake-stand-c.webp": {
-    "w": 0.932,
-    "mid": 0.514,
-    "pad": 0.031
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-cake-stand-d.webp": {
-    "w": 0.932,
-    "mid": 0.512,
-    "pad": 0.031
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-card-table-a.webp": {
-    "w": 0.982,
-    "mid": 0.499,
-    "pad": 0.021
+    "w": 0.987,
+    "mid": 0.500,
+    "pad": 0.010
   },
   "icons/Items/clan-card-table-b.webp": {
-    "w": 0.979,
-    "mid": 0.502,
-    "pad": 0.021
+    "w": 0.985,
+    "mid": 0.499,
+    "pad": 0.007
   },
   "icons/Items/clan-card-table-c.webp": {
-    "w": 0.944,
-    "mid": 0.483,
-    "pad": 0.018
+    "w": 0.987,
+    "mid": 0.500,
+    "pad": 0.010
   },
   "icons/Items/clan-card-table-d.webp": {
-    "w": 0.978,
-    "mid": 0.501,
-    "pad": 0.018
+    "w": 0.983,
+    "mid": 0.500,
+    "pad": 0.010
   },
   "icons/Items/clan-champagne-bucket-a.webp": {
-    "w": 0.982,
-    "mid": 0.499,
-    "pad": 0.022
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-champagne-bucket-b.webp": {
-    "w": 0.979,
-    "mid": 0.5,
-    "pad": 0.026
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-champagne-bucket-c.webp": {
-    "w": 0.98,
-    "mid": 0.5,
-    "pad": 0.021
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-champagne-bucket-d.webp": {
-    "w": 0.979,
-    "mid": 0.5,
-    "pad": 0.021
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-chess-table-a.webp": {
-    "w": 0.969,
-    "mid": 0.501,
-    "pad": 0.019
+    "w": 0.990,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-chess-table-b.webp": {
-    "w": 0.972,
-    "mid": 0.5,
-    "pad": 0.02
+    "w": 0.990,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-chess-table-c.webp": {
-    "w": 0.971,
-    "mid": 0.499,
-    "pad": 0.024
+    "w": 0.990,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-chess-table-d.webp": {
-    "w": 0.968,
-    "mid": 0.499,
-    "pad": 0.017
+    "w": 0.990,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-chesterfield-armchair-a.webp": {
     "w": 0.91,
@@ -655,24 +655,24 @@ export const ITEM_FIT = {
     "pad": 0.042
   },
   "icons/Items/clan-coffee-cart-a.webp": {
-    "w": 0.974,
-    "mid": 0.5,
-    "pad": 0.036
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-coffee-cart-b.webp": {
-    "w": 0.973,
-    "mid": 0.498,
-    "pad": 0.031
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-coffee-cart-c.webp": {
-    "w": 0.979,
-    "mid": 0.501,
-    "pad": 0.036
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.004
   },
   "icons/Items/clan-coffee-cart-d.webp": {
-    "w": 0.968,
-    "mid": 0.495,
-    "pad": 0.032
+    "w": 0.987,
+    "mid": 0.499,
+    "pad": 0.006
   },
   "icons/Items/clan-coffee-table-a.webp": {
     "w": 0.91,
@@ -680,14 +680,14 @@ export const ITEM_FIT = {
     "pad": 0.071
   },
   "icons/Items/clan-coffee-table-b.webp": {
-    "w": 0.91,
-    "mid": 0.537,
-    "pad": 0.043
+    "w": 0.910,
+    "mid": 0.463,
+    "pad": 0.071
   },
   "icons/Items/clan-coffee-table-c.webp": {
-    "w": 0.908,
-    "mid": 0.538,
-    "pad": 0.039
+    "w": 0.910,
+    "mid": 0.463,
+    "pad": 0.036
   },
   "icons/Items/clan-coffee-table-d.webp": {
     "w": 0.91,
@@ -755,44 +755,44 @@ export const ITEM_FIT = {
     "pad": 0.028
   },
   "icons/Items/clan-decanters-a.webp": {
-    "w": 0.978,
-    "mid": 0.5,
-    "pad": 0.033
+    "w": 0.989,
+    "mid": 0.501,
+    "pad": 0.005
   },
   "icons/Items/clan-decanters-b.webp": {
-    "w": 0.965,
-    "mid": 0.499,
-    "pad": 0.036
+    "w": 0.988,
+    "mid": 0.500,
+    "pad": 0.007
   },
   "icons/Items/clan-decanters-c.webp": {
-    "w": 0.96,
-    "mid": 0.501,
-    "pad": 0.041
+    "w": 0.991,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-decanters-d.webp": {
-    "w": 0.965,
-    "mid": 0.499,
-    "pad": 0.038
+    "w": 0.988,
+    "mid": 0.500,
+    "pad": 0.005
   },
   "icons/Items/clan-espresso-machine-vintage-a.webp": {
-    "w": 0.835,
-    "mid": 0.574,
-    "pad": 0.012
+    "w": 0.987,
+    "mid": 0.499,
+    "pad": 0.005
   },
   "icons/Items/clan-espresso-machine-vintage-b.webp": {
-    "w": 0.816,
-    "mid": 0.583,
-    "pad": 0.015
+    "w": 0.985,
+    "mid": 0.501,
+    "pad": 0.003
   },
   "icons/Items/clan-espresso-machine-vintage-c.webp": {
-    "w": 0.849,
-    "mid": 0.568,
-    "pad": 0.011
+    "w": 0.985,
+    "mid": 0.500,
+    "pad": 0.007
   },
   "icons/Items/clan-espresso-machine-vintage-d.webp": {
-    "w": 0.837,
-    "mid": 0.572,
-    "pad": 0.014
+    "w": 0.987,
+    "mid": 0.500,
+    "pad": 0.005
   },
   "icons/Items/clan-fireplace-a.webp": {
     "w": 0.871,
@@ -841,8 +841,8 @@ export const ITEM_FIT = {
   },
   "icons/Items/clan-globe-bar-b.webp": {
     "w": 0.785,
-    "mid": 0.596,
-    "pad": 0.01
+    "mid": 0.404,
+    "pad": 0.011
   },
   "icons/Items/clan-globe-bar-c.webp": {
     "w": 0.804,
@@ -855,24 +855,24 @@ export const ITEM_FIT = {
     "pad": 0.015
   },
   "icons/Items/clan-gramophone-a.webp": {
-    "w": 0.971,
-    "mid": 0.5,
-    "pad": 0.019
+    "w": 0.984,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-gramophone-b.webp": {
-    "w": 0.971,
-    "mid": 0.5,
-    "pad": 0.017
+    "w": 0.984,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-gramophone-c.webp": {
-    "w": 0.97,
-    "mid": 0.5,
-    "pad": 0.018
+    "w": 0.984,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-gramophone-d.webp": {
-    "w": 0.971,
-    "mid": 0.5,
-    "pad": 0.022
+    "w": 0.984,
+    "mid": 0.500,
+    "pad": 0.004
   },
   "icons/Items/clan-grandfather-clock-a.webp": {
     "w": 0.908,
@@ -990,8 +990,8 @@ export const ITEM_FIT = {
     "pad": 0.019
   },
   "icons/Items/clan-penny-farthing-d.webp": {
-    "w": 0.923,
-    "mid": 0.51,
+    "w": 0.903,
+    "mid": 0.473,
     "pad": 0.019
   },
   "icons/Items/clan-persian-rug-a.webp": {
@@ -1005,14 +1005,14 @@ export const ITEM_FIT = {
     "pad": 0.05
   },
   "icons/Items/clan-persian-rug-c.webp": {
-    "w": 0.961,
-    "mid": 0.511,
-    "pad": 0.031
+    "w": 0.967,
+    "mid": 0.508,
+    "pad": 0.052
   },
   "icons/Items/clan-persian-rug-d.webp": {
-    "w": 0.975,
-    "mid": 0.506,
-    "pad": 0.028
+    "w": 0.974,
+    "mid": 0.495,
+    "pad": 0.050
   },
   "icons/Items/clan-phone-box-a.webp": {
     "w": 0.814,
@@ -1075,34 +1075,34 @@ export const ITEM_FIT = {
     "pad": 0.015
   },
   "icons/Items/clan-potted-palm-a.webp": {
-    "w": 0.866,
-    "mid": 0.556,
-    "pad": 0.018
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-potted-palm-b.webp": {
-    "w": 0.865,
-    "mid": 0.556,
-    "pad": 0.018
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-potted-palm-c.webp": {
-    "w": 0.887,
-    "mid": 0.546,
-    "pad": 0.026
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-potted-palm-d.webp": {
-    "w": 0.861,
-    "mid": 0.558,
-    "pad": 0.017
+    "w": 0.993,
+    "mid": 0.500,
+    "pad": 0.003
   },
   "icons/Items/clan-shuffleboard-a.webp": {
-    "w": 0.982,
+    "w": 0.979,
     "mid": 0.501,
-    "pad": 0.032
+    "pad": 0.036
   },
   "icons/Items/clan-shuffleboard-b.webp": {
-    "w": 0.982,
-    "mid": 0.499,
-    "pad": 0.032
+    "w": 0.981,
+    "mid": 0.500,
+    "pad": 0.036
   },
   "icons/Items/clan-shuffleboard-c.webp": {
     "w": 0.979,
@@ -1115,24 +1115,24 @@ export const ITEM_FIT = {
     "pad": 0.036
   },
   "icons/Items/clan-side-table-a.webp": {
-    "w": 0.962,
-    "mid": 0.5,
-    "pad": 0.056
+    "w": 0.980,
+    "mid": 0.499,
+    "pad": 0.005
   },
   "icons/Items/clan-side-table-b.webp": {
-    "w": 0.959,
-    "mid": 0.501,
-    "pad": 0.055
+    "w": 0.983,
+    "mid": 0.500,
+    "pad": 0.005
   },
   "icons/Items/clan-side-table-c.webp": {
-    "w": 0.957,
-    "mid": 0.5,
-    "pad": 0.052
+    "w": 0.980,
+    "mid": 0.501,
+    "pad": 0.006
   },
   "icons/Items/clan-side-table-d.webp": {
-    "w": 0.957,
-    "mid": 0.5,
-    "pad": 0.053
+    "w": 0.977,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-table-football-a.webp": {
     "w": 0.883,
@@ -1155,24 +1155,24 @@ export const ITEM_FIT = {
     "pad": 0.028
   },
   "icons/Items/clan-tartan-rug-a.webp": {
-    "w": 0.99,
-    "mid": 0.505,
-    "pad": 0.035
+    "w": 0.992,
+    "mid": 0.500,
+    "pad": 0.008
   },
   "icons/Items/clan-tartan-rug-b.webp": {
-    "w": 0.992,
-    "mid": 0.496,
-    "pad": 0.033
+    "w": 0.990,
+    "mid": 0.501,
+    "pad": 0.008
   },
   "icons/Items/clan-tartan-rug-c.webp": {
-    "w": 0.978,
-    "mid": 0.504,
-    "pad": 0.028
+    "w": 0.992,
+    "mid": 0.500,
+    "pad": 0.008
   },
   "icons/Items/clan-tartan-rug-d.webp": {
-    "w": 0.965,
-    "mid": 0.505,
-    "pad": 0.03
+    "w": 0.992,
+    "mid": 0.500,
+    "pad": 0.008
   },
   "icons/Items/clan-trophy-cabinet-a.webp": {
     "w": 0.862,
@@ -1215,24 +1215,24 @@ export const ITEM_FIT = {
     "pad": 0.012
   },
   "icons/Items/clan-wingback-chair-a.webp": {
-    "w": 0.836,
-    "mid": 0.568,
-    "pad": 0.076
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.004
   },
   "icons/Items/clan-wingback-chair-b.webp": {
-    "w": 0.869,
-    "mid": 0.553,
-    "pad": 0.068
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.004
   },
   "icons/Items/clan-wingback-chair-c.webp": {
-    "w": 0.888,
-    "mid": 0.543,
-    "pad": 0.065
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/clan-wingback-chair-d.webp": {
-    "w": 0.84,
-    "mid": 0.565,
-    "pad": 0.062
+    "w": 0.989,
+    "mid": 0.500,
+    "pad": 0.006
   },
   "icons/Items/club-arch-wall-a.webp": {
     "w": 0.905,

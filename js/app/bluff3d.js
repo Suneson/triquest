@@ -3,7 +3,7 @@
 // stays with them, so the world runs away from it.
 //   show(teams, opts)   who is on the course, how far ahead each team is, fog, or the winners at the end
 //   pass(from, to)      your club's handover, a touch of hands, as a little film: any sport into any other
-//   finale(opts)        all of it: pair after pair, the handovers, then the team that runs out of km is left behind
+//   finale(opts)        all of it: the start, pair after pair with their km going up, the handovers, then the team that runs out of km is left behind
 // Nothing here is a video: it's played with everyone's own outfit. The moves: tools/retarget-tripo.mjs; the riders:
 // js/app/bike-rider.js, whose armTo() makes two hands meet. The world: bluff-set.js.
 
@@ -48,7 +48,7 @@ export async function mountRoad(host, { still = false } = {}) {
   const men = new Map();   // key -> { key, team, sport, group, fig, at: where a film puts it, arm, act, foot: off the bike }
   let order = [[], []];    // the keys of each team, in the order they race
   const bikes = [null, null]; const loading = [null, null];
-  let peels = [];
+  let peels = []; let words = '';   // the arch's sign once it's over
   let film = null;         // { segs: [{ dur, start(), step(t) }], i, t, done }
   let shot = null;         // a film's camera: { p, l, cut } (null: the race's own; cut: no names)
   const speed = (i) => (moving && !waits[i] ? SPEED[lanes[i]] * boost : 0);
@@ -127,13 +127,21 @@ export async function mountRoad(host, { still = false } = {}) {
     look();
   };
   let home = { p: V(0, 2.1, 7), l: V(0, 0.9, 0) };
+  // the winners under the arch: the sign clear of the score bar at the top, their names at their feet
+  let ended = false;
+  const endShot = () => {
+    const h = host.clientHeight || 1; const bar = Math.min(0.34, 66 / h); const H = Math.max(4.75 / (1 - bar), 4.2 / camera.aspect); const y = 3.65 + H * bar - H / 2;
+    return { p: V(0, y, H / 2 / Math.tan(camera.fov * Math.PI / 360)), l: V(0, y, 0) };
+  };
   const look = () => { const c = shot || home; camera.position.copy(c.p); camera.lookAt(c.l); };
   const label = () => {
+    tags.classList.toggle('is-end', ended);
     const w = host.clientWidth; const h = host.clientHeight;
     for (const m of men.values()) {
       if (!m.group.visible) continue;
       v.copy(m.group.position); v.y = m.group.position.y < -0.3 ? 0.6 : m.act?.kind === 'slip' && m.sport === 'run' ? 1.5 : m.group.position.y + TALL + 0.2; v.project(camera);
-      m.tag.style.transform = `translate(-50%,-100%) translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`;
+      if (ended) { v.copy(m.at || m.group.position); v.y = -0.12; v.project(camera); }
+      m.tag.style.transform = `translate(-50%,${ended ? 0 : -100}%) translate(${clamp((v.x + 1) / 2 * w, film ? 68 : 0, film ? w - 68 : w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`;
     }
   };
   view = addView(THREE, { canvas, scene, camera, tick, fps: 40, live: () => !dead && !still, after: label, toneMapping: THREE.NoToneMapping });
@@ -143,7 +151,7 @@ export async function mountRoad(host, { still = false } = {}) {
     const tall = aspect < 0.8; camera.fov = tall ? 50 : 36;
     const z = 1.65 / (Math.tan(camera.fov * Math.PI / 360) * Math.min(aspect, 1.05));   // both lanes in view
     home = tall ? { p: V(0, 2, z), l: V(0, 1.2, 0) } : { p: V(0, 2.3, z + 1.6), l: V(0, 1.62, 0) };
-    camera.updateProjectionMatrix(); look(); view.draw();
+    camera.updateProjectionMatrix(); if (ended) shot = endShot(); look(); view.draw();
   };
   const ro = new ResizeObserver(fit); ro.observe(host); fit();
 
@@ -178,7 +186,7 @@ export async function mountRoad(host, { still = false } = {}) {
   // ---- the films -----------------------------------------------------------------------------
   const calm = () => {
     for (const m of men.values()) { m.at = null; m.arm = null; m.act = null; m.pedal = undefined; m.foot = false; }
-    slow = 1; shot = null; set.haze(0); for (const p of peels) scene.remove(p); peels = [];
+    slow = 1; shot = null; ended = false; set.sign(''); set.haze(0); for (const p of peels) scene.remove(p); peels = [];
   };
   const cam = (a, b, la, lb, k) => { shot = { p: a.lerp(b, k), l: la.lerp(lb, k), cut: true }; };
   const X = -LANE;
@@ -190,12 +198,13 @@ export async function mountRoad(host, { still = false } = {}) {
   const away = (b, e) => { if (b.sport === 'bike') b.pedal = 3 + e * 7; return b.sport === 'swim' ? 0 : (b.sport === 'bike' ? 3.6 : 2.6) * e * e; };
   /** Out of the pool, dripping, and a touch of hands. */
   const fromPool = (a, b, say) => {
-    const C = V(X - 0.4, 1.12, 1.64); let once = steps(); const far = b.sport === 'swim' ? 3.9 : 4.25;
-    return { dur: far, start() {
-      calm(); once = steps(); moving = false; stageOf('swim', 0, 'run'); a.at = V(X, FLOAT, -3.8); b.at = V(X - 0.85, 0, 1.95); b.pedal = 0;
+    const C = V(X - 0.4, 1.12, 1.64); let once = steps(); const far = b.sport === 'swim' ? 3.9 : 4.25; const SWIM = 1.1;   // a bit more of the swim before the edge
+    return { dur: far + SWIM, start() {
+      calm(); once = steps(); moving = false; stageOf('swim', 0, 'run'); a.at = V(X, FLOAT, -3.8 - 2.35 * SWIM); b.at = V(X - 0.85, 0, 1.95); b.pedal = 0;
       a.fig.play('crawl', { fade: 0, speed: 1.25 }); if (b.sport !== 'bike') b.fig.play('ready', { fade: 0 });
       a.arm = { side: 'Right', to: C, k: 0 }; b.arm = { side: 'Left', to: C.clone().add(V(0, 0.02, 0.1)), k: 0 };
-    }, step(now) {
+    }, step(sec) {
+      const now = sec - SWIM;
       const t = now < 1.85 ? now : now + 0.45;   // (nobody stands about on the edge)
       if (t < 1.3) { a.at.z = -3.8 + 2.35 * t; if (Math.random() < 0.3) splash(X + (Math.random() - 0.5) * 0.7, WATER, a.at.z + 0.4, 2, 0.8); } else {
         once(1, () => { a.fig.play('climb', { fade: 0.18, once: true }); splash(X, WATER, -0.5, 18, 1.5); });
@@ -208,7 +217,7 @@ export async function mountRoad(host, { still = false } = {}) {
       if (t > 3.22) once(3, () => slap(C, a, b, say));
       if (t > 3.55) { if (b.sport === 'run') once(4, () => b.fig.play('run-fast', { fade: 0.25 })); b.at.z = 1.95 + away(b, t - 3.55); }
       if (t > 3.8) once(5, () => a.fig.play('cheer', { fade: 0.3 }));
-      if (t < 1.35) cam(V(X + 1.35, 0.75, 1.9), V(X + 1.15, 0.65, 1.3), V(X, -0.05, -2.6), V(X, 0, -0.9), span(t, 0, 1.35));
+      if (t < 1.35) cam(V(X + 1.35, 0.75, 1.9), V(X + 1.15, 0.65, 1.3), V(X, -0.05, -2.6), V(X, 0, -0.9), span(t, -SWIM, 1.35));
       else if (t < 2.4) cam(V(X + 1.9, 0.5, 2.5), V(X + 1.5, 0.7, 2.9), V(X, 0.35, -0.2), V(X - 0.1, 0.85, 0.3), ease(span(t, 1.35, 2.5)));
       else if (t < 3.8) cam(V(X + 0.75, 1.5, 5.9), V(X + 0.3, 1.4, 4.9), V(X - 0.4, 0.95, 1.2), C.clone(), ease(span(t, 2.5, 3.4)));
       else cam(V(X + 0.5, 0.55, 7.2), V(X + 0.4, 0.5, 7.9), V(X - 0.5, 0.95, 2.4), V(X - 0.7, 0.9, 4.6), span(t, 3.8, 5));
@@ -253,16 +262,39 @@ export async function mountRoad(host, { still = false } = {}) {
   const find = (team, n) => men.get(order[team][n]);
   const archIn = () => { arch.visible = true; arch.position.set(0, 0, Math.max(speed(0), speed(1)) * 1.1 + 1); };
 
-  /** One part of the finale: the pair of them, and what became of each one's call. */
-  const part = (n, { first, last, lost, ends, tell }) => {
-    const acts = [0, 1].map((i) => find(i, n)).filter((m) => m && ends.get(m.key)).map((m, i) => ({ m, e: ends.get(m.key), at: 0.9 + i * 0.7 }));
+  /** The start: both on the line, then off: a dive, a sprint, the first turn of the pedals. */
+  const off = () => {
+    const pair = [0, 1].map((i) => find(i, 0)).filter((m) => m?.fig); let once = steps(); const GO = 1.2;
+    return { dur: GO + 1.75, start() {
+      calm(); once = steps(); moving = false; onCourse([order[0][0], order[1][0]]); set.ground(['road', 'road'], 0, [0, 1].map((i) => surface(find(i, 0)?.sport)));
+      for (const m of pair) { m.at = V((m.team ? 1 : -1) * LANE, 0, m.sport === 'swim' ? -0.3 : 0); m.pedal = 0; if (m.sport !== 'bike') m.fig.play('ready', { fade: 0 }); }
+    }, step(t) {
+      const e = t - GO;
+      if (e > 0) {
+        once(1, () => { for (const m of pair) if (m.sport !== 'bike') m.fig.play(m.sport === 'swim' ? 'dive' : 'run-fast', { fade: 0.15, once: m.sport === 'swim' }); });
+        for (const m of pair) {
+          if (m.sport !== 'swim') { m.at.z = away(m, e); continue; }
+          const q = Math.max(0, e - 0.5); m.at.z = -0.3 + 3.4 * q; m.at.y = Math.max(-3, 1.9 * q - 4.6 * q * q);
+          if (m.at.y < -0.75 && !m.wet) { m.wet = true; splash(m.at.x, WATER, m.at.z + 0.9, 20, 1.7); }
+          if (m.at.y < -1.3) m.at.y = -3;
+        }
+      } else for (const m of pair) m.wet = false;
+      const k = ease(span(t, GO, GO + 1.75)); const z = home.p.z;
+      shot = { p: V(0, 1.5 + 0.5 * k, z + 2.6 * k), l: V(0, 0.95 - 0.6 * k, 2.4 * k) };
+    } };
+  };
+  /** One part of the finale: the pair of them, their km going up to what they did, then what became of each one's call. */
+  const part = (n, { first, last, lost, ends, tell, count }) => {
+    const T = first ? 4.6 : 3.8; const pair = [0, 1].map((i) => order[i][n]).filter(Boolean);
+    const acts = [0, 1].map((i) => find(i, n)).filter((m) => m && ends.get(m.key)).map((m, i) => ({ m, e: ends.get(m.key), at: T + 0.15 + i * 0.6 }));
     const busy = acts.some((a) => a.e.slip || a.e.jump);
-    return { dur: last ? (busy ? 4.4 : 2.6) : 3.1, start() {
+    return { dur: T + (busy ? (last ? 3.6 : 2.6) : last ? 1.7 : 1.4), start() {
       calm(); moving = true; boost = 1.2; onCourse([order[0][n], order[1][n]]);
       for (const m of [0, 1].map((i) => find(i, n)).filter(Boolean)) { pose(m, 0); if (m.sport === 'run') m.fig?.play('run-fast', { fade: 0 }); }
       // into the last bit the team that will run out is still in front
       const w = last ? (lost === 0 ? 0.55 : lost === 1 ? -0.55 : 0) : first ? 0.3 : -0.3; lead = [w, -w]; if (first) leadNow.fill(0);
     }, step(t) {
+      for (const key of pair) count?.(key, 1 - (1 - span(t, 0.3, T)) ** 1.6);
       for (const a of acts) {
         const trip = a.e.jump || a.e.slip; const p = a.m.group.position; const what = a.m.sport;
         if (trip && !a.peel && t > a.at - 0.5) { a.peel = true; const s = set.peel(); s.position.set(p.x, what === 'swim' ? WATER + 0.15 : 0.2, p.z + speed(a.m.team) * 0.5 + 0.3); scene.add(s); peels.push(s); }
@@ -299,6 +331,7 @@ export async function mountRoad(host, { still = false } = {}) {
   /** The end: the winners side by side, on their feet, arms up. `who`: 0, 1, or -1 for a tie (the last of each). */
   const podium = (who) => {
     calm(); moving = false; boost = 1; on = [null, null]; waits = [false, false]; lanes = ['run', 'run']; set.ground(['road', 'road']); arch.visible = true; arch.position.set(0, 0, -2.6);
+    ended = true; shot = endShot(); arch.position.z = -0.9; set.sign(words);
     const list = (who < 0 ? [order[0].at(-1), order[1].at(-1)] : order[who]).map((k) => men.get(k)).filter(Boolean);
     list.forEach((m, i) => { m.at = V((i - (list.length - 1) / 2) * 1.12, 0, list.length === 3 && i === 1 ? 0.45 : 0); m.foot = true; const b = bikes[m.team]; if (b?.root.parent === m.group) m.group.remove(b.root); if (m.fig) { offBike(m.fig.root); m.fig.play('win', { fade: 0, speed: 0.92 + i * 0.1 }); m.fig.update(i * 0.35); } });
   };
@@ -307,9 +340,10 @@ export async function mountRoad(host, { still = false } = {}) {
     /**
      * `teams`: [mine, theirs], each [{ key, sport, body, char (spawnChar's), tag (html) }] in the order they race, three at
      * most. `on`: the key on each lane; only those are loaded, or everyone (`all`, before a film). `wait`: hasn't started.
-     * `ahead`: -1..1, mine's lead. `won`: 'us' | 'them' | 'tie', the race is over: its winners.
+     * `ahead`: -1..1, mine's lead. `won`: 'us' | 'them' | 'tie', the race is over: its winners, `sign` on the arch over them.
      */
-    show(teams, { on: keys = [null, null], wait = [false, false], ahead = 0, fog = false, all = false, won = null } = {}) {
+    show(teams, { on: keys = [null, null], wait = [false, false], ahead = 0, fog = false, all = false, won = null, sign = words } = {}) {
+      words = sign;
       const end = won && { us: 0, them: 1, tie: -1 }[won];
       const want = new Map(teams.flatMap((list, team) => list.filter((r) => all || (won ? end < 0 || end === team : keys.includes(r.key))).map((r) => [r.key, { r, team }])));
       for (const [k, m] of men) { const w = want.get(k); if (!w || w.team !== m.team || w.r.sport !== m.sport) { drop(m); men.delete(k); } }
@@ -336,16 +370,16 @@ export async function mountRoad(host, { still = false } = {}) {
     },
     /**
      * The whole race. `ends`: Map key -> { made, jump, slip }, `won` 'us' | 'them' | 'tie'. `on(key, end)` as each one's
-     * call is settled, `say(from, to)` at a handover, `gap(k)` 0..1 while the winners pull away. Resolves over the line.
+     * call is settled, `count(key, k)` 0..1 as their km go up, `say(from, to)` at a handover, `gap(k)` 0..1 while the winners pull away. Resolves over the line.
      */
-    async finale({ ends, won, on: tell, say, gap }) {
+    async finale({ ends, won, on: tell, count, say, gap }) {
       for (const c of clouds) c.visible = false;
       calm(); arch.visible = false; waits = [false, false];
       const lost = won === 'us' ? 1 : won === 'them' ? 0 : -1; const n = Math.max(1, order[0].length);
       if (still) { for (const m of men.values()) { const e = ends.get(m.key); if (e) tell?.(m.key, e); } gap?.(1); } else {
-        const segs = [];
+        const segs = [off()];
         for (let i = 0; i < n; i++) {
-          segs.push(part(i, { first: !i, last: i === n - 1, lost, ends, tell }));
+          segs.push(part(i, { first: !i, last: i === n - 1, lost, ends, tell, count }));
           const a = find(0, i); const b = find(0, i + 1); if (a?.fig && b?.fig) segs.push(...handover(a, b, say));
         }
         let in1 = false;
@@ -358,7 +392,7 @@ export async function mountRoad(host, { still = false } = {}) {
       view.draw();
     },
     /** Back on the course after a finish. */
-    run() { if (still || film) return; calm(); boost = 1; moving = true; arch.visible = false; for (const m of men.values()) pose(m); view.draw(); },
+    run() { if (still || film) return; words = ''; calm(); boost = 1; moving = true; arch.visible = false; for (const m of men.values()) pose(m); view.draw(); },
     /** To the end of the film that's playing. */
     skip() { if (!film) return; film.i = film.segs.length - 1; film.segs.at(-1).step = null; film.t = film.segs.at(-1).dur; slow = 1; view.draw(); },
     tag: (key) => men.get(key)?.tag || null,

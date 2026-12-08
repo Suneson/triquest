@@ -30,6 +30,8 @@ const CHAR_HEIGHT = 1.8 / 1.85;
 /** Your athlete and the builders walk the base at one size (29 Nov: the athlete was 2.52, builders 0.6 of
  *  that; they meet in the middle, about 9 of the platform's stair steps tall). A machine's spot keeps its own. */
 const WALK_SCALE = 1.95;
+/** How far towards us the athlete on a machine stands from where they are, to be in front of its flat picture. */
+const NEARER = 1.3;
 const DIST = 160;
 const FAR_Z = -(DIST + 80);
 /** Frames a second while only the figures move (panning draws at once, every frame): while one walks or
@@ -1099,7 +1101,7 @@ function build(L, canvas, layer, reduced, lite) {
     const r = mode === 'machine' ? 1.2 : 1.8;
     shadow.scale.set(r, 1, r);
     // on a machine: the same place on the screen, but in front of the machine's flat picture, all of it
-    if (mode === 'machine') { camera.getWorldDirection(camDir); rig.position.addScaledVector(camDir, -1.3); }
+    if (mode === 'machine') { camera.getWorldDirection(camDir); rig.position.addScaledVector(camDir, -NEARER); }
     if (seat && mode === 'walk') { seatRig(rig, seat); shadow.visible = false; }
     soft = true; wake();
   }
@@ -1125,6 +1127,43 @@ function build(L, canvas, layer, reduced, lite) {
     Object.assign(want, { u: spot.u, v: spot.v, y: spot.y ?? 0, yaw: spot.yaw ?? 0, scale: spot.scale ?? 2.52 });
     if (clipNow.name !== clip) play(clip, { fade: 0.3 });
     putAthlete();
+  }
+
+  // ---- the treadmill's console, bars and near post, over the athlete running on it ----
+  // Its picture is one flat card behind them; these parts of it (tools/cut-fronts.py) go on a card of their own, the
+  // same size in the same place, nearer to us than the athlete.
+  const frontOf = (src) => (/room-items\/Items\/treadmill-lv\d+-[ab]\.webp$/.test(src || '') ? src.replace(/\.webp$/, '-front.webp') : null);
+  let front = null;   // { src, mesh, mat }
+  function syncFront() {
+    let c = null;
+    if (mode === 'machine' && figure) {
+      let best = 2.5;   // tiles: the machine the athlete stands on, its middle nearest them
+      for (const k of byId.values()) {
+        if (!k.box || !frontOf(k.src)) continue;
+        const d = Math.hypot(k.box.cu - want.u, k.box.cv - want.v);
+        if (d < best) { best = d; c = k; }
+      }
+    }
+    if (front && (!c || front.src !== frontOf(c.src))) { cards.remove(front.mesh); front.mat.map?.dispose(); front.mat.dispose(); front = null; }
+    if (!c) return;
+    if (!front) {
+      const src = frontOf(c.src);
+      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(cardGeo, mat); mesh.frustumCulled = false; mesh.visible = false;
+      cards.add(mesh);
+      front = { src, mesh, mat };
+      const f = front;
+      new THREE.TextureLoader().load(src, (tx) => {
+        if (front !== f) { tx.dispose(); return; }
+        tx.colorSpace = THREE.SRGBColorSpace; mat.map = tx; mat.needsUpdate = true; dirty = true; wake();
+      });
+    }
+    const m = c.mesh;
+    front.mesh.position.set(m.position.x, m.position.y, viewOf(want.u, 0, want.v).z + NEARER + 3.5);   // past the arm that swings towards us
+    front.mesh.scale.copy(m.scale);
+    front.mesh.renderOrder = m.renderOrder;
+    front.mesh.visible = m.visible && !!front.mat.map;
+    front.mat.color.copy(c.mat.color); front.mat.opacity = c.mat.opacity;
   }
 
   // ---- the builders at work (diorama-view.js): more figures on the floor, each walked by walker.js ----
@@ -1187,6 +1226,7 @@ function build(L, canvas, layer, reduced, lite) {
     for (const ch of hide) ch.visible = false;
     renderer.render(floorScene, camera);
     for (const ch of hide) ch.visible = true;
+    syncFront();
     if (!lifting) renderer.render(scene, camera);
     renderer.render(overScene, camera);
     dirty = false;

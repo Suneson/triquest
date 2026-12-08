@@ -6,13 +6,13 @@
 
 const S = (x, y, h, turn = 0, stool = false) => ({ x, y, h, turn, stool });
 export const SEATS = {
-  'clan-chesterfield-sofa': [S(0.34, 0.6, 0.62), S(0.66, 0.6, 0.62)],
-  'clan-chesterfield-armchair': [S(0.5, 0.6, 0.62)],
+  'clan-chesterfield-sofa': [S(0.34, 0.6, 0.84), S(0.66, 0.6, 0.84)],
+  'clan-chesterfield-armchair': [S(0.5, 0.6, 0.67)],
   'clan-wingback-chair': [S(0.5, 0.6, 0.62)],
-  'clan-corner-sofa': [S(0.68, 0.3, 0.5), S(0.3, 0.68, 0.5, 1)],
-  'clan-ottoman': [S(0.5, 0.5, 0.95, 0, true)],
-  'clan-bar-stool': [S(0.5, 0.5, 2.75, 0, true)],
-  'clan-leather-bench': [S(0.34, 0.6, 0.6), S(0.66, 0.6, 0.6)],
+  'clan-corner-sofa': [S(0.68, 0.3, 0.7), S(0.3, 0.68, 0.7, 1)],
+  'clan-ottoman': [S(0.5, 0.5, 0.74, 0, true)],
+  'clan-bar-stool': [S(0.5, 0.5, 1.41, 0, true)],
+  'clan-leather-bench': [S(0.34, 0.6, 0.67), S(0.66, 0.6, 0.67)],
 };
 export const canSit = (id) => Object.hasOwn(SEATS, id);
 

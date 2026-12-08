@@ -8,7 +8,8 @@ The bosses it used live on in js/core/bosses.js (the coffee shop and the boss ou
 
 - A ranked duel is a challenge (0019) with `visibility = 'ranked'`, two people at most, posted on the board of the poster's rank (`challenges.rank_tier`).
   Only athletes of the same rank see and can take it (`ch:ranked_board` otherwise).
-- What: most km, the longest session or the fastest effort, run, bike or swim. 1, 3 or 7 days, starting tomorrow. Winner takes all, less the 5% fee.
+- What (0065): most km (run, bike or swim) or the fastest 5 km run. 1, 2 or 4 days, starting tomorrow: Strava's km are deleted after 7 days and a duel settles 2 days after its last.
+- You see your rival's km or time rounded (`ranked_rivals`). Stakes are set amounts up to the board's cap, the redder the higher; the board filters by free, low and high stakes. Winner takes all, less the 5% fee.
 - Only Strava workouts count (`challenge_score`), raw: no boosts, gear or bonuses.
 - Coins: the same escrow as every challenge (`coin_moves`). Caps per board: Bronze 200, Silver 400, Gold 700, Platinum 1200, Diamond 2000, Champion 3000 a side; a week's ranked stakes at most 2x that.
 - At most 3 ranked duels at once; the same two athletes once per 7 days (`ch:ranked_pair`), so trophies can't be farmed between friends.

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MATCH_RULES, RANKED_RULES, tierOf, standingFrom, deltaFor } from '../js/core/ranked.js';
+import { MATCH_RULES, RANKED_RULES, tierOf, standingFrom, deltaFor, stakesOf, stakesName } from '../js/core/ranked.js';
 
 let PGlite = null;
 try { ({ PGlite } = await import('@electric-sql/pglite')); } catch { /* not installed */ }
@@ -54,11 +54,13 @@ const history = () => [-20, -18, -16, -14, -12, -10].map((k) => st(day(k), 'run'
 const me = async (db, uid) => { await as(db, uid); return (await db.query('select public.ranked_me() as m')).rows[0].m; };
 async function post(db, uid, over = {}) {
   await as(db, uid);
-  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'xp', sport: 'run', days: 3, stake: 50, params: {}, ...over }])).rows[0].id;
+  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'distance', sport: 'run', days: 2, stake: 50, params: {}, ...over }])).rows[0].id;
 }
 const backdate = (db, id, from, to) => db.query('update public.challenges set starts_on = $2, ends_on = $3 where id = $1', [id, day(from), day(to)]);
 
 test('tiers and trophies in JS', () => {
+  assert.deepEqual(stakesOf('bronze'), [0, 20, 50, 100, 150, 200]);
+  assert.deepEqual([0, 10, 50, 60, 200].map((n) => stakesName(n, 'bronze')), ['free', 'low', 'low', 'high', 'high']);
   assert.equal(tierOf(500, 2), 'placement');
   assert.equal(tierOf(0, 3), 'bronze');
   assert.equal(tierOf(300, 9), 'silver');
@@ -86,17 +88,21 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   await as(db, U.caro);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'full', 'two people only');
   // the same two can't meet again this week
-  const again = await post(db, U.ana, { kind: 'sessions', stake: 0 });
+  const again = await post(db, U.ana, { kind: 'fastest', params: { dist: '5k' }, stake: 0 });
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [again])), 'ranked_pair');
   await as(db, U.ana); await db.query('select public.cancel_challenge($1)', [again]);
   // the duel runs: Ana runs more
   await backdate(db, id, -6, -4);
-  await put(db, U.ana, [st(day(-5), 'run', 12, 60)]);
-  await put(db, U.ben, [st(day(-5), 'run', 8, 45)]);
+  await put(db, U.ana, [st(day(-5), 'run', 12, 60), st(day(-4), 'run', 18, 90)]);   // no week ceiling in a duel
+  await put(db, U.ben, [st(day(-5), 'run', 6.7, 45)]);   // Ana sees 6: rounded to 2 km
+  await as(db, U.ana);
+  const before_ = (await db.query('select * from public.ranked_rivals()')).rows[0];
   const mid = { ana: await coins(db, U.ana), ben: await coins(db, U.ben) };
   assert.equal((await db.query('select public.resolve_challenge($1) as s', [id])).rows[0].s, 'settled');
   assert.equal(await coins(db, U.ana), mid.ana + 95, 'the pot of 100 less 5%');
+  const after = (await db.query('select * from public.ranked_rivals()')).rows[0];
+  assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [3000, 600, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [3000, 600, 1]);
   assert.equal(await coins(db, U.ben), mid.ben);
   assert.deepEqual(await me(db, U.ana), { trophies: 30, duels: 1, tier: 'placement', board: 'bronze' });
   assert.deepEqual(await me(db, U.ben), { trophies: 0, duels: 1, tier: 'placement', board: 'bronze' });
@@ -116,7 +122,7 @@ test('ranked limits: the board, its cap, the window, three at once', { skip: !PG
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'ranked_board');
   // three at once
-  await post(db, U.ana, { stake: 0, kind: 'sessions' });
+  await post(db, U.ana, { stake: 0, kind: 'fastest', params: { dist: '5k' } });
   await post(db, U.ana, { stake: 0, sport: 'bike' });
   assert.equal(await code(post(db, U.ana, { stake: 0, sport: 'swim' })), 'ranked_active');
 });

@@ -19,7 +19,7 @@ CUT = {'sprint-ville/test-2-short-with-picture': ('UI/brand/logo', 720, 0), 'spr
        'battle/tab-pvp': ('UI/battle/tab-pvp', 160, 1), 'battle/tab-pve': ('UI/battle/tab-pve', 160, 1),
        'events/nav-events': ('UI/events/nav-events', 128, 1), 'events/medal-finisher': ('UI/events/medal-finisher', 256, 1),
        'events/medal-podium': ('UI/events/medal-podium', 256, 1), 'events/parcel': ('UI/events/parcel', 256, 1), 'events/course': ('UI/events/course', 320, 0),
-       'ranked/vs': ('UI/ranked/vs', 200, 1), 'ranked/kind-xp': ('UI/ranked/kind-xp', 160, 1), 'ranked/kind-days': ('UI/ranked/kind-days', 160, 1),
+       'ranked/vs': ('UI/ranked/vs', 200, 1), 'ranked/kind-km': ('UI/ranked/kind-km', 200, 1),
        'ranked/won': ('UI/ranked/won', 200, 1), 'ranked/empty': ('UI/ranked/empty', 300, 0), 'ranked/tab-essentials': ('UI/tabs/tab-base', 128, 1)}
 SECTIONS = ('build', 'decor', 'train', 'recover', 'stands', 'builders')
 for s in SECTIONS:

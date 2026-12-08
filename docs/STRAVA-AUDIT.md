@@ -62,7 +62,8 @@ Also to do before asking:
 
 ## Built 7 Dec 2026 (0059_strava_ready.sql, v293)
 
-- **3, 4, 5:** duels and challenges go by XP or sessions, every workout at the same intensity; month trophies by XP;
+- **Changed on 8 Dec 2026 (0065), on the owner's decision:** 1v1 duels go by km or a 5 km time again, the club race by km in one sport, and rivals and clubmates see each other's km rounded. Rounding doesn't make it allowed: expect questions in Strava's review. Ways out: another source (Garmin, Apple Health, our own GPS) or Strava's written permission.
+- **3, 4, 5:** challenges go by XP or sessions, every workout at the same intensity; month trophies by XP;
   Siege formations by where pieces stand. Teammates' sport and time no longer leave the server.
 - **8:** `strava_expire()` freezes what a workout earned and deletes its details 7 days after they were read. A dry run
   on the live data (rolled back) changed no player's XP, coins, trophies or chests. **On since 7 Dec 2026** (the owner's yes; pg_cron `strava-expire`, hourly). Older details come from `strava-history` and are never stored.

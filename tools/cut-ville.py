@@ -87,6 +87,16 @@ m = cv2.resize(m, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
 cover = Image.fromarray(np.dstack([one[y0:y1, x0:x1, ::-1], m]))
 cover = dict(src=save('store-roof', cover, 90), x=x0 * K, y=y0 * K, w=(x1 - x0) * K, h=(y1 - y0) * K)
 
+# what isn't built yet (town-view.js): the two ruins, and a row's empty ground with its buildings one by one
+import plots  # noqa: E402  (refs/plots.py)
+cut = {}
+for n, (x, y, p) in plots.pieces(big).items():
+    cut[n] = dict(src=save(n, Image.fromarray(p[..., [2, 1, 0, 3]]), 86), x=x * K, y=y * K, w=p.shape[1] / 2 * K, h=p.shape[0] / 2 * K)
+unbuilt = dict(
+    ruins=dict(club=dict(pic=cut['club-ruin']), store=dict(pic=cut['store-ruin'], cover=cut['store-ruin-cover'])),
+    rows=[dict(empty=cut['huts-empty'], on=[dict(id=f'builder-{w}', pic=cut[w]) for w in ('gold', 'green', 'red')]),
+          dict(empty=cut['shops-empty'], on=[dict(id='coffee-shop', pic=cut['coffee']), dict(id='gel-stand', pic=cut['gel'])])])
+
 # the van: arriving (nose down-left) and leaving (tail to us, nose up-right)
 vans = {}
 plan = master.PL
@@ -116,7 +126,7 @@ art = dict(
     way=[[-13, 53], [6, 53], [6, 47]],
     # the road's middle, from where the van stops by the gym's side door to the map's edge
     road=dict(stop=[round(3738 * K), round(1679 * K)], far=[round(6450 * K), round(311 * K)]),
-    vans=vans, cover=cover,
+    vans=vans, cover=cover, unbuilt=unbuilt,
 )
 with open(os.path.join(ROOT, 'js', 'core', 'ville-art.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write("// ville-art.js: the Ville, the town round the gym, in world px (2.5 to a px of the painting).\n// Written by tools/cut-ville.py. Don't edit by hand.\nexport const VILLE = " + json.dumps(art, indent=1) + ';\n')

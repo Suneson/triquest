@@ -82,7 +82,7 @@ import { roomCopy } from '../core/room-art.js';
 import { passMonthAt } from '../core/battle-pass.js';
 import { passMonth as passMonthSkins } from '../core/skins.js';
 import { VILLE } from '../core/ville-art.js';
-import { mountTown, closeMenu } from './town-view.js';
+import { mountTown, closeMenu, townPieces, layPieces } from './town-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
 // The base's first pictures come in a few at a time (base-gl.js), behind this screen with its bar, so the
@@ -638,15 +638,7 @@ export function wireDiorama(root, ctx) {
   // the tower's storeys and its roof slab, stacked on the street floor for this room's floor
   let towerEl = worldEl.querySelector('.dg-tower');
   if (!towerEl) { towerEl = document.createElement('div'); towerEl.className = 'dg-tower'; envImg.after(towerEl); }
-  const pieces = env.tower || [];
-  const key = pieces.map((p) => `${p.src}@${p.x},${p.y}`).join('|');
-  if (towerEl.dataset.key !== key) {
-    towerEl.dataset.key = key;
-    // drawn by three.js from its own (GPU) copy: the page's copy is never loaded, or the phone would download both
-    const tSrc = stage.gl ? 'class="gl-on" data-gl-src' : 'src';
-    towerEl.innerHTML = pieces.map((p) => `<img ${tSrc}="${p.src}" width="${p.w}" height="${p.h}" alt="" draggable="false"
-      style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${p.w}px;height:${p.h}px">`).join('');
-  }
+  layPieces(worldEl, env.plotBase ? townPieces() : env.tower || [], !!stage.gl);
   // the railing round the slab: its back half behind the room, its front half in front of it
   // (over the room and what stands in it), so the room stands inside it
   // (a part is one picture, or a list of them: the base's walls, a picture a side)

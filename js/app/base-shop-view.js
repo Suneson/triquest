@@ -19,7 +19,8 @@ import { placeableById, placeablesFor, stashedItems } from '../core/placement.js
 import { stallDay, msToNextStall } from '../core/stall.js';
 import { cardState } from '../core/shop-cards.js';
 import { shopCard, cardButton, actionButton } from './shop-ui.js';
-import { buyBaseItem, gearError, serverNow, myBuilds } from './gear-state.js';
+import { buyBaseItem, gearError, serverNow, myBuilds, townPiece } from './gear-state.js';
+import { TOWN_PIECES } from '../core/island.js';
 import { savedPlacements, ownBaseRows } from './placement-state.js';
 import { takeFromStash, itemLevels } from './diorama-view.js';
 import { buildingLevel, buildingJob, openUpgrade, timeLeft } from './upgrade-sheet.js';
@@ -74,7 +75,7 @@ export function stallPanel(s, w, fresh) {
 export function basePanel(s, w, fresh, builders) {
   const of = (g) => ESSENTIALS.filter((e) => e.group === g).sort((a, b) => a.level - b.level).map((e) => card(e.id, s, w, fresh));
   return `<div class="ks-shop">${section('train', of('train'))}${section('recover', of('recover'))}
-    ${section('stands', STANDS.map((id) => card(id, s, w, fresh)))}${section('builders', builders)}</div>`;
+    ${section('stands', STANDS.filter((id) => townPiece(TOWN_PIECES[id]).state === 'built').map((id) => card(id, s, w, fresh)))}${section('builders', builders)}</div>`;
 }
 
 /** A tap on one of these cards. Resolves true when it was one. */

@@ -542,5 +542,108 @@ export const VILLE = {
   "y": 2400.0,
   "w": 2100.0,
   "h": 1100.0
+ },
+ "unbuilt": {
+  "ruins": {
+   "club": {
+    "pic": {
+     "src": "icons/Ville/club-ruin-r1.webp",
+     "x": 795.0,
+     "y": 1522.5,
+     "w": 3235.0,
+     "h": 2460.0
+    }
+   },
+   "store": {
+    "pic": {
+     "src": "icons/Ville/store-ruin-r1.webp",
+     "x": 11295.0,
+     "y": 2295.0,
+     "w": 3090.0,
+     "h": 2360.0
+    },
+    "cover": {
+     "src": "icons/Ville/store-ruin-cover-r1.webp",
+     "x": 11580.0,
+     "y": 2422.5,
+     "w": 1590.0,
+     "h": 1255.0
+    }
+   }
+  },
+  "rows": [
+   {
+    "empty": {
+     "src": "icons/Ville/huts-empty-r1.webp",
+     "x": 4632.5,
+     "y": 565.0,
+     "w": 2855.0,
+     "h": 1915.0
+    },
+    "on": [
+     {
+      "id": "builder-gold",
+      "pic": {
+       "src": "icons/Ville/gold-r1.webp",
+       "x": 6292.5,
+       "y": 615.0,
+       "w": 1155.0,
+       "h": 1095.0
+      }
+     },
+     {
+      "id": "builder-green",
+      "pic": {
+       "src": "icons/Ville/green-r1.webp",
+       "x": 5487.5,
+       "y": 1007.5,
+       "w": 1150.0,
+       "h": 1095.0
+      }
+     },
+     {
+      "id": "builder-red",
+      "pic": {
+       "src": "icons/Ville/red-r1.webp",
+       "x": 4682.5,
+       "y": 1400.0,
+       "w": 1150.0,
+       "h": 1095.0
+      }
+     }
+    ]
+   },
+   {
+    "empty": {
+     "src": "icons/Ville/shops-empty-r1.webp",
+     "x": 8667.5,
+     "y": 787.5,
+     "w": 2460.0,
+     "h": 1970.0
+    },
+    "on": [
+     {
+      "id": "coffee-shop",
+      "pic": {
+       "src": "icons/Ville/coffee-r1.webp",
+       "x": 8720.0,
+       "y": 840.0,
+       "w": 1470.0,
+       "h": 1495.0
+      }
+     },
+     {
+      "id": "gel-stand",
+      "pic": {
+       "src": "icons/Ville/gel-r1.webp",
+       "x": 9592.5,
+       "y": 1270.0,
+       "w": 1485.0,
+       "h": 1480.0
+      }
+     }
+    ]
+   }
+  ]
  }
 };

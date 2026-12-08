@@ -65,4 +65,6 @@ im = Image.fromarray(road.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
 for x in (10, 490): d.rectangle((x, 0, x + 12, 512), fill=(245, 243, 236))
 d.rectangle((250, 0, 262, 280), fill=(245, 243, 236))
 im.save(os.path.join(OUT, 'road.webp'), quality=84)
+# the pool (H3, 8 Dec), repeated mirrored
+for n in ('water', 'deck'): Image.open(src(f'tile-{n}.jpg')).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, n + '.webp'), quality=82)
 print(len(os.listdir(OUT)), sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024, 'KB')

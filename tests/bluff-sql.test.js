@@ -55,7 +55,7 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   assert.deepEqual([s0.phase, s0.me.floor, s0.me.call, s0.in.length], ['call', 27, null, 0]);
   await fails(act(A[0], 'public.bluff_call(26)'), 'bluff:range');
   await fails(act(A[0], 'public.bluff_call(91)'), 'bluff:range');
-  await act(A[0], 'public.bluff_call(30)');
+  assert.equal((await act(A[0], `public.bluff_call(30, null, 'run')`)).me.leg, 'run'); await act(A[0], 'public.bluff_call(30)');
   for (const u of [...A.slice(1), ...B, C]) await act(u, 'public.bluff_call(20)');
   const s1 = await act(A[1], 'public.bluff_call(10)');   // changed his mind
   assert.equal(s1.in.length, 4);
@@ -81,7 +81,11 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   await at(db, '2026-12-12T09:00:00Z');
   const s3 = await state(A[0]);
   assert.deepEqual([Number(s3.me.points), s3.me.box], [30, true]);
-  assert.ok(s3.race.teams.every((t) => t.players.every((p) => !('points' in p))), 'nobody else sees points');
+  assert.ok(s3.race.teams.every((t) => t.players.every((p) => p.points == null)), 'nobody else sees points');
+  // A 30 + 10, B 18 + 21: 1 apart, shown as 2. Parts in quarters
+  assert.deepEqual([Number(s3.race.gap), Number((await state(B[0])).race.gap), s3.race.teams[0].players[0].leg], [2, -2, 'run']);
+  assert.deepEqual(s3.race.teams.map((t) => t.players.map((p) => p.part == null ? null : Number(p.part))), [[1, 1, 0, null], [0.75, 1, 0]]);
+  assert.ok((await state(C)).race.teams[1].players[0].points != null, "a boss's are shown");
   await fails(act(A[0], `public.bluff_throw('banana', '${A[1]}')`), 'bluff:target');
   await fails(act(A[0], `public.bluff_throw('gel', '${A[0]}')`), 'bluff:target');
   await fails(act(A[0], `public.bluff_throw('gel', '${A[3]}')`), 'bluff:target');
@@ -99,7 +103,9 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   // Sunday: A3 hasn't trained, the reserve steps in. Then fog
   await at(db, '2026-12-13T13:00:00Z');
   const s5 = await state(A[0]);
-  assert.deepEqual([s5.phase, s5.race.teams[1].share], ['fog', null]);
+  assert.deepEqual([s5.phase, s5.race.teams[1].share, s5.race.gap], ['fog', null, null]);
+  assert.ok(s5.race.teams[1].players.every((p) => p.part == null && p.points == null));
+  assert.equal((await state(C)).race.teams[1].players[0].points, null);
   assert.ok(s5.race.teams[0].share > 0);
   assert.equal(s5.race.teams[0].players.find((p) => p.key === A[2]).spot, 'out');
   await fails(act(B[0], `public.bluff_throw('gel', '${B[1]}')`), 'bluff:fog');
@@ -110,6 +116,7 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   const s6 = await state(A[0]);
   assert.deepEqual([s6.phase, s6.race.won, Number(s6.me.final), s6.me.coins], ['done', 'us', 37.5, 200]);
   assert.deepEqual(s6.race.teams.map((t) => Number(t.share)), [1, 0.5]);
+  assert.equal(Number(s6.race.gap), 36);   // 71.5 - 37 = 34.5
   const end = (k) => s6.race.teams.flatMap((t) => t.players).find((p) => p.key === k).end;
   assert.deepEqual([end(A[0]), end(B[0])], [{ made: true, jump: true, slip: false }, { made: false, jump: false, slip: true }]);
   assert.deepEqual([(await state(B[0])).race.won, (await state(B[0])).me.coins, (await state(B[1])).me.coins, (await state(A[2])).me.coins], ['them', 0, 50, 0]);

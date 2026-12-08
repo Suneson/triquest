@@ -97,17 +97,19 @@ function rebindSkins(src, dst) {
  *   gear      the accessories on it: [{ id, slot, url }] (js/core/wardrobe.js gearFor), hung on its
  *             head and feet by gear3d.js; `hair` the hair colour as linear RGB
  * @returns {Promise<{ root, mixer, has(name), length(name), play(name, opts), update(dt), dispose() }>}
- *   play(name, { fade = 0.2, speed = 1 }): cross-fade to that clip (an unknown name keeps the current one)
+ *   play(name, { fade = 0.2, speed = 1, once }): cross-fade to that clip (an unknown name keeps the current one); `once`
+ *   plays it through and holds its last frame
+ *   moves     a second clips file (the club race's: models/chars/race-<body>-clips.glb)
  */
-export async function spawnChar(L, { model, clips, uniforms = null, gear = [], hair = null }) {
-  const urls = [model, clips, ...gear.map((g) => g.url)].filter(Boolean);
+export async function spawnChar(L, { model, clips, moves = null, uniforms = null, gear = [], hair = null }) {
+  const urls = [model, clips, moves, ...gear.map((g) => g.url)].filter(Boolean);
   use(urls, 1);
-  try { return await spawn(L, { model, clips, uniforms, gear, hair }, urls); } catch (e) { use(urls, -1); throw e; }
+  try { return await spawn(L, { model, clips, moves, uniforms, gear, hair }, urls); } catch (e) { use(urls, -1); throw e; }
 }
 
-async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
+async function spawn(L, { model, clips, moves, uniforms, gear, hair }, urls) {
   const { THREE } = L;
-  const [gltf, anim] = await Promise.all([loadGltf(L, model), clips ? loadGltf(L, clips) : null]);
+  const [gltf, anim, more] = await Promise.all([loadGltf(L, model), clips ? loadGltf(L, clips) : null, moves ? loadGltf(L, moves) : null]);
   const root = gltf.scene.clone(true);
   rebindSkins(gltf.scene, root);
   const mats = [];
@@ -125,7 +127,7 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
   // measured in the bind pose, so before any clip plays
   mats.push(...await dress(THREE, root, gear, { load: (url) => loadGltf(L, url), hair }));
   const mixer = new THREE.AnimationMixer(root);
-  const byName = new Map((anim?.animations || []).map((c) => [c.name, c]));
+  const byName = new Map([...(anim?.animations || []), ...(more?.animations || [])].map((c) => [c.name, c]));
   // A skin is wider than the body its clips were made on (a jacket, board shorts, a costume): with the clips' arms
   // the hands sink into the hips. So its upper arms are turned out a little, after each frame of the clip, about
   // the body's forward axis as their shoulder sees it.
@@ -169,11 +171,12 @@ async function spawn(L, { model, clips, uniforms, gear, hair }, urls) {
     has: (name) => byName.has(name),
     /** A clip's length in seconds (0 when the body hasn't got it). */
     length: (name) => byName.get(name)?.duration || 0,
-    play(name, { fade = 0.2, speed = 1 } = {}) {
+    play(name, { fade = 0.2, speed = 1, once = false } = {}) {
       const clip = byName.get(name);
       if (!clip) return false;
       const next = mixer.clipAction(clip);
       next.timeScale = speed;
+      next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once;
       if (now === next) return true;
       next.reset().play();
       if (now) now.crossFadeTo(next, fade, false);

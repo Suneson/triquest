@@ -111,3 +111,36 @@ export function poseRider(THREE, root, bike, p = DEFAULT_POSE) {
   }
   root.updateMatrixWorld(true);
 }
+
+/** Off the bike: back to the pose and the place the figure had before its first poseRider(). */
+export function offBike(root) {
+  const r = root.userData.bikeRig; if (!r) return;
+  for (const [b, q, pos] of r.rest) { b.quaternion.copy(q); b.position.copy(pos); }
+  root.position.copy(r.base);
+}
+
+/**
+ * A hand on a point (the relay's baton): `side` 'Left' | 'Right', `target` in the world, `k` 0..1 how far. On top of
+ * whatever the figure's clip or the bike gave it this frame. Returns the bones' own turns, to put back before the next.
+ */
+export function armTo(THREE, root, side, target, k = 1) {
+  const B = rig(root).bones; const arm = B[`${side}Arm`], fore = B[`${side}ForeArm`], hand = B[`${side}Hand`];
+  if (!arm || !fore || !hand || k <= 0) return [];
+  const V = () => new THREE.Vector3(); const wp = (o) => o.getWorldPosition(V());
+  root.updateMatrixWorld(true);
+  const was = [[arm, arm.quaternion.clone()], [fore, fore.quaternion.clone()]];
+  const aim = (bone, from, to) => {
+    const at = wp(bone); const a = from.sub(at).normalize(), b = to.clone().sub(at).normalize();
+    const turn = new THREE.Quaternion().setFromUnitVectors(a, b); const q = bone.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(turn.multiply(q))); bone.updateMatrixWorld(true);
+  };
+  const A = wp(arm), la = A.distanceTo(wp(fore)), lb = wp(fore).distanceTo(wp(hand));
+  const dir = target.clone().sub(A); const d = Math.min(Math.max(dir.length(), Math.abs(la - lb) * 1.01), (la + lb) * 0.995); dir.normalize();
+  const bend = V().set(side === 'Left' ? 0.4 : -0.4, -1, 0); bend.sub(dir.clone().multiplyScalar(bend.dot(dir))).normalize();
+  const c = (la * la + d * d - lb * lb) / (2 * la * d), s = Math.sqrt(Math.max(0, 1 - c * c));
+  aim(arm, wp(fore), A.clone().add(dir.clone().multiplyScalar(la * c)).add(bend.multiplyScalar(la * s)));
+  aim(fore, wp(hand), A.clone().add(dir.multiplyScalar(d)));
+  if (k < 1) for (const [b, q] of was) b.quaternion.slerpQuaternions(q, b.quaternion.clone(), k);
+  root.updateMatrixWorld(true);
+  return was;
+}

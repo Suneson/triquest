@@ -4042,6 +4042,7 @@ Object.assign(es.guide.journal, { name: 'Diario', lines: [
   'Cada entreno da XP, y al subir de nivel se abren nuevas partes del juego.' ] });
 // the club race, Call the bluff (js/app/bluff-view.js): Battle, PvP
 es.bl = { title: 'Pilla el farol', motto: 'Dilo.|Hazlo.|Pilla su farol.', how: 'Cómo funciona', you: 'Tú', someone: 'Atleta', club: 'Club', yourClub: 'Tu club', us: 'Tu club', them: 'Rivales', bosses: 'Jefes', hidden: 'Oculto en la niebla',
+  gap: { up: 'Vais por delante', down: 'Para ponerte por delante', level: 'Empatados' }, part: 'Tu parte del relevo', sport: { swim: 'Nadar', bike: 'Bici', run: 'Correr' }, skip: 'Saltar', close: 'Cerrar',
   till: { call: '{t} para decirlo', race: 'Niebla en {t}', fog: 'Meta en {t}', count: 'Resultado en {t}', done: 'Próxima en {t}' },
   day: { call: 'Jueves', race: 'Viernes', fog: 'Domingo', count: 'Domingo', done: 'Domingo noche' },
   callIt: 'Di tu fin de semana', go: 'Dilo', called: 'Has dicho', secret: 'Secreto hasta el viernes.', change: 'Cambiarlo', in: 'Quién corre', or: 'o', less: 'Uno menos', more: 'Uno más',
@@ -4052,14 +4053,14 @@ es.bl = { title: 'Pilla el farol', motto: 'Dilo.|Hazlo.|Pilla su farol.', how: '
   mySpot: { reserve: 'Estás en la reserva. Entrena: entras el domingo si alguien de tu equipo no lo ha hecho.', out: 'Una reserva ocupó tu puesto.' },
   emotes: 'Gestos', emote: { laugh: 'Risa', doubt: 'Duda', shh: 'Shh', flex: 'Músculo', banana: 'Plátano', gg: 'Buena carrera' },
   notIn: 'Esta vez no participas. ¡Anima a tu club!', counting: '¡En la meta! Contando los últimos entrenos.', madeIt: 'Cumplido', caught: 'Farol pillado', missed: 'No cumplido',
-  won: { us: '¡Ganáis!', them: 'Ganan ellos', tie: 'Empate' }, replay: 'Ver la llegada', practice: 'Carrera de práctica', again: 'Otra carrera',
+  won: { us: '¡Ganáis!', them: 'Ganan ellos', tie: 'Empate' }, replay: 'Repetir', practice: 'Carrera de práctica', again: 'Otra carrera',
   toFriday: 'Al viernes', toSunday: 'Al domingo', didYou: '¿Hiciste lo que dijiste?', yesMade: 'Sí', noMissed: 'No',
   signIn: 'Inicia sesión y únete a un club para correr.', noClub: 'Únete a un club para correr.', next: 'Se abre el jueves.', retry: 'Reintentar',
   rule: [{ t: 'Jueves: dilo', d: 'Di cuánto entrenarás de viernes a domingo. Es secreto hasta el viernes.' }, { t: 'Viernes: hazlo', d: 'Tu primer entreno abre una caja.' },
     { t: 'Plátano', d: 'Para un rival que va de farol. Si falla, resbala; si cumple, lo salta.' }, { t: 'Gel', d: 'Un empujón para alguien de tu club que cumple.' },
     { t: 'Domingo: la meta', d: 'Niebla desde el mediodía. Luego ves quién cumplió y quién resbaló.' }],
   sc: { made: 'Cumplido', jump: 'Plátano saltado', gel: 'Con gel', slip: 'Resbalón' }, fine: 'Más',
-  fineprint: ['1 punto es 1 km corriendo, 3 km en bici o 333 m nadando. Máximo 30 puntos al día.', 'Lo mínimo que puedes decir es cerca del 90% de lo que hiciste la última semana.', 'Si fallas sin plátano, no pierdes nada.',
+  fineprint: ['Cuenta cualquier entreno, elijas la parte del relevo que elijas.', 'La distancia está redondeada. Nadie ve tus km, solo más o menos cuánto llevas.', '1 punto es 1 km corriendo, 3 km en bici o 333 m nadando. Máximo 30 puntos al día.', 'Lo mínimo que puedes decir es cerca del 90% de lo que hiciste la última semana.', 'Si fallas sin plátano, no pierdes nada.',
     'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir son 50 monedas.', 'Niebla: domingo a las 12:00 UTC. Meta: 20:00. Resultado: 21:00.', '¿No hay un club rival de vuestro tamaño? Corréis contra un equipo de jefes.'],
   err: { generic: 'No ha funcionado. Inténtalo de nuevo.', closed: 'Ya está cerrado. La próxima es el jueves.', fog: 'Hay niebla: no más objetos.', taken: 'Alguien se te adelantó.', range: 'Es demasiado poco o demasiado.', nobox: 'Entrena primero para abrir tu caja.', used: 'Ya has usado tu caja.', target: 'No puedes elegir eso.', out: 'No estás en esta carrera.', club: 'Únete a un club para correr.', auth: 'Inicia sesión y únete a un club para correr.' } };
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };

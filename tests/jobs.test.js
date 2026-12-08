@@ -17,12 +17,13 @@ test('levels count finished jobs only', () => {
 });
 
 test('whyNot: the same checks as the server', () => {
-  const base = { jobs: [], inventory: [], coins: 10000, target: 'gel-stand', builder: 'blue', now: NOW };
+  const base = { jobs: [], inventory: [], coins: 10000, carbs: 10000, target: 'gel-stand', builder: 'blue', now: NOW };
   assert.equal(whyNot(base), null);
   assert.equal(whyNot({ ...base, target: 'no-such' }), 'gear:unknown_target');
   assert.equal(whyNot({ ...base, builder: 'red' }), 'gear:not_hired');
   assert.equal(whyNot({ ...base, inventory: [{ item_id: 'builder-red' }], builder: 'red' }), null);
   assert.equal(whyNot({ ...base, coins: 10 }), 'gear:insufficient');
+  assert.equal(whyNot({ ...base, carbs: 10 }), 'gear:insufficient_carbs');
   const busy = [startRow([], 'coffee-shop', 'blue', NOW)];
   assert.equal(whyNot({ ...base, jobs: busy }), 'gear:builder_busy');
   assert.equal(whyNot({ ...base, jobs: busy, target: 'coffee-shop', builder: 'red', inventory: [{ item_id: 'builder-red' }] }), 'gear:busy_target');
@@ -41,7 +42,7 @@ test('crew and the first free builder', () => {
 
 test('the locker room caps every other building', () => {
   const done = (target, to, id) => ({ id, builder: 'blue', target, to_level: to, started_at: '2026-01-01T00:00:00Z', finishes_at: '2026-01-02T00:00:00Z' });
-  const base = { inventory: [], coins: 100000, target: 'gel-stand', builder: 'blue', now: NOW };
+  const base = { inventory: [], coins: 100000, carbs: 100000, target: 'gel-stand', builder: 'blue', now: NOW };
   assert.equal(capOf([], 'gel-stand', NOW), 2);
   assert.equal(whyNot({ ...base, jobs: [done('gel-stand', 2, 1)] }), 'gear:hall_low');
   assert.equal(whyNot({ ...base, jobs: [done('gel-stand', 2, 1), done('locker', 2, 2)] }), null);

@@ -1,7 +1,7 @@
 // jobs.js: the builders' jobs (docs/JOBS.md). Pure: no DOM, no clock.
 //
-// Every upgrade on the base is a builder's job, as in a castle-builder game: you pay its coins when
-// it starts, one of your builders works on it for its hours, and the building goes up a level when
+// Every upgrade on the base is a builder's job, as in a castle-builder game: you pay its coins and
+// as many carbs when it starts, one of your builders works on it for its hours, and the building goes up a level when
 // the time is up. A builder does one job at a time, a building takes one job at a time, and the
 // building keeps working at its old level meanwhile. Delivering a new item is never a job.
 //
@@ -10,12 +10,14 @@
 // The server keeps the same rules (supabase/migrations/0039_builder_jobs.sql, builder_rules()) and is
 // the one that charges: tests/jobs-sql.test.js holds the two together.
 //
-//   job: { id, builder, target, to_level, cost, started_at, finishes_at }
+//   job: { id, builder, target, to_level, cost, carbs, started_at, finishes_at }
 
 import { BUILDERS, hasBuilder } from './builders.js';
 import { LEVEL_ITEMS, maxLevel as itemTop } from './item-levels.js';
 
 const HOUR = 3600e3;
+/** Carbs an upgrade takes for each of its coins. A week's training earns a little more carbs than coins (tools/economy-sim.mjs), so carbs never hold an upgrade up for long. */
+export const CARBS_PER_COIN = 1;
 const L = (coins, hours) => ({ coins, hours });
 /**
  * What can be upgraded, by its item id on the base (placement.js), and each level's price:
@@ -67,12 +69,12 @@ export const capOf = (jobs, target, now) =>
 /** The hall level a building's level needs. */
 export const hallFor = (level, target = '') => (ITEM_UNLOCKS[target] ? ITEM_UNLOCKS[target] + level - 1 : Number(Object.entries(HALL_CAPS).find(([, c]) => c >= level)?.[0] || maxLevel(HALL)));
 
-/** The next level of a building and its price: { to, coins, hours }, or null at the top. */
+/** The next level of a building and its price: { to, coins, carbs, hours }, or null at the top. */
 export function nextLevel(jobs, target, now) {
   if (!isTarget(target)) return null;
   const to = levelOf(jobs, target, now) + 1;
   const p = TARGETS[target].levels[to];
-  return p ? { to, coins: p.coins, hours: p.hours } : null;
+  return p ? { to, coins: p.coins, carbs: p.coins * CARBS_PER_COIN, hours: p.hours } : null;
 }
 
 /**
@@ -85,9 +87,9 @@ export const freeBuilder = (jobs, inventory, now) => crew(jobs, inventory, now).
 
 /**
  * Can this job start? Returns null when it can, or the server's error code:
- * unknown_target, top, hall_low, busy_target, not_hired, builder_busy, insufficient.
+ * unknown_target, top, hall_low, busy_target, not_hired, builder_busy, insufficient, insufficient_carbs.
  */
-export function whyNot({ jobs, inventory, coins, target, builder, now }) {
+export function whyNot({ jobs, inventory, coins, carbs, target, builder, now }) {
   if (!isTarget(target)) return 'gear:unknown_target';
   const next = nextLevel(jobs, target, now);
   if (!next) return 'gear:top';
@@ -97,19 +99,21 @@ export function whyNot({ jobs, inventory, coins, target, builder, now }) {
   if (!b || !hasBuilder(b, inventory)) return 'gear:not_hired';
   if (jobOf(jobs, builder, now)) return 'gear:builder_busy';
   if (!(Number(coins) >= next.coins)) return 'gear:insufficient';
+  if (!(Number(carbs) >= next.carbs)) return 'gear:insufficient_carbs';
   return null;
 }
 
 /** A new job row, as the server makes it (for the demo). */
 export function startRow(jobs, target, builder, now, id = 1) {
   const n = nextLevel(jobs, target, now);
-  return { id, builder, target, to_level: n.to, cost: n.coins, started_at: new Date(now).toISOString(), finishes_at: new Date(now + n.hours * HOUR).toISOString() };
+  return { id, builder, target, to_level: n.to, cost: n.coins, carbs: n.carbs, started_at: new Date(now).toISOString(), finishes_at: new Date(now + n.hours * HOUR).toISOString() };
 }
 
 /** The rules as the server holds them (builder_rules()). */
 export const JOB_RULES = {
   targets: Object.fromEntries(Object.entries(TARGETS).map(([id, t]) => [id, Object.fromEntries(t.levels.map((p, n) => [n, p]).filter(([, p]) => p).map(([n, p]) => [String(n), p]))])),
   builders: Object.fromEntries(BUILDERS.map((b) => [b.who, b.cost])),
+  carbsPerCoin: CARBS_PER_COIN,
   hall: HALL,
   caps: Object.fromEntries(Object.entries(HALL_CAPS).map(([k, v]) => [String(k), v])),
   items: ITEM_UNLOCKS,

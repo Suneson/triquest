@@ -4,7 +4,7 @@ Every upgrade on the base is a builder's job, as in a castle-builder game. Deliv
 
 - **Rules:** `js/core/jobs.js`. `TARGETS` lists what can be upgraded, keyed by its item id on the base, with each level's coins and hours. The server mirrors them in `builder_rules()` (`supabase/migrations/0039_builder_jobs.sql`), and `tests/jobs-sql.test.js` checks the two match.
 - **How a job works:**
-  - The coins are paid when the job starts.
+  - The coins are paid when the job starts, and as many carbs (`CARBS_PER_COIN`, 0067). Jobs from before 8 Dec 2026 cost no carbs.
   - The builder works for the level's hours. The building keeps working at its old level meanwhile.
   - A builder does one job at a time, and a building takes one job at a time.
   - Blue is everyone's; red, green and gold must be hired first (0038).

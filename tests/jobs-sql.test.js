@@ -31,6 +31,8 @@ async function freshDb(purse) {
     const ch = (await db.query(`insert into public.challenges (creator, kind, sport, starts_on, ends_on, visibility, state)
       values ($1, 'xp', 'any', current_date - 10, current_date - 4, 'room', 'settled') returning id`, [UID])).rows[0].id;
     await db.query(`insert into public.coin_moves (user_id, challenge_id, kind, coins) values ($1, $2, 'payout', $3)`, [UID, ch, purse]);
+    // and the same in carbs, out of a chest
+    await db.query(`insert into public.reward_chests (user_id, source, day, tier, coins, carbs, opened_at) values ($1, 'gift', current_date, 'common', 0, $2, now())`, [UID, purse]);
   }
   return db;
 }
@@ -56,6 +58,8 @@ test('a job: paid when it starts, the level goes up when it finishes', { skip },
   await start(db, 'gel-stand', 'blue');
   const price = TARGETS['gel-stand'].levels[2];
   assert.equal(await coins(db), before - price.coins);
+  const g = (await db.query(`select carbs, spent_carbs from public.wallet_fold($1)`, [UID])).rows[0];
+  assert.deepEqual([Number(g.carbs), Number(g.spent_carbs)], [10000 - price.coins, price.coins], 'as many carbs as coins');
   const row = (await db.query(`select to_level, cost, extract(epoch from finishes_at - started_at) as secs from public.builder_jobs`)).rows[0];
   assert.equal(row.to_level, 2); assert.equal(row.cost, price.coins); assert.equal(Number(row.secs), price.hours * 3600);
   // the building is busy, and so is the builder
@@ -86,6 +90,12 @@ test('no coins, no job', { skip }, async () => {
   await db.query(`insert into public.builder_jobs (user_id, builder, target, to_level, cost, started_at, finishes_at)
     values ($1, 'blue', 'coffee-shop', 2, 1000000, now() - interval '1 day', now() - interval '1 hour')`, [UID]);
   await fails(db, `select public.start_builder_job('gel-stand', 'blue')`, 'gear:insufficient');
+});
+
+test('coins but no carbs, no job', { skip }, async () => {
+  const db = await freshDb(20000);
+  await db.query(`delete from public.reward_chests`);
+  await fails(db, `select public.start_builder_job('gel-stand', 'blue')`, 'gear:insufficient_carbs');
 });
 
 test('the locker room caps the others: gear:hall_low', { skip }, async () => {

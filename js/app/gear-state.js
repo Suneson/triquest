@@ -225,7 +225,7 @@ export async function refreshGear() {
       c.from('user_shop_stock').select('item, units'),
       c.from('shop_moves').select('id, kind, spot, coins, day, at'),
       c.from('reward_chests').select('opened_at').not('opened_at', 'is', null),
-      c.from('builder_jobs').select('id, builder, target, to_level, cost, started_at, finishes_at'),
+      c.from('builder_jobs').select('id, builder, target, to_level, cost, carbs, started_at, finishes_at'),
       c.from('builder_ability_uses').select('builder, used_at').order('used_at', { ascending: false }).limit(40),
     ]);
     const err = inv.error || sp.error || bo.error || qc.error || wa.error;
@@ -344,11 +344,11 @@ function demoCall(fn, args) {
   }
   if (fn === 'start_builder_job') {
     const now = serverNow();
-    const why = whyNot({ jobs: s.builds || [], inventory: s.inventory, coins: s.wallet.coins, target: args.p_target, builder: args.p_builder, now });
+    const why = whyNot({ jobs: s.builds || [], inventory: s.inventory, coins: s.wallet.coins, carbs: s.wallet.carbs, target: args.p_target, builder: args.p_builder, now });
     if (why) throw new Error(why);
     const row = jobRow(s.builds || [], args.p_target, args.p_builder, now, (s.builds || []).length + 1);
     (s.builds ||= []).push(row);
-    s.wallet = { ...s.wallet, coins: s.wallet.coins - row.cost };
+    s.wallet = { ...s.wallet, coins: s.wallet.coins - row.cost, carbs: s.wallet.carbs - row.carbs };
     listeners.forEach((f) => f(s));
     return { coins: 0 };
   }

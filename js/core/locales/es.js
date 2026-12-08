@@ -4086,3 +4086,5 @@ es.ranked.rule.strava.t = 'Más km o mejor tiempo';
 es.ranked.rule.trophies = { t: 'Trofeos y un extra', d: 'Ganar +{win}, perder −{loss}. Tus primeras {n} victorias en 7 días también dan monedas: más cuanto mayor es tu rango.' };
 es.ranked.fine.times = 'Cuenta el tramo más rápido de una carrera en esa distancia, según Strava. El extra necesita un rival que también entrenara.';
 es.ranked.bonusDone = 'Ya tienes los extras de esta semana.';
+// an upgrade costs carbs too (js/core/jobs.js)
+es.gear.err.insufficient_carbs = 'Aún no tienes suficientes carbohidratos. Se ganan entrenando.'; Object.assign(es.jobs, { coins: 'monedas', carbs: 'carbohidratos' });

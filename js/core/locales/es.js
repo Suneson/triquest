@@ -4089,4 +4089,5 @@ es.ranked.bonusDone = 'Ya tienes los extras de esta semana.';
 // an upgrade costs carbs too (js/core/jobs.js)
 es.gear.err.insufficient_carbs = 'Aún no tienes suficientes carbohidratos. Se ganan entrenando.'; Object.assign(es.jobs, { coins: 'monedas', carbs: 'carbohidratos' });
 // the town round the gym (town-view.js)
+es.scenery = { btn: 'Cambiar paisaje', title: 'Cambiar paisaje', ville: 'La Ville', greek: 'Puerto griego' };
 es.town = { club: 'Casa del club', gear: 'Tienda', store: 'Tienda MOSKE', van: 'Furgoneta de reparto', build: 'Construir', rebuild: 'Reconstruir', takes: 'Tarda {n} minutos', done: '{name}: todo listo', coins: 'monedas' };

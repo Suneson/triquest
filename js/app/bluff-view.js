@@ -19,6 +19,9 @@ import { SKINS } from '../core/skins.js';
 import { ALL_OUTFITS, modelFor, clipsFor, gearFor, hairOf, skinTint, eyeColour, normaliseLook } from '../core/wardrobe.js';
 import { BLUFF, SPORTS, inKm, phaseEnd, practice, relay, castOf, legOf, bonusOf } from '../core/bluff.js';
 import { MAPS, mapOf, weekOf, stormAt } from '../core/bluff-maps.js';
+import { getWorkouts } from './store.js';
+import { addDays, todayISO, parseISO } from '../core/dates.js';
+import { sfxBank } from './sfx-bank.js';
 
 const ART = 'icons/UI/bluff';
 const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
@@ -37,7 +40,26 @@ const pic = (src, cls = '', alt = '') => `<img src="${src}" class="${cls}" alt="
 const bossOf = (key) => (key.startsWith('bot:') ? BOSSES.find((b) => b.id === key.slice(4)) : null);
 const nameOf = (p, me) => (p.key === me ? t('bl.you') : bossOf(p.key)?.name || p.name || t('bl.someone'));
 const bodyOf = (p) => bossOf(p.key)?.body || (/female/.test(clipsFor(normaliseLook(p.look, ALL))) ? 'female' : 'male');
-const TIMES = { swim: '×3', bike: '÷3', run: '×1' };
+/** Points, one decimal. Everything in the race is in points (1 km run = 3 km ride = 333 m swim); km show small. */
+const p1 = (n) => fmtNum(Math.round(Number(n) * 10) / 10);
+const sfx = sfxBank('audio/chests', { 'chest-burst': 0.5, 'reward-collect': 0.5 });
+/**
+ * Your last three race weekends (Friday to Sunday) in a sport, from your own workouts: [low, high] km, or null.
+ * Something to call against.
+ */
+function weekendsIn(sport) {
+  let all = []; try { all = getWorkouts() || []; } catch { return null; }
+  const today = todayISO(); const dow = parseISO(today).getDay();   // 0 Sunday .. 5 Friday
+  const off = (dow + 2) % 7;                                         // days since Friday
+  let fri = addDays(today, -off - (off <= 2 ? 7 : 0));               // the Friday of the last weekend that's over
+  const kms = [];
+  for (let i = 0; i < 3; i++, fri = addDays(fri, -7)) {
+    const days = [fri, addDays(fri, 1), addDays(fri, 2)];
+    kms.push(all.filter((w) => w.completed && w.type === sport && days.includes(w.date)).reduce((a, w) => a + (Number(w.metrics?.distanceKm) || 0), 0));
+  }
+  if (!kms.some((k) => k > 0)) return null;
+  return [Math.min(...kms), Math.max(...kms)].map((k) => Math.round(k * 10) / 10);
+}
 const kmIn = (n, sport) => `<span class="bl-trio">${svg(`g-${sport}`)}${fmtNum(inKm(n, sport))}<i>km</i></span>`;
 const short = (n) => n.split(' ')[0];
 
@@ -180,7 +202,8 @@ function mountRace(host, src) {
   // ---- the panel: what this part of the weekend asks of you ----
   // your sport, then your km in it
   const legs = () => `<div class="bl-legs" role="group" aria-label="${esc(t('bl.part'))}">${SPORTS.map((s) => `<button type="button" data-bl-leg="${s}" aria-pressed="${s === leg}">${pic(`icons/UI/sports/sport-${s}.webp`)}<b>${esc(t(`bl.sport.${s}`))}</b></button>`).join('')}</div>`;
-  const worth = (n, sport) => `${fmtNum(inKm(n, sport))} km ${TIMES[sport]} = ${t('bl.pts', { n })}`;
+  const worth = (n, sport) => t('bl.worth', { km: fmtNum(inKm(n, sport)), n: p1(n) });
+  const hint = (sport) => { const w = weekendsIn(sport); return w ? `<p class="bl-hint">${esc(t(`bl.hint.${sport}`, { lo: fmtNum(w[0]), hi: fmtNum(w[1]) }))}</p>` : ''; };
   const floorOf = () => Math.max(BLUFF.minCall, src.state.me.floors?.[leg] || 0);
   const practiceBtn = () => (src.practice ? '' : `<button type="button" class="b2 is-cream bl-wide" data-bl-practice>${esc(t('bl.practice'))}</button>`);
   // the club's queue, 3v3 to 9v9 (0072): the owner picks, the others see it
@@ -195,24 +218,28 @@ function mountRace(host, src) {
     const others = (s.in || []).filter((p) => p.key !== s.me.key);
     const list = `<ul class="bl-in" aria-label="${esc(t('bl.in'))}">${(s.me.call ? [{ key: s.me.key }, ...others] : others).map((p) => `<li>${pic(`${ART}/card-back.webp`)}<span>${esc(short(nameOf(p, s.me.key)))}</span></li>`).join('')}</ul>`;
     if (s.me.call && !editing) return `<div class="bl-card"><h3>${esc(t('bl.called'))}</h3><div class="bl-mine">${pic(`icons/UI/sports/sport-${legOf(s.me)}.webp`, '', t(`bl.sport.${legOf(s.me)}`))}<b class="bl-big">${fmtNum(inKm(s.me.call, legOf(s.me)))}<small>km</small></b></div>
-      <p>${esc(t('bl.secret'))}</p>${src.practice ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toFriday'))}</button>` : `<button type="button" class="b2 is-cream bl-wide" data-bl-edit>${esc(t('bl.change'))}</button>`}</div>${list}${queue(s)}`;
+      <p class="bl-part">${esc(t('bl.pts', { n: p1(s.me.call) }))}</p><p>${esc(t('bl.secret'))}</p>${src.practice ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toFriday'))}</button>` : `<button type="button" class="b2 is-cream bl-wide" data-bl-edit>${esc(t('bl.change'))}</button>`}</div>${list}${queue(s)}`;
     leg ||= legOf(s.me); const floor = floorOf(); pick = Math.min(BLUFF.maxCall, Math.max(floor, pick ?? s.me.call ?? Math.max(10, Math.round(floor * 1.15))));
     return `<div class="bl-card"><h3>${pic(`${ART}/call.webp`)}${esc(t('bl.callIt'))}</h3>${legs()}
       <div class="bl-dial"><button type="button" data-bl-step="-1" aria-label="${esc(t('bl.less'))}">${svg('minus')}</button><output class="bl-big" data-bl-n>${big()}</output><button type="button" data-bl-step="1" aria-label="${esc(t('bl.more'))}">${svg('plus')}</button></div>
       <input type="range" class="bl-range" data-bl-range min="${floor}" max="${BLUFF.maxCall}" value="${pick}" aria-label="${esc(t('bl.callIt'))}">
-      <p class="bl-part" data-bl-worth>${esc(worth(pick, leg))}</p><button type="button" class="b2 is-confirm bl-wide" data-bl-call${busy ? ' disabled' : ''}>${esc(t('bl.go'))}</button></div>${list}${queue(s)}`;
+      <p class="bl-part" data-bl-worth>${esc(worth(pick, leg))}</p><div data-bl-hint>${hint(leg)}</div><button type="button" class="b2 is-confirm bl-wide" data-bl-call${busy ? ' disabled' : ''}>${esc(t('bl.go'))}</button></div>${list}${queue(s)}`;
   };
-  // a row in km of their own sport. Someone else's are rounded to a quarter of their call; a boss's are nobody's
+  // a row: points done of points called on the right, the km they did small by their name. Someone else's are known
+  // to a quarter of their call (~); a boss's to the point
   const row = (p, s, fogged = false) => {
     const me = p.key === s.me?.key; const end = film ? null : p.end; const sport = legOf(p); const racing = p.spot === 'in';
-    const pts = me ? Number(s.me.points) : p.points == null ? null : Number(p.points); const k = pts == null ? p.part : pts / p.call; const call = p.call == null ? '?' : fmtNum(inKm(p.call, sport));
-    const did = !racing || k == null ? '' : pts != null ? `${fmtNum(inKm(pts, sport))}<i>/</i>` : k >= 1 || p.call == null ? '' : `~${fmtNum(inKm(p.call * k, sport))}<i>/</i>`;
+    const pts = me ? Number(s.me.points) : p.points == null ? null : Number(p.points); const k = pts == null ? p.part : pts / p.call;
+    const call = p.call == null ? '?' : p1(p.call);
+    const done = !racing || k == null ? null : pts != null ? { n: pts } : p.call == null ? null : k >= 1 ? { n: p.call, more: true } : { n: p.call * k, about: true };
+    const km = done ? `<small class="bl-km-s">${done.about ? '~' : ''}${fmtNum(inKm(done.n, sport))}${done.more ? '+' : ''} km</small>` : '';
+    const did = done && !done.more ? `${done.about ? '~' : ''}${p1(done.n)}<i>/</i>` : '';
     const fx = Object.keys(p.fx || {});
     const marks = ['banana', 'gel'].filter((x) => p[x]).map((x) => `<span class="bl-mark${p[x].by === s.me?.key ? ' is-mine' : ''}">${pic(ITEM[x], '', t(`bl.item.${x}`))}</span>`).join('')
       + fx.map((x) => `<span class="bl-mark is-card${p.fx[x] === s.me?.key ? ' is-mine' : ''}">${pic(markArt(x, mapNow()), '', t(`bl.fx.${x}`, { t: x === 'envelope' ? clockAt(p.fx[x]) : '' }))}</span>`).join('');
-    const plus = end && racing ? inKm(p.call * bonusOf(p), sport) : 0;
-    return `<li class="${me ? 'is-me ' : ''}${racing ? '' : 'is-off'}">${svg(`g-${sport}`)}<span class="bl-name">${esc(short(nameOf(p, s.me?.key)))}${racing ? '' : ` <small>${esc(t(`bl.spot.${p.spot}`))}</small>`}</span>${!me && /^[0-9a-f]{8}-/.test(p.key) ? `<button type="button" class="bl-who-btn" data-athlete="${esc(p.key)}" data-name="${esc(nameOf(p, s.me?.key))}" aria-label="${esc(t('room.openProfile', { name: nameOf(p, s.me?.key) }))}"></button>` : ''}${marks}${plus ? `<b class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${fmtNum(Math.abs(plus))}</b>` : ''}
-      <span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${(k == null || fogged) && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${did}${call}${pts == null && k >= 1 ? '+' : ''}<i>km</i></b></li>`;
+    const plus = end && racing ? Math.round(p.call * bonusOf(p) * 10) / 10 : 0;
+    return `<li class="${me ? 'is-me ' : ''}${racing ? '' : 'is-off'}">${svg(`g-${sport}`)}<span class="bl-name">${esc(short(nameOf(p, s.me?.key)))}${racing ? km : ` <small>${esc(t(`bl.spot.${p.spot}`))}</small>`}</span>${!me && /^[0-9a-f]{8}-/.test(p.key) ? `<button type="button" class="bl-who-btn" data-athlete="${esc(p.key)}" data-name="${esc(nameOf(p, s.me?.key))}" aria-label="${esc(t('room.openProfile', { name: nameOf(p, s.me?.key) }))}"></button>` : ''}${marks}${plus ? `<b class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</b>` : ''}
+      <span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${(k == null || fogged) && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${did}${call}${!did && done?.more ? '+' : ''}<i>${esc(t('bl.ptsShort'))}</i></b></li>`;
   };
   const fogged = (s) => !film && mapNow() !== 'forest' && !!seenUpTo(s);
   const seenTag = (s) => { const v = fogged(s) && seenUpTo(s); return v ? `<li class="bl-seen is-${v.why}">${pic(v.why === 'fog' ? cardArt('fog', mapNow()) : `${ART}/maps/blizzard-snowman.webp`)}<span><b>${esc(t(`bl.seenWhy.${v.why}`))}</b>${esc(t('bl.seen', { t: clockAt(new Date(v.at).toISOString()) }))}</span></li>` : ''; };
@@ -228,14 +255,35 @@ function mountRace(host, src) {
     if (by) return line(ITEM.banana, t('bl.doubted', { name: short(nameOf(by, m.key)) }));
     return m.item ? line(markArt(m.item.kind, mapNow()), t(`bl.sent.${m.item.kind}`, { name: aim ? short(nameOf(aim, m.key)) : '' })) : s.phase === 'race' ? line(`${ART}/box.webp`, t(`bl.train.${legOf(m)}`), 'is-shut') : '';
   };
-  /** Your own sum: (km + what your call was worth) x your sport = points. */
+  /** Your own sum, in points: what you did (its km small), what your call added, the total. */
   const adds = (m, p) => {
-    const sport = legOf(m); const plus = inKm(m.call * bonusOf(p), sport); const a = plus < 0 ? 'is-less' : '';
-    return `<p class="bl-adds"><span>${svg(`g-${sport}`)}<b>${fmtNum(inKm(Number(m.points), sport))}</b> km</span>${plus ? `<span class="${a}"><b>${plus < 0 ? '−' : '+'}${fmtNum(Math.abs(plus))}</b> ${esc(t('bl.bonus'))}</span>` : ''}<span><b>${TIMES[sport]}</b></span><span class="is-sum"><b>= ${fmtNum(Number(m.final))}</b> ${esc(t('bl.points'))}</span></p>`;
+    const sport = legOf(m); const plus = Math.round(m.call * bonusOf(p) * 10) / 10; const a = plus < 0 ? 'is-less' : '';
+    return `<p class="bl-adds"><span>${svg(`g-${sport}`)}<b>${p1(m.points)}</b> ${esc(t('bl.ptsShort'))}${sport === 'run' ? '' : `<small>(${fmtNum(inKm(Number(m.points), sport))} km)</small>`}</span>${plus ? `<span class="is-bonus ${a}"><b>${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</b> ${esc(t('bl.bonus'))}</span>` : ''}<span class="is-sum"><b>= ${p1(m.final)}</b> ${esc(t('bl.points'))}</span></p>`;
+  };
+  /** Why the weekend went as it did: who got caught, who jumped a banana, who missed; the biggest first, three at most. */
+  const whyLines = (s) => {
+    const all = s.race.teams.flatMap((x, i) => x.players.map((p) => ({ p, ours: !i }))).filter(({ p }) => p.end && p.spot === 'in');
+    const pts = (p) => (p.key === s.me?.key ? Number(s.me.points) : p.points == null ? null : Number(p.points));
+    const out = [];
+    for (const { p, ours } of all) {
+      const sport = legOf(p); const name = short(nameOf(p, s.me?.key)); const swing = Math.abs(p.call * bonusOf(p)); const did = pts(p);
+      if (p.end.slip) out.push({ w: 3, swing, ours, art: `${ART}/caught.webp`, text: t('bl.why.caught', { name, call: fmtNum(inKm(p.call, sport)), did: did == null ? '?' : fmtNum(inKm(did, sport)), n: p1(swing) }) });
+      else if (p.end.jump) out.push({ w: 2, swing, ours, art: ITEM.banana, text: t('bl.why.jump', { name, n: p1(swing) }) });
+      else if (!p.end.made && did != null) out.push({ w: 1, swing: p.call - did, ours, art: `${ART}/card-back.webp`, text: t('bl.why.missed', { name, km: fmtNum(inKm(p.call - did, sport)) }) });
+    }
+    const list = out.sort((a, b) => b.w - a.w || b.swing - a.swing).slice(0, 3);
+    return list.length ? `<ul class="bl-why">${list.map((x) => `<li class="is-${x.ours ? 'us' : 'them'}">${pic(x.art)}<span>${esc(x.text)}</span></li>`).join('')}</ul>` : '';
+  };
+  /** What to do now, in one line: the km left to make your call, in your sport. */
+  const lead = (s) => {
+    const m = s.me; if (!m || m.spot !== 'in' || !m.call || !['race', 'fog'].includes(s.phase)) return '';
+    const sport = legOf(m); const left = m.call - Number(m.points);
+    const text = left > 0.05 ? t(s.phase === 'fog' ? 'bl.lead.last' : 'bl.lead.left', { verb: t(`bl.verb.${sport}`), km: fmtNum(inKm(left, sport)) }) : t('bl.lead.made');
+    return `<p class="bl-lead${left > 0.05 ? '' : ' is-made'}">${svg(`g-${sport}`)}<span>${esc(text)}</span></p>`;
   };
   const donePanel = (s) => {
     const m = s.me; const how = Number(m?.points) >= m?.call ? 'made' : myRow(s)?.end?.slip ? 'caught' : 'card-back';
-    return `${m?.spot === 'in' ? `<div class="bl-sum"><span>${pic(`${ART}/${how}.webp`)}${esc(t({ made: 'bl.madeIt', caught: 'bl.caught' }[how] || 'bl.missed'))}</span>${m.coins ? `<span class="bl-coins">${COIN}+${m.coins}</span>` : ''}</div>${adds(m, myRow(s))}` : ''}${teams(s)}
+    return `${m?.spot === 'in' ? `<div class="bl-sum"><span>${pic(`${ART}/${how}.webp`)}${esc(t({ made: 'bl.madeIt', caught: 'bl.caught' }[how] || 'bl.missed'))}</span>${m.coins ? `<span class="bl-coins">${COIN}+${m.coins}</span>` : ''}</div>${adds(m, myRow(s))}` : ''}${whyLines(s)}${teams(s)}
       <div class="bl-two"><button type="button" class="b2 is-cream" data-bl-replay>${esc(t('bl.replay'))}</button><button type="button" class="b2" ${src.practice ? 'data-bl-again' : 'data-bl-practice'}>${esc(t(src.practice ? 'bl.again' : 'bl.practice'))}</button></div>`;
   };
   const ask = () => `<div class="bl-ask"><h3>${esc(t('bl.didYou'))}</h3><div class="bl-two"><button type="button" class="b2 is-confirm" data-bl-next="1.05">${esc(t('bl.yesMade'))}</button><button type="button" class="b2 is-danger" data-bl-next="0.8">${esc(t('bl.noMissed'))}</button></div></div>`;
@@ -258,8 +306,9 @@ function mountRace(host, src) {
     if (!s.race) { el.innerHTML = line('bl.next'); return; }
     if (s.phase === 'done') { el.innerHTML = donePanel(s) + bossBoard(s); return; }
     const p = src.practice;
-    el.innerHTML = `${s.phase === 'count' ? `<p class="bl-aim">${esc(t('bl.counting'))}</p>` : p && s.phase === 'fog' ? '' : mine(s)}${teams(s)}
-      ${s.phase === 'race' ? fxLines(s) : ''}${p && s.phase === 'fog' ? ask() : ''}${s.phase === 'race' && mapNow() !== 'village' ? mapCard(s, true) : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}${bossBoard(s)}`;
+    el.innerHTML = `${lead(s)}${s.phase === 'count' ? `<p class="bl-aim">${esc(t('bl.counting'))}</p>` : p && s.phase === 'fog' ? '' : mine(s)}${teams(s)}
+      ${s.phase === 'race' ? fxLines(s) : ''}${p && s.phase === 'fog' ? ask() : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}`;
+    cardNews(s);
   };
 
   // ---- the road ----
@@ -340,6 +389,16 @@ function mountRace(host, src) {
     if (s.race.won === 'us') { haptic('win'); const r = stage.getBoundingClientRect(); if (!still()) confetti(r.left + r.width / 2, r.top + r.height / 2); }
   };
   const draw = () => { if (gone) return; hud(); panel(); if (src.state) drawRoad(); };
+  // someone changed their call (Recall): say so once, on this phone
+  const RECALLS = 'moske-bluff-recalls';
+  const cardNews = (s) => {
+    if (!s.race || src.practice) return;
+    let seen = []; try { seen = JSON.parse(localStorage.getItem(RECALLS) || '[]'); } catch { /* private mode */ }
+    const fresh = s.race.teams.flatMap((x) => x.players).filter((p) => p.fx?.recall && p.key !== s.me?.key && !seen.includes(`${s.race.id}:${p.key}`));
+    if (!fresh.length) return;
+    for (const p of fresh) toast(`<b>${esc(t('bl.recalled', { name: short(nameOf(p, s.me?.key)), km: p.call == null ? '?' : fmtNum(inKm(p.call, legOf(p))) }))}</b>`, { icon: pic(cardArt('recall', mapNow())) });
+    try { localStorage.setItem(RECALLS, JSON.stringify([...seen, ...fresh.map((p) => `${s.race.id}:${p.key}`)].slice(-40))); } catch { /* private mode */ }
+  };
 
   // ---- the box: a banana or a gel, then who ----
   const openBox = async (from) => {
@@ -358,7 +417,7 @@ function mountRace(host, src) {
     const head = (k) => `<div class="bl-played">${pic(cardArt(k, map), 'bl-cardart')}<div><h3>${esc(name(k))}</h3><p>${esc(what(k))}</p></div></div>`;
     const people = (k) => {
       const side = ['banana', 'mark'].includes(k) ? them : us; const taken = (p) => (k === 'banana' || k === 'gel') && !!p[k];
-      return `<h3>${esc(t(`bl.who.${k}`))}</h3><ul class="bl-who">${side.players.filter((p) => p.spot === 'in' && p.key !== s.me.key).map((p) => `<li><button type="button" data-bl-at="${esc(p.key)}"${taken(p) ? ' disabled' : ''}>${svg(`g-${legOf(p)}`)}<span>${esc(nameOf(p, s.me.key))}</span><b class="bl-n">${p.call == null ? '?' : fmtNum(inKm(p.call, legOf(p)))} km</b>${taken(p) ? pic(ITEM[k], '', t('bl.err.taken')) : svg('chevron')}</button></li>`).join('') || `<li>${esc(t('bl.nobody'))}</li>`}</ul>${back}`;
+      return `<h3>${esc(t(`bl.who.${k}`))}</h3><ul class="bl-who">${side.players.filter((p) => p.spot === 'in' && p.key !== s.me.key).map((p) => `<li><button type="button" data-bl-at="${esc(p.key)}"${taken(p) ? ' disabled' : ''}>${svg(`g-${legOf(p)}`)}<span>${esc(nameOf(p, s.me.key))}</span><b class="bl-n">${p.call == null ? '?' : `${fmtNum(inKm(p.call, legOf(p)))} km`}</b>${taken(p) ? pic(ITEM[k], '', t('bl.err.taken')) : svg('chevron')}</button></li>`).join('') || `<li>${esc(t('bl.nobody'))}</li>`}</ul>${back}`;
     };
     const inner = () => {
       if (!kind) return pick();
@@ -377,7 +436,14 @@ function mountRace(host, src) {
       if (k || e.target.closest('[data-bl-back]')) { haptic('select'); kind = k ? k.dataset.blKind : null; n = null; redraw(); return; }
       if (step) { haptic('tick'); n = Math.min(BLUFF.maxCall, Math.max(floor(), n + Number(step.dataset.blN))); redraw(); return; }
       const go = at ? [at.dataset.blAt, null] : val ? [null, val.dataset.blVal === '' ? null : Number(val.dataset.blVal)] : null;
-      if (go && !busy) { if (await act(() => src.throw(kind, ...go))) { haptic('win'); } shut(); }
+      if (go && !busy) {
+        const k2 = kind;
+        if (await act(() => src.throw(k2, ...go))) {
+          haptic('win');
+          if (k2 === 'flare') { sfx.play('chest-burst'); const ul = root.querySelector('.bl-teams ul.is-them'); ul?.classList.remove('is-flared'); void ul?.offsetWidth; ul?.classList.add('is-flared'); }
+        }
+        shut();
+      }
     } });
   };
   const rules = async (from) => {
@@ -386,7 +452,8 @@ function mountRace(host, src) {
     const over = openLayer('bluff-pop', { className: 'sg-rules-layer', instant: true, reuse: false });
     const pics = [`${ART}/call.webp`, `${ART}/box.webp`, ITEM.banana, ITEM.gel, `${ART}/made.webp`];
     const sc = [['made', 'made', '+10%'], ['banana', 'jump', '+10%'], ['gel', 'gel', '+5%'], ['caught', 'slip', '−20%']];
-    popUp(over, `<h3>${esc(t('bl.title'))}</h3><ol class="bl-rules">${pics.map((p, i) => `<li>${pic(p)}<div><b>${esc(t(`bl.rule.${i}.t`))}</b><span>${esc(t(`bl.rule.${i}.d`))}</span></div></li>`).join('')}</ol>
+    const s = src.state; const map = s && s.phase !== 'call' && mapNow() !== 'village' ? mapCard(s, true) : '';
+    popUp(over, `${map}<h3>${esc(t('bl.title'))}</h3><ol class="bl-rules">${pics.map((p, i) => `<li>${pic(p)}<div><b>${esc(t(`bl.rule.${i}.t`))}</b><span>${esc(t(`bl.rule.${i}.d`))}</span></div></li>`).join('')}</ol>
       <dl class="bl-sc">${sc.map(([p, k, v]) => `<div><dt>${pic(p === 'gel' ? ITEM.gel : `${ART}/${p}.webp`)}${esc(t(`bl.sc.${k}`))}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li>${esc(t(`bl.fineprint.${i}`))}</li>`).join('')}</ul></details>`,
     { from, cls: 'is-rules', label: t('bl.title'), onClose: () => setTimeout(() => closeLayer(over), 150) });

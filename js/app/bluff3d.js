@@ -28,7 +28,7 @@ const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const went = (clip, t) => { const m = RACE_MOVES[clip]; const i = clamp(t * 10, 0, m.length - 1); const a = Math.floor(i); return m[a] + (m[Math.min(m.length - 1, a + 1)] - m[a]) * (i - a); };
 
 /** Into `host` (positioned): the canvas, and the names over it. Null when the device can't draw WebGL. */
-export async function mountRoad(host, { still = false } = {}) {
+export async function mountRoad(host, { still = false, map = 'village' } = {}) {
   if (!webglOk()) return null;
   const L = await loadThree();
   const { THREE } = L;
@@ -40,7 +40,7 @@ export async function mountRoad(host, { still = false } = {}) {
   host.append(canvas, tags);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 90);
   let view = null;
-  const set = buildSet(THREE, () => view?.draw());
+  const set = buildSet(THREE, () => view?.draw(), map);
   const { scene, arch, clouds, splash } = set;
 
   let dead = false; let lanes = ['run', 'run']; let on = [null, null]; let waits = [false, false]; let moving = !still; let boost = 1; let clock = 0; let slow = 1; let foggy = false;
@@ -360,6 +360,8 @@ export async function mountRoad(host, { still = false } = {}) {
       if (new_) for (const m of men.values()) pose(m);
       if (still) { leadNow[0] = lead[0]; leadNow[1] = lead[1]; tick(0); }
     },
+    /** Blizzard Ridge: a storm on (1) or off (0). */
+    storm: (k) => { set.storm(k); view?.draw(); },
     ready: () => Promise.all([...men.values()].map((m) => m.ready)),
     /** Your club's handover. Both of them must be loaded (show(..., { all: true })). */
     async pass(from, to, say) {

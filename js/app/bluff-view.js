@@ -18,6 +18,7 @@ import { BOSSES } from '../core/bosses.js';
 import { SKINS } from '../core/skins.js';
 import { ALL_OUTFITS, modelFor, clipsFor, gearFor, hairOf, skinTint, eyeColour, normaliseLook } from '../core/wardrobe.js';
 import { BLUFF, SPORTS, inKm, phaseEnd, practice, relay, castOf, legOf, bonusOf } from '../core/bluff.js';
+import { MAPS, mapOf, weekOf, stormAt } from '../core/bluff-maps.js';
 
 const ART = 'icons/UI/bluff';
 const COIN = '<img src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt="">';
@@ -63,18 +64,31 @@ const live = () => ({
   async board() { return rpc('bluff_boss_board'); },
 });
 
-/** A made-up one: you and two others against three bosses. */
+/** The practice race on a map: hidden as the server hides it (0075_pvp_maps.sql). A storm is on when you get to Friday. */
+function onMap(s, map) {
+  s.map = map; s.storms = map === 'blizzard' && s.phase !== 'call' ? [[28, 31], [44, 47]] : null;
+  const them = s.race?.teams?.[1];
+  if (s.phase === 'race' && them && map !== 'blizzard') {
+    Object.assign(them, { share: null, pts: null }); if (map === 'forest') them.on = null;
+    for (const x of them.players) { x.part = null; x.points = null; }
+    s.race.gap = map === 'forest' ? null : Math.sign(s.race.gap || 0);
+  }
+  return s;
+}
+
+/** A made-up one: you and two others against three bosses, on this weekend's map (the village: any of the others). */
 function made() {
   const bots = [...BOSSES].sort(() => Math.random() - 0.5).slice(0, 3).map((b) => b.id);
   const p = practice({ crew: demoBluffCrew(), bots, club: { name: t('bl.yourClub'), crest: 'wave' }, look: loadLook(), name: t('bl.you') });
-  return { practice: true, part: '0|ana', at: Date.now(), load: async () => {}, get state() { return p.state; }, call: async (n, leg) => p.call(n, leg), throw: async (k, x) => p.throw(k, x), emote: async (e) => p.emote(e), next: (did) => p.next(did) };
+  const week = mapOf(weekOf(Date.now())); const map = week !== 'village' ? week : MAPS[Math.floor(Math.random() * 3)];
+  return { practice: true, part: '0|ana', at: Date.now(), load: async () => {}, get state() { return onMap(p.state, map); }, call: async (n, leg) => p.call(n, leg), throw: async (k, x) => p.throw(k, x), emote: async (e) => p.emote(e), next: (did) => p.next(did) };
 }
 
 // ---- the screen ----------------------------------------------------------------------------------
 
 /** Into `host`; `src`: live() or made(). Returns its clean-up. */
 function mountRace(host, src) {
-  let gone = false; let road = null; let mounting = null; let failed = false; let busy = false;
+  let gone = false; let road = null; let roadMap = null; let mounting = null; let failed = false; let busy = false;
   let pick = null; let editing = false; let tray = false; let film = null; let leg; let waiting = 0; let shown = '';
   host.innerHTML = `<div class="bl${src.practice ? ' is-practice' : ''}">
     <section class="bl-stage" data-bl-stage><div class="bl-road" data-bl-road></div><div class="bl-hud" data-bl-hud></div></section>
@@ -89,6 +103,20 @@ function mountRace(host, src) {
     return { ms, text: h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${Math.floor(ms / 6e4) % 60}m` : `${Math.max(1, Math.ceil(ms / 6e4))}m` };
   };
   const fog = () => ['fog', 'count'].includes(src.state.phase);
+  // the weekend's map (bluff-maps.js): Dark Forest hides the other club all weekend, Summit Pass shows only who's ahead,
+  // Blizzard Ridge's storms hold their km back
+  const mapNow = () => src.state?.map || 'village';
+  const blind = () => fog() || (src.state?.phase === 'race' && mapNow() === 'forest');
+  const nowMs = () => new Date(src.state.now).getTime() + (src.practice ? 0 : Date.now() - src.at);
+  const storm = () => (src.state?.phase === 'race' ? stormAt(src.state.storms, new Date(src.state.go).getTime(), nowMs()) : null);
+  const hm = (h, day = false) => new Date(new Date(src.state.go).getTime() + h * 36e5).toLocaleString(undefined, { ...(day ? { weekday: 'short' } : {}), hour: '2-digit', minute: '2-digit' });
+  const mapArt = (m) => (m === 'village' ? `${ART}/backdrop.webp` : `${ART}/maps/${m}-backdrop.webp`);
+  const mapCard = (s, short_ = false) => {
+    const m = mapNow(); const st = storm();
+    const storms = s.storms?.length ? `<p class="bl-storms"><b>${esc(t('bl.storms'))}</b> ${s.storms.map(([a, b]) => `<span class="${st?.[0] === a ? 'is-on' : ''}">${esc(hm(a, true))}–${esc(hm(b))}</span>`).join(' ')}</p>` : '';
+    return `<div class="bl-card bl-mapcard is-${m}${short_ ? ' is-short' : ''}" style="--bl-map:url('${new URL(mapArt(m), document.baseURI).href}')"><div class="bl-mapcard-top"><small>${esc(t('bl.mapThis'))}</small><h3>${esc(t(`bl.map.${m}`))}</h3></div>
+      <p>${esc(t(`bl.mapRule.${m}`))}</p>${storms}</div>`;
+  };
   const onRoad = () => !!src.state?.race && src.state.phase !== 'call';
   /** Who a club has on the course: [{ p, sport }], you first of all. */
   const cast = (team) => castOf(team, [src.state.me?.key]);
@@ -98,6 +126,7 @@ function mountRace(host, src) {
   const gapPill = (s) => {
     const g = s.race.gap;
     if (film || g == null || s.phase === 'done') return film === 'end' ? '<p class="bl-gap is-end" data-bl-gap hidden></p>' : '';
+    if (mapNow() === 'summit' && s.phase === 'race') { const k = g > 0 ? 'up' : g < 0 ? 'down' : 'level'; return `<div class="bl-gap is-arrow${g ? ` is-${k}` : ''}"><i class="bl-arrow" aria-hidden="true">${g > 0 ? '▲' : g < 0 ? '▼' : '='}</i><b>${esc(t(`bl.ahead.${k}`))}</b></div>`; }
     return g ? `<div class="bl-gap is-${g > 0 ? 'up' : 'down'}"><b>${esc(t(g > 0 ? 'bl.gap.up' : 'bl.gap.down'))}</b>${s.me?.call ? kmIn(Math.abs(g), legOf(s.me)) : `<span class="bl-trio">${t('bl.pts', { n: fmtNum(Math.abs(g)) })}</span>`}</div>` : `<div class="bl-gap"><b>${esc(t('bl.gap.level'))}</b></div>`;
   };
   /** Who won, as the finish arch says it. */
@@ -119,6 +148,7 @@ function mountRace(host, src) {
     };
     el.innerHTML = `${skip}<div class="bl-score">${s.race.teams.map(bar).join(pic('icons/siege/vs-crest.webp', 'bl-vs'))}</div>${gapPill(s)}
       ${film ? '' : `${time}<div class="bl-line">${info}</div>`}
+      ${!film && storm() ? `<p class="bl-storm" role="status">${esc(t('bl.stormNow', { t: hm(storm()[1]) }))}</p>` : ''}
       ${!film && s.phase === 'done' ? `<div class="bl-result is-${s.race.won}" role="status"><b>${esc(signOf(s))}</b></div>` : ''}
       ${film || !s.me || s.phase === 'count' ? '' : `<button type="button" class="bl-say" data-bl-tray aria-expanded="${tray}" aria-label="${esc(t('bl.emotes'))}">${pic(`${ART}/emote-laugh.webp`)}</button>`}
       ${tray ? `<div class="bl-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-bl-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
@@ -197,12 +227,12 @@ function mountRace(host, src) {
     if (!s) { el.innerHTML = !currentUser() && !src.practice ? line('bl.signIn') : '<div class="bl-card is-wait"></div>'; return; }
     if (film) { el.innerHTML = ''; return; }
     if (!s.club) { el.innerHTML = line('bl.noClub'); return; }
-    if (s.phase === 'call') { el.innerHTML = callPanel(s) + practiceBtn(); return; }
+    if (s.phase === 'call') { el.innerHTML = mapCard(s) + callPanel(s) + practiceBtn(); return; }
     if (!s.race) { el.innerHTML = line('bl.next'); return; }
     if (s.phase === 'done') { el.innerHTML = donePanel(s) + bossBoard(s); return; }
     const p = src.practice;
     el.innerHTML = `${s.phase === 'count' ? `<p class="bl-aim">${esc(t('bl.counting'))}</p>` : p && s.phase === 'fog' ? '' : mine(s)}${teams(s)}
-      ${p && s.phase === 'fog' ? ask() : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}${bossBoard(s)}`;
+      ${p && s.phase === 'fog' ? ask() : ''}${s.phase === 'race' && mapNow() !== 'village' ? mapCard(s, true) : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}${bossBoard(s)}`;
   };
 
   // ---- the road ----
@@ -213,9 +243,10 @@ function mountRace(host, src) {
   const man = ({ p, sport }) => ({ key: p.key, sport, body: bodyOf(p), char: charOf(p, sport), tag: tagOf(p, src.state) });
   const drawRoad = async () => {
     stage.classList.toggle('is-road', onRoad());
-    if (!onRoad()) { road?.dispose(); road = null; return; }
+    if (!onRoad() || (road && roadMap !== mapNow())) { road?.dispose(); road = null; if (!onRoad()) return; }   // a new weekend may bring a new map
     if (!road) {
-      mounting ||= import('./bluff3d.js').then((m) => (gone ? null : m.mountRoad($('road'), { still: still() }))).catch(() => null);
+      const map = mapNow(); roadMap = map;
+      mounting ||= import('./bluff3d.js').then((m) => (gone ? null : m.mountRoad($('road'), { still: still(), map }))).catch(() => null);
       const r = await mounting; mounting = null;
       if (gone) { r?.dispose(); return; }
       if (!r || !onRoad()) { r?.dispose(); if (!r) stage.classList.add('is-flat'); return; }
@@ -229,9 +260,10 @@ function mountRace(host, src) {
       shown = String(race.id); if (src.practice || seen !== shown) { finish(); return; }
     }
     // whoever trained last is on the course (nobody yet: the first one waits); since you last looked your club may have handed over
-    const opts = { ahead: b.share == null ? 0.3 : (a.share - b.share) * 3, fog: fog() };
+    const opts = { ahead: b.share == null ? (mapNow() === 'summit' && race.gap != null ? race.gap * 0.5 : 0.3) : (a.share - b.share) * 3, fog: blind() };
+    road.storm(storm() ? 1 : 0);
     if (over) { road.show([us, them].map((l) => l.map(man)), { won: race.won, sign: signOf(src.state) }); return; }
-    const on = [a, b].map((x, i) => x.on || [us, them][i][0]?.p.key); const wait = [!a.on, !b.on && !fog()];
+    const on = [a, b].map((x, i) => x.on || [us, them][i][0]?.p.key); const wait = [!a.on, !b.on && !blind()];
     const was = partSeen(race.id); const from = a.on && was !== a.on && relay(a.players).find((x) => x.p.key === was);
     if (a.on) keepPart(race.id, a.on);
     if (from && !still()) {

@@ -8,14 +8,28 @@ export const WATER = -0.3;
 const LONG = 76;           // the ground, metres
 const WIDE = 2.75;         // half the pool
 const FOG = [18, 50];
+// the maps (js/core/bluff-maps.js): sky, haze, the far picture, the ground beside the road, and what stands along it
+// ([width, height] m, how far out). The village is the race as it always was.
+const M = `${ART}/maps`;
+const SETS = {
+  village: { sky: 0x6fa9ea, haze: 0xd6e6ee, fog: FOG, light: [0xf2f7ff, 0x7f94a0, 1.7, 2.3], far: 'backdrop', grass: 'grass', deck: 'deck',
+    props: { house: [4.4, 3.33, 5.9], shop: [4.2, 3.14, 5.9], palm: [1.95, 3.7, 4] }, row: ['house', 'palm', 'shop', 'palm', 'palm', 'house', 'palm', 'shop', 'palm', 'palm'] },
+  forest: { sky: 0x22354a, haze: 0x9aabb8, fog: [9, 36], light: [0xc9dcef, 0x3c4d3a, 1.45, 1.5], far: `${M}/forest-backdrop.webp`, grass: `${M}/forest-ground.webp`,
+    props: { pine: [2.4, 3.8, 4.3], ferns: [2.2, 1.14, 3.5], lantern: [1.65, 2.3, 3.4], sign: [1.26, 1.8, 3.5] }, row: ['pine', 'ferns', 'pine', 'lantern', 'pine', 'pine', 'sign', 'pine', 'ferns', 'pine'] },
+  summit: { sky: 0x4f8fe0, haze: 0xe6eff8, fog: [22, 56], light: [0xf6faff, 0x8a9aa6, 1.8, 2.5], far: `${M}/summit-backdrop.webp`, grass: `${M}/summit-ground.webp`,
+    props: { hut: [4.4, 3.39, 6], larch: [2.5, 3.4, 4.2], rock: [2, 1.52, 3.6], cairn: [1.27, 1.6, 3.4] }, row: ['larch', 'rock', 'hut', 'cairn', 'larch', 'rock', 'larch', 'cairn', 'hut', 'larch'] },
+  blizzard: { sky: 0xc5d3e0, haze: 0xe9eff5, fog: [11, 40], light: [0xf4f8ff, 0x9aa8b6, 1.9, 1.7], far: `${M}/blizzard-backdrop.webp`, grass: `${M}/blizzard-ground.webp`, snow: true,
+    props: { cabin: [4.4, 3.48, 6], pine: [2.77, 3.6, 4.3], marker: [1.01, 1.7, 3.3], snowman: [1.35, 1.5, 3.5] }, row: ['pine', 'marker', 'cabin', 'pine', 'snowman', 'pine', 'marker', 'pine', 'cabin', 'pine'] },
+};
 
-/** `redraw`: called when a picture has come in. */
-export function buildSet(THREE, redraw) {
+/** `redraw`: called when a picture has come in. `map`: forest, summit, blizzard or village. */
+export function buildSet(THREE, redraw, map = 'village') {
+  const set = SETS[map] || SETS.village; const fogAt = set.fog;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x6fa9ea);
-  scene.fog = new THREE.Fog(0xd6e6ee, ...FOG);
-  scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x7f94a0, 1.7));
-  const sun = new THREE.DirectionalLight(0xfff3dc, 2.3); sun.position.set(3, 5, 4); scene.add(sun);
+  scene.background = new THREE.Color(set.sky);
+  scene.fog = new THREE.Fog(set.haze, ...fogAt);
+  scene.add(new THREE.HemisphereLight(set.light[0], set.light[1], set.light[2]));
+  const sun = new THREE.DirectionalLight(0xfff3dc, set.light[3]); sun.position.set(3, 5, 4); scene.add(sun);
 
   const own = [];   // what dispose() lets go
   const keep = (x) => { own.push(x); return x; };
@@ -24,7 +38,7 @@ export function buildSet(THREE, redraw) {
   const plain = (o) => keep(new THREE.MeshBasicMaterial(o));
 
   // the sea and the village, painted on a round wall far off
-  const far = tex('backdrop'); far.wrapS = THREE.MirroredRepeatWrapping; far.repeat.set(4, 2); far.offset.x = 1;   // the sea ahead; above the picture its top row goes on
+  const far = tex(set.far); far.wrapS = THREE.MirroredRepeatWrapping; far.repeat.set(4, 2); far.offset.x = 1;   // the sea ahead; above the picture its top row goes on
   const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(56, 56, 80, 48, 1, true)), plain({ map: far, side: THREE.BackSide, fog: false, depthWrite: false }));
   wall.position.y = 28; wall.renderOrder = -1; scene.add(wall);
 
@@ -47,9 +61,9 @@ export function buildSet(THREE, redraw) {
   [-1, 1].forEach((s, i) => {
     floor(LAND[i], i, 'road', 2.9, 4, s * 1.45, 0, 0.5, THREE.RepeatWrapping, i / 2);
     const line = new THREE.Mesh(lineGeo, white); line.rotation.x = -Math.PI / 2; line.position.set(s * 0.05, 0.006, -LONG / 2); LAND[i].add(line);
-    floor(LAND[i], i, 'grass', 33, 5, s * 19.4, -0.02);
+    floor(LAND[i], i, set.grass, 33, 5, s * 19.4, -0.02);
     floor(POOL[i], i, 'water', WIDE, 4, s * WIDE / 2, WATER, WIDE / 4, THREE.MirroredRepeatWrapping);
-    floor(POOL[i], i, 'deck', 30, 4, s * (WIDE + 15), 0, 7.5, THREE.MirroredRepeatWrapping);
+    floor(POOL[i], i, set.deck || set.grass, 30, set.deck ? 4 : 5, s * (WIDE + 15), 0, set.deck ? 7.5 : 6, THREE.MirroredRepeatWrapping);
     for (const [x, turn] of [[s * WIDE, -s], [0, s]]) { const side = new THREE.Mesh(sideGeo, tiles); side.rotation.y = turn * Math.PI / 2; side.position.set(x, -0.2, -LONG / 2); POOL[i].add(side); if (!x) inner.push(side); }
     const back = new THREE.Mesh(endGeo, tiles); back.position.set(s * WIDE / 2, -0.2, -LONG); POOL[i].add(back);
     const ropeMat = keep(new THREE.MeshStandardMaterial({ map: ropes[i], roughness: 0.5 }));
@@ -61,15 +75,15 @@ export function buildSet(THREE, redraw) {
 
   // houses and palms along it; each goes back to the front once it's far away
   const props = [];
-  const pics = Object.fromEntries(['house', 'shop', 'palm'].map((n) => [n, plain({ map: tex(n), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })]));
-  const SIZE = { house: [4.4, 3.33], shop: [4.2, 3.14], palm: [1.95, 3.7] };
+  const SIZE = set.props;
+  const pics = Object.fromEntries(Object.keys(SIZE).map((n) => [n, plain({ map: tex(map === 'village' ? n : `${M}/${map}-${n}.webp`), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })]));
   const geo = Object.fromEntries(Object.entries(SIZE).map(([n, [w, h]]) => [n, keep(new THREE.PlaneGeometry(w, h).translate(0, h / 2 - 0.05, 0))]));
-  const GAP = 5; const ROW = ['house', 'palm', 'shop', 'palm', 'palm', 'house', 'palm', 'shop', 'palm', 'palm'];
+  const GAP = 5; const ROW = set.row;
   const DEEP = GAP * ROW.length; const NEAR = 6;
   for (const side of [-1, 1]) ROW.forEach((_, i) => {
     const n = ROW[(i + (side > 0 ? 4 : 0)) % ROW.length];
     const m = new THREE.Mesh(geo[n], pics[n]);
-    m.position.set(side * (n === 'palm' ? 4 : 5.9), 0, NEAR - i * GAP); m.scale.x = side > 0 ? -1 : 1;
+    m.position.set(side * SIZE[n][2], 0, NEAR - i * GAP); m.scale.x = side > 0 ? -1 : 1;
     m.userData.i = side > 0 ? 1 : 0; scene.add(m); props.push(m);
   });
 
@@ -98,6 +112,15 @@ export function buildSet(THREE, redraw) {
   const dropMat = keep(new THREE.SpriteMaterial({ map: puff, color: 0xdff4fb, opacity: 0.8, transparent: true, depthWrite: false }));
   const drops = Array.from({ length: 44 }, () => { const s = new THREE.Sprite(dropMat); s.visible = false; scene.add(s); return { s, v: new THREE.Vector3(), t: 0 }; }); let next = 0;
   const any = (w) => (Math.random() - 0.5) * w;
+  // Blizzard Ridge: snow all weekend, thicker in a storm
+  let snow = null; let storm = 0;
+  if (set.snow) {
+    const n = 420; const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set([any(16), Math.random() * 7, 6 - Math.random() * 30], i * 3);
+    const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    snow = new THREE.Points(g, keep(new THREE.PointsMaterial({ map: puff, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false })));
+    scene.add(snow);
+  }
 
   return {
     scene, arch, clouds,
@@ -119,6 +142,14 @@ export function buildSet(THREE, redraw) {
       for (const p of props) { p.position.z -= d[p.userData.i]; if (p.position.z < NEAR - DEEP) p.position.z += DEEP; }
       if (arch.visible) arch.position.z -= Math.max(...d);
       for (const c of clouds) if (c.visible) c.position.x = c.userData.x + Math.sin(clock * 0.7 + c.userData.i * 1.9) * 0.16;
+      if (snow) {
+        const p = snow.geometry.attributes.position; const a = p.array; const fall = (0.9 + storm * 1.6) * dt; const wind = (0.25 + storm * 2.2) * dt;
+        for (let i = 0; i < a.length; i += 3) {
+          a[i + 1] -= fall * (0.7 + (i % 7) / 10); a[i] += wind + Math.sin(clock + i) * 0.004; a[i + 2] -= Math.max(...d);
+          if (a[i + 1] < 0) a[i + 1] += 7; if (a[i] > 8) a[i] -= 16; if (a[i + 2] < -24) a[i + 2] += 30;
+        }
+        p.needsUpdate = true;
+      }
       for (const x of drops) if (x.s.visible) { x.t -= dt; x.v.y -= 6.5 * dt; x.s.position.addScaledVector(x.v, dt); x.s.position.z -= d[x.s.position.x > 0 ? 1 : 0]; if (x.t < 0) x.s.visible = false; }
     },
     /** Words on the arch, as big as fits ('' for none). */
@@ -130,7 +161,9 @@ export function buildSet(THREE, redraw) {
       g.fillText(text, 484, 132); ink.needsUpdate = true;
     },
     /** 0..1: the haze on the horizon comes closer. */
-    haze(k) { scene.fog.near = FOG[0] - 9 * k; scene.fog.far = FOG[1] - 18 * k; },
+    haze(k) { const s = Math.max(k, storm * 0.7); scene.fog.near = fogAt[0] - 9 * s; scene.fog.far = fogAt[1] - 18 * s; },
+    /** Blizzard Ridge: a storm on (1) or off (0). */
+    storm(k) { storm = k; if (snow) { snow.material.size = 0.09 + k * 0.05; this.haze(0); } },
     splash(x, y, z, n, force) {
       for (let i = 0; i < n; i++) {
         const d = drops[next = (next + 1) % drops.length]; const w = 0.05 + Math.random() * 0.09 * Math.sqrt(force);

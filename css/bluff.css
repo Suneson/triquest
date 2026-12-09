@@ -232,3 +232,17 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-board li strong { font: 900 16px/1 var(--font-header); color: #1E7A3A; font-variant-numeric: tabular-nums; }
 .bl-board > p { margin: 6px 2px 0; color: #5B6478; font-size: 13px; line-height: 1.4; }
 .bl-board h3 img { width: 28px; height: 28px; vertical-align: middle; margin-right: 6px; }
+
+/* the weekend's map (bluff-maps.js): a card with its picture, a chip on the road, the summit's arrow, a blizzard's storm */
+.bl-mapcard { position: relative; gap: 8px; padding: 0 0 14px; }
+.bl-mapcard-top { display: grid; align-content: end; gap: 2px; min-height: 96px; padding: 12px 16px; border-radius: 22px 22px 0 0; background: linear-gradient(180deg, rgba(10, 21, 48, .15) 20%, rgba(10, 21, 48, .85)), var(--bl-map) center 60% / cover; color: #fff; text-align: left; }
+.bl-mapcard.is-short .bl-mapcard-top { min-height: 64px; }
+.bl-mapcard-top small { font: 800 12px/1 var(--font-header); letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.bl-card.bl-mapcard h3 { justify-content: flex-start; color: #fff; text-shadow: 0 2px 0 rgba(10, 21, 48, .6); }
+.bl-mapcard > p { padding: 0 16px; }
+.bl-card .bl-storms { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 14px; }
+.bl-storms span { padding: 4px 9px; border-radius: 99px; background: #E3E9F0; font-variant-numeric: tabular-nums; }
+.bl-storms span.is-on { background: #1F62C4; color: #fff; }
+.bl-storm { align-self: center; margin: 0; padding: 7px 13px; border-radius: 99px; background: rgba(233, 239, 245, .94); color: #16264D; font: 850 13px/1.2 var(--font-header); }
+.bl-gap.is-arrow { gap: 8px; }
+.bl-arrow { font-style: normal; font-size: 13px; }

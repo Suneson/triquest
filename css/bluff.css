@@ -297,3 +297,11 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-teams .bl-r2 { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .bl-teams .bl-r2 .bl-bar { flex: 1; min-width: 0; }
 .bl-teams .bl-r2 .bl-of { flex: none; }
+/* the gap pill: what it's worth in points, small */
+.bl-gap .bl-gap-pts { margin-left: 6px; font: 800 13px/1 var(--font-header); opacity: .8; }
+/* in the fog: their km and points are the last ones seen, greyed */
+.bl-teams .is-seen { color: #8A93A6; }
+/* the end: why it went that way */
+.bl-why-h { margin: 2px 6px -2px; color: #CFE0FF; font: 850 14px/1.1 var(--font-header); letter-spacing: .02em; text-transform: uppercase; }
+/* the replay's km box: the points under it */
+.bl-km small { text-align: center; font: 750 12px/1 var(--font-header); color: #CFE0FF; font-variant-numeric: tabular-nums; }

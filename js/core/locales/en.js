@@ -4112,11 +4112,11 @@ Object.assign(en.bl, {
 Object.assign(en.pg, { ranks: 'Ranks', rank1v1: '1v1', rankClub: 'Club', noClub: 'No club yet' });
 Object.assign(en.bl.fx, { fogUs: "Your fog bomb: they see your club's km up to {at}. The rest shows at {t}.", fogThem: 'Fog bomb on their club: you see their km up to {at}. The rest shows at {t}, or now with a Flare.' });
 Object.assign(en.bl, { seen: 'Last seen km: {t}', seenWhy: { fog: 'Fog bomb', storm: 'Storm' } });
-Object.assign(en.bl, { kmIn: '({km} km)', worth: '{km} km = {n} points', ptsShort: 'pts',
+Object.assign(en.bl, { whyUs: 'Why you won', whyThem: 'Why they won', kmIn: '({km} km)', worth: '{km} km = {n} points', ptsShort: 'pts',
   hint: { swim: 'Your last 3 weekends: {lo}–{hi} km swimming', bike: 'Your last 3 weekends: {lo}–{hi} km on the bike', run: 'Your last 3 weekends: {lo}–{hi} km running' },
   verb: { swim: 'Swim', bike: 'Ride', run: 'Run' },
   lead: { left: '{verb} {km} km more to make your call (+10%)', last: 'Last hours: {verb} {km} km more to make your call', made: 'Call made: +10% is yours. Every km still counts.' },
-  why: { caught: 'Caught! {name} called {call} km and did {did} km (−{n} pts)', jump: '{name} jumped the banana (+{n} pts)', missed: '{name} missed by {km} km' },
+  why: { made1: '{names} made their call (+{n} pts)', made: '{names} all made their calls (+{n} pts)', caught: 'Caught! {name} called {call} km and did {did} km (−{n} pts)', jump: '{name} jumped the banana (+{n} pts)', missed: '{name} missed by {km} km' },
   recalled: '{name} changed their call to {km} km!' });
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";

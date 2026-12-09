@@ -10,7 +10,7 @@ import { toast } from './effects.js';
 import { currentUser } from './auth.js';
 import { openLayer, closeLayer, topLayerName, openRoute, leaveRoute } from './nav.js';
 import {
-  socialState, socialEnabled, startSocial, onSocial, threads, incoming, outgoing, relationTo, friendRow,
+  socialState, socialEnabled, accepted, startSocial, onSocial, threads, incoming, outgoing, relationTo, friendRow,
   requestFriend, requestByUsername, respondFriend, removeFriend, setUsername, loadThread, threadWith,
   sendMessage, markThreadRead, unreadNotifications, markNotificationsRead, bellCount, unreadMessages,
 } from './social.js';
@@ -151,6 +151,7 @@ export function drawChat() {
   unmountRoom();
   root.innerHTML = `${head}
     <button class="ch-row ch-add-row" data-ch="add-friend"><span class="ch-add-ico" aria-hidden="true">${svg('friend')}</span><b>${t('chat.addFriend')}</b></button>
+    ${accepted().length ? `<button class="ch-row ch-add-row" data-action="open-friends"><span class="ch-add-ico" aria-hidden="true">${svg('home')}</span><b>${esc(t('friends.open', { n: accepted().length }))}</b></button>` : ''}
     ${inc.length || ts.length || out.length ? `<ul class="ch-list">
       ${inc.map((f) => `<li class="ch-row is-pending">
         ${avatar(f)}<span class="ch-txt"><b>${esc(f.display_name)}</b><small class="muted"><span class="ch-chip">${t('chat.request')}</span>${esc(t('chat.wantsFriends', { handle: handle(f) || f.display_name }))}</small></span>

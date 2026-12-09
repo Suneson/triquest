@@ -333,6 +333,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
       ${orb('navy', 'icons/UI/side/side-target.webp', `data-action="open-next" aria-label="${esc(t('loop.base.next'))}"`)}
       ${trophyOrb(room)}
       ${orb('navy', 'icons/UI/side/side-settings.svg', `data-action="open-game-settings" aria-label="${esc(t('gameSet.title'))}"`, '', ' is-cog')}
+      <button type="button" class="dg-friends" data-action="open-friends" aria-label="${esc(t('friends.title'))}">${svg('friend')}</button>
     </div>
     <div class="dg-side is-left">
       ${orb('gold', 'icons/Pixelart/GEAR/btn-shop.png', `data-action="open-gear" aria-label="${esc(t('gear.shop'))}"`, ready ? `<i class="pg-dot" aria-label="${esc(t('loop.ws.readyN', { n: ready }))}">${ready}</i>` : '')}

@@ -4104,3 +4104,4 @@ es.gear.err.insufficient_carbs = 'Aún no tienes suficientes carbohidratos. Se g
 es.scenery = { btn: 'Cambiar paisaje', title: 'Cambiar paisaje', ville: 'La Ville', greek: 'Puerto griego' };
 es.town = { club: 'Casa del club', gear: 'Tienda', store: 'Tienda MOSKE', van: 'Furgoneta de reparto', build: 'Construir', rebuild: 'Reconstruir', takes: 'Tarda {n} minutos', done: '{name}: todo listo', coins: 'monedas' };
 es.visit = { btn: 'Visitar base', visiting: 'De visita', home: 'Casa', failed: 'No se pudo abrir esa base. Inténtalo en un momento.' };
+es.friends = { title: 'Amigos', open: 'Amigos ({n})', note: 'Cualquiera puede ver tu base. Tus amigos además pueden pasear por ella y recuperarse en tus máquinas: desactívalo para quien quieras.', walk: 'Puede pasear por mi base', machines: 'Puede usar mis máquinas de recuperación', none: 'Aún no tienes amigos. Añade uno en el Chat.', failed: 'No se pudo guardar. Inténtalo de nuevo.' };

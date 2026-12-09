@@ -3298,3 +3298,22 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
   border: 0; border-radius: 16px; background: #16264D; color: #F1ECE1; font: inherit; font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 #0B1630; }
 .ap-visit img { width: 32px; height: 32px; }
 .ap-visit:active { transform: translateY(3px); box-shadow: 0 1px 0 #0B1630; }
+
+/* the friends list (friends-view.js) */
+.fr-screen { min-height: 100%; background: #F1ECE1; padding-bottom: calc(var(--safe-b, 0px) + 24px); }
+.fr-note { margin: 4px 16px 12px; font-size: 14px; line-height: 1.4; }
+.fr-list { list-style: none; margin: 0; padding: 0 12px; display: grid; gap: 10px; }
+.fr-row { background: #fff; border: 2px solid #CFC4AE; border-radius: 16px; padding: 12px 14px 4px; }
+.fr-who { display: flex; align-items: center; gap: 10px; }
+.fr-name { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
+.fr-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #16264D; }
+.fr-visit { min-height: 40px; padding: 0 14px; border: 0; border-radius: 9999px; background: #16264D; color: #F1ECE1; font: inherit; font-weight: 800;
+  box-shadow: 0 3px 0 #0B1630; }
+.fr-visit:active { transform: translateY(2px); box-shadow: 0 1px 0 #0B1630; }
+.fr-tgl { border-top: 1px solid #E6DFD0; min-height: 44px; font-size: 15px; color: #16264D; }
+.fr-tgl:first-of-type { margin-top: 10px; }
+.fr-empty { margin: 24px 16px; display: flex; align-items: center; gap: 8px; }
+/* the friends button beside the settings cog on the base */
+.dg-friends { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #A9D3FF; background: #16264D; color: #F1ECE1; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px #16264D, 0 3px 6px rgba(0, 0, 0, .45); align-self: center; }
+.dg-friends svg { width: 22px; height: 22px; }

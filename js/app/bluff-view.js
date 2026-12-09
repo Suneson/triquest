@@ -58,6 +58,7 @@ const live = () => ({
   async call(n, leg) { this.state = await rpc('bluff_call', { p_call: n, p_look: loadLook(), p_leg: leg || null }); this.at = Date.now(); },
   async throw(kind, target) { this.state = await rpc('bluff_throw', { p_kind: kind, p_target: target }); this.at = Date.now(); },
   async emote(e) { await rpc('bluff_emote', { p_emote: e }); await this.load(); },
+  async size(n) { this.state = await rpc('bluff_size', { p_size: n }); this.at = Date.now(); },
 });
 
 /** A made-up one: you and two others against three bosses. */
@@ -126,16 +127,23 @@ function mountRace(host, src) {
   const worth = (n, sport) => `${fmtNum(inKm(n, sport))} km ${TIMES[sport]} = ${t('bl.pts', { n })}`;
   const floorOf = () => Math.max(BLUFF.minCall, src.state.me.floors?.[leg] || 0);
   const practiceBtn = () => (src.practice ? '' : `<button type="button" class="b2 is-cream bl-wide" data-bl-practice>${esc(t('bl.practice'))}</button>`);
+  // the club's queue, 3v3 to 9v9 (0072): the owner picks, the others see it
+  const queue = (s) => {
+    const c = s.club; if (!c || src.practice) return '';
+    const now = c.size ? t('bl.queue.size', { n: c.size }) : t('bl.queue.auto');
+    if (!c.owner) return `<p class="bl-queue-note">${esc(t('bl.queue.title'))}: <b>${esc(now)}</b></p>`;
+    return `<div class="bl-card bl-queue"><h3>${esc(t('bl.queue.title'))}</h3><div class="bl-legs is-4" role="group" aria-label="${esc(t('bl.queue.title'))}">${[null, ...BLUFF.queues].map((n) => `<button type="button" data-bl-queue="${n ?? ''}" aria-pressed="${(c.size ?? null) === n}"><b>${esc(n ? t('bl.queue.size', { n }) : t('bl.queue.auto'))}</b></button>`).join('')}</div><p>${esc(t('bl.queue.how'))}</p></div>`;
+  };
   const callPanel = (s) => {
     const others = (s.in || []).filter((p) => p.key !== s.me.key);
     const list = `<ul class="bl-in" aria-label="${esc(t('bl.in'))}">${(s.me.call ? [{ key: s.me.key }, ...others] : others).map((p) => `<li>${pic(`${ART}/card-back.webp`)}<span>${esc(short(nameOf(p, s.me.key)))}</span></li>`).join('')}</ul>`;
     if (s.me.call && !editing) return `<div class="bl-card"><h3>${esc(t('bl.called'))}</h3><div class="bl-mine">${pic(`icons/UI/sports/sport-${legOf(s.me)}.webp`, '', t(`bl.sport.${legOf(s.me)}`))}<b class="bl-big">${fmtNum(inKm(s.me.call, legOf(s.me)))}<small>km</small></b></div>
-      <p>${esc(t('bl.secret'))}</p>${src.practice ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toFriday'))}</button>` : `<button type="button" class="b2 is-cream bl-wide" data-bl-edit>${esc(t('bl.change'))}</button>`}</div>${list}`;
+      <p>${esc(t('bl.secret'))}</p>${src.practice ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toFriday'))}</button>` : `<button type="button" class="b2 is-cream bl-wide" data-bl-edit>${esc(t('bl.change'))}</button>`}</div>${list}${queue(s)}`;
     leg ||= legOf(s.me); const floor = floorOf(); pick = Math.min(BLUFF.maxCall, Math.max(floor, pick ?? s.me.call ?? Math.max(10, Math.round(floor * 1.15))));
     return `<div class="bl-card"><h3>${pic(`${ART}/call.webp`)}${esc(t('bl.callIt'))}</h3>${legs()}
       <div class="bl-dial"><button type="button" data-bl-step="-1" aria-label="${esc(t('bl.less'))}">${svg('minus')}</button><output class="bl-big" data-bl-n>${big()}</output><button type="button" data-bl-step="1" aria-label="${esc(t('bl.more'))}">${svg('plus')}</button></div>
       <input type="range" class="bl-range" data-bl-range min="${floor}" max="${BLUFF.maxCall}" value="${pick}" aria-label="${esc(t('bl.callIt'))}">
-      <p class="bl-part" data-bl-worth>${esc(worth(pick, leg))}</p><button type="button" class="b2 is-confirm bl-wide" data-bl-call${busy ? ' disabled' : ''}>${esc(t('bl.go'))}</button></div>${list}`;
+      <p class="bl-part" data-bl-worth>${esc(worth(pick, leg))}</p><button type="button" class="b2 is-confirm bl-wide" data-bl-call${busy ? ' disabled' : ''}>${esc(t('bl.go'))}</button></div>${list}${queue(s)}`;
   };
   // a row in km of their own sport. Someone else's are rounded to a quarter of their call; a boss's are nobody's
   const row = (p, s) => {
@@ -302,6 +310,7 @@ function mountRace(host, src) {
     const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset; const has = (k) => k in d;
     if (has('blSkip')) { road?.skip(); return; }
     if (has('blLeg')) { haptic('select'); leg = d.blLeg; pick = null; editing = true; const y = src.state.me; const c = y.call; if (legOf(y) !== leg) y.call = null; panel(); y.call = c; root.querySelector(`[data-bl-leg="${leg}"]`)?.focus({ preventScroll: true }); return; }
+    if (has('blQueue')) { haptic('select'); act(() => src.size(d.blQueue ? +d.blQueue : null)); return; }
     if (has('blInfo')) { haptic('select'); rules(b); } else if (has('blStep')) { haptic('tick'); setPick(pick + +d.blStep); } else if (has('blCall')) {
       b.disabled = true; editing = false;
       if (await act(() => src.call(pick, leg))) haptic('win'); else { editing = true; panel(); }

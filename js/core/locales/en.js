@@ -4109,3 +4109,5 @@ en.gear.err.insufficient_carbs = 'Not enough carbs yet. Training earns them.'; O
 // the town round the gym (town-view.js)
 en.scenery = { btn: 'Change scenery', title: 'Change scenery', ville: 'The Ville', greek: 'Greek harbour', 'ville-evening': 'The Ville at dusk', 'greek-evening': 'Greek harbour at dusk', 'ville-snow': 'The Ville in snow', 'greek-snow': 'Greek harbour in snow' };
 en.town = { club: 'Club house', gear: 'Item shop', store: 'MOSKE store', van: 'Delivery van', build: 'Build', rebuild: 'Rebuild', takes: 'Takes {n} minutes', done: '{name} is ready', coins: 'coins' };
+en.bl.queue = { title: 'Club queue', auto: 'Auto', size: '{n}v{n}', how: 'Auto races as many as call, up to 9. Clubs are matched on how their racers actually train, not on rank.' };
+en.bl.err.owner = 'Only the club owner can change the queue.';

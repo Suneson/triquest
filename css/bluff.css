@@ -107,6 +107,10 @@
 .bl-legs > button:active { translate: 0 2px; }
 .bl-legs > :is([aria-pressed=true], .is-on) { background: #D5E7FF; box-shadow: 0 0 0 3px #1F62C4, 0 4px 0 2px #123F86; }
 .bl-legs img { width: 44px; height: 44px; }
+.bl-legs.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bl-legs.is-4 > * { padding: 12px 4px; min-height: 44px; }
+.bl-queue > p, .bl-queue-note { margin: 8px 2px 0; color: #5B6478; font-size: 13px; line-height: 1.4; }
+.bl-queue-note { text-align: center; }
 .bl-hud > .bl-clock { position: absolute; left: 10px; bottom: 10px; }
 .bl-legs b { font-weight: 900; font-size: 18px; }
 .bl-wide { width: 100%; }

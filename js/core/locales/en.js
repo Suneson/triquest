@@ -3693,6 +3693,8 @@ en.skin = Object.assign(en.skin || {}, {"frostbite": "Frostbite", "heartbreaker"
 en.friends = { title: 'Friends', open: 'Friends ({n})', note: 'Anyone can look at your base. Friends can also walk round it and recover in your machines: switch either off for anyone.', walk: 'Can walk round my base', machines: 'Can use my recovery machines', none: 'No friends yet. Add one in Chat.', failed: "Couldn't save that. Try again." };
 en.visit = { btn: 'Visit base', visiting: 'Visiting', home: 'Home', failed: "Couldn't open that base. Try again in a moment." };
 
+en.race = { bigNotif: '{name} just put in a big {sport} for {club}. Your move?', bigSee: 'Go to the race' };
+
 export default en;
 
 Object.assign(en.jobs, {"hallLow": "Upgrade the locker room to level {n} first.", "hallGives": "Lets your other buildings reach level {n}", "hallUpAria": "Locker room, level {n}. Upgrade it", "hallBusyAria": "A builder is taking the locker room to level {n}"});

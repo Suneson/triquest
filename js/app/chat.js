@@ -44,6 +44,7 @@ function notifTitle(n) {
   if (n.kind === 'club_request' && n.data?.club) return t('club.notifRequest', { name: n.data.from || '', club: n.data.club });
   if (n.kind === 'club_joined' && n.data?.club) return t('club.notifJoined', { club: n.data.club });
   if (n.kind === 'ranked_match') return t('ranked.m.notif', { name: n.data?.from || '' });
+  if (n.kind === 'race_big' && n.data?.sport) return t('race.bigNotif', { name: n.data.from || '', sport: t(`sport.${n.data.sport}`).toLowerCase(), club: n.data.club || '' });
   const tail = NOTIF_EN[n.kind];
   if (!tail || !String(n.title || '').endsWith(tail)) return n.title;
   const name = n.title.slice(0, -tail.length);
@@ -450,12 +451,13 @@ export function openBell() {
     const updates = notes.filter((n) => n.kind !== 'friend_request');
     const unread = new Set(unreadNotifications().map((n) => n.id));
     const row = (n) => {
-      const ic = n.kind === 'app_update' ? 'star' : n.kind === 'ranked_match' ? 'trophy' : /^(friend|club)/.test(n.kind) ? 'friend' : 'bell';
+      const ic = n.kind === 'app_update' ? 'star' : n.kind === 'ranked_match' || n.kind === 'race_big' ? 'trophy' : /^(friend|club)/.test(n.kind) ? 'friend' : 'bell';
       const uid = n.data?.user_id;
       const msg = n.kind === 'friend_accepted' && uid && relationTo(uid) === 'friends'
         ? `<button class="btn tiny secondary" data-bell="chat" data-uid="${esc(uid)}">${svg('chat')} ${t('chat.message')}</button>`
         : n.kind === 'ranked_match' && n.data?.challenge_id ? `<button class="btn tiny secondary" data-bell="duel" data-id="${esc(n.data.challenge_id)}">${t('club.see')}</button>`
-        : /^club_/.test(n.kind) ? `<button class="btn tiny secondary" data-bell="club">${t('club.see')}</button>` : '';
+        : /^club_/.test(n.kind) ? `<button class="btn tiny secondary" data-bell="club">${t('club.see')}</button>`
+        : n.kind === 'race_big' ? `<button class="btn tiny secondary" data-action="open-race">${t('race.bigSee')}</button>` : '';
       return `<li class="bl-row ${unread.has(n.id) ? 'is-new' : ''}">
         <span class="bl-ico">${svg(ic)}</span>
         <span class="ch-txt"><b>${esc(notifTitle(n))}</b>${n.body ? `<small>${esc(n.body)}</small>` : ''}<small class="muted">${esc(chatTime(n.created_at))}</small></span>

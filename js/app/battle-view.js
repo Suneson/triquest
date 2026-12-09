@@ -20,6 +20,8 @@ let page = 'duel';
 let stop = null;      // the page's clean-up
 let drawn = '';       // what's on screen: a page that opens (a level, a club) is drawn again
 
+/** Open the Battle tab on this page next time it's drawn (the race alert in the bell opens the club race). */
+export function setBattlePage(id) { if (['duel', 'war', 'siege'].includes(id)) page = id; }
 export function leaveBattle() { stop?.(); stop = null; drawn = ''; }
 
 export function mountBattle(view) {

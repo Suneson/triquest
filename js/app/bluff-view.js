@@ -116,11 +116,20 @@ function mountRace(host, src) {
   const storm = () => (src.state?.phase === 'race' ? stormAt(src.state.storms, new Date(src.state.go).getTime(), nowMs()) : null);
   const hm = (h, day = false) => new Date(new Date(src.state.go).getTime() + h * 36e5).toLocaleString(undefined, { ...(day ? { weekday: 'short' } : {}), hour: '2-digit', minute: '2-digit' });
   const clockAt = (iso) => (iso ? new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '');
+  // a fog bomb lasts BLUFF.cards.fog hours, so it went off that long before it ends
+  const fogFrom = (until) => new Date(new Date(until).getTime() - BLUFF.cards.fog * 36e5).toISOString();
+  /** Up to when you see the other club's km (a fog bomb on them, a storm), or null when you see it all. */
+  const seenUpTo = (s) => {
+    if (s.phase !== 'race') return null;
+    const f = s.race.teams[1]?.fx?.fog; const st = storm();
+    const at = [f && new Date(fogFrom(f)).getTime(), st && new Date(s.go).getTime() + st[0] * 36e5].filter(Boolean);
+    return at.length ? { at: Math.min(...at), why: f && (!st || new Date(fogFrom(f)).getTime() <= new Date(s.go).getTime() + st[0] * 36e5) ? 'fog' : 'storm' } : null;
+  };
   /** What the cards do on the two clubs right now: fog bombs, a horn, a relic. */
   const fxLines = (s) => {
     const [us, them] = s.race.teams.map((x) => x.fx || {}); const out = [];
-    if (us.fog) out.push(['fog', t('bl.fx.fogUs', { t: clockAt(us.fog) })]);
-    if (them.fog) out.push(['fog', t('bl.fx.fogThem', { t: clockAt(them.fog) })]);
+    if (us.fog) out.push(['fog', t('bl.fx.fogUs', { at: clockAt(fogFrom(us.fog)), t: clockAt(us.fog) })]);
+    if (them.fog) out.push(['fog', t('bl.fx.fogThem', { at: clockAt(fogFrom(them.fog)), t: clockAt(them.fog) })]);
     if (us.horn) out.push(['horn', t('bl.fx.horn', { t: clockAt(us.horn) })]);
     if (us.relic) out.push(['relic', t('bl.fx.relic', { name: t(`bl.relic.${mapNow()}`), t: clockAt(us.relic) })]);
     return out.map(([k, x]) => `<p class="bl-aim is-fx">${pic(cardArt(k, mapNow()))}<span>${esc(x)}</span></p>`).join('');
@@ -206,7 +215,8 @@ function mountRace(host, src) {
     return `<li class="${me ? 'is-me ' : ''}${racing ? '' : 'is-off'}">${svg(`g-${sport}`)}<span class="bl-name">${esc(short(nameOf(p, s.me?.key)))}${racing ? '' : ` <small>${esc(t(`bl.spot.${p.spot}`))}</small>`}</span>${!me && /^[0-9a-f]{8}-/.test(p.key) ? `<button type="button" class="bl-who-btn" data-athlete="${esc(p.key)}" data-name="${esc(nameOf(p, s.me?.key))}" aria-label="${esc(t('room.openProfile', { name: nameOf(p, s.me?.key) }))}"></button>` : ''}${marks}${plus ? `<b class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${fmtNum(Math.abs(plus))}</b>` : ''}
       <span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${k == null && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${did}${call}${pts == null && k >= 1 ? '+' : ''}<i>km</i></b></li>`;
   };
-  const teams = (s) => `<div class="bl-teams">${s.race.teams.map((x, i) => `<ul class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? t('bl.them') : t('bl.us'))}">${[...relay(x.players).map((l) => l.p), ...x.players.filter((p) => p.spot !== 'in')].map((p) => row(p, s)).join('')}</ul>`).join('')}</div>`;
+  const seenTag = (s) => { const v = !film && seenUpTo(s); return v ? `<li class="bl-seen is-${v.why}">${pic(v.why === 'fog' ? cardArt('fog', mapNow()) : `${ART}/maps/blizzard-snowman.webp`)}<span><b>${esc(t(`bl.seenWhy.${v.why}`))}</b>${esc(t('bl.seen', { t: clockAt(new Date(v.at).toISOString()) }))}</span></li>` : ''; };
+  const teams = (s) => `<div class="bl-teams">${s.race.teams.map((x, i) => `<ul class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? t('bl.them') : t('bl.us'))}">${i ? seenTag(s) : ''}${[...relay(x.players).map((l) => l.p), ...x.players.filter((p) => p.spot !== 'in')].map((p) => row(p, s)).join('')}</ul>`).join('')}</div>`;
   const myRow = (s) => s.race.teams[0].players.find((p) => p.key === s.me?.key);
   const mine = (s) => {
     const m = s.me; if (!m) return `<p class="bl-aim">${esc(t('bl.notIn'))}</p>`;

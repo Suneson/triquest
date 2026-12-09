@@ -82,8 +82,17 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
   // (share of the road, points so far, who's on the course)
   const teams = (a, b, n, on) => [{ club, bots: false, share: a, players: us }, { club: null, bots: true, share: b, players: them }].map((x, i) => ({ ...x, pts: n[i], on: on[i] }));
   const score = (a, b) => { const gap = gapOf(a - b, us.length); const x = roundOf(a, us.length); return { gap, pts: [Math.max(x, gap), Math.max(0, x - gap)] }; };
-  const bars = (part, all) => {
-    for (const p of [...us, ...them]) { const pts = p.total * part; const bot = p.key.startsWith('bot:'); p.part = all || !bot ? Math.floor(4 * Math.min(1, pts / p.call)) / 4 : null; if (bot) p.points = all ? Math.round(pts * 10) / 10 : null; }
+  const bars = (part, all, botPart = part) => {
+    for (const p of [...us, ...them]) { const bot = p.key.startsWith('bot:'); const pts = p.total * (bot ? botPart : part); p.part = all || !bot ? Math.floor(4 * Math.min(1, pts / p.call)) / 4 : null; if (bot) p.points = all ? Math.round(pts * 10) / 10 : null; }
+  };
+  // Friday in the practice: 30 h in, the bosses have done 45% of theirs. What you see of it stops where a fog bomb on them
+  // went off (22 h in) or a storm came (28 h in), as the server's bluff_view_at does.
+  const FOG_AT = 22; const seenThem = () => 0.45 * Math.min(30, s.race.teams[1].fx?.fog ? FOG_AT : 30, map === 'blizzard' ? 28 : 30) / 30;
+  const friday = () => {
+    const fx = s.race.teams.map((x) => x.fx); const seen = seenThem();
+    const n = score(sum(us, (p) => p.total * 0.4), sum(them, (p) => p.total * seen));
+    s.race.gap = n.gap; s.race.teams = teams(share(us, 0.4), share(them, seen), n.pts, [us.at(-1).key, them[0].key]).map((x, i) => ({ ...x, fx: fx[i] }));
+    bars(0.4, true, seen);
   };
   const find = (key) => [...us, ...them].find((x) => x.key === key);
   return {
@@ -98,7 +107,7 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
       else if (kind === 'recall') { s.me.call = us[0].call = value; fx(us[0], 'recall'); }
       else if (kind === 'poker') fx(us[0], 'poker');
       else if (kind === 'envelope') fx(us[0], 'envelope', until(value));
-      else if (kind === 'flare') delete s.race.teams[1].fx.fog;
+      else if (kind === 'flare') { delete s.race.teams[1].fx.fog; friday(); }
       else s.race.teams[0].fx = { ...s.race.teams[0].fx, [kind]: until(BLUFF.cards[kind]) };
       s.me.item = { kind, target }; s.me.box = false; s.me.hand = null; return s;
     },
@@ -110,9 +119,9 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
         us[0].total = us[0].call;
         us[0].banana = { by: them[0].key };   // a boss doesn't believe you
         Object.assign(s.me, { points: Math.round(us[0].call * 4) / 10, box: true, spot: 'in', item: null });
-        const n = score(sum(us, (p) => p.total * 0.4), sum(them, (p) => p.total * 0.45));
-        s.race = { id: 0, size: us.length, won: null, gap: n.gap, teams: teams(share(us, 0.4), share(them, 0.45), n.pts, [us.at(-1).key, them[0].key]) }; bars(0.4, true);
-        s.race.teams[1].fx = { fog: new Date(s.now + 5 * H).toISOString() }; s.race.teams[0].fx = {};
+        // a boss threw a fog bomb on their own club last night (so the Flare has something to clear)
+        s.race = { id: 0, size: us.length, won: null, teams: [{ fx: {} }, { fx: { fog: new Date(go + (FOG_AT + BLUFF.cards.fog) * H).toISOString() } }] };
+        friday();
         s.me.hand = ['banana', 'gel', ...BLUFF.cards.deal.filter((k) => k !== 'relic' || map !== 'village').sort(() => rnd() - 0.5).slice(0, 2)];
       } else if (s.phase === 'race') {
         s.phase = 'fog'; s.now = go + 61 * H; s.me.box = false; s.me.points = Math.round(us[0].call * 7) / 10;

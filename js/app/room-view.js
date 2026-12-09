@@ -7,6 +7,7 @@
 // from the challenge's live state, so it updates in place as people join,
 // while it runs and when it settles (challenges-view.js).
 
+import { duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { esc, dialogue } from './ui.js';
 import { svg } from '../core/icons.js';
 import { chatTime } from '../core/social.js';
@@ -67,7 +68,7 @@ const requestCards = () => (R.clubId ? clubRequests() : []).map((r) => {
   const tier = r.tier || tierOf(Number(r.trophies) || 0, Number(r.duels) || 0);
   return `<li class="rm-req"><button class="rm-av" data-rm="profile" data-uid="${esc(r.user_id)}" data-name="${esc(r.display_name)}" aria-label="${esc(t('room.openProfile', { name: r.display_name }))}">${avatarOf(r)}</button>
     <span class="rm-req-txt"><small>${t('club.req.title')}</small><b>${esc(r.display_name)}</b>
-      <span><img src="icons/UI/ranks/rank-${tier}.webp" width="20" height="20" alt="${esc(t(`ranked.tier.${tier}`))}"> ${esc(t('club.cr.trophiesN', { n: Number(r.trophies) || 0 }))}</span></span>
+      <span><img src="${rankArt(duelRankOf(r.trophies))}" width="20" height="20" alt="${esc(tier === 'placement' ? t('ranked.tier.placement') : rankLabel(duelRankOf(r.trophies)))}"> ${esc(t('club.cr.trophiesN', { n: Number(r.trophies) || 0 }))}</span></span>
     <span class="rm-req-act"><button data-rm="req-yes" data-req="${r.id}">${t('club.req.accept')}</button><button class="is-no" data-rm="req-no" data-req="${r.id}">${t('club.req.decline')}</button></span></li>`;
 }).join('');
 

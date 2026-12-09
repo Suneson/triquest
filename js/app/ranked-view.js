@@ -23,7 +23,8 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum, fmtDate } from '../core/i18n.js';
 import { todayISO } from '../core/dates.js';
 import { CHALLENGE_RULES, phaseOf, ruleText } from '../core/challenges.js';
-import { RANKED_RULES, TIERS, tierOf, boardOf, nextTier, stakesOf, stakesName } from '../core/ranked.js';
+import { RANKED_RULES, tierOf, boardOf, stakesOf, stakesName } from '../core/ranked.js';
+import { CLUB_RANKS, DUEL_STARTS, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import {
   challengesEnabled, challengesState, myStatus, myRanked, me, challengeById, resultOf, onChallenges, refreshChallenges, createRanked, challengeError,
   peopleOf, rivalOf, mySearch, myMatches, searchMatch, lookMatch, stopMatch,
@@ -33,7 +34,6 @@ import { openChallenge, duelBlock, kindName, scoreText } from './challenges-view
 import { walletNow } from './gear-state.js';
 import * as store from './store.js';
 
-const BADGE = (tier) => new URL(`../../icons/UI/ranks/rank-${tier}.webp`, import.meta.url).href;
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const KIND_ART = { distance: 'kind-km', fastest: 'clock-48' };
 const STAKES = ['all', 'low', 'high'];
@@ -60,15 +60,21 @@ export async function enterRanked() {
 const SPORTS = ['run', 'bike', 'swim'];
 let sport = null; let stakes = 'all';
 
+/** Your 1v1 rank: the same ten ranks as a club's (club-rank.js), on your trophies. */
+const rankOfMe = (s) => duelRankOf(s.trophies, s.tier === 'placement');
+/** A board's name: the rank its trophies start at ("Sprint board"). */
+const boardName = (id) => CLUB_RANKS.at(DUEL_STARTS.findLastIndex((x) => x <= (RANKED_RULES.tiers.find(([k]) => k === id)?.[1] ?? 0))).name;
+const rankName = (r) => (r.placement ? t('ranked.tier.placement') : rankLabel(r));
+
 function rankCard(s) {
-  const next = nextTier(s.trophies, s.duels);
+  const r = rankOfMe(s);
   const of = RANKED_RULES.placementDuels;
-  const placing = s.tier === 'placement';
-  const bar = placing ? s.duels / of : next ? (s.trophies - next.from) / (next.at - next.from) : 1;
-  const line = placing ? `${fmtNum(s.duels)} / ${fmtNum(of)}` : next ? `${fmtNum(s.trophies)} / ${fmtNum(next.at)}` : fmtNum(s.trophies);
-  return `<button type="button" class="rk-hero" data-rk-ranks aria-haspopup="dialog" aria-label="${esc(t(`ranked.tier.${s.tier}`))}, ${line}. ${esc(t('ranked.ranks'))}">
-    <img class="rk-badge" src="${BADGE(s.tier)}" alt="" width="132" height="132" decoding="async">
-    <b class="rk-tier">${esc(t(`ranked.tier.${s.tier}`))}</b>
+  const placing = r.placement;
+  const bar = placing ? s.duels / of : r.to ? (s.trophies - r.from) / (r.to - r.from) : 1;
+  const line = placing ? `${fmtNum(s.duels)} / ${fmtNum(of)}` : r.to ? `${fmtNum(s.trophies)} / ${fmtNum(r.to)}` : fmtNum(s.trophies);
+  return `<button type="button" class="rk-hero" data-rk-ranks aria-haspopup="dialog" aria-label="${esc(rankName(r))}, ${line}. ${esc(t('ranked.ranks'))}">
+    <img class="rk-badge" src="${rankArt(r)}" alt="" width="132" height="132" decoding="async">
+    <b class="rk-tier">${esc(rankName(r))}</b>
     <span class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}" aria-label="${esc(placing ? t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) }) : t('ranked.v.trophies'))}">
       <i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i><span class="data-num">${svg(placing ? 'flag' : 'trophy')} ${line}</span></span>
   </button>`;
@@ -289,7 +295,7 @@ function openNewRanked() {
       try {
         await createRanked(toDuel());
         playAccept(); haptic('record');
-        toast(`<b>${esc(t('ranked.posted', { tier: t(`ranked.tier.${s.board}`) }))}</b>`, { icon: svg('trophy') });
+        toast(`<b>${esc(t('ranked.posted', { tier: boardName(s.board) }))}</b>`, { icon: svg('trophy') });
         closeLayer(root);
       } catch (err) { toast(esc(challengeError(err)), { icon: svg('warn') }); }
     });
@@ -303,16 +309,18 @@ function openNewRanked() {
 function openRanks() {
   const s = standing();
   const root = openLayer('ranks', { className: 'gear-layer', instant: true, reuse: false });
-  const at = TIERS.indexOf(s.board);
+  const at = rankOfMe(s).rank;
   const left = myRanked()?.bonusLeft ?? RANKED_RULES.bonusWins;
   const fact = (label, value) => `<div><dt>${esc(label)}</dt><dd class="data-num">${value}</dd></div>`;
+  // the ten ranks; what a win pays and the top bet come from the board a rank's trophies play on
+  const boardAt = (tr) => RANKED_RULES.tiers.filter(([, from]) => from <= tr).at(-1)[0];
   root.innerHTML = `<div class="fh-screen gw-screen rk-screen rl-screen" role="dialog" aria-modal="true" aria-labelledby="rl-title">
     ${sheetHead({ lead: 'back', title: t('ranked.ranks'), id: 'rl-title', action: '' })}
-    <ol class="rl" tabindex="0" aria-label="${esc(t('ranked.ranks'))}">${RANKED_RULES.tiers.map(([id, from], i) => `<li class="rl-card${i === at ? ' is-me' : ''}" data-tier="${id}" ${i === at ? 'aria-current="true"' : ''}>
+    <ol class="rl" tabindex="0" aria-label="${esc(t('ranked.ranks'))}">${CLUB_RANKS.map((rk, i) => { const from = DUEL_STARTS[i]; const id = boardAt(from); return `<li class="rl-card${i === at ? ' is-me' : ''}" data-tier="${id}" ${i === at ? 'aria-current="true"' : ''}>
       ${i === at ? `<em>${esc(t(s.tier === 'placement' ? 'ranked.startHere' : 'ranked.youHere'))}</em>` : ''}
-      <img src="${BADGE(id)}" width="132" height="132" alt=""><h3>${esc(t(`ranked.tier.${id}`))}</h3><p>${svg('trophy')}${fmtNum(from)}${i < TIERS.length - 1 ? `–${fmtNum(RANKED_RULES.tiers[i + 1][1] - 1)}` : '+'}</p>
+      <img src="${rankArt(rk)}" width="132" height="132" alt=""><h3>${esc(rk.name)}</h3><p>${svg('trophy')}${fmtNum(from)}${i < CLUB_RANKS.length - 1 ? `–${fmtNum(DUEL_STARTS[i + 1] - 1)}` : '+'}</p>
       <dl><div class="rl-bonus"><dt>${esc(t('ranked.winBonus'))}</dt><dd class="data-num">${COIN}${fmtNum(RANKED_RULES.winBonus[id])}</dd></div>
-        ${fact(t('ranked.weekMax'), `${COIN}${fmtNum(RANKED_RULES.winBonus[id] * RANKED_RULES.bonusWins)}`)}${fact(t('ranked.topBet'), `${COIN}${fmtNum(RANKED_RULES.stakeCap[id])}`)}</dl></li>`).join('')}</ol>
+        ${fact(t('ranked.weekMax'), `${COIN}${fmtNum(RANKED_RULES.winBonus[id] * RANKED_RULES.bonusWins)}`)}${fact(t('ranked.topBet'), `${COIN}${fmtNum(RANKED_RULES.stakeCap[id])}`)}</dl></li>`; }).join('')}</ol>
     <p class="rl-left">${esc(left ? t('ranked.bonusLeft', { n: left }) : t('ranked.bonusDone'))}</p>
   </div>`;
   const list = root.querySelector('.rl'); const mine = root.querySelector('.rl-card.is-me');

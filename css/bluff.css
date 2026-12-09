@@ -260,3 +260,7 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-played p { margin: 0; text-align: left; font: 700 14px/1.35 var(--font-header); }
 .bl-mark.is-card img { object-fit: cover; border-radius: 5px; box-shadow: 0 0 0 1.5px #16264D; }
 .bl-aim.is-fx img { object-fit: cover; border-radius: 7px; box-shadow: 0 0 0 2px #fff; }
+/* what you see of the other club stops at a fog bomb or a storm */
+.bl-teams li.bl-seen { grid-template-columns: 30px minmax(0, 1fr); min-height: 0; padding: 5px 8px; background: #FFE9C2; color: #5A3A10; font: 800 12px/1.2 var(--font-header); }
+.bl-seen img { width: 30px; height: 30px; object-fit: cover; border-radius: 7px; }
+.bl-seen span { display: grid; } .bl-seen b { font-size: 13px; }

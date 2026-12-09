@@ -1,0 +1,36 @@
+// club-rank.js: a club's league rank from its league points (0072, 0073). Only club against club moves the points.
+// Ten ranks, races from the shortest to the hardest: 5K to Challenger. Each but the last has three divisions, 3 up
+// to 1. A division is BLUFF.league.div points wide at the bottom and divUp wider each rank up. Pure.
+
+import { BLUFF } from './bluff.js';
+
+/** The ranks, bottom to top: id (its emblem: icons/UI/club-ranks/<id>.webp) and the name on it. */
+export const CLUB_RANKS = [
+  { id: 'r01-5k', name: '5K' }, { id: 'r02-10k', name: '10K' }, { id: 'r03-21k', name: '21K' },
+  { id: 'r04-sprint', name: 'Sprint' }, { id: 'r05-113', name: '113' }, { id: 'r06-42k', name: '42K' },
+  { id: 'r07-82k', name: '82K' }, { id: 'r08-226', name: '226' }, { id: 'r09-moske', name: 'MOSKE' },
+  { id: 'r10-challenger', name: 'Challenger' },
+];
+const DIVS = 3;
+const width = (r) => BLUFF.league.div + BLUFF.league.divUp * r;
+
+/**
+ * Where `points` put a club: { rank (0..9), id, name, div (3, 2, 1; null for Challenger), from, to (the points the
+ * division starts and ends at; to null at the top), k (0..1 of the way through it) }.
+ */
+export function clubRankOf(points = 0) {
+  let from = 0; const p = Math.max(0, Number(points) || 0);
+  for (let r = 0; r < CLUB_RANKS.length - 1; r++) {
+    for (let d = DIVS; d >= 1; d--) {
+      const to = from + width(r);
+      if (p < to) return { rank: r, ...CLUB_RANKS[r], div: d, from, to, k: (p - from) / (to - from) };
+      from = to;
+    }
+  }
+  return { rank: CLUB_RANKS.length - 1, ...CLUB_RANKS.at(-1), div: null, from, to: null, k: 1 };
+}
+/** The points Challenger starts at. */
+export const CHALLENGER = clubRankOf(1e9).from;
+/** "42K 2", "Challenger". */
+export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
+export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;

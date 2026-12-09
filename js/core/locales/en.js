@@ -4111,3 +4111,6 @@ en.scenery = { btn: 'Change scenery', title: 'Change scenery', ville: 'The Ville
 en.town = { club: 'Club house', gear: 'Item shop', store: 'MOSKE store', van: 'Delivery van', build: 'Build', rebuild: 'Rebuild', takes: 'Takes {n} minutes', done: '{name} is ready', coins: 'coins' };
 en.bl.queue = { title: 'Club queue', auto: 'Auto', size: '{n}v{n}', how: 'Auto races as many as call, up to 9. Clubs are matched on how their racers actually train, not on rank.' };
 en.bl.err.owner = 'Only the club owner can change the queue.';
+en.bl.rank = { pts: '{n} league points', next: '{n} to the next division' };
+en.bl.board = { title: 'Boss board', how: 'This month\'s clubs that beat the bosses, by how much each racer won. The top clubs win special cosmetics. Boss races give no league points: only club against club does.', size: '{n}v{n}', mine: 'Your club: #{n} of {of}', none: 'No club has beaten the bosses this month yet.' };
+en.club.cr.league = 'League';

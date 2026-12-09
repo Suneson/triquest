@@ -215,3 +215,20 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-km .bl-bar { height: 12px; } .bl-km .bl-bar i { transition: none; transform-origin: 0 50%; } .bl-km.is-done .bl-bar i { background: linear-gradient(#6FDB98, #23803C); }
 /* at the finish the names stand at the winners' feet, each with its tick */
 .bl-tags.is-end .bl-tag { display: flex; align-items: center; gap: 3px; } .bl-tags.is-end .bl-bubble { order: 1; } .bl-tags.is-end .bl-bubble img { width: 26px; height: 26px; }
+
+/* club ranks (0073) and the boss board */
+.bl-rank { width: 28px; height: 28px; margin-left: 4px; vertical-align: middle; object-fit: contain; }
+.bl-rankline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bl-rankline img { object-fit: contain; flex: none; }
+.bl-rankline span { display: grid; gap: 2px; }
+.bl-rankline b { font: 900 18px/1.1 var(--font-header); color: var(--navy); }
+.bl-rankline small { color: #5B6478; font-size: 13px; }
+.bl-board ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.bl-board li { display: grid; grid-template-columns: 26px 32px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 2px #CFC4AE; }
+.bl-board li.is-me { background: #D5E7FF; box-shadow: 0 0 0 2px #1F62C4; }
+.bl-board li img { width: 32px; height: 32px; object-fit: contain; }
+.bl-board li span { font-weight: 750; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-board li small { color: #5B6478; }
+.bl-board li strong { font: 900 16px/1 var(--font-header); color: #1E7A3A; font-variant-numeric: tabular-nums; }
+.bl-board > p { margin: 6px 2px 0; color: #5B6478; font-size: 13px; line-height: 1.4; }
+.bl-board h3 img { width: 28px; height: 28px; vertical-align: middle; margin-right: 6px; }

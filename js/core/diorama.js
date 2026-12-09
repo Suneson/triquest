@@ -8,7 +8,7 @@
 
 import { ROOM_GEOMETRY, ROOM_SIZE } from './placement.js';
 import { VILLE } from './ville-art.js';
-import { CLUB } from './club-art.js';
+import { townArt, clubArt } from './scenery.js';
 
 export const ENV = {
   src: 'icons/Pixelart/NEW/env-ground-sky.webp',
@@ -24,7 +24,7 @@ export const ENV = {
 const TILE_ZOOM = 68;
 const CLUB_OPEN = 20;   // it opens this many tiles across
 const clubEnv = () => {
-  const { world, tiles, floor: f, tileW } = CLUB;
+  const { world, tiles, floor: f, tileW } = clubArt();
   return { src: tiles[0].src, tiles, w: world.w, h: world.h, plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
     club: true, slabView: 48 / CLUB_OPEN, maxS: TILE_ZOOM / tileW, tower: [], rail: null };
 };
@@ -37,10 +37,10 @@ export const plotMode = () => plotOn;
 const TOWN_ZOOM = 52;   // as TILE_ZOOM: the painting has fewer px than the old map had
 const mid = [(VILLE.floor.left[0] + VILLE.floor.right[0]) / 2, (VILLE.floor.back[1] + VILLE.floor.front[1]) / 2];
 const far = (p) => Math.hypot(p.x + p.w / 2 - mid[0], p.y + p.h / 2 - mid[1]);
-const TOWN_TILES = [...VILLE.tiles].sort((p, q) => far(p) - far(q));   // the gym's first
 const townEnv = () => {
-  const { world, floor: f, tileW } = VILLE;
-  return { src: TOWN_TILES[0].src, tiles: TOWN_TILES, w: world.w, h: world.h,
+  const { world, floor: f, tileW, tiles } = townArt();
+  const near = [...tiles].sort((p, q) => far(p) - far(q));   // the gym's first
+  return { src: near[0].src, tiles: near, w: world.w, h: world.h,
     plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
     maxS: TOWN_ZOOM / tileW, pickS: 26 / tileW, sharpAt: 0.46, openH: 5800, tower: [], rail: null, plotBase: true };
 };

@@ -9,6 +9,7 @@ import { esc } from './ui.js';
 import { t, fmtNum } from '../core/i18n.js';
 import { svg } from '../core/icons.js';
 import { VILLE } from '../core/ville-art.js';
+import { townArt } from '../core/scenery.js';
 import { placeableById } from '../core/placement.js';
 import { builderById, hasBuilder } from '../core/builders.js';
 import { ISLAND_RULES, TOWN_PIECES } from '../core/island.js';
@@ -48,7 +49,7 @@ function refresh() { layPieces(ctx.world, townPieces(), !!ctx.world.querySelecto
 const standing = (id) => (TOWN_PIECES[id] ? townPiece(TOWN_PIECES[id]).state === 'built' : hasBuilder(builderById(id), gearState().inventory));
 /** The ruins and empty plots to lay over the painting. A row with a gap in it is its empty ground, with those that stand drawn on it, back to front. */
 export function townPieces() {
-  const { ruins, rows } = VILLE.unbuilt;
+  const { ruins, rows } = townArt().unbuilt;
   const out = Object.keys(ruins).filter((id) => !standing(id)).map((id) => ruins[id].pic);
   for (const r of rows) if (!r.on.every((o) => standing(o.id))) out.push(r.empty, ...r.on.filter((o) => standing(o.id)).map((o) => o.pic));
   return out;
@@ -202,7 +203,7 @@ const ARRIVE = 9000; const LEAVE = 15000;   // ms, along the whole road
 const van = { el: null, state: 'away', raf: 0 };
 
 function mountVan() {
-  const { vans, cover, road } = VILLE;
+  const { vans, cover, road } = townArt();
   const layer = document.createElement('div');
   layer.className = 'dg-town';
   const pic = (p, cls, w, h) => `<img class="${cls} gl-on" data-gl-src="${p.src}" alt="" draggable="false" style="left:${p.x || 0}px;top:${p.y || 0}px;width:${w}px;height:${h}px"${cls === 'is-roof' ? '' : ' hidden'}>`;
@@ -218,7 +219,8 @@ function mountVan() {
 /** The van drives behind the store, or behind what's left of it. */
 function syncCover() {
   const im = van.el?.querySelector('.is-roof'); if (!im) return;
-  const c = standing('store') ? VILLE.cover : VILLE.unbuilt.ruins.store.cover;
+  const art = townArt();
+  const c = standing('store') ? art.cover : art.unbuilt.ruins.store?.cover || art.cover;
   if ((im.getAttribute('src') || im.dataset.glSrc) === c.src) return;
   if (im.classList.contains('gl-on')) { im.removeAttribute('src'); im.dataset.glSrc = c.src; } else im.src = c.src;
   Object.assign(im.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });

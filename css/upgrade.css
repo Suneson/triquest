@@ -145,3 +145,16 @@
 body.rm .bi-stat, body.rm .bi-job-card, body.rm .bi-stat.is-ready .bi-stat-ico, body.rm .bi-stat.is-used { animation: none; }
 /* its price: the coins and the carbs side by side under the words */
 .up-go { grid-template-columns: auto auto; justify-content: center; column-gap: 16px; } .up-go b { grid-column: 1 / -1; }
+
+/* ---- change scenery (scenery-view.js): a big picture of each ---- */
+.scn-list { display: grid; align-content: start; gap: 12px; padding: 14px; }
+.scn-card { position: relative; padding: 0; border: 4px solid #fff; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 4px 0 #CFC4AE; touch-action: manipulation; transition: transform .12s ease-out; }
+.scn-card:active { transform: scale(.97); }
+.scn .scn-card img { display: block; width: 100%; max-width: none; height: auto; max-height: none; min-height: 0; margin: 0; aspect-ratio: 18 / 11; object-fit: cover; }
+.scn-card b { position: absolute; left: 10px; bottom: 10px; padding: 5px 13px; border-radius: 99px; background: #16264D; color: #fff; font-size: 16px; font-weight: 900; }
+.scn-card i { display: none; position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%; background: #2F9E5B; color: #fff; font: 900 18px/32px system-ui; text-align: center; }
+.scn-card[aria-pressed="true"] { border-color: #2F9E5B; }
+.scn-card[aria-pressed="true"] i { display: block; }
+/* the statue's menu can have four buttons: they share the width */
+.dg-menu-btns { max-width: calc(100vw - 16px); margin-inline: auto; }
+.dg-menu-btns > .dg-sq { flex: 0 1 auto; min-width: 0; }

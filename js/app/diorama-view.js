@@ -82,6 +82,7 @@ import { roomCopy } from '../core/room-art.js';
 import { passMonthAt } from '../core/battle-pass.js';
 import { passMonth as passMonthSkins } from '../core/skins.js';
 import { VILLE } from '../core/ville-art.js';
+import { setScenery } from '../core/scenery.js';
 import { mountTown, closeMenu, townPieces, layPieces } from './town-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
@@ -264,6 +265,7 @@ function trophyOrb(room) {
 
 /** The GYM tab (it was Profile). */
 export function renderDiorama(ctx, avatarBtn = '') {
+  setScenery(store.getSettings().scenery);
   const room = activeRoom();
   const ready = unseenFinished().length;
   const club = room === 'club';
@@ -281,6 +283,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
         <button class="dg-sq" data-dg-open hidden><img alt="" width="64" height="64" draggable="false"><span></span><b class="dg-sq-n"></b></button>
         <button class="dg-sq" data-dg-sit hidden><img src="icons/Items/clan-chesterfield-armchair-a.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('clubRoom.sit'))}</span></button>
         <button class="dg-sq" data-dg-up hidden><img src="icons/Builders/face-blue.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('jobs.upgrade'))}</span><b class="dg-sq-n"></b></button>
+        <button class="dg-sq" data-dg-scene hidden><img src="icons/UI/base/scenery.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('scenery.btn'))}</span></button>
         <button class="dg-sq" data-dg-rot hidden aria-label="${esc(t('cp.rotate'))}"><img src="icons/UI/rotate.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('cp.menu.rotate'))}</span></button>
         <button class="dg-sq" data-dg-stash aria-label="${esc(t('cp.menu.stashAria'))}"><img src="icons/UI/stash.webp" alt="" width="64" height="64" draggable="false"><span>${esc(t('cp.menu.stash'))}</span></button>
         ${isTester() ? `<button class="dg-sq" data-dg-size aria-label="${esc(t('cp.size.title'))}"><span class="dg-sq-i" aria-hidden="true">⇲</span><span>${esc(t('cp.size.btn'))}</span></button>` : ''}
@@ -1079,6 +1082,7 @@ export function wireDiorama(root, ctx) {
       if (chosen) {
         menu.querySelector('[data-dg-menu-name]').textContent = chosen.core ? `${itemName(chosen.id)} · ${t('loop.quad.lv', { n: buildingLevel(HALL) })}` : itemName(chosen.id);
         menu.querySelector('[data-dg-rot]').hidden = !chosen.faces;
+        menu.querySelector('[data-dg-scene]').hidden = chosen.id !== 'hall-statue';
         menu.querySelector('[data-dg-sit]').hidden = room !== 'club' || !canSit(chosen.id) || !walk.w;
         const sizeBox = menu.querySelector('[data-dg-sizebox]');
         if (sizeBox) {
@@ -1608,6 +1612,8 @@ export function wireDiorama(root, ctx) {
     draw();
   };
   root.querySelector('[data-dg-sit]').onclick = (e) => { e.stopPropagation(); const id = view.sel; deselect(); sitOn(id); };
+  // the statue changes the scenery round the gym
+  root.querySelector('[data-dg-scene]').onclick = (e) => { e.stopPropagation(); haptic('tick'); deselect(); import('./scenery-view.js').then((m) => m.openScenery()); };
   // a building's next level: the builders' upgrade sheet
   root.querySelector('[data-dg-up]').onclick = (e) => {
     e.stopPropagation(); haptic('tick');

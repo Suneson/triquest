@@ -3,268 +3,26 @@
 export const VILLE = {
  "world": {
   "w": 15000,
-  "h": 7250
+  "h": 8350
  },
- "tiles": [
-  {
-   "small": "icons/Ville/town-0-0-r2.webp",
-   "src": "icons/Ville/near-0-0-r2.webp",
-   "x": 0.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-0-1-r2.webp",
-   "src": "icons/Ville/near-0-1-r2.webp",
-   "x": 2500.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-0-2-r2.webp",
-   "src": "icons/Ville/near-0-2-r2.webp",
-   "x": 5000.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-0-3-r2.webp",
-   "src": "icons/Ville/near-0-3-r2.webp",
-   "x": 7500.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-0-4-r2.webp",
-   "src": "icons/Ville/near-0-4-r2.webp",
-   "x": 10000.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-0-5-r2.webp",
-   "src": "icons/Ville/near-0-5-r2.webp",
-   "x": 12500.0,
-   "y": 0.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-0-r2.webp",
-   "src": "icons/Ville/near-1-0-r2.webp",
-   "x": 0.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-1-r2.webp",
-   "src": "icons/Ville/near-1-1-r2.webp",
-   "x": 2500.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-2-r2.webp",
-   "src": "icons/Ville/near-1-2-r2.webp",
-   "x": 5000.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-3-r2.webp",
-   "src": "icons/Ville/near-1-3-r2.webp",
-   "x": 7500.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-4-r2.webp",
-   "src": "icons/Ville/near-1-4-r2.webp",
-   "x": 10000.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-1-5-r2.webp",
-   "src": "icons/Ville/near-1-5-r2.webp",
-   "x": 12500.0,
-   "y": 1450.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-0-r2.webp",
-   "src": "icons/Ville/near-2-0-r2.webp",
-   "x": 0.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-1-r2.webp",
-   "src": "icons/Ville/near-2-1-r2.webp",
-   "x": 2500.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-2-r2.webp",
-   "src": "icons/Ville/near-2-2-r2.webp",
-   "x": 5000.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-3-r2.webp",
-   "src": "icons/Ville/near-2-3-r2.webp",
-   "x": 7500.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-4-r2.webp",
-   "src": "icons/Ville/near-2-4-r2.webp",
-   "x": 10000.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-2-5-r2.webp",
-   "src": "icons/Ville/near-2-5-r2.webp",
-   "x": 12500.0,
-   "y": 2900.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-0-r2.webp",
-   "src": "icons/Ville/near-3-0-r2.webp",
-   "x": 0.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-1-r2.webp",
-   "src": "icons/Ville/near-3-1-r2.webp",
-   "x": 2500.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-2-r2.webp",
-   "src": "icons/Ville/near-3-2-r2.webp",
-   "x": 5000.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-3-r2.webp",
-   "src": "icons/Ville/near-3-3-r2.webp",
-   "x": 7500.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-4-r2.webp",
-   "src": "icons/Ville/near-3-4-r2.webp",
-   "x": 10000.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-3-5-r2.webp",
-   "src": "icons/Ville/near-3-5-r2.webp",
-   "x": 12500.0,
-   "y": 4350.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-0-r2.webp",
-   "src": "icons/Ville/near-4-0-r2.webp",
-   "x": 0.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-1-r2.webp",
-   "src": "icons/Ville/near-4-1-r2.webp",
-   "x": 2500.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-2-r2.webp",
-   "src": "icons/Ville/near-4-2-r2.webp",
-   "x": 5000.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-3-r2.webp",
-   "src": "icons/Ville/near-4-3-r2.webp",
-   "x": 7500.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-4-r2.webp",
-   "src": "icons/Ville/near-4-4-r2.webp",
-   "x": 10000.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  },
-  {
-   "small": "icons/Ville/town-4-5-r2.webp",
-   "src": "icons/Ville/near-4-5-r2.webp",
-   "x": 12500.0,
-   "y": 5800.0,
-   "w": 2500.0,
-   "h": 1450.0
-  }
- ],
  "grid": 48,
  "tileW": 100.7,
  "floor": {
   "back": [
    7548.8,
-   2480.0
+   3580.0
   ],
   "right": [
    9965.6,
-   3656.0
+   4756.0
   ],
   "front": [
    7548.8,
-   4832.0
+   5932.0
   ],
   "left": [
    5131.9,
-   3656.0
+   4756.0
   ]
  },
  "places": [
@@ -273,27 +31,27 @@ export const VILLE = {
    "pts": [
     [
      940,
-     3436
+     4536
     ],
     [
      2350,
-     4122
+     5222
     ],
     [
      3659,
-     3484
+     4584
     ],
     [
      3659,
-     2662
+     3762
     ],
     [
      2249,
-     1976
+     3076
     ],
     [
      940,
-     2613
+     3713
     ]
    ]
   },
@@ -302,27 +60,27 @@ export const VILLE = {
    "pts": [
     [
      7926,
-     1855
+     2955
     ],
     [
      8656,
-     2210
+     3310
     ],
     [
      9286,
-     1904
+     3004
     ],
     [
      9286,
-     1272
+     2372
     ],
     [
      8556,
-     916
+     2016
     ],
     [
      7926,
-     1223
+     2323
     ]
    ]
   },
@@ -331,27 +89,27 @@ export const VILLE = {
    "pts": [
     [
      8782,
-     2272
+     3372
     ],
     [
      9512,
-     2627
+     3727
     ],
     [
      10142,
-     2321
+     3421
     ],
     [
      10142,
-     1688
+     2788
     ],
     [
      9412,
-     1333
+     2433
     ],
     [
      8782,
-     1639
+     2739
     ]
    ]
   },
@@ -360,27 +118,27 @@ export const VILLE = {
    "pts": [
     [
      9638,
-     2688
+     3788
     ],
     [
      10368,
-     3044
+     4144
     ],
     [
      10998,
-     2737
+     3837
     ],
     [
      10998,
-     2105
+     3205
     ],
     [
      10268,
-     1750
+     2850
     ],
     [
      9638,
-     2056
+     3156
     ]
    ]
   },
@@ -389,27 +147,27 @@ export const VILLE = {
    "pts": [
     [
      11627,
-     4054
+     5154
     ],
     [
      13037,
-     4740
+     5840
     ],
     [
      14246,
-     4152
+     5252
     ],
     [
      14246,
-     3393
+     4493
     ],
     [
      12836,
-     2707
+     3807
     ],
     [
      11627,
-     3295
+     4395
     ]
    ]
   },
@@ -418,27 +176,27 @@ export const VILLE = {
    "pts": [
     [
      6340,
-     1745
+     2845
     ],
     [
      6869,
-     2002
+     3102
     ],
     [
      7398,
-     1745
+     2845
     ],
     [
      7398,
-     1271
+     2371
     ],
     [
      6869,
-     1013
+     2113
     ],
     [
      6340,
-     1271
+     2371
     ]
    ]
   },
@@ -447,27 +205,27 @@ export const VILLE = {
    "pts": [
     [
      5535,
-     2137
+     3237
     ],
     [
      6063,
-     2394
+     3494
     ],
     [
      6592,
-     2137
+     3237
     ],
     [
      6592,
-     1663
+     2763
     ],
     [
      6063,
-     1405
+     2505
     ],
     [
      5535,
-     1663
+     2763
     ]
    ]
   },
@@ -476,27 +234,27 @@ export const VILLE = {
    "pts": [
     [
      4729,
-     2529
+     3629
     ],
     [
      5258,
-     2786
+     3886
     ],
     [
      5786,
-     2529
+     3629
     ],
     [
      5786,
-     2055
+     3155
     ],
     [
      5258,
-     1797
+     2897
     ],
     [
      4729,
-     2055
+     3155
     ]
    ]
   },
@@ -505,27 +263,27 @@ export const VILLE = {
    "pts": [
     [
      3924,
-     2921
+     4021
     ],
     [
      4452,
-     3178
+     4278
     ],
     [
      4981,
-     2921
+     4021
     ],
     [
      4981,
-     2447
+     3547
     ],
     [
      4452,
-     2189
+     3289
     ],
     [
      3924,
-     2447
+     3547
     ]
    ]
   }
@@ -565,133 +323,634 @@ export const VILLE = {
  "road": {
   "stop": [
    9345,
-   4548
+   5648
   ],
   "far": [
    16125,
-   1128
+   2228
   ]
  },
  "vans": {
   "in": {
-   "src": "icons/Ville/van-in-r2.webp",
+   "src": "icons/Ville/van-in-r3.webp",
    "w": 804,
    "ar": 0.8964
   },
   "out": {
-   "src": "icons/Ville/van-out-r2.webp",
+   "src": "icons/Ville/van-out-r3.webp",
    "w": 804,
    "ar": 0.8464
   }
  },
- "cover": {
-  "src": "icons/Ville/store-roof-r2.webp",
-  "x": 11550.0,
-  "y": 2750.0,
-  "w": 2100.0,
-  "h": 1100.0
- },
- "unbuilt": {
-  "ruins": {
-   "club": {
-    "pic": {
-     "src": "icons/Ville/club-ruin-r2.webp",
-     "x": 795.0,
-     "y": 1872.5,
-     "w": 3235.0,
-     "h": 2460.0
-    }
-   },
-   "store": {
-    "pic": {
-     "src": "icons/Ville/store-ruin-r2.webp",
-     "x": 11295.0,
-     "y": 2645.0,
-     "w": 3090.0,
-     "h": 2360.0
+ "skins": {
+  "ville": {
+   "tiles": [
+    {
+     "small": "icons/Ville/town-0-0-r3.webp",
+     "src": "icons/Ville/near-0-0-r3.webp",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
     },
-    "cover": {
-     "src": "icons/Ville/store-ruin-cover-r2.webp",
-     "x": 11580.0,
-     "y": 2772.5,
-     "w": 1590.0,
-     "h": 1255.0
+    {
+     "small": "icons/Ville/town-0-1-r3.webp",
+     "src": "icons/Ville/near-0-1-r3.webp",
+     "x": 2500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-0-2-r3.webp",
+     "src": "icons/Ville/near-0-2-r3.webp",
+     "x": 5000.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-0-3-r3.webp",
+     "src": "icons/Ville/near-0-3-r3.webp",
+     "x": 7500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-0-4-r3.webp",
+     "src": "icons/Ville/near-0-4-r3.webp",
+     "x": 10000.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-0-5-r3.webp",
+     "src": "icons/Ville/near-0-5-r3.webp",
+     "x": 12500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-0-r3.webp",
+     "src": "icons/Ville/near-1-0-r3.webp",
+     "x": 0.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-1-r3.webp",
+     "src": "icons/Ville/near-1-1-r3.webp",
+     "x": 2500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-2-r3.webp",
+     "src": "icons/Ville/near-1-2-r3.webp",
+     "x": 5000.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-3-r3.webp",
+     "src": "icons/Ville/near-1-3-r3.webp",
+     "x": 7500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-4-r3.webp",
+     "src": "icons/Ville/near-1-4-r3.webp",
+     "x": 10000.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-1-5-r3.webp",
+     "src": "icons/Ville/near-1-5-r3.webp",
+     "x": 12500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-0-r3.webp",
+     "src": "icons/Ville/near-2-0-r3.webp",
+     "x": 0.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-1-r3.webp",
+     "src": "icons/Ville/near-2-1-r3.webp",
+     "x": 2500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-2-r3.webp",
+     "src": "icons/Ville/near-2-2-r3.webp",
+     "x": 5000.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-3-r3.webp",
+     "src": "icons/Ville/near-2-3-r3.webp",
+     "x": 7500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-4-r3.webp",
+     "src": "icons/Ville/near-2-4-r3.webp",
+     "x": 10000.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-2-5-r3.webp",
+     "src": "icons/Ville/near-2-5-r3.webp",
+     "x": 12500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-0-r3.webp",
+     "src": "icons/Ville/near-3-0-r3.webp",
+     "x": 0.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-1-r3.webp",
+     "src": "icons/Ville/near-3-1-r3.webp",
+     "x": 2500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-2-r3.webp",
+     "src": "icons/Ville/near-3-2-r3.webp",
+     "x": 5000.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-3-r3.webp",
+     "src": "icons/Ville/near-3-3-r3.webp",
+     "x": 7500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-4-r3.webp",
+     "src": "icons/Ville/near-3-4-r3.webp",
+     "x": 10000.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-3-5-r3.webp",
+     "src": "icons/Ville/near-3-5-r3.webp",
+     "x": 12500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-0-r3.webp",
+     "src": "icons/Ville/near-4-0-r3.webp",
+     "x": 0.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-1-r3.webp",
+     "src": "icons/Ville/near-4-1-r3.webp",
+     "x": 2500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-2-r3.webp",
+     "src": "icons/Ville/near-4-2-r3.webp",
+     "x": 5000.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-3-r3.webp",
+     "src": "icons/Ville/near-4-3-r3.webp",
+     "x": 7500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-4-r3.webp",
+     "src": "icons/Ville/near-4-4-r3.webp",
+     "x": 10000.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/town-4-5-r3.webp",
+     "src": "icons/Ville/near-4-5-r3.webp",
+     "x": 12500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
     }
+   ],
+   "cover": {
+    "src": "icons/Ville/store-roof-r3.webp",
+    "x": 11550.0,
+    "y": 3700.0,
+    "w": 2100.0,
+    "h": 1250.0
+   },
+   "unbuilt": {
+    "ruins": {
+     "club": {
+      "pic": {
+       "src": "icons/Ville/club-ruin-r3.webp",
+       "x": 795.0,
+       "y": 2972.5,
+       "w": 3235.0,
+       "h": 2460.0
+      }
+     },
+     "store": {
+      "pic": {
+       "src": "icons/Ville/store-ruin-r3.webp",
+       "x": 11295.0,
+       "y": 3745.0,
+       "w": 3090.0,
+       "h": 2360.0
+      },
+      "cover": {
+       "src": "icons/Ville/store-ruin-cover-r3.webp",
+       "x": 11580.0,
+       "y": 3872.5,
+       "w": 1590.0,
+       "h": 1255.0
+      }
+     }
+    },
+    "rows": [
+     {
+      "empty": {
+       "src": "icons/Ville/huts-empty-r3.webp",
+       "x": 4632.5,
+       "y": 2015.0,
+       "w": 2855.0,
+       "h": 1915.0
+      },
+      "on": [
+       {
+        "id": "builder-gold",
+        "pic": {
+         "src": "icons/Ville/gold-r3.webp",
+         "x": 6292.5,
+         "y": 2065.0,
+         "w": 1155.0,
+         "h": 1095.0
+        }
+       },
+       {
+        "id": "builder-green",
+        "pic": {
+         "src": "icons/Ville/green-r3.webp",
+         "x": 5487.5,
+         "y": 2457.5,
+         "w": 1150.0,
+         "h": 1095.0
+        }
+       },
+       {
+        "id": "builder-red",
+        "pic": {
+         "src": "icons/Ville/red-r3.webp",
+         "x": 4682.5,
+         "y": 2850.0,
+         "w": 1150.0,
+         "h": 1095.0
+        }
+       }
+      ]
+     },
+     {
+      "empty": {
+       "src": "icons/Ville/shops-empty-r3.webp",
+       "x": 8667.5,
+       "y": 2237.5,
+       "w": 2460.0,
+       "h": 1970.0
+      },
+      "on": [
+       {
+        "id": "coffee-shop",
+        "pic": {
+         "src": "icons/Ville/coffee-r3.webp",
+         "x": 8720.0,
+         "y": 2290.0,
+         "w": 1470.0,
+         "h": 1495.0
+        }
+       },
+       {
+        "id": "gel-stand",
+        "pic": {
+         "src": "icons/Ville/gel-r3.webp",
+         "x": 9592.5,
+         "y": 2720.0,
+         "w": 1485.0,
+         "h": 1480.0
+        }
+       }
+      ]
+     }
+    ]
    }
   },
-  "rows": [
-   {
-    "empty": {
-     "src": "icons/Ville/huts-empty-r2.webp",
-     "x": 4632.5,
-     "y": 915.0,
-     "w": 2855.0,
-     "h": 1915.0
+  "greek": {
+   "tiles": [
+    {
+     "small": "icons/Ville/greek-town-0-0-r3.webp",
+     "src": "icons/Ville/greek-near-0-0-r3.webp",
+     "x": 0.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
     },
-    "on": [
-     {
-      "id": "builder-gold",
-      "pic": {
-       "src": "icons/Ville/gold-r2.webp",
-       "x": 6292.5,
-       "y": 965.0,
-       "w": 1155.0,
-       "h": 1095.0
-      }
-     },
-     {
-      "id": "builder-green",
-      "pic": {
-       "src": "icons/Ville/green-r2.webp",
-       "x": 5487.5,
-       "y": 1357.5,
-       "w": 1150.0,
-       "h": 1095.0
-      }
-     },
-     {
-      "id": "builder-red",
-      "pic": {
-       "src": "icons/Ville/red-r2.webp",
-       "x": 4682.5,
-       "y": 1750.0,
-       "w": 1150.0,
-       "h": 1095.0
-      }
-     }
-    ]
+    {
+     "small": "icons/Ville/greek-town-0-1-r3.webp",
+     "src": "icons/Ville/greek-near-0-1-r3.webp",
+     "x": 2500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-0-2-r3.webp",
+     "src": "icons/Ville/greek-near-0-2-r3.webp",
+     "x": 5000.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-0-3-r3.webp",
+     "src": "icons/Ville/greek-near-0-3-r3.webp",
+     "x": 7500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-0-4-r3.webp",
+     "src": "icons/Ville/greek-near-0-4-r3.webp",
+     "x": 10000.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-0-5-r3.webp",
+     "src": "icons/Ville/greek-near-0-5-r3.webp",
+     "x": 12500.0,
+     "y": 0.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-0-r3.webp",
+     "src": "icons/Ville/greek-near-1-0-r3.webp",
+     "x": 0.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-1-r3.webp",
+     "src": "icons/Ville/greek-near-1-1-r3.webp",
+     "x": 2500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-2-r3.webp",
+     "src": "icons/Ville/greek-near-1-2-r3.webp",
+     "x": 5000.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-3-r3.webp",
+     "src": "icons/Ville/greek-near-1-3-r3.webp",
+     "x": 7500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-4-r3.webp",
+     "src": "icons/Ville/greek-near-1-4-r3.webp",
+     "x": 10000.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-1-5-r3.webp",
+     "src": "icons/Ville/greek-near-1-5-r3.webp",
+     "x": 12500.0,
+     "y": 1670.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-0-r3.webp",
+     "src": "icons/Ville/greek-near-2-0-r3.webp",
+     "x": 0.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-1-r3.webp",
+     "src": "icons/Ville/greek-near-2-1-r3.webp",
+     "x": 2500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-2-r3.webp",
+     "src": "icons/Ville/greek-near-2-2-r3.webp",
+     "x": 5000.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-3-r3.webp",
+     "src": "icons/Ville/greek-near-2-3-r3.webp",
+     "x": 7500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-4-r3.webp",
+     "src": "icons/Ville/greek-near-2-4-r3.webp",
+     "x": 10000.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-2-5-r3.webp",
+     "src": "icons/Ville/greek-near-2-5-r3.webp",
+     "x": 12500.0,
+     "y": 3340.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-0-r3.webp",
+     "src": "icons/Ville/greek-near-3-0-r3.webp",
+     "x": 0.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-1-r3.webp",
+     "src": "icons/Ville/greek-near-3-1-r3.webp",
+     "x": 2500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-2-r3.webp",
+     "src": "icons/Ville/greek-near-3-2-r3.webp",
+     "x": 5000.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-3-r3.webp",
+     "src": "icons/Ville/greek-near-3-3-r3.webp",
+     "x": 7500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-4-r3.webp",
+     "src": "icons/Ville/greek-near-3-4-r3.webp",
+     "x": 10000.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-3-5-r3.webp",
+     "src": "icons/Ville/greek-near-3-5-r3.webp",
+     "x": 12500.0,
+     "y": 5010.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-0-r3.webp",
+     "src": "icons/Ville/greek-near-4-0-r3.webp",
+     "x": 0.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-1-r3.webp",
+     "src": "icons/Ville/greek-near-4-1-r3.webp",
+     "x": 2500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-2-r3.webp",
+     "src": "icons/Ville/greek-near-4-2-r3.webp",
+     "x": 5000.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-3-r3.webp",
+     "src": "icons/Ville/greek-near-4-3-r3.webp",
+     "x": 7500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-4-r3.webp",
+     "src": "icons/Ville/greek-near-4-4-r3.webp",
+     "x": 10000.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    },
+    {
+     "small": "icons/Ville/greek-town-4-5-r3.webp",
+     "src": "icons/Ville/greek-near-4-5-r3.webp",
+     "x": 12500.0,
+     "y": 6680.0,
+     "w": 2500.0,
+     "h": 1670.0
+    }
+   ],
+   "cover": {
+    "src": "icons/Ville/greek-store-roof-r3.webp",
+    "x": 11550.0,
+    "y": 3200.0,
+    "w": 2100.0,
+    "h": 1750.0
    },
-   {
-    "empty": {
-     "src": "icons/Ville/shops-empty-r2.webp",
-     "x": 8667.5,
-     "y": 1137.5,
-     "w": 2460.0,
-     "h": 1970.0
-    },
-    "on": [
-     {
-      "id": "coffee-shop",
-      "pic": {
-       "src": "icons/Ville/coffee-r2.webp",
-       "x": 8720.0,
-       "y": 1190.0,
-       "w": 1470.0,
-       "h": 1495.0
-      }
-     },
-     {
-      "id": "gel-stand",
-      "pic": {
-       "src": "icons/Ville/gel-r2.webp",
-       "x": 9592.5,
-       "y": 1620.0,
-       "w": 1485.0,
-       "h": 1480.0
-      }
-     }
-    ]
+   "unbuilt": {
+    "ruins": {},
+    "rows": []
    }
-  ]
+  }
  }
 };

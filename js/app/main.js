@@ -530,6 +530,7 @@ function onClick(e) {
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
     case 'end-visit': endVisit(); break;
+    case 'open-race': import('./battle-view.js').then((m) => { m.leaveBattle(); m.setBattlePage('war'); closeAllLayers(); if (appState.tab === 'battle') render(); else goTab('battle'); }); break;
     case 'open-friends': import('./friends-view.js').then((m) => m.openFriends()); break;
     case 'visit-base':
       startVisit(el.dataset.uid, el.dataset.name || '')

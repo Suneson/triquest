@@ -286,3 +286,14 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-teams ul.is-flared { animation: bl-flare .9s ease-out; }
 @keyframes bl-flare { 0% { box-shadow: 0 0 0 0 #FFE08A; filter: brightness(1.8); } 60% { box-shadow: 0 0 0 8px rgba(255, 224, 138, .5); } 100% { box-shadow: 0 0 0 0 transparent; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .bl-teams ul.is-flared { animation: none; } }
+/* a row's name shortens, its km never do */
+.bl-teams .bl-name { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.bl-teams .bl-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-teams .bl-km-s { flex: none; margin-left: 0; white-space: nowrap; }
+/* the practice race's Close pill floats at the bottom: the panel ends above it */
+.bl-screen .bl .bl-panel.bl-panel { padding-bottom: calc(var(--safe-b) + 100px); }
+.bl-of .bl-plus { margin-right: 4px; vertical-align: 1px; }
+/* the bar and the points share the second line; only the marks sit beside the name */
+.bl-teams .bl-r2 { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bl-teams .bl-r2 .bl-bar { flex: 1; min-width: 0; }
+.bl-teams .bl-r2 .bl-of { flex: none; }

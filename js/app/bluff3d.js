@@ -393,6 +393,8 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
       if (still) tick(0);
       view.draw();
     },
+    /** Before a replay: everyone stands still on the line (no swimming in place) while the rest of them load. */
+    hold() { if (still || film) return; words = ''; calm(); boost = 1; moving = false; arch.visible = false; waits = [true, true]; for (const m of men.values()) pose(m); view.draw(); },
     /** Back on the course after a finish. */
     run() { if (still || film) return; words = ''; calm(); boost = 1; moving = true; arch.visible = false; for (const m of men.values()) pose(m); view.draw(); },
     /** To the end of the film that's playing. */

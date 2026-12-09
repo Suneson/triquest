@@ -129,3 +129,33 @@ test('a failed delete reports through onWriteError instead of failing silently',
   assert.ok(reported, 'the athlete is told the wipe did not reach the server');
   assert.match(reported.message, /offline/);
 });
+
+// ---- one phone, two accounts (9 Dec 2026) ------------------------------------
+
+test("rows the server refuses as another account's are dropped, the rest still upload", async () => {
+  const { SupabaseStore } = await import('../js/app/stores/supabase-store.js');
+  const sent = []; let dropped = [];
+  const client = { from: () => ({ upsert: async (p) => {
+    const rows = Array.isArray(p) ? p : [p];
+    if (rows.some((r) => r.id.startsWith('theirs'))) return { error: { code: '42501', message: 'new row violates row-level security policy' } };
+    sent.push(...rows.map((r) => r.id)); return { error: null };
+  } }) };
+  const s = new SupabaseStore(client, 'me');
+  s.cache = { deleteMany: (ids) => { dropped = ids; } };
+  await s._pushRows([{ id: 'mine-1' }, { id: 'theirs-1' }, { id: 'mine-2' }]);
+  assert.deepEqual(sent.sort(), ['mine-1', 'mine-2']);
+  assert.deepEqual(dropped, ['theirs-1']);
+});
+
+test("signing in as another account clears the last account's cached workouts", async () => {
+  const { SupabaseStore } = await import('../js/app/stores/supabase-store.js');
+  const store = new Map([['moske-store-owner', 'them']]);
+  const s = new SupabaseStore({}, 'me');
+  let replaced = null;
+  s.cache = { _store: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    hydrate() {}, snapshot: () => ({ version: 1, workouts: [{ id: 'theirs' }] }), replaceAll: (x) => { replaced = x; } };
+  s.pull = async () => {}; s._subscribeRealtime = () => {};
+  await s.hydrate();
+  assert.deepEqual(replaced.workouts, []);
+  assert.equal(store.get('moske-store-owner'), 'me');
+});

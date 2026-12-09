@@ -3,7 +3,7 @@
 // Postgres as the synced source of truth. Reconciliation is last-write-wins by
 // updated_at; remote changes stream in via realtime.
 
-import { LocalStore } from './local-store.js';
+import { LocalStore, migrate } from './local-store.js';
 import { upgradeExercises } from '../../core/sets.js';
 import { deriveGymExercises } from '../../core/gym-split.js';
 import { mergeByUpdatedAt, applyRemoteChange } from '../../core/sync.js';
@@ -71,6 +71,10 @@ export function rowToWorkout(r) {
   });
 }
 
+const OWNER_KEY = 'moske-store-owner';
+/** The server's "not yours" (row-level security): 42501, or a 403. */
+export const refused = (e) => e?.code === '42501' || e?.status === 403 || /row-level security/i.test(e?.message || '');
+
 export class SupabaseStore {
   constructor(client, userId, { onRemoteChange, onWriteError } = {}) {
     this.client = client;
@@ -87,6 +91,11 @@ export class SupabaseStore {
 
   async hydrate() {
     this.cache.hydrate();          // instant, offline-safe
+    // one phone, two accounts: the cache is the last account's. Never let it upload as this one (9 Dec 2026: a
+    // phone kept pushing another account's Strava rows, the server refused them and the sync stopped).
+    const owner = this._owner();
+    if (owner && owner !== this.userId) this.cache.replaceAll(migrate({ version: this.cache.snapshot()?.version, settings: {}, workouts: [], unlockedBadges: [] }));
+    this._owner(this.userId);
     await this.pull();             // network — tolerant of failure
     this._subscribeRealtime();
     return this.cache.snapshot();
@@ -188,11 +197,31 @@ export class SupabaseStore {
     if (workouts.length) await this._pushRows(workouts);
   }
 
+  _owner(set) {
+    try {
+      if (set === undefined) return this.cache._store?.getItem(OWNER_KEY) || null;
+      this.cache._store?.setItem(OWNER_KEY, set);
+    } catch { /* private mode */ }
+    return null;
+  }
+
   async _pushRows(workouts) {
     const rows = workouts.map((w) => workoutToRow(w, this.userId));
+    const theirs = [];
     for (let i = 0; i < rows.length; i += 200) {
-      const { error } = await this.client.from('workouts').upsert(rows.slice(i, i + 200));
-      if (error) throw error;
+      const chunk = rows.slice(i, i + 200);
+      const { error } = await this.client.from('workouts').upsert(chunk);
+      if (!error) continue;
+      if (!refused(error)) throw error;
+      // some row here is another account's (its id is taken on the server): send them one by one, drop those
+      for (const row of chunk) {
+        const { error: e1 } = await this.client.from('workouts').upsert(row);
+        if (e1 && refused(e1)) theirs.push(row.id); else if (e1) throw e1;
+      }
+    }
+    if (theirs.length) {
+      console.warn(`Supabase: ${theirs.length} cached workouts belong to another account; dropped from this phone`);
+      this.cache.deleteMany(theirs);
     }
   }
 

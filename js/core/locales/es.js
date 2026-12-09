@@ -4105,7 +4105,7 @@ Object.assign(es.bl, {
 });
 Object.assign(es.pg, { ranks: 'Rangos', rank1v1: '1v1', rankClub: 'Club', noClub: 'Aún sin club' });
 Object.assign(es.bl.fx, { fogUs: 'Tu bomba de niebla: ven los km de tu club hasta las {at}. El resto sale a las {t}.', fogThem: 'Bomba de niebla en su club: ves sus km hasta las {at}. El resto sale a las {t}, o ya con una Bengala.' });
-Object.assign(es.bl, { seen: 'Km hasta las {t}', seenWhy: { fog: 'Niebla', storm: 'Tormenta' } });
+Object.assign(es.bl, { seen: 'Últimos km vistos: {t}', seenWhy: { fog: 'Niebla', storm: 'Tormenta' } });
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

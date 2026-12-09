@@ -264,3 +264,6 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-teams li.bl-seen { grid-template-columns: 30px minmax(0, 1fr); min-height: 0; padding: 5px 8px; background: #FFE9C2; color: #5A3A10; font: 800 12px/1.2 var(--font-header); }
 .bl-seen img { width: 30px; height: 30px; object-fit: cover; border-radius: 7px; }
 .bl-seen span { display: grid; } .bl-seen b { font-size: 13px; }
+/* under a fog bomb or a storm: their bars stop at what you last saw, black, with a ? on each */
+.bl-teams ul.is-fogged .bl-bar i { background: linear-gradient(#4A4A52, #111114); }
+.bl-teams ul.is-fogged .bl-bar em { color: #fff; text-shadow: 0 1px 2px #000; }

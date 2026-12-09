@@ -204,6 +204,26 @@ const RUNNER = { a: { u: 1.33, v: 1.3, yaw: 0, y: 0.46, scale: 2.88 }, b: { u: 1
 // where the athlete swims in the pool and sits on the bike (base-gl.js: the swimmer floats a little under the floor, the
 // rider is the 3D bike's). In the footprint's own tiles; diorama-view.js machineSpot grows them with the item's picture.
 const SWIMMER = { a: { u: 2.5, v: 4.2, yaw: 0, y: -0.25, scale: 2.88 }, b: { u: 4.2, v: 2.5, yaw: Math.PI / 2, y: -0.25, scale: 2.88 } };
+/**
+ * Where the athlete recovers on each machine, facing a, and the pose they hold there (race-<body>-clips.glb, from Tripo's
+ * text-to-motion: tools/retarget-tripo.mjs). In the footprint's own tiles (item-sizes.js), `y` up from the floor in tiles,
+ * `yaw` turned from facing the camera's right. Facing b is the same turned a quarter (u and v swapped).
+ */
+const REST = {
+  'massage-gun': [2.6, 3.4, 0, 0.6, 'massage'],
+  'ice-bath': [2, 2, 0.55, 0, 'soak', 0.42],
+  'hot-tub': [2, 3, 0.15, 0, 'soak', 0.5],
+  'massage-table': [2, 2, 1.05, Math.PI / 2, 'lie-front'],
+  boots: [1, 1.5, 0.55, 0, 'recline'],
+  sauna: [0.9, 3.4, 0.35, Math.PI * 0.6, 'sauna-sit'],   // in the open door
+  'float-pod': [2, 2.6, 2.4, 0, 'lie-back', 0.72],
+  'contrast-plunge': [2, 2.2, 0.35, 0, 'soak', 0.42],
+  'hydro-treadmill': [3, 1.5, 0.35, -Math.PI / 2, 'run-slow', 0.4],
+  cryo: [2, 2, 0.3, 0.3, 'shiver', 0.75],
+  hyperbaric: [2.5, 2, 0.95, Math.PI / 2, 'lie-back', 0.3],   // shut in the chamber: hidden
+  'antigrav-treadmill': [2, 2, 0.8, 0, 'run-slow', 0.5],
+};
+const restSpot = ([u, v, y, yaw, pose, cut = 0]) => ({ a: { u, v, y, yaw, scale: 2.88, pose, cut }, b: { u: v, v: u, y, yaw: yaw + Math.PI / 2, scale: 2.88, pose, cut } });
 const RIDER = { a: { u: 1.5, v: 2.5, yaw: 0, y: 0, scale: 2.88, bike: 6 }, b: { u: 2.5, v: 1.5, yaw: Math.PI / 2, y: 0, scale: 2.88, bike: 6 } };
 /**
  * How big an item's picture is drawn in the gym, as a share of its footprint (8 Dec): one ruler for all of them, the
@@ -332,7 +352,7 @@ const ITEMS = [
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
   ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill' && id !== 'legend-statue').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
-    levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(kind === 'machine' ? { opens: 'recovery' } : {}), ...(id === 'pool' ? { opens: 'drill', runner3d: true, runner: SWIMMER } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
+    levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(kind === 'machine' ? { opens: 'recovery', ...(REST[id] ? { runner3d: true, runner: restSpot(REST[id]) } : {}) } : {}), ...(id === 'pool' ? { opens: 'drill', runner3d: true, runner: SWIMMER } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
   // the kitchen's first two (Items/z_GLB MODELS/map assets, tools/render-items/render-grounds.py)

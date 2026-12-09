@@ -370,7 +370,7 @@ function machineSpot(it, p) {
   const s = { ...RUNNER_SPOT, yaw: 0, ...(it.runner?.[it.face] || {}) };
   // the machine is drawn bigger in the gym (townFit), round its footprint's middle: the spot grows with it
   const k = townFit(it) / (it.fit ?? 0.8); const cu = it.w / 2; const cv = it.h / 2;
-  return { u: p.u + cu + (s.u - cu) * k, v: p.v + cv + (s.v - cv) * k, y: s.y * k, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale * k,
+  return { u: p.u + cu + (s.u - cu) * k, v: p.v + cv + (s.v - cv) * k, y: s.y * k, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale * k, pose: s.pose || null, ...(s.cut ? { cut: s.cut, id: it.id } : {}),
     // the bike: ridden on the 3D race bike of this level, its picture hidden meanwhile (base-gl.js)
     ...(s.bike ? { bike: s.bike, hide: it.id } : {}) };
 }
@@ -738,7 +738,8 @@ export function wireDiorama(root, ctx) {
     const d = drillsSaved();
     const kind = d.active ? 'drill' : d.recovering ? 'recovery' : null;
     if (!kind) return null;
-    const ok = (id) => !!placements[id] && itemAt(id)?.opens === kind && (kind !== 'drill' || drillOfItem(id) === d.active.kind);
+    const ok = (id) => !!placements[id] && itemAt(id)?.opens === kind
+      && (kind === 'drill' ? drillOfItem(id) === d.active.kind : recoveryOfItem(id) === d.recovering.tool);
     const use = athSaved().use;
     const id = ok(use) ? use : Object.keys(placements).find(ok);
     return id ? { id, kind, p: placements[id] } : null;
@@ -875,7 +876,7 @@ export function wireDiorama(root, ctx) {
     if (!use && a.at) { a = { ...a, at: null }; athSave(a); }   // done: it stands beside the machine
     const here = a.room === room;
     if (here && !shown) return a;   // the room's picture is still on its way
-    const onMachine = use?.kind === 'drill' && a.at === use.id;
+    const onMachine = !!use && a.at === use.id && !!itemAt(use.id)?.runner;   // training on it, or recovering in it
     if (!here || !webglOk() || onMachine) {
       walk.w?.dispose(); walk.w = null; walk.going = null;
       // nobody's watching it walk: it's at the machine at once
@@ -1075,7 +1076,7 @@ export function wireDiorama(root, ctx) {
       if (img.complete) shape(); else img.addEventListener('load', shape, { once: true });
       if (it.runner3d) {
         // your athlete is on the treadmill while it trains on it (and walks the floor the rest of the time)
-        const on = use?.kind === 'drill' && use.id === it.id && ath.at === it.id;
+        const on = !!use && use.id === it.id && ath.at === it.id;
         if (glOn()) { el._r3d?.dispose(); el._r3d = null; el._r3dFace = null; if (on) onMachine = { it, p }; } else if (on) {
           const go = () => placeRunner(el, it, p, geom, a, reduced());
           if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
@@ -1111,7 +1112,9 @@ export function wireDiorama(root, ctx) {
         tag.classList.toggle('is-all', n === slots);
       }
     }
-    if (glOn()) stage.gl.machine(onMachine && machineSpot(onMachine.it, onMachine.p), runnerClip(), athlete());
+    // on a recovery machine: its pose (placement.js REST); on a drill machine: the level's clip
+    const spotNow = onMachine && machineSpot(onMachine.it, onMachine.p);
+    if (glOn()) stage.gl.machine(spotNow, spotNow?.pose && use?.kind === 'recovery' ? spotNow.pose : runnerClip(), athlete());
     // the picked-up item's menu: its name over square buttons for what it can do
     const menu = root.querySelector('[data-dg-menu]');
     if (menu) {

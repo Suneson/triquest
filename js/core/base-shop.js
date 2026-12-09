@@ -41,14 +41,27 @@ export function decorFor(day) {
   const n = DECOR.length; const k = Math.max(0, diffDays(day, DECOR_SINCE)) * PER_DAY;
   return Array.from({ length: PER_DAY }, (_, i) => DECOR[(k + i) % n]);
 }
-export const baseShopItem = (id) => essentialById(id) || DECOR.find((d) => d.id === id) || null;
+/**
+ * Floors (floor-paint.js): five to start with are everyone's, the rest are sold one a day, FLOOR_COST each, in
+ * this order. Append only. Bought, a floor is an inventory row `floor-<material>`.
+ */
+export const FREE_FLOORS = ['gym-mat', 'hall-wood', 'polished-concrete', 'club-parquet', 'club-carpet'];
+export const FLOOR_COST = 2000;
+export const FLOORS = ['locker-tiles', 'spa-mosaic', 'carpet-runner', 'club-terrazzo', 'stone-paving', 'pool-deck', 'slate',
+  'club-green-carpet', 'composite-deck', 'rubber-track', 'blue-track'].map((mat) => ({ id: `floor-${mat}`, mat, cost: FLOOR_COST, floor: true }));
+/** The floor on sale on a UTC day. */
+export const floorFor = (day) => FLOORS[Math.max(0, diffDays(day, DECOR_SINCE)) % FLOORS.length];
+/** Can you paint with this material? */
+export const hasFloor = (mat, inventory) => FREE_FLOORS.includes(mat) || (inventory || []).some((r) => r.item_id === `floor-${mat}`);
+
+export const baseShopItem = (id) => essentialById(id) || DECOR.find((d) => d.id === id) || FLOORS.find((f) => f.id === id) || null;
 
 /** Why it can't be bought, as the server says it, or null. */
 export function whyNotBase({ id, level, day, inventory, coins }) {
-  const e = essentialById(id); const d = DECOR.find((x) => x.id === id);
+  const e = essentialById(id); const f = FLOORS.find((x) => x.id === id); const d = DECOR.find((x) => x.id === id) || f;
   if ((!e && !d) || e?.cost === 0) return 'gear:unknown_item';
   if (e && level < e.level) return 'gear:hall_low';
-  if (d && !decorFor(day).includes(d)) return 'gear:not_today';
+  if (f ? floorFor(day) !== f : d && !decorFor(day).includes(d)) return 'gear:not_today';
   if ((inventory || []).some((r) => r.item_id === id)) return 'gear:owned';
   if (coins < (e || d).cost) return 'gear:insufficient';
   return null;
@@ -59,4 +72,5 @@ export const BASE_SHOP_RULES = {
   since: DECOR_SINCE, perDay: PER_DAY,
   build: Object.fromEntries(ESSENTIALS.filter((e) => e.cost).map((e) => [e.id, { coins: e.cost, level: e.level }])),
   decor: DECOR.map((d) => [d.id, d.cost]),
+  floors: FLOORS.map((f) => [f.id, f.cost]),
 };

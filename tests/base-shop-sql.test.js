@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BASE_SHOP_RULES, DECOR, ESSENTIALS, decorFor, whyNotBase } from '../js/core/base-shop.js';
+import { BASE_SHOP_RULES, DECOR, ESSENTIALS, FLOORS, decorFor, floorFor, whyNotBase } from '../js/core/base-shop.js';
 import { placeableById } from '../js/core/placement.js';
 
 let PGlite = null;
@@ -59,6 +59,10 @@ test('the shop: same rules, level and day checked, coins taken', { skip }, async
   const today = decorFor((await one(db, `select (now() at time zone 'utc')::date::text d`)).d);
   await buy(today[0].id);
   await fails(buy(DECOR.find((d) => !today.includes(d)).id), 'gear:not_today');
+  const day = (await one(db, `select (now() at time zone 'utc')::date::text d`)).d;
+  const before2 = await coins(); await buy(floorFor(day).id); assert.equal(await coins(), before2 - 2000);
+  await fails(buy(floorFor(day).id), 'gear:owned');
+  await fails(buy(FLOORS.find((f) => f !== floorFor(day)).id), 'gear:not_today');
   await db.query(`insert into public.builder_jobs (user_id, builder, target, to_level, cost, started_at, finishes_at)
     values ($1, 'blue', 'locker', 2, 0, now() - interval '3 days', now() - interval '2 days')`, [A]);
   await fails(db.query(`select public.start_builder_job('ice-bath', 'blue')`), 'gear:not_owned');

@@ -12,7 +12,8 @@ import { haptic } from './haptics.js';
 import { svg } from '../core/icons.js';
 import { t } from '../core/i18n.js';
 import { closeLayer } from './nav.js';
-import { ESSENTIALS, decorFor, baseShopItem } from '../core/base-shop.js';
+import { ESSENTIALS, decorFor, floorFor, baseShopItem } from '../core/base-shop.js';
+import { swatch } from '../core/floor-paint.js';
 import { HALL, isTarget, maxLevel, capOf } from '../core/jobs.js';
 import { plotMode } from '../core/diorama.js';
 import { placeableById, placeablesFor, stashedItems } from '../core/placement.js';
@@ -33,7 +34,7 @@ const section = (id, cards, extra = '') => (cards.length ? `<section class="ks-s
       <div class="ks-banner" style="background-image:url('icons/UI/base-shop/banner-${id}.webp')"><h4 id="bs-${id}">${esc(t(`baseShop.${id}`))}</h4></div></div>
     ${extra}<div class="sc-grid">${cards.join('')}</div></section>` : '');
 
-const name = (id) => t(`cp.item.${id}`);
+const name = (id) => (baseShopItem(id)?.floor ? t('baseShop.floor', { name: t(`floorPaint.mat.${baseShopItem(id).mat}`) }) : t(`cp.item.${id}`));
 const artAt = (id, n = null) => {
   const l = itemLevels() || {}; const lv = n ?? (isTarget(id) ? buildingLevel(id) : 1);
   return placeableById(id).art({ levels: { ...l, gels: id === 'gel-stand' ? lv : l.gels, coffee: id === 'coffee-shop' ? lv : l.coffee, items: { ...l.items, ...(isTarget(id) ? { [id]: lv } : {}) } }, face: 'a' });
@@ -59,14 +60,14 @@ function card(id, s, w, fresh) {
     else if (lv && lv < maxLevel(id)) button = actionButton(t('baseShop.upgrade'), `data-base-up="${esc(id)}"`, { variant: capOf(myBuilds(), id, serverNow()) > lv ? 'gold' : 'mint', aria: t('baseShop.upgradeAria', { name: title }) });
     else { st = { state: 'owned', short: 0, storage: null }; button = cardButton({ id }, 'coins', st, { owned: t(lv ? 'shop.maxShort' : 'shop.owned') }); }
   }
-  return shopCard({ id, kind: 'base', title, art: artAt(id), st, counter, button, info: false, fresh: fresh === id });
+  return shopCard({ id, kind: 'base', title, art: it.floor ? swatch(it.mat) : artAt(id), st, counter, button, info: false, fresh: fresh === id });
 }
 
 /** The Stall tab. */
 export function stallPanel(s, w, fresh) {
   const now = serverNow(); const hall = buildingLevel(HALL); const left = msToNextStall(now);
   const build = ESSENTIALS.filter((e) => e.level <= hall && !owns(e.id, s));
-  const decor = decorFor(stallDay(now));
+  const decor = [...decorFor(stallDay(now)), floorFor(stallDay(now))];
   return `<div class="ks-shop">${section('build', build.map((e) => card(e.id, s, w, fresh)))}
     ${section('decor', decor.map((d) => card(d.id, s, w, fresh)), `<p class="bs-turn">${svg('clock')} <b data-st-left="${now + left}" class="data-num"></b></p>`)}</div>`;
 }
@@ -97,7 +98,8 @@ export async function baseShopClick(e, root, draw) {
   await busy(buy, async () => {
     try { await buyBaseItem(id); ok = true; playAccept(); haptic('record'); } catch (err) { toast(esc(gearError(err)), { icon: svg('warn') }); }
   });
-  if (ok && !place(id)) toast(`<b>${esc(name(id))}</b><br>${esc(t('baseShop.inStash'))}`, { icon: svg('backpack') });
+  if (ok && baseShopItem(id)?.floor) toast(`<b>${esc(name(id))}</b><br>${esc(t('baseShop.floorHow'))}`, { icon: svg('check') });
+  else if (ok && !place(id)) toast(`<b>${esc(name(id))}</b><br>${esc(t('baseShop.inStash'))}`, { icon: svg('backpack') });
   if (root.isConnected) draw(id);
   return true;
 }

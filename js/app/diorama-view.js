@@ -59,7 +59,7 @@ import { SHOWCASE, slotsOf, trophyArt, BOSS_TROPHIES } from '../core/showcase.js
 import { showcaseShown } from './showcase-state.js';
 import { showcasePic } from './showcase-art.js';
 import { openShowcase } from './showcase-view.js';
-import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, paintLayer, closePaint } from './floor-paint-view.js';
+import { drawPaint, painting, paintMoves, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, paintLayer, closePaint } from './floor-paint-view.js';
 import * as WE from './wall-edit.js';
 import { unitOf, snap } from '../core/walls.js';
 import { openTrophyDisplay, trophiesShown } from './trophy-display-view.js';
@@ -1306,6 +1306,7 @@ export function wireDiorama(root, ctx) {
   };
   const apply = () => {
     const r = box();
+    const tray = painting(geom) && document.querySelector('.fp-tray'); env.padB = tray ? Math.max(0, r.bottom - tray.getBoundingClientRect().top) : 0;
     view.v = clampView(view.v || homeView(r.width, r.height, env), r.width, r.height, env);
     if (!frameAsked) frameAsked = requestAnimationFrame(paint);
   };
@@ -1534,7 +1535,7 @@ export function wireDiorama(root, ctx) {
       return;
     }
     if (pts.size > 2) return;
-    if (painting(geom) && paintLayer() === 'floor' && !e.target.closest('.fp-tray')) {
+    if (painting(geom) && paintLayer() === 'floor' && !paintMoves() && !e.target.closest('.fp-tray')) {
       try { vp.setPointerCapture?.(e.pointerId); } catch { /* a pointer that's already gone */ }
       g = { mode: 'paint' };
       strokeStart(geom, paintTile(e, false));

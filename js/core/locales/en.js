@@ -4111,7 +4111,7 @@ Object.assign(en.bl, {
 });
 Object.assign(en.pg, { ranks: 'Ranks', rank1v1: '1v1', rankClub: 'Club', noClub: 'No club yet' });
 Object.assign(en.bl.fx, { fogUs: "Your fog bomb: they see your club's km up to {at}. The rest shows at {t}.", fogThem: 'Fog bomb on their club: you see their km up to {at}. The rest shows at {t}, or now with a Flare.' });
-Object.assign(en.bl, { seen: 'Km up to {t}', seenWhy: { fog: 'Fog bomb', storm: 'Storm' } });
+Object.assign(en.bl, { seen: 'Last seen km: {t}', seenWhy: { fog: 'Fog bomb', storm: 'Storm' } });
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

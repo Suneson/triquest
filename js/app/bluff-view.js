@@ -129,7 +129,6 @@ function mountRace(host, src) {
   const fxLines = (s) => {
     const [us, them] = s.race.teams.map((x) => x.fx || {}); const out = [];
     if (us.fog) out.push(['fog', t('bl.fx.fogUs', { at: clockAt(fogFrom(us.fog)), t: clockAt(us.fog) })]);
-    if (them.fog) out.push(['fog', t('bl.fx.fogThem', { at: clockAt(fogFrom(them.fog)), t: clockAt(them.fog) })]);
     if (us.horn) out.push(['horn', t('bl.fx.horn', { t: clockAt(us.horn) })]);
     if (us.relic) out.push(['relic', t('bl.fx.relic', { name: t(`bl.relic.${mapNow()}`), t: clockAt(us.relic) })]);
     return out.map(([k, x]) => `<p class="bl-aim is-fx">${pic(cardArt(k, mapNow()))}<span>${esc(x)}</span></p>`).join('');
@@ -204,7 +203,7 @@ function mountRace(host, src) {
       <p class="bl-part" data-bl-worth>${esc(worth(pick, leg))}</p><button type="button" class="b2 is-confirm bl-wide" data-bl-call${busy ? ' disabled' : ''}>${esc(t('bl.go'))}</button></div>${list}${queue(s)}`;
   };
   // a row in km of their own sport. Someone else's are rounded to a quarter of their call; a boss's are nobody's
-  const row = (p, s) => {
+  const row = (p, s, fogged = false) => {
     const me = p.key === s.me?.key; const end = film ? null : p.end; const sport = legOf(p); const racing = p.spot === 'in';
     const pts = me ? Number(s.me.points) : p.points == null ? null : Number(p.points); const k = pts == null ? p.part : pts / p.call; const call = p.call == null ? '?' : fmtNum(inKm(p.call, sport));
     const did = !racing || k == null ? '' : pts != null ? `${fmtNum(inKm(pts, sport))}<i>/</i>` : k >= 1 || p.call == null ? '' : `~${fmtNum(inKm(p.call * k, sport))}<i>/</i>`;
@@ -213,10 +212,11 @@ function mountRace(host, src) {
       + fx.map((x) => `<span class="bl-mark is-card${p.fx[x] === s.me?.key ? ' is-mine' : ''}">${pic(markArt(x, mapNow()), '', t(`bl.fx.${x}`, { t: x === 'envelope' ? clockAt(p.fx[x]) : '' }))}</span>`).join('');
     const plus = end && racing ? inKm(p.call * bonusOf(p), sport) : 0;
     return `<li class="${me ? 'is-me ' : ''}${racing ? '' : 'is-off'}">${svg(`g-${sport}`)}<span class="bl-name">${esc(short(nameOf(p, s.me?.key)))}${racing ? '' : ` <small>${esc(t(`bl.spot.${p.spot}`))}</small>`}</span>${!me && /^[0-9a-f]{8}-/.test(p.key) ? `<button type="button" class="bl-who-btn" data-athlete="${esc(p.key)}" data-name="${esc(nameOf(p, s.me?.key))}" aria-label="${esc(t('room.openProfile', { name: nameOf(p, s.me?.key) }))}"></button>` : ''}${marks}${plus ? `<b class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${fmtNum(Math.abs(plus))}</b>` : ''}
-      <span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${k == null && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${did}${call}${pts == null && k >= 1 ? '+' : ''}<i>km</i></b></li>`;
+      <span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${(k == null || fogged) && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${did}${call}${pts == null && k >= 1 ? '+' : ''}<i>km</i></b></li>`;
   };
-  const seenTag = (s) => { const v = !film && seenUpTo(s); return v ? `<li class="bl-seen is-${v.why}">${pic(v.why === 'fog' ? cardArt('fog', mapNow()) : `${ART}/maps/blizzard-snowman.webp`)}<span><b>${esc(t(`bl.seenWhy.${v.why}`))}</b>${esc(t('bl.seen', { t: clockAt(new Date(v.at).toISOString()) }))}</span></li>` : ''; };
-  const teams = (s) => `<div class="bl-teams">${s.race.teams.map((x, i) => `<ul class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? t('bl.them') : t('bl.us'))}">${i ? seenTag(s) : ''}${[...relay(x.players).map((l) => l.p), ...x.players.filter((p) => p.spot !== 'in')].map((p) => row(p, s)).join('')}</ul>`).join('')}</div>`;
+  const fogged = (s) => !film && mapNow() !== 'forest' && !!seenUpTo(s);
+  const seenTag = (s) => { const v = fogged(s) && seenUpTo(s); return v ? `<li class="bl-seen is-${v.why}">${pic(v.why === 'fog' ? cardArt('fog', mapNow()) : `${ART}/maps/blizzard-snowman.webp`)}<span><b>${esc(t(`bl.seenWhy.${v.why}`))}</b>${esc(t('bl.seen', { t: clockAt(new Date(v.at).toISOString()) }))}</span></li>` : ''; };
+  const teams = (s) => `<div class="bl-teams">${s.race.teams.map((x, i) => `<ul class="is-${i ? 'them' : 'us'}${i && fogged(s) ? ' is-fogged' : ''}" aria-label="${esc(i ? t('bl.them') : t('bl.us'))}">${i ? seenTag(s) : ''}${[...relay(x.players).map((l) => l.p), ...x.players.filter((p) => p.spot !== 'in')].map((p) => row(p, s, !!i && fogged(s))).join('')}</ul>`).join('')}</div>`;
   const myRow = (s) => s.race.teams[0].players.find((p) => p.key === s.me?.key);
   const mine = (s) => {
     const m = s.me; if (!m) return `<p class="bl-aim">${esc(t('bl.notIn'))}</p>`;

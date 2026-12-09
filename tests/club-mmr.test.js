@@ -99,11 +99,17 @@ test('clubs are matched on their racers\' hidden rating', { skip }, async () => 
   await act(K[0], 'public.bluff_state()'); await act(M[0], 'public.bluff_state()');
   await db.query('select public.bluff_roll()');
   const lg = Object.fromEntries((await db.query(`select c.name, l.points, l.wins + l.ties + l.losses as n from public.club_league l join public.clubs c on c.id = l.club_id`)).rows.map((r) => [r.name, r]));
-  assert.deepEqual(Object.values(lg).map((r) => r.n), [1, 1, 1]);
+  assert.deepEqual(Object.keys(lg).sort(), ['Kestrel', 'Lynx'], 'the bosses give no league points');
+  assert.deepEqual(Object.values(lg).map((r) => r.n), [1, 1]);
   const won = (await act(K[0], 'public.bluff_state()')).race.won;
   assert.equal(lg.Kestrel.points, won === 'us' ? 30 : won === 'tie' ? 10 : 0);
   assert.equal(lg.Lynx.points, won === 'them' ? 30 : won === 'tie' ? 10 : 0);
-  assert.ok([15, 5, 0].includes(lg.Mako.points));
+  // the boss board: Mako is on it if it beat the bosses, by its margin a racer
+  const mw = (await act(M[0], 'public.bluff_state()')).race; const bb = await act(M[0], 'public.bluff_boss_board()');
+  assert.equal(bb.month, '2026-12-01');
+  if (mw.won === 'us') assert.deepEqual([bb.clubs, bb.top[0].name, bb.top[0].mine, bb.mine.place, bb.top[0].size], [1, 'Mako', true, 1, 9]);
+  else assert.deepEqual([bb.clubs, bb.top, bb.mine], [0, [], null]);
+  assert.equal(Number((await act(K[0], 'public.club_board()')).league), lg.Kestrel.points);
 
   // a club queued for 6 isn't paired with a 9
   await at(db, '2026-12-17T10:00:00Z');

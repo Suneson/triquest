@@ -13,6 +13,7 @@ import { loadLook } from './wardrobe-view.js';
 import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import { crestArt } from '../core/clubs.js';
+import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { BOSSES } from '../core/bosses.js';
 import { SKINS } from '../core/skins.js';
 import { ALL_OUTFITS, modelFor, clipsFor, gearFor, hairOf, skinTint, eyeColour, normaliseLook } from '../core/wardrobe.js';
@@ -59,6 +60,7 @@ const live = () => ({
   async throw(kind, target) { this.state = await rpc('bluff_throw', { p_kind: kind, p_target: target }); this.at = Date.now(); },
   async emote(e) { await rpc('bluff_emote', { p_emote: e }); await this.load(); },
   async size(n) { this.state = await rpc('bluff_size', { p_size: n }); this.at = Date.now(); },
+  async board() { return rpc('bluff_boss_board'); },
 });
 
 /** A made-up one: you and two others against three bosses. */
@@ -111,7 +113,8 @@ function mountRace(host, src) {
     if (film === 'pass') { el.innerHTML = skip; return; }
     const bar = (team, i) => {
       const name = team.bots ? t('bl.bosses') : team.club?.name || t('bl.club'); const hide = film || team.share == null;
-      return `<div class="bl-team is-${i ? 'them' : 'us'}">${pic(team.bots ? 'icons/UI/battle/tab-pve.webp' : crestArt(team.club?.crest))}<b>${esc(name)}</b>
+      const rk = !team.bots && team.club?.league != null && clubRankOf(team.club.league);
+      return `<div class="bl-team is-${i ? 'them' : 'us'}">${pic(team.bots ? 'icons/UI/battle/tab-pve.webp' : crestArt(team.club?.crest))}<b>${esc(name)}${rk ? `<img class="bl-rank" src="${rankArt(rk)}" alt="${esc(rankLabel(rk))}" title="${esc(rankLabel(rk))}" width="28" height="28" style="scale:${0.85 + rk.rank * 0.04}">` : ''}</b>
         <span class="bl-bar" role="img" aria-label="${esc(hide ? t('bl.hidden') : `${Math.round(team.share * 100)}%`)}"><i style="scale:${hide ? (film ? 0.5 : 0) : Math.max(0.03, team.share)} 1"></i>${hide && !film ? '<em>?</em>' : ''}</span><strong>${film || team.pts == null ? '?' : fmtNum(Number(team.pts))}</strong></div>`;
     };
     el.innerHTML = `${skip}<div class="bl-score">${s.race.teams.map(bar).join(pic('icons/siege/vs-crest.webp', 'bl-vs'))}</div>${gapPill(s)}
@@ -131,8 +134,9 @@ function mountRace(host, src) {
   const queue = (s) => {
     const c = s.club; if (!c || src.practice) return '';
     const now = c.size ? t('bl.queue.size', { n: c.size }) : t('bl.queue.auto');
-    if (!c.owner) return `<p class="bl-queue-note">${esc(t('bl.queue.title'))}: <b>${esc(now)}</b></p>`;
-    return `<div class="bl-card bl-queue"><h3>${esc(t('bl.queue.title'))}</h3><div class="bl-legs is-4" role="group" aria-label="${esc(t('bl.queue.title'))}">${[null, ...BLUFF.queues].map((n) => `<button type="button" data-bl-queue="${n ?? ''}" aria-pressed="${(c.size ?? null) === n}"><b>${esc(n ? t('bl.queue.size', { n }) : t('bl.queue.auto'))}</b></button>`).join('')}</div><p>${esc(t('bl.queue.how'))}</p></div>`;
+    const rk = clubRankOf(c.league); const rank = `<div class="bl-rankline"><img src="${rankArt(rk)}" width="${44 + rk.rank * 4}" height="${44 + rk.rank * 4}" alt=""><span><b>${esc(rankLabel(rk))}</b><small>${esc(t('bl.rank.pts', { n: fmtNum(Number(c.league) || 0) }))}${rk.to ? ` · ${esc(t('bl.rank.next', { n: fmtNum(rk.to - (Number(c.league) || 0)) }))}` : ''}</small></span></div>`;
+    if (!c.owner) return `<div class="bl-card bl-queue">${rank}<p class="bl-queue-note">${esc(t('bl.queue.title'))}: <b>${esc(now)}</b></p></div>`;
+    return `<div class="bl-card bl-queue">${rank}<h3>${esc(t('bl.queue.title'))}</h3><div class="bl-legs is-4" role="group" aria-label="${esc(t('bl.queue.title'))}">${[null, ...BLUFF.queues].map((n) => `<button type="button" data-bl-queue="${n ?? ''}" aria-pressed="${(c.size ?? null) === n}"><b>${esc(n ? t('bl.queue.size', { n }) : t('bl.queue.auto'))}</b></button>`).join('')}</div><p>${esc(t('bl.queue.how'))}</p></div>`;
   };
   const callPanel = (s) => {
     const others = (s.in || []).filter((p) => p.key !== s.me.key);
@@ -178,6 +182,15 @@ function mountRace(host, src) {
       <div class="bl-two"><button type="button" class="b2 is-cream" data-bl-replay>${esc(t('bl.replay'))}</button><button type="button" class="b2" ${src.practice ? 'data-bl-again' : 'data-bl-practice'}>${esc(t(src.practice ? 'bl.again' : 'bl.practice'))}</button></div>`;
   };
   const ask = () => `<div class="bl-ask"><h3>${esc(t('bl.didYou'))}</h3><div class="bl-two"><button type="button" class="b2 is-confirm" data-bl-next="1.05">${esc(t('bl.yesMade'))}</button><button type="button" class="b2 is-danger" data-bl-next="0.8">${esc(t('bl.noMissed'))}</button></div></div>`;
+  // the boss board: this month's clubs that beat the bosses, by how much (0073); filled in once it comes
+  let board = null; let boardFor = null;
+  const bossBoard = (s) => {
+    if (src.practice || !s.race?.teams?.[1]?.bots) return '';
+    if (boardFor !== s.race.id) { boardFor = s.race.id; board = null; src.board().then((b) => { board = b; const el = root.querySelector('[data-bl-board]'); if (el) el.outerHTML = bossBoard(src.state); }).catch(() => {}); }
+    const rows = board?.top?.map((x) => `<li class="${x.mine ? 'is-me' : ''}"><b class="bl-n">${x.place}</b>${pic(crestArt(x.crest))}<span>${esc(x.name)}</span><small>${esc(t('bl.board.size', { n: x.size }))}</small><strong>+${fmtNum(Number(x.margin))}</strong></li>`).join('');
+    const mine = board?.mine && !board.top.some((x) => x.mine) ? `<p>${esc(t('bl.board.mine', { n: board.mine.place, of: board.clubs }))}</p>` : '';
+    return `<div class="bl-card bl-board" data-bl-board><h3>${pic('icons/UI/battle/tab-pve.webp')}${esc(t('bl.board.title'))}</h3><p>${esc(t('bl.board.how'))}</p>${board ? rows ? `<ol>${rows}</ol>${mine}` : `<p>${esc(t('bl.board.none'))}</p>` : ''}</div>`;
+  };
   const panel = () => {
     const s = src.state; const el = $('panel'); const line = (k) => `<div class="bl-card"><p>${esc(t(k))}</p></div>${practiceBtn()}`;
     if (failed && !s) { el.innerHTML = `<div class="bl-card"><p>${esc(t('bl.err.generic'))}</p><button type="button" class="b2 bl-wide" data-bl-retry>${esc(t('bl.retry'))}</button></div>${practiceBtn()}`; return; }
@@ -186,10 +199,10 @@ function mountRace(host, src) {
     if (!s.club) { el.innerHTML = line('bl.noClub'); return; }
     if (s.phase === 'call') { el.innerHTML = callPanel(s) + practiceBtn(); return; }
     if (!s.race) { el.innerHTML = line('bl.next'); return; }
-    if (s.phase === 'done') { el.innerHTML = donePanel(s); return; }
+    if (s.phase === 'done') { el.innerHTML = donePanel(s) + bossBoard(s); return; }
     const p = src.practice;
     el.innerHTML = `${s.phase === 'count' ? `<p class="bl-aim">${esc(t('bl.counting'))}</p>` : p && s.phase === 'fog' ? '' : mine(s)}${teams(s)}
-      ${p && s.phase === 'fog' ? ask() : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}`;
+      ${p && s.phase === 'fog' ? ask() : ''}${p && s.phase === 'race' ? `<button type="button" class="b2 bl-wide" data-bl-next>${esc(t('bl.toSunday'))}</button>` : ''}${bossBoard(s)}`;
   };
 
   // ---- the road ----

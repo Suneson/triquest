@@ -22,6 +22,7 @@ import {
 } from './clubs-state.js';
 import { CLUB_RULES, crestArt } from '../core/clubs.js';
 import { tierOf } from '../core/ranked.js';
+import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { socialState } from './social.js';
 
 let pickedCrest = CLUB_RULES.crests[0];
@@ -50,6 +51,7 @@ function clubStats(b) {
   const cell = (label, value) => `<div class="cl-stat"><small>${label}</small><b class="data-num">${value}</b></div>`;
   return `<div class="cl-stats">
     ${cell(t('club.cr.trophies'), `<img src="${BADGE('champion')}" width="22" height="22" alt="">${fmtNum(clubTrophies(b))}`)}
+    ${b.league != null ? cell(t('club.cr.league'), `<img src="${rankArt(clubRankOf(b.league))}" width="${24 + clubRankOf(b.league).rank * 2}" height="${24 + clubRankOf(b.league).rank * 2}" alt="">${esc(rankLabel(clubRankOf(b.league)))}`) : ''}
     ${cell(t('club.cr.place'), b.place ? esc(t('club.cr.placeOf', { n: fmtNum(b.place), of: fmtNum(b.clubs || b.place) })) : '–')}
     ${cell(t('club.cr.members'), esc(t('club.cr.membersOf', { n: b.members.length, max: CLUB_RULES.maxMembers })))}
   </div>`;

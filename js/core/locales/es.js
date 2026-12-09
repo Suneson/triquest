@@ -4108,3 +4108,6 @@ es.friends = { title: 'Amigos', open: 'Amigos ({n})', note: 'Cualquiera puede ve
 es.race = { bigNotif: '{name} acaba de meter un buen {sport} para {club}. ¿Tu turno?', bigSee: 'Ir a la carrera' };
 es.bl.queue = { title: 'Cola del club', auto: 'Auto', size: '{n}v{n}', how: 'Auto corre con todos los que digan, hasta 9. Los clubes se emparejan por cómo entrenan sus corredores, no por rango.' };
 es.bl.err.owner = 'Solo el dueño del club puede cambiar la cola.';
+es.bl.rank = { pts: '{n} puntos de liga', next: '{n} para la siguiente división' };
+es.bl.board = { title: 'Tabla de jefes', how: 'Los clubes que han ganado a los jefes este mes, por cuánto ganó cada corredor. Los mejores clubes ganan cosméticos especiales. Las carreras contra jefes no dan puntos de liga: solo club contra club.', size: '{n}v{n}', mine: 'Tu club: #{n} de {of}', none: 'Ningún club ha ganado a los jefes este mes todavía.' };
+es.club.cr.league = 'Liga';

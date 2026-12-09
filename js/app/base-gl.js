@@ -1142,6 +1142,9 @@ function build(L, canvas, layer, reduced, lite) {
     };
   }
   function machine(spot, clip, char) {
+    // in a tub or a pod: the machine's own picture below `cut` (a share of its height from the top) drawn again over the
+    // athlete, so what's in the water or inside it is hidden (syncFront)
+    cut = spot?.cut ? { id: spot.id, at: spot.cut } : null;
     setRide(spot?.bike && clip === 'ride' ? spot.bike : 0, spot?.hide || null, /female/.test(char?.model || '') ? 'female' : 'male');
     if (!spot) { if (mode === 'machine') { mode = null; putAthlete(); } return; }
     athlete(char);
@@ -1156,7 +1159,35 @@ function build(L, canvas, layer, reduced, lite) {
   // same size in the same place, nearer to us than the athlete.
   const frontOf = (src) => (/room-items\/Items\/treadmill-lv\d+-[ab]\.webp$/.test(src || '') ? src.replace(/\.webp$/, '-front.webp') : null);
   let front = null;   // { src, mesh, mat }
+  let cut = null;      // { id, at }: the machine whose lower part goes over the athlete
+  let lower = null;    // { at, mesh, mat }
+  const lowerGeo = (at) => {
+    const g = new THREE.BufferGeometry();
+    const top = -1 + at;   // the card runs from y −1 (its top) to 0, its picture's v from 1 to 0
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, top, 0, 0.5, top, 0, 0.5, 0, 0, -0.5, 0, 0], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1 - at, 1, 1 - at, 1, 0, 0, 0], 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    return g;
+  };
+  function syncLower() {
+    const c = mode === 'machine' && figure && cut ? byId.get(cut.id) : null;
+    if (lower && (!c || lower.at !== cut.at)) { cards.remove(lower.mesh); lower.mesh.geometry.dispose(); lower.mat.dispose(); lower = null; }   // (the picture is the card's own: kept)
+    if (!c) return;
+    if (!lower) {
+      const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(lowerGeo(cut.at), mat); mesh.frustumCulled = false;
+      cards.add(mesh); lower = { at: cut.at, mesh, mat };
+    }
+    const m = c.mesh;
+    if (lower.mat.map !== c.mat.map) { lower.mat.map = c.mat.map; lower.mat.needsUpdate = true; }
+    lower.mesh.position.set(m.position.x, m.position.y, viewOf(want.u, 0, want.v).z + NEARER + 3.5);
+    lower.mesh.scale.copy(m.scale);
+    lower.mesh.renderOrder = m.renderOrder;
+    lower.mesh.visible = m.visible && !!c.mat.map;
+    lower.mat.color.copy(c.mat.color); lower.mat.opacity = c.mat.opacity;
+  }
   function syncFront() {
+    syncLower();
     let c = null;
     if (mode === 'machine' && figure) {
       let best = 2.5;   // tiles: the machine the athlete stands on, its middle nearest them

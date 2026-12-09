@@ -47,23 +47,25 @@ export function settleDrills(now = Date.now()) {
 /** The stamina the HUD shows right now. */
 export const staminaNow = (now = Date.now()) => staminaShown(drillsSaved(), staminaAnchor(), now);
 
-/** The clip your athlete plays on the treadmill: the level's while a run drill is on, else idle. */
-export function runnerClip() {
+/** The clip your athlete plays on a machine: the level's while a drill is on (the treadmill's run, the pool's crawl,
+ *  the bike's 'ride'), else idle. `kind`: only that machine's. */
+export function runnerClip(kind = null) {
   const a = drillsSaved().active;
-  return a?.kind === 'run' ? drillLevel('run', a.level).clip : 'idle';
+  return a && (!kind || a.kind === kind) ? drillLevel(a.kind, a.level).clip : 'idle';
 }
 
 /** Tell what ended (a drill done or failed, a recovery over) once, then forget it. */
 export function tellResult() {
   const d = drillsSaved();
   const r = d.result;
-  if (!r) return;
+  if (!r) return null;
   let msg;
   if (r.tool) msg = t('drill.res.recovered', { tool: t(`drill.tool.${r.tool}`), n: r.gain });
   else if (r.ok) msg = r.opened ? t('drill.res.doneOpened', { n: r.level, next: r.opened }) : t('drill.res.done', { n: r.level });
   else msg = t('drill.res.failed', { n: r.level, km: fmtNum(r.km) });
   toast(esc(msg), { icon: `<img src="${BOLT}" alt="" width="24" height="24">`, duration: 6000 });
   store.setSetting('drills', clearResult(d));
+  return r;
 }
 
 const clock = (ms) => {
@@ -71,8 +73,12 @@ const clock = (ms) => {
   const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = s % 60;
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
 };
-const kmTxt = (km) => `${fmtNum(+km.toFixed(km < 10 ? 2 : 1))} km`;
-const levelTxt = (l) => (l.pace ? t('drill.paceLine', { km: fmtNum(l.km), min: l.min }) : t('drill.line', { km: fmtNum(l.km), min: l.min }));
+// the pool's in metres, the rest in km
+let unit = 'km';
+const kmTxt = (km) => (unit === 'm' ? `${fmtNum(Math.round(km * 1000))} m` : `${fmtNum(+km.toFixed(km < 10 ? 2 : 1))} km`);
+const levelTxt = (l) => (unit === 'm'
+  ? t(l.pace ? 'drill.paceLineM' : 'drill.lineM', { m: fmtNum(Math.round(l.km * 1000)), min: l.min })
+  : t(l.pace ? 'drill.paceLine' : 'drill.line', { km: fmtNum(l.km), min: l.min }));
 
 /** The window round a drill or a recovery tool: head, body, foot, redrawn every second. */
 function windowFor(name, title, draw) {
@@ -114,6 +120,7 @@ const staminaRow = (st, eff) => `<div class="dr-st">
 export function openDrill(kind, tier = 1) {
   const eff = efficiency({ machineTier: tier });
   const top = DRILLS[kind].levels.length;
+  unit = DRILLS[kind].unit || 'km';
   let pick = null;
   const w = windowFor('drill', t(`drill.title.${kind}`), () => {
     const d = drillsSaved(); const now = Date.now();

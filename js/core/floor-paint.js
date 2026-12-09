@@ -9,8 +9,8 @@ export const REPEAT = 4;
 
 /** The materials for each kind of floor, in the tray's order. */
 export const MATERIALS = {
-  garden: ['grass-lush', 'turf-stripes', 'gravel', 'stone-paving', 'cobble', 'slate', 'pebbles', 'composite-deck',
-    'pool-deck', 'sand', 'clay-court', 'rubber-track', 'blue-track', 'flowerbed'],
+  // the base's floors are indoors now (9 Dec): no grass, gravel, sand or flowerbeds; more indoor ones to come
+  garden: ['stone-paving', 'slate', 'composite-deck', 'pool-deck', 'club-parquet', 'club-terrazzo', 'rubber-track', 'blue-track'],
   club: ['club-parquet', 'club-carpet', 'club-green-carpet', 'club-terrazzo', 'stone-paving', 'slate'],
 };
 /** Which materials a floor takes: the club room's own, else the garden's. */

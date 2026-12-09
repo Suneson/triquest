@@ -201,6 +201,10 @@ export const tierFor = (level, bands) => 1 + bands.filter((b) => (Number(level) 
 /** `runner`: where the 3D runner stands (tiles from the footprint's back corner) and which way it faces. */
 // (on the 3 x 5 treadmill: item-sizes.js; it stands as tall on the belt as the athlete walking the floor, far enough back that its legs clear the console's posts)
 const RUNNER = { a: { u: 1.33, v: 1.3, yaw: 0, y: 0.46, scale: 2.88 }, b: { u: 1.3, v: 1.33, yaw: Math.PI / 2, y: 0.46, scale: 2.88 } };
+// where the athlete swims in the pool and sits on the bike (base-gl.js: the swimmer floats a little under the floor, the
+// rider is the 3D bike's). In the footprint's own tiles; diorama-view.js machineSpot grows them with the item's picture.
+const SWIMMER = { a: { u: 2.5, v: 4.2, yaw: 0, y: -0.25, scale: 2.88 }, b: { u: 4.2, v: 2.5, yaw: Math.PI / 2, y: -0.25, scale: 2.88 } };
+const RIDER = { a: { u: 1.5, v: 2.5, yaw: 0, y: 0, scale: 2.88, bike: 6 }, b: { u: 2.5, v: 1.5, yaw: Math.PI / 2, y: 0, scale: 2.88, bike: 6 } };
 /**
  * How big an item's picture is drawn in the gym, as a share of its footprint (8 Dec): one ruler for all of them, the
  * lockers about nine tenths of the painted wall. Things that join up tile to tile, or lie flat, keep their own `fit`.
@@ -276,7 +280,7 @@ const ITEMS = [
   { id: 'coffee-machine', w: 2, h: 2, grow: 0, gift: true, home: 'locker', fit: 0.82, faces: true, face: 'a',
     art: (o) => `${ITEM3D}/coffee-machine-t${tierFor(o?.levels?.locker, [4, 7])}-${o?.face || 'a'}.webp` },
   // the road bike on balance rollers: long along v when facing a
-  { id: 'smart-bike', w: 2, h: 3, gift: true, home: 'bike', needsRoom: 'bike', fit: 0.78, faces: true, face: 'a',
+  { id: 'smart-bike', w: 2, h: 3, gift: true, home: 'bike', needsRoom: 'bike', fit: 0.78, faces: true, face: 'a', opens: 'drill', runner3d: true, runner: RIDER,
     art: (o) => `${ITEM3D}/road-bike-rollers-t1-${o?.face || 'a'}.webp` },
   // the treadmill: everyone's, in the run room, with the 3D runner on its belt (js/app/runner3d.js).
   // Its console is towards the camera, so the runner faces us: 2 x 3 facing a (long along v, the
@@ -328,7 +332,7 @@ const ITEMS = [
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
   ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill' && id !== 'legend-statue').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
-    levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(id === 'ice-bath' ? { opens: 'recovery' } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
+    levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(kind === 'machine' ? { opens: 'recovery' } : {}), ...(id === 'pool' ? { opens: 'drill', runner3d: true, runner: SWIMMER } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
   // the kitchen's first two (Items/z_GLB MODELS/map assets, tools/render-items/render-grounds.py)

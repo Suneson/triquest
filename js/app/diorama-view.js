@@ -82,7 +82,8 @@ import { roomCopy } from '../core/room-art.js';
 import { passMonthAt } from '../core/battle-pass.js';
 import { passMonth as passMonthSkins } from '../core/skins.js';
 import { VILLE } from '../core/ville-art.js';
-import { setScenery } from '../core/scenery.js';
+import { setScenery, scenery, townArt, clubArt } from '../core/scenery.js';
+import { KTX } from '../core/ktx-list.js';
 import { mountTown, closeMenu, townPieces, layPieces } from './town-view.js';
 const TAP_TARGETS = '.dg-isl-hit, .dg-isl-spot, .dg-shop-hit, .dg-mk-hit, .dg-mk-coin, .dg-shop-warn, .dg-sign-hit';
 
@@ -95,19 +96,21 @@ function loadingArt(now = Date.now()) {
   const key = passMonthSkins(month).m?.key || 'gingerbread';
   return `icons/loading/loading-${String(month).padStart(2, '0')}-${key}.webp`;
 }
-function loadingScreen(gl) {
+function loadingScreen(gl, quick = false) {
+  // quick: the cover over the club room opening or a new scenery going up (no picture, gone as soon as the tiles are in)
+  if (quick && document.querySelector('.dg-loading:not(.is-out)')) return;
   const el = document.createElement('div');
-  el.className = 'dg-loading';
-  el.innerHTML = `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()"><div class="dg-loading-box"><img class="dg-loading-logo" src="icons/UI/brand/logo-line.webp" width="560" height="120" alt="" draggable="false"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
+  el.className = `dg-loading${quick ? ' is-quick' : ''}`;
+  el.innerHTML = `${quick ? '' : `<img class="dg-loading-art" src="${loadingArt()}" alt="" draggable="false" onload="this.parentNode.classList.add('has-art')" onerror="this.remove()">`}<div class="dg-loading-box"><img class="dg-loading-logo" src="icons/UI/brand/logo-line.webp" width="560" height="120" alt="" draggable="false"><div class="dg-loading-title">${t('boot.loading')}</div><div class="dg-loading-bar"><i></i></div></div>`;
   document.body.appendChild(el);
   // an iPhone that keeps its status bar above the page paints it in the page's colour: here, the top of the picture
-  const art = el.querySelector('.dg-loading-art'); const doc = document.documentElement;
+  const art = el.querySelector('.dg-loading-art') || new Image(); const doc = document.documentElement;
   const tint = () => { try {
     const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d');
     x.drawImage(art, 0, 0, art.naturalWidth, 12, 0, 0, 1, 1); const top = `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(',')})`;
     el.style.setProperty('--top', top); doc.style.backgroundColor = document.body.style.backgroundColor = top;
   } catch { /* the page's own colour */ } };
-  if (art.complete && art.naturalWidth) tint(); else art.addEventListener('load', tint, { once: true });
+  if (!quick) { if (art.complete && art.naturalWidth) tint(); else art.addEventListener('load', tint, { once: true }); }
   const untint = () => { art.removeEventListener('load', tint); doc.style.backgroundColor = document.body.style.backgroundColor = ''; };
   const bar = el.querySelector('.dg-loading-bar i');
   const t0 = Date.now(); let seen = false;
@@ -115,12 +118,29 @@ function loadingScreen(gl) {
     const { done, total } = gl.loading();
     if (total) seen = true;
     bar.style.transform = `scaleX(${total ? Math.max(0.05, done / total) : seen ? 1 : 0.05})`;
-    const over = (!total && Date.now() - t0 > (seen ? 600 : 2500)) || Date.now() - t0 > 12000 || !gl.on();
+    const over = (!total && Date.now() - t0 > (seen ? (quick ? 150 : 600) : quick ? 400 : 2500)) || Date.now() - t0 > 12000 || !gl.on();
     if (over && Date.now() - t0 > 300) { untint(); el.classList.add('is-out'); setTimeout(() => el.remove(), 350); return; }
     setTimeout(tick, 150);
   };
   gl.ready.then((ok) => { if (!ok) { untint(); el.remove(); return; } tick(); });
 }
+const coverLoading = () => { if (stage.gl?.on()) loadingScreen(stage.gl, true); };
+
+/**
+ * The scenery's pictures kept on the phone: once the base has settled, every tile of the town and the club room in
+ * the scenery chosen is fetched once, quietly, two at a time, so the service worker keeps them (sw.js ASSETS_CACHE).
+ * Panning to a corner or opening the club room then reads them from the phone instead of the network.
+ */
+const warmed = new Set();
+function warmScenery(id) {
+  if (warmed.has(id) || navigator.connection?.saveData || !('caches' in window)) return;
+  warmed.add(id);
+  const ktx = (src) => (KTX.has(src) ? src.replace(/\.webp$/, '.ktx2') : src);
+  const list = [...new Set([...townArt().tiles.flatMap((p) => [p.small, p.src]), ...clubArt().tiles.map((p) => p.src)].filter(Boolean).map(ktx))];
+  const next = () => { const u = list.shift(); if (u) fetch(u, { priority: 'low' }).catch(() => {}).finally(() => setTimeout(next, 30)); };
+  setTimeout(() => { next(); next(); }, 6000);
+}
+let lastScenery = null;
 
 const ROOM_KEY = 'moske-room';
 const roomName = (room) => t(`cp.room.${room}`);
@@ -136,6 +156,7 @@ const goRoom = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles
 document.addEventListener('dg-enter-room', (e) => {
   if (e.detail?.room !== 'club' || inClub) return;
   inClub = true; view.sel = null; view.v = null; view.landing = true;
+  coverLoading();
   refreshClubRoom();
   goRoom();
 });
@@ -266,6 +287,8 @@ function trophyOrb(room) {
 /** The GYM tab (it was Profile). */
 export function renderDiorama(ctx, avatarBtn = '') {
   setScenery(store.getSettings().scenery);
+  if (lastScenery && lastScenery !== scenery()) coverLoading();
+  lastScenery = scenery(); warmScenery(lastScenery);
   const room = activeRoom();
   const ready = unseenFinished().length;
   const club = room === 'club';
@@ -334,7 +357,10 @@ const runnerYaw = () => { try { return Number(localStorage.getItem(YAW_KEY)) || 
 /** Your athlete as the wardrobe dressed them: the model, its clips, the tints and the accessories. */
 function athlete(look = loadLook(), owned = ownedIds()) {
   const model = modelFor(look, owned); const gear = gearFor(look, owned);
-  return { model, clips: clipsFor(look), skin: skinTint(look.skin), eye: eyeColour(look.eyes), gear, hair: hairOf(look),
+  const clips = clipsFor(look);
+  // the club race's moves too (race-<body>-clips.glb): the pool's freestyle, and 'win' after a level
+  const race = /\/(male|female)-clips\.glb$/.exec(clips);
+  return { model, clips, moves: race ? `models/chars/race-${race[1]}-clips.glb` : null, skin: skinTint(look.skin), eye: eyeColour(look.eyes), gear, hair: hairOf(look),
     // what makes it a different figure: a change here loads it again
     key: `${model}|${look.hairColour}|${gear.map((g) => g.id).join(',')}` };
 }
@@ -344,11 +370,14 @@ function machineSpot(it, p) {
   const s = { ...RUNNER_SPOT, yaw: 0, ...(it.runner?.[it.face] || {}) };
   // the machine is drawn bigger in the gym (townFit), round its footprint's middle: the spot grows with it
   const k = townFit(it) / (it.fit ?? 0.8); const cu = it.w / 2; const cv = it.h / 2;
-  return { u: p.u + cu + (s.u - cu) * k, v: p.v + cv + (s.v - cv) * k, y: s.y * k, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale * k };
+  return { u: p.u + cu + (s.u - cu) * k, v: p.v + cv + (s.v - cv) * k, y: s.y * k, yaw: s.yaw + (runnerYaw() * Math.PI) / 180, scale: s.scale * k,
+    // the bike: ridden on the 3D race bike of this level, its picture hidden meanwhile (base-gl.js)
+    ...(s.bike ? { bike: s.bike, hide: it.id } : {}) };
 }
 
 /** A treadmill's tier, 1 to 4: the gift one grows with the run room, the others say it in their id. */
-const machineTier = (it) => Number(/-t(\d)$/.exec(it.id)?.[1]) || tierFor(lastLevels.run, TREADMILL_BANDS);
+const machineTier = (it) => Number(/-t(\d)$/.exec(it.id)?.[1])
+  || (drillOfItem(it.id) === 'run' ? tierFor(lastLevels.run, TREADMILL_BANDS) : tierFor(lastLevels.items?.[it.id] || 1, TREADMILL_BANDS));
 
 /** What's running on an item, for its tag: { left, share } or null. */
 function busyOn(it, now = Date.now()) {
@@ -430,6 +459,14 @@ function wallBusy(geom) {
   const walls = WE.wallsOf(geom); const n = unitOf(geom);
   return (u, v) => !!walls[snap(u, v, n).join(',')];
 }
+/** The base's walls (2 x 2) look about half a tile wider than their squares: items keep one tile off them, or they'd
+ *  stand in the wall. A wall's own squares plus the ring round them. (The club room's walls are thin: no ring.) */
+const GAP = (geom) => (unitOf(geom) > 1 ? 1 : 0);
+function wallNear(geom) {
+  const wall = wallBusy(geom); const d = GAP(geom);
+  if (!d) return wall;
+  return (u, v) => { for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) if (wall(u + a, v + b)) return true; return false; };
+}
 /** The base's machines at the level their builders' jobs have taken them to. */
 const machineLevels = () => Object.fromEntries(Object.keys(ITEM_UNLOCKS).map((id) => [id, buildingLevel(id)]));
 // what a builder's job on this item is for: the statue's is the hall's (jobs.js)
@@ -456,7 +493,7 @@ export function takeFromStash(id) {
   const saved = savedPlacements();
   const it = orient(base, saved[id]?.face);
   if (!it || !geom) return false;
-  const spot = firstFree(geom, room, it, resolvePlacements(stageLayout(), itemsOwned(), saved), wallBusy(geom));
+  const spot = firstFree(geom, room, it, resolvePlacements(stageLayout(), itemsOwned(), saved), wallNear(geom));
   if (!spot) return false;
   savePlacement(id, { ...spot, ...(it.faces ? { face: it.face } : {}) });
   view.sel = id;
@@ -964,7 +1001,7 @@ export function wireDiorama(root, ctx) {
     return (u, v) => {
       if (key !== placements) {
         key = placements; taken = new Set();
-        for (const [id, p] of Object.entries(placements)) { const it = p?.room === room && itemAt(id); if (it) footprint(it, p.u, p.v).forEach(([a, b]) => taken.add(`${a},${b}`)); }
+        for (const [id, p] of Object.entries(placements)) { const it = p?.room === room && itemAt(id); if (it) footprint(it, p.u, p.v).forEach(([a, b]) => { for (let x = -GAP(geom); x <= GAP(geom); x++) for (let y = -GAP(geom); y <= GAP(geom); y++) taken.add(`${a + x},${b + y}`); }); }
       }
       return taken.has(`${u},${v}`);
     };
@@ -996,7 +1033,7 @@ export function wireDiorama(root, ctx) {
     syncBuilders(shown);
     syncPeople(shown);
     const here = shown ? items.filter((it) => placements[it.id]?.room === room) : [];
-    const chosen = shown && view.sel ? itemAt(view.sel) : null;
+    const chosen = shown && view.sel && placements[view.sel] ? itemAt(view.sel) : null;
     if (chosen) WE.clearWall();
     worldEl.querySelector('.dg-cells').innerHTML = chosen ? footprint(chosen, placements[view.sel].u, placements[view.sel].v).map(([a, b]) => poly(boxCorners(geom, a, b), 'dg-cell is-ok')).join('') : '';
     const ar = worldEl.querySelector('.dg-arrows');
@@ -1104,7 +1141,7 @@ export function wireDiorama(root, ctx) {
         open.classList.toggle('is-off', !!(isTarget(chosen.id) && chosen.id !== HALL && buildingJob(chosen.id)));
         if (chosen.opens === 'drill' || chosen.opens === 'recovery') {
           const label = t(chosen.opens === 'drill' ? 'drill.menu' : 'drill.menuRec');
-          open.querySelector('img').src = chosen.opens === 'drill' ? 'icons/UI/sports/sport-run.webp' : 'icons/UI/sports/sport-locker.webp';
+          open.querySelector('img').src = chosen.opens === 'drill' ? `icons/UI/sports/sport-${{ swim: 'swim', bike: 'bike' }[drillOfItem(chosen.id)] || 'run'}.webp` : 'icons/UI/sports/sport-locker.webp';
           open.querySelector('span').textContent = label;
           const busy = busyOn(chosen);
           open.querySelector('b').textContent = busy ? mmss(busy.left) : '';
@@ -1353,7 +1390,7 @@ export function wireDiorama(root, ctx) {
   const fits = (it, u, v) => {
     const c = canPlace(geom, room, it, u, v, placements);
     if (!c.ok) return c;
-    const wall = wallBusy(geom);
+    const wall = wallNear(geom);
     return c.cells.some(([a, b]) => wall(a, b)) ? { ...c, ok: false, reason: 'occupied' } : c;
   };
   const nudge = (dir) => {
@@ -1735,8 +1772,10 @@ export function wireDiorama(root, ctx) {
   const onDrills = () => {
     // the athlete runs the level's clip while a drill is on, idles when it's not
     worldEl.querySelectorAll('.dg-item').forEach((el) => el._r3d?.play(runnerClip(), { fade: 0.4 }));
-    tellResult();
+    const r = tellResult();
     draw();   // the athlete walks to the machine, or steps off it
+    // a level done: the race's win, once they're off the machine
+    if (r?.ok) setTimeout(() => walk.w?.cheer?.('win', 3.4), 1200);
   };
   // the gel stand went up a level: its new picture
   const onGels = () => {

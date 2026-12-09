@@ -3,6 +3,7 @@
 // see these when other people's bases can be opened; for now it's chosen and kept on your account
 // (settings.trophyDisplay). Admins and the demo can pick any trophy, to try the shelf out.
 
+import { visiting, guestSetting } from './visit-state.js';
 import { openLayer } from './nav.js';
 import { esc } from './ui.js';
 import { t } from '../core/i18n.js';
@@ -30,6 +31,7 @@ const choosable = () => {
 
 /** The trophies on show, in the order you chose them (ones you can't show any more dropped). */
 export const trophiesShown = () => {
+  if (visiting()) return guestSetting('trophyDisplay') || [];   // the host's, as they chose them
   const can = new Set(choosable().map((f) => f.id));
   return (store.getSettings().trophyDisplay || []).filter((id) => can.has(id));
 };

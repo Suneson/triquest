@@ -4103,3 +4103,4 @@ es.gear.err.insufficient_carbs = 'Aún no tienes suficientes carbohidratos. Se g
 // the town round the gym (town-view.js)
 es.scenery = { btn: 'Cambiar paisaje', title: 'Cambiar paisaje', ville: 'La Ville', greek: 'Puerto griego' };
 es.town = { club: 'Casa del club', gear: 'Tienda', store: 'Tienda MOSKE', van: 'Furgoneta de reparto', build: 'Construir', rebuild: 'Reconstruir', takes: 'Tarda {n} minutos', done: '{name}: todo listo', coins: 'monedas' };
+es.visit = { btn: 'Visitar base', visiting: 'De visita', home: 'Casa', failed: 'No se pudo abrir esa base. Inténtalo en un momento.' };

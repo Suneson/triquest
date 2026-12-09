@@ -5,6 +5,7 @@
 // plot: a tap offers to build it, and while it's being built a clock stands over it. And the delivery van: it waits at the gym's side door while boxes are
 // unopened; a tap opens them, and once the last is opened it has turned round and drives off up the road.
 
+import { visiting } from './visit-state.js';
 import { esc } from './ui.js';
 import { t, fmtNum } from '../core/i18n.js';
 import { svg } from '../core/icons.js';
@@ -73,7 +74,7 @@ async function build(id) {
 // the minutes go by: the clocks count down, and a finished building stands there at once
 let wasUp = '';
 setInterval(() => {
-  if (!ctx.world?.isConnected || document.hidden) return;
+  if (!ctx.world?.isConnected || document.hidden || visiting()) return;
   const up = Object.keys(TOWN_PIECES).concat(VILLE.places.filter((p) => builderById(p.id)).map((p) => p.id)).filter(standing).join();
   ctx.front.querySelectorAll('[data-town-clock]').forEach((el) => { el.querySelector('span').textContent = timeLeft(townPiece(TOWN_PIECES[el.dataset.townClock]).left); });
   if (up === wasUp) return;
@@ -87,7 +88,7 @@ function area(id, b, shape, onTap) {
   hit.className = 'dg-isl-hit is-plot'; hit.dataset.isl = id;
   hit.setAttribute('aria-label', nameOf(id));
   Object.assign(hit.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, clipPath: shape });
-  hit.addEventListener('click', (e) => { e.stopPropagation(); onTap(); });
+  hit.addEventListener('click', (e) => { e.stopPropagation(); if (!visiting()) onTap(); });   // a visitor only looks
   ctx.world.querySelector('.dg-items').before(hit);
   if (!ctx.front.querySelector(`.dg-isl-tag[data-isl="${id}"]`)) {
     const tag = document.createElement('div');

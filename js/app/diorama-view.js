@@ -15,6 +15,7 @@
 // to put it down. The floor rules are js/core/placement.js; positions are kept
 // by placement-state.js. Under reduced motion nothing bounces, lifts or springs.
 
+import { visiting, guestSetting } from './visit-state.js';
 import { chestFloat } from './chest-view.js';
 import { esc } from './ui.js';
 import { svg } from '../core/icons.js';
@@ -232,6 +233,14 @@ function gauge(kind, value, max, icon, label) {
 }
 
 function hud(ctx, avatarBtn) {
+  const g = visiting();
+  if (g) {
+    // someone else's base: whose it is, and the way home (their coins and stamina are theirs)
+    return `<header class="dg-hud is-visit">
+    <div class="dg-badge"><span class="dg-who"><b>${esc(g.name || t('pg.athlete'))}</b><i>${esc(t('visit.visiting'))}</i></span></div>
+    <button type="button" class="dg-visit-home" data-action="end-visit">${svg('home')}<span>${esc(t('visit.home'))}</span></button>
+  </header>`;
+  }
   const u = currentUser?.();
   const name = (u?.user_metadata?.display_name || u?.email?.split('@')[0] || t('pg.athlete')).trim();
   const w = gearEnabled() ? walletNow(ctx.workouts) : { coins: 0, carbs: 0, cap: 10000 };
@@ -286,14 +295,16 @@ function trophyOrb(room) {
 
 /** The GYM tab (it was Profile). */
 export function renderDiorama(ctx, avatarBtn = '') {
-  setScenery(store.getSettings().scenery);
+  const guest = visiting();
+  if (guest) inClub = false;   // a visit is to their base, never a club room
+  setScenery(guest ? guestSetting('scenery') : store.getSettings().scenery);
   if (lastScenery && lastScenery !== scenery()) coverLoading();
   lastScenery = scenery(); warmScenery(lastScenery);
   const room = activeRoom();
   const ready = unseenFinished().length;
   const club = room === 'club';
   const paintOn = painting(geomOf(room));
-  return `<section class="dg-screen${club ? ' is-club' : ''}${plotMode() && !club ? ' is-plot' : ''}${paintOn ? ' is-painting' : ''}" data-dg>
+  return `<section class="dg-screen${guest ? ' is-visit' : ''}${club ? ' is-club' : ''}${plotMode() && !club ? ' is-plot' : ''}${paintOn ? ' is-painting' : ''}" data-dg>
     <div class="dg-viewport" data-dg-vp tabindex="0" role="application" aria-roledescription="${esc(t('cp.roledesc'))}" aria-label="${esc(t('cp.vpAria'))}">
       <div class="dg-world" data-dg-world style="width:${envFor(room).w}px;height:${envFor(room).h}px"></div>
     </div>
@@ -452,7 +463,7 @@ const walk = { w: null, room: null, going: null, grid: null, redraw: null };
 // the room's level per room, as the stage last worked it out (the stash's pictures use it)
 let lastLevels = {};
 export const itemLevels = () => lastLevels;
-const itemsOwned = () => placeablesFor([...gearState().inventory, ...baseItemRows()], ALL_ROOMS, { plot: plotMode() });
+const itemsOwned = () => placeablesFor([...(visiting() ? visiting().gear || [] : gearState().inventory), ...baseItemRows()], ALL_ROOMS, { plot: plotMode() });
 
 /** Is there a wall on this tile of a floor? (u, v) → bool */
 function wallBusy(geom) {
@@ -744,6 +755,7 @@ export function wireDiorama(root, ctx) {
     const id = ok(use) ? use : Object.keys(placements).find(ok);
     return id ? { id, kind, p: placements[id] } : null;
   };
+  const hideAthlete = () => { walk.w?.dispose(); walk.w = null; walk.going = null; };
   const gridFor = (r) => floorGrid(geomOf(r), r, placements);
   // the same floor with your walls in the way
   const walled = (g) => { const wall = wallBusy(geom); return { ...g, free: (u, v) => g.free(u, v) && !wall(u, v) }; };
@@ -1028,8 +1040,10 @@ export function wireDiorama(root, ctx) {
     // the room's picture is up: its first picture, or the sharp one it swaps to once you zoom in
     // (sharpen). Checking only the first made the first tap after a zoom take every item away.
     const shown = [src, full].includes(roomImg.getAttribute('src'));
-    const use = inUse();
-    const ath = room === 'club' ? (syncMe(shown), athSaved()) : syncAthlete(shown, use);
+    // visiting: your athlete walks round only a friend's base that lets you in
+    const guest = visiting();
+    const use = guest && !guest.can_walk ? null : inUse();
+    const ath = room === 'club' ? (syncMe(shown), athSaved()) : guest && !guest.can_walk ? (hideAthlete(), null) : syncAthlete(shown, use);
     if (room !== 'club') clubGone();
     syncBuilders(shown);
     syncPeople(shown);
@@ -1132,7 +1146,7 @@ export function wireDiorama(root, ctx) {
         }
         const upBtn = menu.querySelector('[data-dg-up]');
         upBtn.hidden = !isTarget(jobTarget(chosen));
-        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core;
+        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core || !!visiting();
         if (isTarget(jobTarget(chosen))) {
           const job = buildingJob(jobTarget(chosen));
           upBtn.querySelector('img').src = `icons/Builders/face-${job?.who || 'blue'}.webp`;
@@ -1140,6 +1154,13 @@ export function wireDiorama(root, ctx) {
         }
         const open = menu.querySelector('[data-dg-open]');
         open.hidden = !chosen.opens;
+        if (visiting()) {
+          // a visitor only looks; a friend let in may recover in the host's machines
+          for (const k of ['rot', 'scene', 'sit', 'up']) menu.querySelector(`[data-dg-${k}]`).hidden = true;
+          menu.querySelector('[data-dg-sizebox]')?.setAttribute('hidden', '');
+          menu.querySelector('[data-dg-size]')?.setAttribute('hidden', '');
+          open.hidden = !(chosen.opens === 'recovery' && visiting().can_use);
+        }
         // being upgraded: its Open button is greyed (a tap still says why)
         open.classList.toggle('is-off', !!(isTarget(chosen.id) && chosen.id !== HALL && buildingJob(chosen.id)));
         if (chosen.opens === 'drill' || chosen.opens === 'recovery') {
@@ -1513,7 +1534,7 @@ export function wireDiorama(root, ctx) {
     if (itemEl && e.target.closest(TAP_TARGETS)) swallow = true;
     // a tap on a building has to reach its button, so the viewport takes the finger only once it moves
     if (!e.target.closest(TAP_TARGETS)) vp.setPointerCapture?.(e.pointerId);
-    if (itemEl && itemEl.dataset.item === view.sel) {
+    if (itemEl && itemEl.dataset.item === view.sel && !visiting()) {
       g = { mode: 'drag', id: view.sel, it: itemAt(view.sel), el: itemEl, from: placements[view.sel], at: placements[view.sel], ok: true, x0: e.clientX, y0: e.clientY, moved: false };
       itemEl.classList.add('is-lift');
       return;

@@ -1,6 +1,7 @@
 // main.js — bootstrap, derived state, rendering orchestration and event wiring.
 
 // first: remembers a start that crashed, so the next one loads the base lighter (boot-guard.js)
+import { startVisit, endVisit } from './visit-state.js';
 import './boot-guard.js';
 import './fps-hud.js';
 import * as store from './store.js';
@@ -469,6 +470,7 @@ const tabScroll = new Map();
 function goTab(tab, { fromDx = 0 } = {}) {
   if (!gateTab(tab)) return; // not open yet: the coach says what opens it
   closeAllLayers(); // a tab is the root: nothing stays open over it
+  if (tab !== 'progress') endVisit();   // a visit is to a base: leaving it goes home
   const from = appState.tab;
   const view = document.getElementById('view'); // #view is the scroller
   tabScroll.set(from, view.scrollTop);
@@ -527,6 +529,12 @@ function onClick(e) {
     case 'open-inventory': openInventory(); break;
     case 'open-club-inventory': openInventory({ club: true }); break;
     case 'close-club-room': closeClubRoom(); break;
+    case 'end-visit': endVisit(); break;
+    case 'visit-base':
+      startVisit(el.dataset.uid, el.dataset.name || '')
+        .then(() => { closeAllLayers(); if (appState.tab !== 'progress') goTab('progress'); else render(); })
+        .catch(() => toast(esc(t('visit.failed')), { icon: svg('warn') }));
+      break;
     case 'open-wardrobe': openWardrobe(); break;
     case 'ai-plan': startAIPlan(); break;
     case 'open-battle-pass': import('./battle-pass-view.js').then((m) => m.openBattlePass()); break;
@@ -1222,6 +1230,8 @@ async function boot() {
     blocked: () => hasLayers() || appState.tab === 'progress',
     label: (key) => t(key),
   });
+  // a visit starts or ends: the base is drawn from the other copy
+  document.addEventListener('visit-changed', () => { if (appState.tab === 'progress') render(); });
   // the stage's room buttons switch the room on the Profile tab
   document.addEventListener('dg-room', () => { if (appState.tab === 'progress') render(); });
   // an item came out of the stash: show it in the base

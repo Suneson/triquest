@@ -649,7 +649,9 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
         ${stat(xp == null ? '–' : level, t('pg.overallLevel'))}
         ${stat(fmtNum(Number(p.quest_xp) || 0), t('pg.questXpShort'))}
         ${SPORT_ORDER.map((sp) => stat(levelFromTotalXp(Number(sx[sp]) || 0).level, t(`sport.${sp}`))).join('')}
-      </div>`);
+      </div>
+      <button type="button" class="ap-visit" data-action="visit-base" data-uid="${esc(uid)}" data-name="${esc(name || '')}">
+        <img src="icons/UI/base/edit-base.webp" alt="" width="40" height="40" draggable="false"><span>${esc(t('visit.btn'))}</span></button>`);
     wireBack();
   } catch (e) {
     root.innerHTML = shell(`<p class="fh-foot">${t('pg.athleteFailed')}</p>`);

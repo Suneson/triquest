@@ -3,6 +3,7 @@
 // (0024_placements.sql) so it follows you to another device. A position is
 // only ever written by you moving the item; the server keeps one row per item.
 
+import { visiting, guestPlacements } from './visit-state.js';
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
@@ -20,6 +21,7 @@ function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); }
 
 /** Saved positions: { itemId: { room, u, v, face?, stashed? } } (face: 'a' or 'b', for items with two facings). */
 export function savedPlacements() {
+  if (visiting()) return guestPlacements();   // looking round someone's base: theirs
   const mine = readAll()[uid()] || {};
   // in a club, the club room is the club's: its items stand where the club has them, the rest of yours wait in your stash
   const d = clubDoc();
@@ -65,6 +67,7 @@ export function ownBaseRows() {
 }
 /** The base items you own (user_base_items, 0031_base_items.sql), as inventory rows; demo mode has them all. */
 export function baseItemRows() {
+  if (visiting()) return visiting().base_items || [];
   if (isDemo()) return PLACEABLES.filter((p) => p.stashFirst).map((p) => ({ item_id: p.id }));
   let rows = [];
   try { rows = (JSON.parse(localStorage.getItem(OWNED)) || {})[uid()] || []; } catch { /* private mode */ }

@@ -642,42 +642,15 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
     if (!root.isConnected) return; // closed while loading
     const level = levelFromTotalXp(Number(xp) || 0).level;
     const stat = (v, l) => `<div class="pc-stat"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`;
-    // their levels per sport, shown like your own Profile tab; opens on their best sport
-    const sx = p.sport_xp || null;
-    let sport = sx ? SPORT_ORDER.reduce((a, b) => ((Number(sx[b]) || 0) > (Number(sx[a]) || 0) ? b : a), SPORT_ORDER[0]) : null;
-    const scene = (slide = '') => sceneScreen({
-      sport, p: levelFromTotalXp(Number(sx[sport]) || 0), action: 'ap-sport', embed: true, slide,
-    });
+    // their levels and numbers; the base itself is not drawn here (it opens with Visit, once visiting is built)
+    const sx = p.sport_xp || {};
     root.innerHTML = shell(`
-      ${sx ? `<div class="ap-scene" role="group" aria-label="${t('pg.theirLevels')}" aria-describedby="ap-hint">${scene()}</div>
-      ${swipeHint()}` : ''}
       <div class="pc-stats fh-stats">
         ${stat(xp == null ? '–' : level, t('pg.overallLevel'))}
         ${stat(fmtNum(Number(p.quest_xp) || 0), t('pg.questXpShort'))}
+        ${SPORT_ORDER.map((sp) => stat(levelFromTotalXp(Number(sx[sp]) || 0).level, t(`sport.${sp}`))).join('')}
       </div>`);
     wireBack();
-    // this view is read-only: the trend card is not a drill-down here
-    root.querySelector('[data-fh-activity]')?.removeAttribute('data-fh-activity');
-    const box = root.querySelector('.ap-scene');
-    if (box) {
-      const show = (next) => {
-        if (!next || next === sport) return;
-        const slide = SPORT_ORDER.indexOf(next) > SPORT_ORDER.indexOf(sport) ? 'left' : 'right';
-        sport = next;
-        box.innerHTML = scene(slide);
-      };
-      box.addEventListener('click', (e) => show(e.target.closest('[data-action="ap-sport"]')?.dataset.sport));
-      onSwipe(box, (dir) => show(nextSport(SPORT_ORDER, sport, dir)));
-      // keyboard: the arrow keys do what a swipe does, focus stays on the sport buttons
-      box.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        const next = nextSport(SPORT_ORDER, sport, e.key === 'ArrowRight' ? 'left' : 'right');
-        if (!next) return;
-        e.preventDefault();
-        show(next);
-        box.querySelector(`[data-sport="${next}"]`)?.focus();
-      });
-    }
   } catch (e) {
     root.innerHTML = shell(`<p class="fh-foot">${t('pg.athleteFailed')}</p>`);
     wireBack();

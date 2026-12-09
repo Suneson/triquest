@@ -172,7 +172,7 @@ function mountRace(host, src) {
     const g = s.race.gap;
     if (film || g == null || s.phase === 'done') return film === 'end' ? '<p class="bl-gap is-end" data-bl-gap hidden></p>' : '';
     if (mapNow() === 'summit' && s.phase === 'race') { const k = g > 0 ? 'up' : g < 0 ? 'down' : 'level'; return `<div class="bl-gap is-arrow${g ? ` is-${k}` : ''}"><i class="bl-arrow" aria-hidden="true">${g > 0 ? '▲' : g < 0 ? '▼' : '='}</i><b>${esc(t(`bl.ahead.${k}`))}</b></div>`; }
-    return g ? `<div class="bl-gap is-${g > 0 ? 'up' : 'down'}"><b>${esc(t(g > 0 ? 'bl.gap.up' : 'bl.gap.down'))}</b>${s.me?.call ? kmIn(Math.abs(g), legOf(s.me)) : `<span class="bl-trio">${t('bl.pts', { n: fmtNum(Math.abs(g)) })}</span>`}</div>` : `<div class="bl-gap"><b>${esc(t('bl.gap.level'))}</b></div>`;
+    return g ? `<div class="bl-gap is-${g > 0 ? 'up' : 'down'}"><b>${esc(t(g > 0 ? 'bl.gap.up' : 'bl.gap.down'))}</b>${s.me?.call ? `${kmIn(Math.abs(g), legOf(s.me))}${legOf(s.me) === 'run' ? '' : `<small class="bl-gap-pts">${esc(t('bl.pts', { n: p1(Math.abs(g)) }))}</small>`}` : `<span class="bl-trio">${t('bl.pts', { n: fmtNum(Math.abs(g)) })}</span>`}</div>` : `<div class="bl-gap"><b>${esc(t('bl.gap.level'))}</b></div>`;
   };
   /** Who won, as the finish arch says it. */
   const signOf = (s) => `${t(`bl.won.${s.race.won}`)}${s.race.gap ? ` +${fmtNum(Math.abs(s.race.gap))}` : ''}`;
@@ -232,14 +232,15 @@ function mountRace(host, src) {
     const pts = me ? Number(s.me.points) : p.points == null ? null : Number(p.points); const k = pts == null ? p.part : pts / p.call;
     const call = p.call == null ? '?' : p1(p.call);
     const done = !racing || k == null ? null : pts != null ? { n: pts } : p.call == null ? null : k >= 1 ? { n: p.call, more: true } : { n: p.call * k, about: true };
-    const km = done ? `<small class="bl-km-s">${done.about ? '~' : ''}${fmtNum(inKm(done.n, sport))}${done.more ? '+' : ''} km</small>` : '';
-    const did = done && !done.more ? `${done.about ? '~' : ''}${p1(done.n)}<i>/</i>` : '';
+    const over = s.phase === 'done';
+    const km = done ? `<small class="bl-km-s${fogged ? ' is-seen' : ''}">${fmtNum(inKm(done.n, sport))}${done.more && over ? '+' : ''} km</small>` : '';
+    const did = done && !done.more ? `<span class="${fogged ? 'is-seen' : ''}">${p1(done.n)}</span><i>/</i>` : '';
     const fx = Object.keys(p.fx || {});
     const marks = ['banana', 'gel'].filter((x) => p[x]).map((x) => `<span class="bl-mark${p[x].by === s.me?.key ? ' is-mine' : ''}">${pic(ITEM[x], '', t(`bl.item.${x}`))}</span>`).join('')
       + fx.map((x) => `<span class="bl-mark is-card${p.fx[x] === s.me?.key ? ' is-mine' : ''}">${pic(markArt(x, mapNow()), '', t(`bl.fx.${x}`, { t: x === 'envelope' ? clockAt(p.fx[x]) : '' }))}</span>`).join('');
     const plus = end && racing ? Math.round(p.call * bonusOf(p) * 10) / 10 : 0;
     return `<li class="${me ? 'is-me ' : ''}${racing ? '' : 'is-off'}">${svg(`g-${sport}`)}<span class="bl-name"><span class="bl-nm">${esc(short(nameOf(p, s.me?.key)))}</span>${racing ? km : ` <small>${esc(t(`bl.spot.${p.spot}`))}</small>`}</span>${!me && /^[0-9a-f]{8}-/.test(p.key) ? `<button type="button" class="bl-who-btn" data-athlete="${esc(p.key)}" data-name="${esc(nameOf(p, s.me?.key))}" aria-label="${esc(t('room.openProfile', { name: nameOf(p, s.me?.key) }))}"></button>` : ''}${marks}
-      <span class="bl-r2"><span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${(k == null || fogged) && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${plus ? `<span class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</span>` : ''}${did}${call}${!did && done?.more ? '+' : ''}<i>${esc(t('bl.ptsShort'))}</i></b></span></li>`;
+      <span class="bl-r2"><span class="bl-bar${k >= 1 ? ' is-done' : ''}"><i style="scale:${Math.min(1, k || 0)} 1"></i>${(k == null || fogged) && racing ? '<em>?</em>' : ''}</span><b class="bl-of">${plus ? `<span class="bl-plus${plus < 0 ? ' is-less' : ''}">${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</span>` : ''}${did}${call}${!did && done?.more && over ? '+' : ''}<i>${esc(t('bl.ptsShort'))}</i></b></span></li>`;
   };
   const fogged = (s) => !film && mapNow() !== 'forest' && !!seenUpTo(s);
   const seenTag = (s) => { const v = fogged(s) && seenUpTo(s); return v ? `<li class="bl-seen is-${v.why}">${pic(v.why === 'fog' ? cardArt('fog', mapNow()) : `${ART}/maps/blizzard-snowman.webp`)}<span><b>${esc(t(`bl.seenWhy.${v.why}`))}</b>${esc(t('bl.seen', { t: clockAt(new Date(v.at).toISOString()) }))}</span></li>` : ''; };
@@ -266,13 +267,19 @@ function mountRace(host, src) {
     const pts = (p) => (p.key === s.me?.key ? Number(s.me.points) : p.points == null ? null : Number(p.points));
     const out = [];
     for (const { p, ours } of all) {
+      if (p.key === s.me?.key && p.end.slip) continue;          // the head over your sum already says it
       const sport = legOf(p); const name = short(nameOf(p, s.me?.key)); const swing = Math.abs(p.call * bonusOf(p)); const did = pts(p);
       if (p.end.slip) out.push({ w: 3, swing, ours, art: `${ART}/caught.webp`, text: t('bl.why.caught', { name, call: fmtNum(inKm(p.call, sport)), did: did == null ? '?' : fmtNum(inKm(did, sport)), n: p1(swing) }) });
       else if (p.end.jump) out.push({ w: 2, swing, ours, art: ITEM.banana, text: t('bl.why.jump', { name, n: p1(swing) }) });
       else if (!p.end.made && did != null) out.push({ w: 1, swing: p.call - did, ours, art: `${ART}/card-back.webp`, text: t('bl.why.missed', { name, km: fmtNum(inKm(p.call - did, sport)) }) });
     }
+    // the winners who made their call: one line for all of them
+    const win = s.race.won === 'us' ? 0 : s.race.won === 'them' ? 1 : -1;
+    const made = win < 0 ? [] : s.race.teams[win].players.filter((p) => p.spot === 'in' && p.end?.made && !p.end.jump);
+    if (made.length) out.push({ w: 1.5, swing: 0, ours: !win, art: `${ART}/made.webp`, text: t(made.length === 1 ? 'bl.why.made1' : 'bl.why.made', { names: made.slice(0, 3).map((p) => short(nameOf(p, s.me?.key))).join(', '), n: p1(made.reduce((x, p) => x + p.call * bonusOf(p), 0)) }) });
     const list = out.sort((a, b) => b.w - a.w || b.swing - a.swing).slice(0, 3);
-    return list.length ? `<ul class="bl-why">${list.map((x) => `<li class="is-${x.ours ? 'us' : 'them'}">${pic(x.art)}<span>${esc(x.text)}</span></li>`).join('')}</ul>` : '';
+    const won = s.race.won; const head = won === 'tie' ? '' : `<h4 class="bl-why-h">${esc(t(won === 'us' ? 'bl.whyUs' : 'bl.whyThem'))}</h4>`;
+    return list.length ? `${head}<ul class="bl-why">${list.map((x) => `<li class="is-${x.ours ? 'us' : 'them'}">${pic(x.art)}<span>${esc(x.text)}</span></li>`).join('')}</ul>` : '';
   };
   /** What to do now, in one line: the km left to make your call, in your sport. */
   const lead = (s) => {
@@ -367,11 +374,12 @@ function mountRace(host, src) {
     const kms = new Map(on.flat().map(({ p, sport }) => {
       const pts = p.key === s.me?.key ? Number(s.me.points) : p.points == null ? null : Number(p.points); const part = pts == null ? p.part : pts / p.call; const tag = road.tag(p.key);
       if (part == null || !tag) return [p.key, null];
-      tag.querySelector('.bl-km')?.remove(); tag.insertAdjacentHTML('afterbegin', `<span class="bl-km"><b></b><span class="bl-bar"><i style="scale:0 1"></i></span></span>`);
-      const el = tag.querySelector('.bl-km'); const b = el.firstChild; const i = el.querySelector('i'); const sure = pts != null;
+      tag.querySelector('.bl-km')?.remove(); tag.insertAdjacentHTML('afterbegin', `<span class="bl-km"><b></b><span class="bl-bar"><i style="scale:0 1"></i></span>${sport === 'run' ? '' : '<small></small>'}</span>`);
+      const el = tag.querySelector('.bl-km'); const b = el.firstChild; const i = el.querySelector('i'); const sm = el.querySelector('small'); const sure = pts != null;
       return [p.key, (k) => {
         i.style.scale = `${Math.min(1, part * k)} 1`; el.classList.toggle('is-done', part * k >= 0.999);
-        const n = `${sure || (k === 1 && part >= 1) ? '' : '~'}${fmtNum(inKm(p.call * Math.min(sure ? 9 : 1, part) * k, sport))}${!sure && k === 1 && part >= 1 ? '+' : ''} / ${fmtNum(inKm(p.call, sport))} km`; if (b.textContent !== n) b.textContent = n;
+        const v = p.call * Math.min(sure ? 9 : 1, part) * k; const n = `${fmtNum(inKm(v, sport))}${!sure && k === 1 && part >= 1 ? '+' : ''} / ${fmtNum(inKm(p.call, sport))} km`; if (b.textContent !== n) b.textContent = n;
+        if (sm) { const q = t('bl.pts', { n: p1(v) }); if (sm.textContent !== q) sm.textContent = q; }
       }];
     }));
     for (const f of kms.values()) f?.(0);

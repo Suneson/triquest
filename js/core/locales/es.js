@@ -4106,11 +4106,11 @@ Object.assign(es.bl, {
 Object.assign(es.pg, { ranks: 'Rangos', rank1v1: '1v1', rankClub: 'Club', noClub: 'Aún sin club' });
 Object.assign(es.bl.fx, { fogUs: 'Tu bomba de niebla: ven los km de tu club hasta las {at}. El resto sale a las {t}.', fogThem: 'Bomba de niebla en su club: ves sus km hasta las {at}. El resto sale a las {t}, o ya con una Bengala.' });
 Object.assign(es.bl, { seen: 'Últimos km vistos: {t}', seenWhy: { fog: 'Niebla', storm: 'Tormenta' } });
-Object.assign(es.bl, { kmIn: '({km} km)', worth: '{km} km = {n} puntos', ptsShort: 'pts',
+Object.assign(es.bl, { whyUs: 'Por qué ganasteis', whyThem: 'Por qué ganaron', kmIn: '({km} km)', worth: '{km} km = {n} puntos', ptsShort: 'pts',
   hint: { swim: 'Tus 3 últimos findes: {lo}–{hi} km nadando', bike: 'Tus 3 últimos findes: {lo}–{hi} km en bici', run: 'Tus 3 últimos findes: {lo}–{hi} km corriendo' },
   verb: { swim: 'Nada', bike: 'Pedalea', run: 'Corre' },
   lead: { left: '{verb} {km} km más para cumplir tu apuesta (+10%)', last: 'Últimas horas: {verb} {km} km más para cumplir tu apuesta', made: 'Apuesta cumplida: el +10% es tuyo. Cada km sigue contando.' },
-  why: { caught: '¡Pillado! {name} dijo {call} km e hizo {did} km (−{n} pts)', jump: '{name} saltó el plátano (+{n} pts)', missed: 'A {name} le faltaron {km} km' },
+  why: { made1: '{names} cumplió lo que dijo (+{n} pts)', made: '{names} cumplieron lo que dijeron (+{n} pts)', caught: '¡Pillado! {name} dijo {call} km e hizo {did} km (−{n} pts)', jump: '{name} saltó el plátano (+{n} pts)', missed: 'A {name} le faltaron {km} km' },
   recalled: '¡{name} cambió su apuesta a {km} km!' });
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";

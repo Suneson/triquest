@@ -258,7 +258,7 @@ function mountRace(host, src) {
   /** Your own sum, in points: what you did (its km small), what your call added, the total. */
   const adds = (m, p) => {
     const sport = legOf(m); const plus = Math.round(m.call * bonusOf(p) * 10) / 10; const a = plus < 0 ? 'is-less' : '';
-    return `<p class="bl-adds"><span>${svg(`g-${sport}`)}<b>${p1(m.points)}</b> ${esc(t('bl.ptsShort'))}${sport === 'run' ? '' : `<small>(${fmtNum(inKm(Number(m.points), sport))} km)</small>`}</span>${plus ? `<span class="is-bonus ${a}"><b>${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</b> ${esc(t('bl.bonus'))}</span>` : ''}<span class="is-sum"><b>= ${p1(m.final)}</b> ${esc(t('bl.points'))}</span></p>`;
+    return `<p class="bl-adds"><span>${svg(`g-${sport}`)}<b>${p1(m.points)}</b> ${esc(t('bl.ptsShort'))}${sport === 'run' ? '' : `<small>${esc(t('bl.kmIn', { km: fmtNum(inKm(Number(m.points), sport)) }))}</small>`}</span>${plus ? `<span class="is-bonus ${a}"><b>${plus < 0 ? '−' : '+'}${p1(Math.abs(plus))}</b> ${esc(t('bl.bonus'))}</span>` : ''}<span class="is-sum"><b>= ${p1(m.final)}</b> ${esc(t('bl.points'))}</span></p>`;
   };
   /** Why the weekend went as it did: who got caught, who jumped a banana, who missed; the biggest first, three at most. */
   const whyLines = (s) => {

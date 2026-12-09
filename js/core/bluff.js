@@ -14,6 +14,8 @@ export const BLUFF = {
   league: { win: 30, tie: 10, loss: -20, div: 20, divUp: 5 },   // PvP only: the bosses give no league points
   // the weekend's map (bluff-maps.js): the same for every race, in this order a week each from `from`; Blizzard Ridge's storms
   maps: { order: ['forest', 'summit', 'blizzard', 'village'], from: '2026-12-11', storms: 2, hours: 3 },
+  // the box's cards (0076): banana and gel always, plus two dealt from `deal`; hours a card lasts, what it adds
+  cards: { deal: ['fog', 'flare', 'poker', 'buddy', 'horn', 'envelope', 'mark', 'recall', 'relic'], fog: 12, horn: 4, relic: 6, buddy: 0.05, together: 3, mark: 0.1, seal: [6, 12, 24] },
 };
 
 /**
@@ -53,7 +55,7 @@ export function castOf(team, first = []) {
   return all.filter((x) => keep.includes(x));
 }
 /** What making or missing a call adds to it, as a share of the call. */
-export const bonusOf = (p) => (!p.end ? 0 : p.end.made ? BLUFF.made + (p.end.jump ? BLUFF.jump : 0) + (p.gel ? BLUFF.gel : 0) : p.end.slip ? -BLUFF.slip : 0);
+export const bonusOf = (p) => (!p.end ? 0 : (p.end.made ? BLUFF.made + (p.end.jump ? BLUFF.jump : 0) + (p.gel ? BLUFF.gel : 0) : p.end.slip ? -BLUFF.slip : 0) + (p.end.extra || 0));
 /** A club's points as they're shown, and the gap between the two (0064 bluff_gap): rounded. */
 export const roundOf = (n, size) => { const s = size >= 3 ? 2 : 5; return Math.round(n / s) * s; };
 export const gapOf = (d, size) => { const s = size >= 3 ? 2 : 5; return Math.sign(d) * Math.ceil(Math.abs(Math.round(d * 10) / 10) / s) * s; };
@@ -68,7 +70,7 @@ export const phaseEnd = (phase, go) => go + { call: 0, race: TIMES.fog, fog: TIM
  * The practice race: you, two teammates and three bosses, the whole weekend in a few taps. Same shape as the server's
  * bluff_state(). `crew`: your teammates [{ key, name, look }], `bots`: boss ids. `rnd`: a random source.
  */
-export function practice({ crew, bots, club, look, name, now = Date.now(), rnd = Math.random }) {
+export function practice({ crew, bots, club, look, name, now = Date.now(), rnd = Math.random, map = 'village' }) {
   const go = now + 8 * H;
   const call = (n) => Math.round(n * (0.8 + rnd() * 0.5));
   const us = [{ key: 'me', name, look, call: null, spot: 'in' }, ...crew.map((c, i) => ({ ...c, call: call(18), spot: 'in', leg: ['swim', 'run'][i % 2] }))];
@@ -87,7 +89,19 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
   return {
     get state() { return s; },
     call(n, leg) { s.me.call = us[0].call = n; s.me.leg = us[0].leg = leg || 'run'; s.in = us; return s; },
-    throw(kind, target) { find(target)[kind] = { by: 'me' }; s.me.item = { kind, target }; s.me.box = false; return s; },
+    /** A card from the box (0076 bluff_throw): on a racer, on your club, or on you. */
+    throw(kind, target, value) {
+      const until = (h) => new Date(s.now + h * H).toISOString(); const fx = (p, k, v = true) => { p.fx = { ...p.fx, [k]: v }; };
+      if (kind === 'banana' || kind === 'gel') find(target)[kind] = { by: 'me' };
+      else if (kind === 'mark') fx(find(target), 'mark', 'me');
+      else if (kind === 'buddy') { fx(find(target), 'buddy', 'me'); fx(us[0], 'buddy', target); }
+      else if (kind === 'recall') { s.me.call = us[0].call = value; fx(us[0], 'recall'); }
+      else if (kind === 'poker') fx(us[0], 'poker');
+      else if (kind === 'envelope') fx(us[0], 'envelope', until(value));
+      else if (kind === 'flare') delete s.race.teams[1].fx.fog;
+      else s.race.teams[0].fx = { ...s.race.teams[0].fx, [kind]: until(BLUFF.cards[kind]) };
+      s.me.item = { kind, target }; s.me.box = false; s.me.hand = null; return s;
+    },
     emote(e) { us[0].emote = e; us[0].emoteAt = Date.now(); return s; },
     /** On to the next part of the weekend. `did`: what share of your call you train in the end (the player's choice). */
     next(did = 1) {
@@ -98,6 +112,8 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
         Object.assign(s.me, { points: Math.round(us[0].call * 4) / 10, box: true, spot: 'in', item: null });
         const n = score(sum(us, (p) => p.total * 0.4), sum(them, (p) => p.total * 0.45));
         s.race = { id: 0, size: us.length, won: null, gap: n.gap, teams: teams(share(us, 0.4), share(them, 0.45), n.pts, [us.at(-1).key, them[0].key]) }; bars(0.4, true);
+        s.race.teams[1].fx = { fog: new Date(s.now + 5 * H).toISOString() }; s.race.teams[0].fx = {};
+        s.me.hand = ['banana', 'gel', ...BLUFF.cards.deal.filter((k) => k !== 'relic' || map !== 'village').sort(() => rnd() - 0.5).slice(0, 2)];
       } else if (s.phase === 'race') {
         s.phase = 'fog'; s.now = go + 61 * H; s.me.box = false; s.me.points = Math.round(us[0].call * 7) / 10;
         s.race.teams = teams(share(us, 0.8), null, [roundOf(sum(us, (p) => p.total * 0.8), us.length), null], ['me', null]); s.race.gap = null; bars(0.8, false);

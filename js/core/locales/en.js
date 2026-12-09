@@ -4093,6 +4093,22 @@ Object.assign(en.bl, {
     blizzard: "Two 3-hour storms, told on Friday. The other club's km done in a storm only show when it ends.", village: "The race as always: you see the other club until Sunday's fog." },
   mapThis: 'This weekend', mapTell: 'Map', storms: 'Storms', stormNow: 'Storm! Their km land at {t}', ahead: { up: "You're ahead", down: "They're ahead", level: 'Neck and neck' },
 });
+Object.assign(en.bl.item, { fog: 'Fog bomb', flare: 'Flare', poker: 'Poker face', buddy: 'Training buddy', horn: 'Rally horn', envelope: 'Sealed envelope', mark: 'Rival mark', recall: 'Recall', relic: 'Map relic' });
+Object.assign(en.bl.what, { fog: "Your club's km vanish from the other club for 12 h, then land at once.", flare: "Blows away the other club's fog bomb, right now.",
+  poker: 'The other club sees your call as ? until the result.', buddy: 'You and a teammate both train within 3 h of each other: +5% of your calls each.',
+  horn: 'Teammates who train in the next 4 h open another box.', envelope: 'Your km from now stay hidden from the other club, then drop at once.',
+  mark: 'Pick a rival. Out-train them by the end: +10% of your call.', recall: 'Change your call once, up or down. Everyone sees that you did.' });
+Object.assign(en.bl.who, { mark: 'Who do you mark?', buddy: 'Who trains with you?', envelope: 'Open it in', recall: 'Your new call' });
+Object.assign(en.bl.sent, { fog: 'Your fog bomb is up', flare: 'Your flare blew their fog away', poker: 'Poker face on', buddy: 'You train with {name}', horn: 'Your horn is blowing',
+  envelope: 'Your envelope is sealed', mark: "You've marked {name}", recall: 'You changed your call', relic: 'Your relic is on' });
+Object.assign(en.bl.err, { nofog: "They're not in a fog bomb." });
+Object.assign(en.bl, {
+  relic: { forest: 'Lantern', summit: 'Rope', blizzard: 'Snow plough' },
+  relicWhat: { forest: "Lifts the forest's fog: your club sees the other club for 6 h.", summit: 'Your club sees the real gap for 6 h.', blizzard: 'Your club sees through the storms for 6 h.' },
+  play: 'Play it', hours: '{n} h', sealed: 'Sealed',
+  fx: { fogUs: 'Your fog bomb hides your club till {t}', fogThem: 'Their club is in a fog bomb till {t}', horn: 'Rally horn! Train before {t} for another box', relic: 'Your {name} is on till {t}',
+    poker: 'Poker face', envelope: 'Sealed till {t}', mark: 'Marked', buddy: 'Training buddy', recall: 'Changed their call' },
+});
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

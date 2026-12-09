@@ -1,1 +1,0 @@
-import{d as r,e as s}from"./c-FIQQSSAH.js";var p=["ville","greek"],t="ville",E=()=>t,k=o=>{t=p.includes(o)?o:"ville"},e={},l=(o,n)=>{var c;return e[c=`${o}-${t}`]||(e[c]={...n,...n.skins[t]})},m=()=>l("town",s),u=()=>l("club",r);export{p as a,E as b,k as c,m as d,u as e};

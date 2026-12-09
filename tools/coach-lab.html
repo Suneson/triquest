@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coach lab</title>
+<style>
+  body { margin: 0; background: #c0c0c0; font: 14px system-ui; }
+  canvas { display: block; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; justify-content: center; }
+  button { font: inherit; padding: 8px 12px; border: 0; border-radius: 10px; background: #16264D; color: #F1ECE1; }
+  button.on { background: #CFC4AE; color: #16264D; }
+</style></head>
+<body>
+<div id="bar"></div>
+<script type="module">
+// tools/coach-lab.html: the two coaches (models/coaches) side by side, playing one of their ten moves.
+// ?move=talk to start on one.
+import { loadThree } from '../js/app/runner3d.js';
+const L = await loadThree(); const { THREE } = L;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(devicePixelRatio); document.body.append(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#c0c0c0');
+scene.add(new THREE.HemisphereLight('#fff', '#667', 2.4)); const sun = new THREE.DirectionalLight('#fff', 1.6); sun.position.set(1, 2, 3); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50); cam.position.set(0, 1.0, 5.2); cam.lookAt(0, 0.9, 0);
+const load = (n) => new Promise((res, rej) => { const l = new L.GLTFLoader(); l.setMeshoptDecoder(L.MeshoptDecoder); l.load(`../models/coaches/coach-${n}.glb`, res, undefined, rej); });
+const coaches = await Promise.all(['alberto', 'javier'].map(load));
+const mixers = coaches.map((g, i) => {
+  const root = g.scene; root.rotation.y = -Math.PI / 2; root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root); const h = box.max.y - box.min.y;
+  root.scale.setScalar(1.8 / h); root.position.set(i ? 0.75 : -0.75, -box.min.y * 1.8 / h, 0); scene.add(root);
+  return new THREE.AnimationMixer(root);
+});
+const names = coaches[0].animations.map((a) => a.name);
+const bar = document.getElementById('bar');
+const play = (name) => {
+  coaches.forEach((g, i) => { mixers[i].stopAllAction(); mixers[i].clipAction(g.animations.find((a) => a.name === name)).reset().play(); });
+  for (const b of bar.children) b.classList.toggle('on', b.textContent === name);
+};
+for (const n of names) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => play(n); bar.append(b); }
+play(new URLSearchParams(location.search).get('move') || 'talk');
+const clock = new THREE.Clock();
+r.setAnimationLoop(() => { const dt = clock.getDelta(); for (const m of mixers) m.update(dt); r.render(scene, cam); });
+</script>
+</body></html>

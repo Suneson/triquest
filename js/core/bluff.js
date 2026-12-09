@@ -8,8 +8,27 @@
 
 export const BLUFF = {
   dayCap: 30, minCall: 3, maxCall: 90, maxFloor: 60, floor: 0.9, made: 0.1, jump: 0.1, slip: 0.2, gel: 0.05,
-  sizes: [6, 3, 2, 1], road: 1.2, win: 150, kept: 50, emotes: ['laugh', 'doubt', 'shh', 'flex', 'banana', 'gg'],
+  sizes: [9, 6, 3, 2, 1], queues: [3, 6, 9], road: 1.2, win: 150, kept: 50, emotes: ['laugh', 'doubt', 'shh', 'flex', 'banana', 'gg'],
+  // the hidden rating clubs are paired on (0072 bluff_mmr), and what a result does to a club's league points
+  mmr: { workouts: 20, days: 42, ratio: 0.1, recent: 0.5, band: 1.5, slack: 3 },
+  league: { win: 30, tie: 10, loss: -20, boss: 0.5 },
 };
+
+/**
+ * A player's hidden rating in a sport: the race points they'd likely bring to a weekend. `rp7`: their race points in it
+ * in the last 7 days, `xp7`: the XP of those days, `xp`: the XP of their last 20 workouts in it, `weeks`: how long ago
+ * the first of those was (2 at least).
+ */
+export function mmrOf({ rp7 = 0, xp7 = 0, xp = 0, weeks = 2 } = {}) {
+  const m = BLUFF.mmr;
+  const est = (xp / Math.max(2, weeks)) * (xp7 >= 50 && rp7 > 0 ? rp7 / xp7 : m.ratio) * 3 / 7;
+  const v = rp7 > 0 ? m.recent * rp7 * 3 / 7 + (1 - m.recent) * est : est;
+  return Math.round(Math.max(BLUFF.minCall, Math.min(BLUFF.maxCall, v)) * 10) / 10;
+}
+/** How many of a club race: its queue (3, 6, 9), or as many of 9, 6, 3 as call; fewer than 3 race as they are. */
+export const queueOf = (callers, pref = null) => (callers < 3 ? callers : Math.min(pref || 9, Math.max(...[9, 6, 3].filter((z) => z <= callers))));
+/** Whether two clubs' summed ratings are near enough to race (`n` racers a side). */
+export const fairOf = (a, b, n) => Math.max(a, b) <= BLUFF.mmr.band * Math.min(a, b) + BLUFF.mmr.slack * n;
 
 /** What a racer brings to the line. */
 export function bluffScore(points, call, { banana = false, gel = false } = {}) {

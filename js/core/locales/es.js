@@ -4106,3 +4106,5 @@ es.town = { club: 'Casa del club', gear: 'Tienda', store: 'Tienda MOSKE', van: '
 es.visit = { btn: 'Visitar base', visiting: 'De visita', home: 'Casa', failed: 'No se pudo abrir esa base. Inténtalo en un momento.' };
 es.friends = { title: 'Amigos', open: 'Amigos ({n})', note: 'Cualquiera puede ver tu base. Tus amigos además pueden pasear por ella y recuperarse en tus máquinas: desactívalo para quien quieras.', walk: 'Puede pasear por mi base', machines: 'Puede usar mis máquinas de recuperación', none: 'Aún no tienes amigos. Añade uno en el Chat.', failed: 'No se pudo guardar. Inténtalo de nuevo.' };
 es.race = { bigNotif: '{name} acaba de meter un buen {sport} para {club}. ¿Tu turno?', bigSee: 'Ir a la carrera' };
+es.bl.queue = { title: 'Cola del club', auto: 'Auto', size: '{n}v{n}', how: 'Auto corre con todos los que digan, hasta 9. Los clubes se emparejan por cómo entrenan sus corredores, no por rango.' };
+es.bl.err.owner = 'Solo el dueño del club puede cambiar la cola.';

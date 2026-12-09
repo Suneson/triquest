@@ -1695,14 +1695,14 @@ export const ITEM_FIT = {
     "pad": 0.003
   },
   "icons/Items/float-pod-lv1-a.webp": {
-    "w": 0.935,
+    "w": 0.937,
     "mid": 0.469,
-    "pad": -0.035
+    "pad": -0.059
   },
   "icons/Items/float-pod-lv1-b.webp": {
-    "w": 0.913,
-    "mid": 0.459,
-    "pad": -0.025
+    "w": 0.983,
+    "mid": 0.499,
+    "pad": -0.029
   },
   "icons/Items/float-pod-lv1-in-use-a.webp": {
     "w": 0.869,
@@ -2555,24 +2555,24 @@ export const ITEM_FIT = {
     "pad": 0.018
   },
   "icons/Items/pool-start-block-lv1-a.webp": {
-    "w": 0.997,
+    "w": 0.99,
     "mid": 0.5,
-    "pad": 0.002
+    "pad": -0.005
   },
   "icons/Items/pool-start-block-lv1-b.webp": {
-    "w": 0.916,
-    "mid": 0.461,
-    "pad": 0.044
+    "w": 0.994,
+    "mid": 0.5,
+    "pad": -0.007
   },
   "icons/Items/pool-start-block-lv1-c.webp": {
-    "w": 0.985,
-    "mid": 0.499,
-    "pad": -0.013
+    "w": 0.815,
+    "mid": 0.492,
+    "pad": 0.05
   },
   "icons/Items/pool-start-block-lv1-d.webp": {
-    "w": 0.906,
-    "mid": 0.46,
-    "pad": 0.013
+    "w": 0.993,
+    "mid": 0.5,
+    "pad": -0.005
   },
   "icons/Items/punching-bag-a.webp": {
     "w": 0.836,
@@ -2825,14 +2825,14 @@ export const ITEM_FIT = {
     "pad": -0.001
   },
   "icons/Items/start-blocks-lv1-a.webp": {
-    "w": 0.993,
-    "mid": 0.498,
-    "pad": -0.019
+    "w": 0.988,
+    "mid": 0.501,
+    "pad": -0.164
   },
   "icons/Items/start-blocks-lv1-b.webp": {
-    "w": 0.901,
-    "mid": 0.54,
-    "pad": 0.006
+    "w": 0.788,
+    "mid": 0.499,
+    "pad": 0.101
   },
   "icons/Items/towel-cart-lv1-a.webp": {
     "w": 0.881,
@@ -3025,14 +3025,14 @@ export const ITEM_FIT = {
     "pad": 0.041
   },
   "icons/Items/water-fountain-lv1-a.webp": {
-    "w": 0.847,
-    "mid": 0.425,
-    "pad": 0.024
+    "w": 0.987,
+    "mid": 0.501,
+    "pad": -0.026
   },
   "icons/Items/water-fountain-lv1-b.webp": {
-    "w": 0.84,
-    "mid": 0.422,
-    "pad": 0.034
+    "w": 0.773,
+    "mid": 0.489,
+    "pad": 0.081
   }
 };
 

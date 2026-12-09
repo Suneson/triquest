@@ -463,8 +463,8 @@ function mountRace(host, src) {
     const s = src.state; const map = s && s.phase !== 'call' && mapNow() !== 'village' ? mapCard(s, true) : '';
     popUp(over, `${map}<h3>${esc(t('bl.title'))}</h3><ol class="bl-rules">${pics.map((p, i) => `<li>${pic(p)}<div><b>${esc(t(`bl.rule.${i}.t`))}</b><span>${esc(t(`bl.rule.${i}.d`))}</span></div></li>`).join('')}</ol>
       <dl class="bl-sc">${sc.map(([p, k, v]) => `<div><dt>${pic(p === 'gel' ? ITEM.gel : `${ART}/${p}.webp`)}${esc(t(`bl.sc.${k}`))}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li>${esc(t(`bl.fineprint.${i}`))}</li>`).join('')}</ul></details>`,
-    { from, cls: 'is-rules', label: t('bl.title'), onClose: () => setTimeout(() => closeLayer(over), 150) });
+      <button type="button" class="b2 is-cream bl-wide" data-bl-tut>${esc(t('raceTut.again'))}</button><details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li>${esc(t(`bl.fineprint.${i}`))}</li>`).join('')}</ul></details>`,
+    { from, cls: 'is-rules', label: t('bl.title'), onClose: () => setTimeout(() => closeLayer(over), 150), onClick: (e, shut) => { if (!e.target.closest('[data-bl-tut]')) return; shut(); setTimeout(() => { if (src.practice) closeLayer(root.closest('.layer')); openPractice({ tutorial: true }); }, 200); } });
   };
 
   const act = async (fn) => {
@@ -510,15 +510,22 @@ export function mountBluff(host) {
   let r = null;
   const start = () => { r?.stop(); r = mountRace(host, isDemo() ? made() : live()); r.again = start; };
   start();
+  // the first time here: the tutorial, once the coach's own lines (guide-view.js) are done
+  import('./race-tutorial.js').then(({ raceTutSeen }) => {
+    if (raceTutSeen()) return;
+    const go = () => { if (!host.isConnected) return; if (document.querySelector('.gd-layer, .layer.bl-layer')) { setTimeout(go, 500); return; } openPractice({ tutorial: true }); };
+    setTimeout(go, 900);
+  });
   return () => r.stop();
 }
 
 /** The practice race, over the app. */
-export function openPractice() {
-  let r = null;
-  const root = openLayer('bluff', { className: 'gear-layer bl-layer', reuse: false, onClose: () => r?.stop() });
+export function openPractice({ tutorial = false } = {}) {
+  let r = null; let tut = null;
+  const root = openLayer('bluff', { className: 'gear-layer bl-layer', reuse: false, onClose: () => { tut?.stop(); r?.stop(); } });
   root.innerHTML = `<div class="fh-screen bl-screen">${sheetHead({ lead: 'back', title: esc(t('bl.title')) })}<div data-bl-host></div></div>`;
   const start = () => { r?.stop(); r = mountRace(root.querySelector('[data-bl-host]'), made()); r.again = start; };
   start();
+  if (tutorial) import('./race-tutorial.js').then((m) => { if (root.isConnected) tut = m.runRaceTutorial(root); });
   return root;
 }

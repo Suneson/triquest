@@ -22,6 +22,11 @@ JOBS = {
     'events/hero-race.png': HERO,
     'bluff-race/refs/hero-race.png': HERO,
     'bluff-race/lobby.jpg': [(818, 707, 56, 0, WHITE, None), (1175, 696, 44, 0, WHITE, None), (1677, 696, 62, 0, WHITE, None), (2090, 732, 42, 6, WHITE, None)],
+    # the club race tutorial's cards (race-tutorial.js)
+    'bluff-race/tut-call.jpg': [(1170, 770, 40, 0, WHITE, None), (1700, 650, 60, 0, WHITE, None)],
+    'bluff-race/tut-ready.jpg': [(840, 660, 58, 0, WHITE, None), (1250, 670, 46, 0, WHITE, None), (1670, 670, 58, 0, WHITE, None), (2045, 810, 34, 0, WHITE, None)],
+    'bluff-race/tut-train.jpg': [(1100, 630, 62, 0, WHITE, None), (1715, 655, 48, 0, WHITE, None)],
+    'bluff-race/tut-box.jpg': [(1040, 815, 56, 0, WHITE, None)],
     'bluff-race/finale-slip.jpg': [(894, 690, 46, 0, WHITE, None), (1764, 712, 72, 15, WHITE, None)],
 }
 

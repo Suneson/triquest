@@ -118,7 +118,8 @@ export function clampView(v, vw, vh, env = ENV) {
   const w = env.w * s; const h = env.h * s;
   // a world smaller than the screen one way (the plot zoomed out on a phone held upright) is centred that way
   const fit = (t, size, view, o) => (size < view - 1e-6 ? (view - size) / 2 - o : Math.min(-o, Math.max(view - size - o, t)));
-  return { s, tx: fit(v.tx, w, vw, x0), ty: fit(v.ty, h, vh, y0) };
+  // env.padB: px along the bottom that a tray covers (floor painting): the world's bottom can come up above it
+  return { s, tx: fit(v.tx, w, vw, x0), ty: fit(v.ty, h, vh - (env.padB || 0), y0) };
 }
 
 /** The opening view: the smallest zoom (on a slab, enough to fill the screen with it; in the town, `openH`), centred on the plot. */

@@ -12,6 +12,9 @@ import { t } from '../core/i18n.js';
 import { esc } from './ui.js';
 import { haptic } from './haptics.js';
 import { ROOM_GEOMETRY, tileToPct } from '../core/placement.js';
+import { hasFloor } from '../core/base-shop.js';
+import { gearState } from './gear-state.js';
+import { toast } from './effects.js';
 import { MATERIALS, REPEAT, kindOf, texture, swatch, keyOf, paintable, clean, line, rect, shapes } from '../core/floor-paint.js';
 import * as W from '../core/walls.js';
 import { wallsOf, wallBudget, drawWalls } from './wall-edit.js';
@@ -30,6 +33,9 @@ let live = null;      // the paint while a stroke is going: { geom, paint, befor
 let last = null;      // drawPaint's last arguments, to redraw during a stroke
 const rerender = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
 
+/** Move: one finger pans the floor instead of painting it. */
+export const paintMoves = () => mode.tool === 'move';
+
 /** Which tab the tray is on: 'floor' or 'walls'. */
 export const paintLayer = () => mode.layer;
 
@@ -37,23 +43,26 @@ export const paintLayer = () => mode.layer;
 export const painting = (geom) => mode.on && (!geom || mode.geom === geom);
 
 export function openPaint(geom, layer = 'floor') {
+  document.body.classList.add('is-floor-paint');
   Object.assign(mode, { on: true, geom, mat: mode.geom === geom && mode.mat ? mode.mat : MATERIALS[kindOf(geom)][0], tool: 'brush', undo: [], layer });
   rerender();
 }
-export function closePaint() { mode.on = false; live = null; rerender(); }
+export function closePaint() { mode.on = false; live = null; document.body.classList.remove('is-floor-paint'); rerender(); }
 
 /** The tray along the bottom while painting: materials, the tools, undo and done. */
 export function trayHtml(geom) {
   if (!painting(geom)) return '';
   const tabs = `<div class="fp-tabs" role="tablist">${['walls', 'floor'].map((l) => `<button role="tab" class="fp-tab${mode.layer === l ? ' is-on' : ''}" data-fp-layer="${l}" aria-selected="${mode.layer === l}">${esc(t(`floorPaint.layer.${l}`))}</button>`).join('')}</div>`;
   if (mode.layer === 'walls') return wallTray(geom, tabs);
-  const mats = MATERIALS[kindOf(geom)];
+  // yours first, then the ones the shop sells, locked
+  const inv = gearState().inventory; const mine = (m) => visiting() || hasFloor(m, inv);
+  const mats = [...MATERIALS[kindOf(geom)].filter(mine), ...MATERIALS[kindOf(geom)].filter((m) => !mine(m))];
   const tool = (id, ico) => `<button class="fp-tool${mode.tool === id ? ' is-on' : ''}" data-fp-tool="${id}" aria-pressed="${mode.tool === id}" aria-label="${esc(t(`floorPaint.${id}`))}">${ico}<span>${esc(t(`floorPaint.${id}`))}</span></button>`;
-  return `<div class="fp-tray" role="toolbar" aria-label="${esc(t('floorPaint.title'))}">${tabs}
-    <div class="fp-mats">${mats.map((m) => `<button class="fp-mat${mode.mat === m && mode.tool !== 'erase' ? ' is-on' : ''}" data-fp-mat="${m}" aria-label="${esc(t(`floorPaint.mat.${m}`))}"
+  return `<div class="fp-tray" role="toolbar" aria-label="${esc(t('floorPaint.title'))}">${tabs}<p class="fp-now">${esc(t(`floorPaint.mat.${mode.mat}`))}</p>
+    <div class="fp-mats">${mats.map((m) => `<button class="fp-mat${mode.mat === m && mode.tool !== 'erase' ? ' is-on' : ''}${mine(m) ? '' : ' is-locked'}" data-fp-mat="${m}"${mine(m) ? '' : ' data-fp-locked'} aria-label="${esc(t(`floorPaint.mat.${m}`))}"
       aria-pressed="${mode.mat === m}"><img src="${swatch(m)}" alt="" width="56" height="56" draggable="false"><span>${esc(t(`floorPaint.mat.${m}`))}</span></button>`).join('')}</div>
     <div class="fp-tools">
-      ${tool('brush', '<i class="fp-ico is-brush"></i>')}${tool('rect', '<i class="fp-ico is-rect"></i>')}${tool('erase', '<i class="fp-ico is-erase"></i>')}
+      ${tool('move', '<i class="fp-ico is-move"></i>')}${tool('brush', '<i class="fp-ico is-brush"></i>')}${tool('rect', '<i class="fp-ico is-rect"></i>')}${tool('erase', '<i class="fp-ico is-erase"></i>')}
       <button class="fp-tool" data-fp-undo ${mode.undo.length ? '' : 'disabled'} aria-label="${esc(t('floorPaint.undo'))}"><i class="fp-ico is-undo"></i><span>${esc(t('floorPaint.undo'))}</span></button>
       <button class="fp-done" data-fp-done>${esc(t('floorPaint.done'))}</button>
     </div>
@@ -88,7 +97,8 @@ export function wireTray(root, { onWall }) {
     const st = b('[data-fp-style]');
     if (st) { onWall(st.dataset.fpStyle); return; }
     const m = b('[data-fp-mat]');
-    if (m) { mode.mat = m.dataset.fpMat; if (mode.tool === 'erase') mode.tool = 'brush'; haptic('select'); rerender(); return; }
+    if (m?.hasAttribute('data-fp-locked')) { haptic('refuse'); toast(esc(t('floorPaint.locked'))); return; }
+    if (m) { mode.mat = m.dataset.fpMat; if (mode.tool === 'erase' || mode.tool === 'move') mode.tool = 'brush'; haptic('select'); rerender(); return; }
     const tl = b('[data-fp-tool]');
     if (tl) { mode.tool = tl.dataset.fpTool; haptic('select'); rerender(); }
   });

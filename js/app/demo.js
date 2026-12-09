@@ -51,7 +51,8 @@ export function demoShop() {
 
 /** Same shape as the `public_profile` RPC: per-day counts over the last 60 days. */
 export function demoPublicProfile(uid) {
-  const seed = Number(String(uid).replace(/\D/g, '')) || 3;
+  // small: a real uuid's digits made an XP no level sum could reach (the page hung working it out)
+  const seed = (Number(String(uid).replace(/\D/g, '').slice(-4)) || 3) % 97 || 3;
   const days = [];
   const today = new Date();
   for (let i = 59; i >= 0; i--) {

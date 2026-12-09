@@ -5,13 +5,14 @@
 // diorama-view.js hands the fingers here; base-gl.js draws the walls, the ghosts and the picked-up ones' glow from
 // the list drawWalls() puts on the room's picture. Saved in settings `walls: { [geom]: { 'u,v': style } }`.
 
+import { visiting, guestSetting } from './visit-state.js';
 import * as store from './store.js';
 import { ROOM_GEOMETRY } from '../core/placement.js';
 import * as W from '../core/walls.js';
 import { clubDoc, putClubPart } from './club-room-state.js';
 
 const WKEY = 'walls';
-const all = () => store.getSettings()[WKEY] || {};
+const all = () => (visiting() ? guestSetting(WKEY) || {} : store.getSettings()[WKEY] || {});
 // the club room's are the club's (club-room-state.js)
 const keep = (geom, walls) => (geom === 'club-48' && clubDoc() ? putClubPart('walls', walls) : store.setSetting(WKEY, { ...all(), [geom]: walls }));
 const level = {};

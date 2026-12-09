@@ -4,6 +4,7 @@
 // the workshop can be browsed offline and the boosts show at once on reload.
 // Buying always needs a connection.
 
+import { visiting } from './visit-state.js';
 import { baseShopItem, whyNotBase } from '../core/base-shop.js';
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
@@ -514,7 +515,7 @@ export async function buyMarket(slot) {
   return { coins: 0 };
 }
 /** The builders' jobs, finished and running (jobs.js). */
-export const myBuilds = () => rawState().builds || [];
+export const myBuilds = () => (visiting() ? visiting().builds || [] : rawState().builds || []);   // visiting: the host's
 /** Can builders take jobs here? (Demo, or a server with 0039 live.) */
 export const buildsOpen = () => isDemo() || (gearEnabled() && rawState().buildsLive !== false && rawState().uid != null);
 /** Start a builder's job on a building. Throws with a `gear:` code. */
@@ -534,7 +535,7 @@ export async function useBuilderAbility(who) {
   return { ok: true };
 }
 /** What's been rebuilt on the island, and its stall (island.js). */
-export const myIsland = () => rawState().island || [];
+export const myIsland = () => (visiting() ? visiting().island || [] : rawState().island || []);
 /** Can the island be rebuilt here? (Demo, or a server with 0033 live.) */
 export const islandOpen = () => isDemo() || (gearEnabled() && rawState().islandLive !== false);
 /** A town building's state (island.js pieceState). Till the account's rows are in, everything counts as built: no ruins flash by. */

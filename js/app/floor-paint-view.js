@@ -6,6 +6,7 @@
 // the tray, then hold and drag over the floor (diorama-view.js hands the finger's tiles here). Two fingers
 // still pan and zoom: the stroke they started is taken back.
 
+import { visiting, guestSetting } from './visit-state.js';
 import * as store from './store.js';
 import { t } from '../core/i18n.js';
 import { esc } from './ui.js';
@@ -17,7 +18,7 @@ import { wallsOf, wallBudget, drawWalls } from './wall-edit.js';
 import { clubDoc, putClubPart } from './club-room-state.js';
 
 const KEY = 'floorPaint';   // settings: { [geom]: { 'u,v': material } }
-const all = () => store.getSettings()[KEY] || {};
+const all = () => (visiting() ? guestSetting(KEY) || {} : store.getSettings()[KEY] || {});
 /** A floor's saved paint, made safe. */
 export const paintOf = (geom) => clean(geom === 'club-48' && clubDoc() ? clubDoc().floor : all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
 

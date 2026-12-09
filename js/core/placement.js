@@ -17,6 +17,7 @@
 import { BUILDERS, builderId, hasBuilder } from './builders.js';
 import { STALL_ITEMS } from './stall.js';
 import { LEVEL_ITEMS, levelArt } from './item-levels.js';
+import { SHOWCASE, showcaseSize } from './showcase.js';
 import { ITEM_SIZES, GYM_SIZES } from './item-sizes.js';
 import { CLUB_SIZES } from './club-sizes.js';
 import { CLUB } from './club-art.js';
@@ -351,7 +352,9 @@ const ITEMS = [
   })),
   // the items that come in levels (item-levels.js): the picture of the level set for it (a test level, else 1).
   // The treadmill is above (everyone's); the ice bath and massage table were here before their levels.
-  ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill' && id !== 'legend-statue').map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
+  // the trophy showcase (showcase.js): its footprint follows its level (fitShowcase); tap it to choose its trophies
+  stashed(SHOWCASE, 'locker', 2, 2, 0.94, { grow: 0, levelled: true, opens: 'showcase', art: (o) => levelArt(SHOWCASE, o?.levels?.items?.[SHOWCASE], o?.face) }),
+  ...LEVEL_ITEMS.filter(([id]) => id !== 'treadmill' && id !== 'legend-statue' && id !== SHOWCASE).map(([id, w, h, , kind, x = {}]) => stashed(id, 'locker', w, h, kind === 'decor' ? 0.86 : 0.9, {
     levelled: true, ...(kind === 'wall' ? { grow: 0, divider: true } : {}), ...(kind === 'machine' ? { opens: 'recovery', ...(REST[id] ? { runner3d: true, runner: restSpot(REST[id]) } : {}) } : {}), ...(id === 'pool' ? { opens: 'drill', runner3d: true, runner: SWIMMER } : {}), ...(x.flat ? { flat: true } : {}), ...(x.sides ? { sides: x.sides } : {}),
     art: (o) => levelArt(id, o?.levels?.items?.[id], o?.face),
   })),
@@ -409,6 +412,11 @@ export function applySizes(local = {}) {
 }
 applySizes();
 export const placeableById = (id) => PLACEABLES.find((p) => p.id === id) || null;
+/** Size the showcase to its level (its footprint grows a slot at a time); after applySizes. */
+export function fitShowcase(level) {
+  const p = placeableById(SHOWCASE); const [w, h] = showcaseSize(level);
+  if (p) { p.w = w; p.h = h; }
+}
 
 /**
  * An item as it stands in one of its facings: facing b is the item turned 90 degrees, so its

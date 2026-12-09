@@ -2756,6 +2756,9 @@ body.rm .dg-lift-btn.is-on img, body.rm .dg-tower img.is-new { animation: none; 
 .td-pick { display: grid; gap: 4px; justify-items: center; padding: 6px 4px; border: 2px solid var(--line-soft); border-radius: 12px; background: var(--bg-2); color: inherit; font-size: 11px; line-height: 1.15; cursor: pointer; }
 .td-pick img { width: 56px; height: 56px; object-fit: contain; }
 .td-pick.is-on { border-color: #F2C14E; box-shadow: inset 0 0 0 1px #F2C14E; }
+.td-pick.is-locked { cursor: default; }
+.td-pick.is-locked img { filter: grayscale(1) brightness(0.55); opacity: 0.7; }
+.td-pick small { font-size: 10px; opacity: 0.75; }
 .td-pick:focus-visible, .td-slot:focus-visible { outline: 3px solid var(--focus, #6FAEF6); outline-offset: 1px; }
 .xp-tape { margin-top: 10px; }
 
@@ -3317,3 +3320,25 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 .dg-friends { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #A9D3FF; background: #16264D; color: #F1ECE1; display: grid; place-items: center;
   box-shadow: 0 0 0 2px #16264D, 0 3px 6px rgba(0, 0, 0, .45); align-self: center; }
 .dg-friends svg { width: 22px; height: 22px; }
+
+/* ---- the boss board's banner and crest frame on profiles (flair-view.js) ---- */
+.fl-head { position: relative; display: grid; justify-items: center; margin: 6px 12px 10px; padding-top: 6px; min-height: 120px; }
+.fl-banner { position: absolute; inset: 0 0 auto; width: 100%; max-height: 150px; object-fit: contain; pointer-events: none; }
+.fl-crest { position: relative; z-index: 1; display: grid; place-items: center; width: 84px; height: 84px; margin-top: 8px; }
+.fl-av { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #16264D; color: #F1ECE1; font: 800 24px/1 var(--font-display, inherit); }
+.fl-av img { width: 100%; height: 100%; object-fit: cover; }
+.fl-crest.has-frame .fl-av { width: 54px; height: 54px; }
+.fl-frame { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: contain; pointer-events: none; }
+.fl-name { position: relative; z-index: 1; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(22, 38, 77, 0.82); color: #F1ECE1; font-size: 15px; }
+.fl-head.no-banner { min-height: 0; }
+.fl-card { margin: 10px 12px; padding: 12px; border-radius: 16px; background: var(--bg-2); }
+.fl-card[aria-busy="true"] { display: none; }
+.fl-h { margin: 0 0 6px; font-size: 16px; }
+.fl-note { margin: 4px 0 8px; font-size: 12px; opacity: 0.8; }
+.fl-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.fl-row h4 { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.fl-pick { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 64px; padding: 4px; border: 2px solid var(--line-soft); border-radius: 12px; background: var(--bg-1, transparent); color: inherit; font-size: 11px; cursor: pointer; }
+.fl-pick img { width: 100%; height: 40px; object-fit: contain; }
+.fl-pick.is-on { border-color: #F2C14E; box-shadow: inset 0 0 0 1px #F2C14E; }
+.fl-pick.is-locked { cursor: default; opacity: 0.45; }
+.fl-pick.is-locked img { filter: grayscale(1); }

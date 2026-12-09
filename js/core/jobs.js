@@ -40,6 +40,8 @@ const BY_BASE = [null, null, L(300, 1), L(600, 2), L(1000, 4), L(1500, 8), L(200
 for (const [id, unlock] of Object.entries(ITEM_UNLOCKS)) {
   TARGETS[id] = { levels: Array.from({ length: itemTop(id) + 1 }, (_, n) => (n < 2 ? null : BY_BASE[unlock + n - 1])) };
 }
+// the trophy showcase: a slot more a level, dearer than a machine's step (showcase.js)
+TARGETS.showcase = { levels: [null, null, L(1500, 8), L(4000, 24)] };
 export const isTarget = (id) => Object.hasOwn(TARGETS, id);
 /** The hall: the building whose level caps all the others. */
 export const HALL = 'locker';

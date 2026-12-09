@@ -294,6 +294,26 @@ export const ITEM_FIT = {
     "mid": 0.497,
     "pad": 0.016
   },
+  "icons/Items/boss-trophy-blomvelt.webp": {
+    "w": 0.991,
+    "mid": 0.5,
+    "pad": -0.038
+  },
+  "icons/Items/boss-trophy-kipchomba.webp": {
+    "w": 0.993,
+    "mid": 0.5,
+    "pad": -0.032
+  },
+  "icons/Items/boss-trophy-ledrick.webp": {
+    "w": 0.992,
+    "mid": 0.5,
+    "pad": -0.044
+  },
+  "icons/Items/boss-trophy-pogaro.webp": {
+    "w": 0.991,
+    "mid": 0.5,
+    "pad": -0.045
+  },
   "icons/Items/build-site-a.webp": {
     "w": 0.93,
     "mid": 0.531,
@@ -2813,6 +2833,36 @@ export const ITEM_FIT = {
     "w": 0.852,
     "mid": 0.572,
     "pad": 0.052
+  },
+  "icons/Items/showcase-lv1-a.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.005
+  },
+  "icons/Items/showcase-lv1-b.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.005
+  },
+  "icons/Items/showcase-lv2-a.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.001
+  },
+  "icons/Items/showcase-lv2-b.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.001
+  },
+  "icons/Items/showcase-lv3-a.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.003
+  },
+  "icons/Items/showcase-lv3-b.webp": {
+    "w": 0.997,
+    "mid": 0.5,
+    "pad": 0.003
   },
   "icons/Items/start-block-a.webp": {
     "w": 0.866,

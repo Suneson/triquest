@@ -4111,3 +4111,9 @@ es.bl.err.owner = 'Solo el dueño del club puede cambiar la cola.';
 es.bl.rank = { pts: '{n} puntos de liga', next: '{n} para la siguiente división' };
 es.bl.board = { title: 'Tabla de jefes', how: 'Los clubes que han ganado a los jefes este mes, por cuánto ganó cada corredor. Los mejores clubes ganan cosméticos especiales. Las carreras contra jefes no dan puntos de liga: solo club contra club.', size: '{n}v{n}', mine: 'Tu club: #{n} de {of}', none: 'Ningún club ha ganado a los jefes este mes todavía.' };
 es.club.cr.league = 'Liga';
+
+es.cp.item.showcase = 'Vitrina de trofeos';
+es.baseShop.show = 'Presume';
+es.cp.showcase = { title: 'Vitrina de trofeos', about: 'Elige los {n} trofeos de jefe que la gente ve en tu vitrina cuando visita tu base.', theirs: 'Los trofeos de jefe que tiene a la vista.', more: 'Mejora la vitrina para tener otro hueco (3 como máximo).', yours: 'Trofeos de jefe', locked: 'Gana a este jefe en una carrera de club', full: 'La vitrina está llena: caben {n}. Quita uno primero.', remove: 'Quitar {name} de la vitrina' };
+es.flair = { title: 'Estandarte y marco de escudo', empty: 'Aún no muestras estandarte ni marco.', how: 'Los 3 mejores clubes de la tabla de jefes de cada mes ganan un estandarte y un marco para cada miembro. Los demás ven los que elijas en tu perfil.', banner: 'Estandarte', frame: 'Marco de escudo', none: 'Ninguno', place: '{n}.º puesto', failed: 'No se ha guardado. Inténtalo otra vez.', aria: 'Estandarte de la tabla de jefes: puesto {banner}. Marco: puesto {frame}.' };
+es.testLevels.group.show = 'Vitrina';

@@ -10,13 +10,16 @@ import { diffDays } from './dates.js';
 
 /** What an essential costs, by the base level that unlocks it. */
 const BUILD_COST = { 1: 300, 2: 500, 3: 800, 4: 1200, 5: 1700, 6: 2300, 7: 3000, 8: 3800, 9: 4700, 10: 6000 };
+/** The trophy showcase (showcase.js): everyone's to buy from the start. */
+const SHOWCASE_COST = 600;
 /** In the shop's order: train first, then recover. The treadmill is everyone's, so it's never sold. */
 export const ESSENTIALS = [
   ['treadmill', 1, 'train'], ['pool', 1, 'train'], ['kettlebell-set', 1, 'train'], ['dumbbell-rack', 2, 'train'],
   ['punching-bag', 2, 'train'], ['rowing-machine', 3, 'train'],
   ...LEVEL_ITEMS.filter((r) => r[4] === 'machine' && !/treadmill/.test(r[0])).map((r) => [r[0], r[3], 'recover']),
   ...LEVEL_ITEMS.filter((r) => r[4] === 'machine' && /treadmill/.test(r[0])).map((r) => [r[0], r[3], 'train']),
-].map(([id, level, group]) => ({ id, level, group, cost: id === 'treadmill' ? 0 : BUILD_COST[level] }));
+  ['showcase', 1, 'show'],
+].map(([id, level, group]) => ({ id, level, group, cost: id === 'treadmill' ? 0 : id === 'showcase' ? SHOWCASE_COST : BUILD_COST[level] }));
 export const essentialById = (id) => ESSENTIALS.find((e) => e.id === id) || null;
 
 /** The decor, in the order it comes round. Append only. */

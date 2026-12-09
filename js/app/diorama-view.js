@@ -22,7 +22,7 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import {
   roomArt, ROOM_SIZE, SPORT_OF, tileToPct, liftPctAt, pctToTile, boxCorners, footprint, canPlace, placeablesFor, placeableById, orient, turned,
-  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes, townFit, TOWN_PEOPLE,
+  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes, townFit, TOWN_PEOPLE, fitShowcase,
 } from '../core/placement.js';
 import { ITEM_SIZES, localSizes, saveLocalSizes } from '../core/item-sizes.js';
 import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode } from '../core/diorama.js';
@@ -55,6 +55,10 @@ import { featAwards } from './feats-state.js';
 import { clockLeft, openShop } from './gear-view.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
+import { SHOWCASE, slotsOf, trophyArt, BOSS_TROPHIES } from '../core/showcase.js';
+import { showcaseShown } from './showcase-state.js';
+import { showcasePic } from './showcase-art.js';
+import { openShowcase } from './showcase-view.js';
 import { drawPaint, painting, openPaint, trayHtml, wireTray, strokeStart, strokeMove, strokeEnd, strokeCancel, paintLayer, closePaint } from './floor-paint-view.js';
 import * as WE from './wall-edit.js';
 import { unitOf, snap } from '../core/walls.js';
@@ -625,6 +629,7 @@ export function wireDiorama(root, ctx) {
   const inv = s.inventory;
   // the size editor's sizes on this device (testers), or the ones in item-sizes.js
   applySizes(isTester() ? localSizes() : {});
+  fitShowcase({ ...machineLevels(), ...testItemLevels() }[SHOWCASE]);   // its footprint grows with its level
   const items = itemsOwned();
   const artOpts = { inventory: inv, rider: sceneFor('bike', levelOf('bike', ctx))?.entry?.char || '',
     levels: { locker: levelOf('locker', ctx), run: levelOf('run', ctx), bike: levelOf('bike', ctx), gels: standLevel(), coffee: shopLevel(), hall: testBaseLevel() || buildingLevel(HALL), items: { ...machineLevels(), ...testItemLevels() } } };
@@ -739,6 +744,7 @@ export function wireDiorama(root, ctx) {
   const openItem = (it) => {
     if (it?.opens === 'missions') openMissionBoard(ctx);
     else if (it?.opens === 'trophies') openTrophyDisplay();
+    else if (it?.opens === 'showcase') openShowcase(artOpts.levels.items[SHOWCASE]);
     else if (it?.opens === 'gels') openGelStand();   // each says so and stays shut while it's being upgraded
     else if (it?.opens === 'coffee') openCoffeeShop();
     if (it?.opens === 'drill' || it?.opens === 'recovery') athSave({ ...athSaved(), use: it.id });
@@ -1084,7 +1090,9 @@ export function wireDiorama(root, ctx) {
       el.setAttribute('aria-label', t(sel ? 'cp.itemSelAria' : 'cp.itemAria', { name: itemName(it.id), room: roomName(p.room) }));
       // drawn from its room copy (tools/make-room-items.py): a fifth of the original's memory, and
       // still as sharp as the room ever shows it; `a` stays the item's own picture (its fit)
-      const img = el.querySelector('img'); const a = artOf(it); const pic = roomCopy(a);
+      const img = el.querySelector('img'); const a = artOf(it);
+      // the showcase with the trophies on it (showcase-art.js), drawn over the empty one
+      const pic = it.id === SHOWCASE ? showcasePic(a, artOpts.levels.items[SHOWCASE], it.face, showcaseShown(artOpts.levels.items[SHOWCASE])) : roomCopy(a);
       if (img.getAttribute('src') !== pic) img.src = pic;
       // its shape, for when three.js draws it and the page doesn't lay its picture out (styles.css)
       const shape = () => { const ar = img.naturalWidth ? `${img.naturalWidth} / ${img.naturalHeight}` : ''; if (ar && el.style.getPropertyValue('--ar') !== ar) el.style.setProperty('--ar', ar); };
@@ -1118,6 +1126,13 @@ export function wireDiorama(root, ctx) {
         if (b && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock is-job'; tag.dataset.dgBuild = jobTarget(it); tag.innerHTML = '<img alt=""><span></span>'; el.append(tag); }
         if (!b) tag?.remove();
         else { tag.querySelector('img').src = `icons/Builders/face-${b.who}.webp`; tag.querySelector('span').textContent = timeLeft(b.left); }
+      }
+      if (it.opens === 'showcase') {
+        let tag = el.querySelector('.dg-tag');
+        if (!tag) { tag = document.createElement('i'); tag.className = 'dg-tag'; el.append(tag); }
+        const lv = artOpts.levels.items[SHOWCASE]; const n = showcaseShown(lv).length;
+        tag.textContent = `${n}/${slotsOf(lv)}`;
+        tag.classList.toggle('is-all', n === slotsOf(lv));
       }
       if (it.opens === 'trophies') {
         let tag = el.querySelector('.dg-tag');
@@ -1160,7 +1175,7 @@ export function wireDiorama(root, ctx) {
           for (const k of ['rot', 'scene', 'sit', 'up']) menu.querySelector(`[data-dg-${k}]`).hidden = true;
           menu.querySelector('[data-dg-sizebox]')?.setAttribute('hidden', '');
           menu.querySelector('[data-dg-size]')?.setAttribute('hidden', '');
-          open.hidden = !(chosen.opens === 'recovery' && visiting().can_use);
+          open.hidden = !((chosen.opens === 'recovery' && visiting().can_use) || chosen.opens === 'showcase');
         }
         // being upgraded: its Open button is greyed (a tap still says why)
         open.classList.toggle('is-off', !!(isTarget(chosen.id) && chosen.id !== HALL && buildingJob(chosen.id)));
@@ -1170,6 +1185,12 @@ export function wireDiorama(root, ctx) {
           open.querySelector('span').textContent = label;
           const busy = busyOn(chosen);
           open.querySelector('b').textContent = busy ? mmss(busy.left) : '';
+          open.setAttribute('aria-label', label);
+        } else if (chosen.opens === 'showcase') {
+          const label = t('cp.showcase.title'); const lv = artOpts.levels.items[SHOWCASE]; const on = showcaseShown(lv);
+          open.querySelector('img').src = trophyArt(on[0] || BOSS_TROPHIES[0]);
+          open.querySelector('span').textContent = label;
+          open.querySelector('b').textContent = `${on.length}/${slotsOf(lv)}`;
           open.setAttribute('aria-label', label);
         } else if (chosen.opens === 'gels') {
           const label = t('gels.menu');
@@ -1807,6 +1828,7 @@ export function wireDiorama(root, ctx) {
     artOpts.levels.gels = standLevel(); artOpts.levels.coffee = shopLevel();
     artOpts.levels.hall = testBaseLevel() || buildingLevel(HALL);
     artOpts.levels.items = { ...machineLevels(), ...testItemLevels() };
+    fitShowcase(artOpts.levels.items[SHOWCASE]);
     if (env.plotBase) mountTown(worldEl, stage.front, { screen: vp.closest('.dg-screen'), levels: () => artOpts.levels, shop: (tab) => openShop(ctx, { tab }), deselect: () => deselect() });
     draw();
   };

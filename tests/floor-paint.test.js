@@ -28,5 +28,5 @@ test('paint stays off blocked tiles, the raised floor and the grid edge, and unk
   assert.equal(paintable(g, 10, 3), false);
   assert.equal(paintable(g, 3, 3), true);
   assert.deepEqual(clean({ '3,3': 'gravel', '4,4': 'lava', '1,1': 'sand', '3,4': 'club-parquet' }, g, 'garden'), { '3,3': 'gravel' });
-  assert.equal(kindOf('club-32'), 'club'); assert.equal(kindOf('plot-48'), 'garden');
+  assert.equal(kindOf('club-48'), 'club'); assert.equal(kindOf('plot-48'), 'garden');
 });

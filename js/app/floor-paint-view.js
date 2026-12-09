@@ -19,7 +19,7 @@ import { clubDoc, putClubPart } from './club-room-state.js';
 const KEY = 'floorPaint';   // settings: { [geom]: { 'u,v': material } }
 const all = () => store.getSettings()[KEY] || {};
 /** A floor's saved paint, made safe. */
-export const paintOf = (geom) => clean(geom === 'club-32' && clubDoc() ? clubDoc().floor : all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
+export const paintOf = (geom) => clean(geom === 'club-48' && clubDoc() ? clubDoc().floor : all()[geom], ROOM_GEOMETRY[geom], kindOf(geom));
 
 // The tray's Walls tab (wall-edit.js, docs/WALLS.md): tap a style and a new wall stands in the middle of the screen,
 // picked up, to be grown and moved where it is.
@@ -93,7 +93,7 @@ export function wireTray(root, { onWall }) {
   });
 }
 
-const save = (geom, paint) => (geom === 'club-32' && clubDoc() ? putClubPart('floor', paint) : store.setSetting(KEY, { ...all(), [geom]: paint }));
+const save = (geom, paint) => (geom === 'club-48' && clubDoc() ? putClubPart('floor', paint) : store.setSetting(KEY, { ...all(), [geom]: paint }));
 
 // ---- a stroke (diorama-view.js: the finger's tile, { u, v } whole tiles, or null off the floor) ----
 

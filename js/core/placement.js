@@ -17,8 +17,9 @@
 import { BUILDERS, builderId, hasBuilder } from './builders.js';
 import { STALL_ITEMS } from './stall.js';
 import { LEVEL_ITEMS, levelArt } from './item-levels.js';
-import { ITEM_SIZES } from './item-sizes.js';
+import { ITEM_SIZES, GYM_SIZES } from './item-sizes.js';
 import { CLUB_SIZES } from './club-sizes.js';
+import { CLUB } from './club-art.js';
 
 import { ROOM32 } from './room32-art.js';
 import { VILLE } from './ville-art.js';
@@ -68,13 +69,13 @@ for (const [room, r] of Object.entries(ROOM32)) {
   Object.assign(ROOM_SIZE, { [`${room}-32`]: r.size, [`${room}-16`]: r.size, [`${room}-16-tape`]: r.size });
 }
 
-// the base: the gym in the middle of the Ville (ville-art.js), its 48 x 48 floor the locker room's. Its picture is
-// the town itself (in tiles, diorama.js townEnv), so the floor is measured in % of the whole town.
-{
-  const { world, floor: f, grid } = VILLE;
+// the base: the gym in the middle of the Ville (ville-art.js), its 48 x 48 floor the locker room's; and the club room,
+// the open top floor of the club house (club-art.js). Their picture is the town itself (in tiles, diorama.js
+// townEnv and clubEnv), so the floor is measured in % of the whole town.
+for (const [geom, { world, floor: f, grid }] of [['plot-48', VILLE], ['club-48', CLUB]]) {
   const pct = ([x, y]) => [(x / world.w) * 100, (y / world.h) * 100];
-  ROOM_GEOMETRY['plot-48'] = { ...floor(pct(f.back), pct(f.right), pct(f.left), grid, grid, []), share: 1 };
-  ROOM_SIZE['plot-48'] = [world.w, world.h];
+  ROOM_GEOMETRY[geom] = { ...floor(pct(f.back), pct(f.right), pct(f.left), grid, grid, []), share: 1 };
+  ROOM_SIZE[geom] = [world.w, world.h];
 }
 
 /**
@@ -198,19 +199,16 @@ const buildSite = (face) => `${ITEM3D}/build-site-${face === 'b' ? 'b' : 'a'}.we
 export const tierFor = (level, bands) => 1 + bands.filter((b) => (Number(level) || 1) >= b).length;
 
 /** `runner`: where the 3D runner stands (tiles from the footprint's back corner) and which way it faces. */
-// (on the 3 x 4 treadmill: GROW below; it stands as tall on the belt as the athlete walking the floor, far enough back that its legs clear the console's posts)
-const RUNNER = { a: { u: 1.35, v: 0.95, yaw: 0, y: 0.4, scale: 2.52 }, b: { u: 0.95, v: 1.35, yaw: Math.PI / 2, y: 0.4, scale: 2.52 } };
+// (on the 3 x 5 treadmill: item-sizes.js; it stands as tall on the belt as the athlete walking the floor, far enough back that its legs clear the console's posts)
+const RUNNER = { a: { u: 1.33, v: 1.3, yaw: 0, y: 0.46, scale: 2.88 }, b: { u: 1.3, v: 1.33, yaw: Math.PI / 2, y: 0.46, scale: 2.88 } };
 /**
  * How big an item's picture is drawn in the gym, as a share of its footprint (8 Dec): one ruler for all of them, the
  * lockers about nine tenths of the painted wall. Things that join up tile to tile, or lie flat, keep their own `fit`.
  */
-const TOWN_FIT = [['massage-table', 1.14], ['ice-bath', 1.14], ['sauna', 1.15], ['hall-statue', 1.2], ['cryo', 1.36], ['rowing', 1.36], ['hot-tub', 1.36], ['contrast', 1.24],
-  ['hydro', 1.3], ['hyper', 1.3], ['float', 1.3], ['pool', 1.3], ['kettle', 1], ['punching', 1.36], ['locker', 1.27], ['trophy', 1.27]];
 export const townFit = (it) => {
   const fit = it.fit ?? 0.8;
   if (it.flat || it.divider) return fit;
-  const own = TOWN_FIT.find(([k]) => it.id.startsWith(k));
-  return own ? 0.96 * own[1] : Math.min(1.13, fit * 1.4);
+  return GYM_SIZES[it.id]?.[2] ?? Math.min(1.13, fit * 1.4);
 };
 /** People in the gym, against their size elsewhere (base-gl.js WALK_BASE): as tall on the floor as on the treadmill. */
 export const TOWN_PEOPLE = 1.59;

@@ -14,7 +14,7 @@ test('budget: 5 a level, 50 at most', () => {
 
 test('a wall is 2 x 2 tiles on the base, 1 in the club room', () => {
   assert.equal(unitOf('plot-48'), 2);
-  assert.equal(unitOf('club-32'), 1);
+  assert.equal(unitOf('club-48'), 1);
   assert.deepEqual(snap(5, 6, 2), [4, 6]);
   assert.deepEqual(snap(5, 6, 1), [5, 6]);
   assert.equal(buildable(g, 4, 4, 2), true);
@@ -46,7 +46,7 @@ test('clean drops unknown styles, blocked tiles and walls over the budget', () =
 });
 
 test('club room has its own panel; wood stays out of the garden', () => {
-  assert.equal(kindOf('club-32'), 'club');
+  assert.equal(kindOf('club-48'), 'club');
   assert.ok(STYLES.club.includes('panel'));
   assert.ok(!STYLES.garden.includes('panel'));
 });

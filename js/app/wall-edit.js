@@ -13,12 +13,12 @@ import { clubDoc, putClubPart } from './club-room-state.js';
 const WKEY = 'walls';
 const all = () => store.getSettings()[WKEY] || {};
 // the club room's are the club's (club-room-state.js)
-const keep = (geom, walls) => (geom === 'club-32' && clubDoc() ? putClubPart('walls', walls) : store.setSetting(WKEY, { ...all(), [geom]: walls }));
+const keep = (geom, walls) => (geom === 'club-48' && clubDoc() ? putClubPart('walls', walls) : store.setSetting(WKEY, { ...all(), [geom]: walls }));
 const level = {};
 export const setWallLevel = (geom, n) => { level[geom] = n; };
 export const wallBudget = (geom) => W.budget(level[geom] || 1);
 /** A floor's saved walls, made safe. */
-export const wallsOf = (geom) => W.clean(geom === 'club-32' && clubDoc() ? clubDoc().walls : all()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom), W.unitOf(geom));
+export const wallsOf = (geom) => W.clean(geom === 'club-48' && clubDoc() ? clubDoc().walls : all()[geom], ROOM_GEOMETRY[geom], W.kindOf(geom), wallBudget(geom), W.unitOf(geom));
 
 // sel: the walls picked up (keys); row: which line of it ('u' | 'v') when a whole row is; live: while a finger's down
 const st = { geom: null, sel: [], row: null, live: null, undo: [], busy: () => false };

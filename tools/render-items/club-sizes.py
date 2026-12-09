@@ -11,7 +11,9 @@ TILES = 2.1
 # a little bigger than life: the bar-top pieces (too small to tap at their own size), rugs, and a few small models
 MORE = {'clan-beer-tap': 1.4, 'clan-espresso-machine-vintage': 1.4, 'clan-decanters': 1.4, 'clan-brass-till': 1.5,
         'clan-champagne-bucket': 1.4, 'clan-cake-stand': 1.5, 'clan-cocktail-station': 1.3, 'clan-side-table': 1.35,
-        'clan-ottoman': 1.35, 'clan-bar-stool': 1.2, 'clan-persian-rug': 1.15, 'clan-gramophone': 1.25, 'clan-globe-bar': 1.15, 'clan-wingback-chair': 1.1}
+        'clan-ottoman': 1.35, 'clan-bar-stool': 1.2, 'clan-persian-rug': 1.15, 'clan-gramophone': 1.25, 'clan-globe-bar': 1.15, 'clan-wingback-chair': 1.1,
+        # what stands against the high walls (the open top floor, 8 Dec)
+        'clan-bookcase': 1.75, 'clan-trophy-cabinet': 1.75, 'clan-back-bar-shelves': 1.6, 'clan-grandfather-clock': 1.6, 'clan-fireplace': 1.4, 'clan-phone-box': 1.35, 'clan-upright-piano': 1.3, 'clan-jukebox': 1.3}
 
 
 def measure():

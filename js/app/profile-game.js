@@ -34,6 +34,10 @@ import { kitSprite, featItemById } from '../core/gear.js';
 import { gearState, gearEnabled, unseenFinished, sportLevelOf } from './gear-state.js';
 import { trophyBoard } from './feats-view.js';
 import { ownsFeatItem } from './feats-state.js';
+import { myRanked } from './challenges-state.js';
+import { clubState, clubsEnabled, refreshClub } from './clubs-state.js';
+import { clubRankOf, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
+import { tierOf } from '../core/ranked.js';
 
 // Circular avatar slot: uploaded photo if set, otherwise the initial letter.
 function avatarInner(ctx, initial) {
@@ -482,6 +486,19 @@ function cardioCard(ctx) {
 }
 
 // Account & sync controls (mirrors the top of Settings) + the settings entry.
+/** Your two ranks, in the same ten ranks (club-rank.js): 1v1 on your duel trophies, and your club's on its league points. */
+function ranksCard() {
+  const r = myRanked(); const trophies = Number(r?.trophies) || 0;
+  const duel = duelRankOf(trophies, (r?.tier || tierOf(trophies, r?.duels)) === 'placement');
+  const b = clubState()?.board; const club = b?.league != null ? clubRankOf(b.league) : null;
+  const tile = (label, rk, name, sub) => `<div class="pf-rank${rk ? '' : ' is-none'}"><small>${esc(label)}</small>
+    ${rk ? `<img src="${rankArt(rk)}" width="72" height="72" alt="">` : '<span class="pf-rank-empty" aria-hidden="true"></span>'}<b>${esc(name)}</b><span>${sub}</span></div>`;
+  return `<section class="pf-ranks" aria-label="${esc(t('pg.ranks'))}"><h4>${esc(t('pg.ranks'))}</h4><div class="pf-ranks-row">
+    ${tile(t('pg.rank1v1'), duel, duel.placement ? t('ranked.tier.placement') : rankLabel(duel), `${svg('trophy')}${fmtNum(trophies)}`)}
+    ${tile(t('pg.rankClub'), club, club ? rankLabel(club) : t('pg.noClub'), club ? esc(t('bl.rank.pts', { n: fmtNum(Number(b.league) || 0) })) : '')}
+  </div></section>`;
+}
+
 function accountBlock() {
   const u = currentUser?.();
   return `<section class="card fh-block">
@@ -591,6 +608,7 @@ export function openFitnessHub(ctx) {
       <input type="file" accept="image/*" data-pc-file hidden>` })}
     ${accountBlock()}
     ${flairCard()}
+    ${ranksCard()}
     ${statRow(ctx)}
     ${stravaCard()}
     ${gymCardHtml(ctx)}
@@ -605,6 +623,8 @@ export function openFitnessHub(ctx) {
   root.querySelector('[data-fh-cardio]')?.addEventListener('click', () => openCardioDetail(ctx));
   root.querySelector('[data-fh-activity]')?.addEventListener('click', () => openActivityDetail(ctx));
   wireAvatarUpload(root);
+  // the club's rank needs the club; it may not have loaded yet
+  if (!clubState()?.board && clubsEnabled()) refreshClub().then(() => { const el = root.querySelector('.pf-ranks'); if (el) el.outerHTML = ranksCard(); }).catch(() => {});
 }
 
 /** Public athlete dashboard: the same full-bleed fitness view, rendered from a

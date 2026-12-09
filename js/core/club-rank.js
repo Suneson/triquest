@@ -34,3 +34,20 @@ export const CHALLENGER = clubRankOf(1e9).from;
 /** "42K 2", "Challenger". */
 export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
 export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;
+
+// ---- 1v1 ranks ----
+// Duels (ranked.js) climb the same ten ranks on their trophies, a separate rank from the club's. Challenger sits at
+// 2500 trophies (where Champion was), so every division is DUEL_SCALE times as many trophies as a club's points.
+export const DUEL_TOP = 2500;
+export const DUEL_SCALE = DUEL_TOP / CHALLENGER;
+/** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): 5K with placement: true. */
+export function duelRankOf(trophies = 0, placing = false) {
+  const r = clubRankOf((Math.max(0, Number(trophies) || 0)) / DUEL_SCALE);
+  const sc = (x) => (x == null ? null : Math.round(x * DUEL_SCALE));
+  return { ...r, from: sc(r.from), to: sc(r.to), placement: !!placing };
+}
+/** Where each rank starts, in trophies (for the ranks list). */
+export const DUEL_STARTS = CLUB_RANKS.map((_, i) => {
+  let from = 0; for (let r = 0; r < i; r++) from += 3 * (BLUFF.league.div + BLUFF.league.divUp * r);
+  return Math.round(from * DUEL_SCALE);
+});

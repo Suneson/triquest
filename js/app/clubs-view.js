@@ -22,7 +22,7 @@ import {
 } from './clubs-state.js';
 import { CLUB_RULES, crestArt } from '../core/clubs.js';
 import { tierOf } from '../core/ranked.js';
-import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
+import { clubRankOf, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { socialState } from './social.js';
 
 let pickedCrest = CLUB_RULES.crests[0];
@@ -242,16 +242,16 @@ function memberMenu(m, name, mine) {
 }
 
 function memberRow(m, i, meId) {
-  const tier = tierOfMember(m);
+  const tier = tierOfMember(m); const rk = duelRankOf(m.trophies, tier === 'placement');
   const role = t(`club.cr.role.${m.role === 'owner' || m.role === 'co_leader' ? m.role : 'member'}`);
   const name = m.display_name || 'Athlete';
   const mine = meId && m.user_id === meId;
-  return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: t(`ranked.tier.${tier}`), n: fmtNum(Number(m.trophies) || 0) }))}">
+  return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: rk.placement ? t('ranked.tier.placement') : rankLabel(rk), n: fmtNum(Number(m.trophies) || 0) }))}">
     <span class="cl-mem-n data-num" aria-hidden="true">${i + 1}</span>
     ${mine ? '' : `<button type="button" class="cl-mem-open" data-athlete="${esc(m.user_id)}" data-name="${esc(name)}" aria-label="${esc(t('room.openProfile', { name }))}"></button>`}
     <span class="lb-avatar" aria-hidden="true">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(name.charAt(0).toUpperCase())}</span>
     <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${ROLE_BAND[m.role] ? ui3(ROLE_BAND[m.role]) : ''}${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
-    <img class="cl-mem-badge" src="${BADGE(tier)}" width="40" height="40" alt="" aria-hidden="true">
+    <img class="cl-mem-badge" src="${rankArt(rk)}" width="40" height="40" alt="" aria-hidden="true">
     <span class="cl-mem-tr data-num" aria-hidden="true">${svg('trophy')}${fmtNum(Number(m.trophies) || 0)}</span>
     ${memberMenu(m, name, mine)}
   </li>`;

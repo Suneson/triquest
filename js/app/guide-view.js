@@ -9,6 +9,7 @@ import * as store from './store.js';
 import { dialogue, esc } from './ui.js';
 import { toast, typeLines } from './effects.js';
 import { haptic } from './haptics.js';
+import { mountCoach, COACHES } from './coach3d.js';
 import { svg } from '../core/icons.js';
 import { t, tList } from '../core/i18n.js';
 import { clubState } from './clubs-state.js';
@@ -131,22 +132,38 @@ export function introFor(id) {
     root.className = 'gd-layer';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', stepName(id));
+    // one of the two coaches, the same one each time for a part
+    const who = COACHES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COACHES.length];
+    const coachName = `${t('scene.coach')} ${who[0].toUpperCase()}${who.slice(1)}`;
+    root.innerHTML = '<div class="gd-panel"><canvas class="gd-coach" aria-hidden="true"></canvas><div class="gd-body" data-gd-body></div></div>';
+    let coach = null;
+    const move = () => {
+      if (!coach) return;
+      const last = i === lines.length - 1;
+      coach.play(i === 0 ? 'wave' : last ? 'thumbs' : ['talk', 'point', 'think'][i % 3], { once: true, then: 'talk' });
+      // talking while the line types, then standing
+      clearTimeout(move.t); move.t = setTimeout(() => coach?.play('idle'), 900 + lines[i].length * 35);
+    };
+    mountCoach(root.querySelector('.gd-coach'), who).then((c) => {
+      if (!c) return; if (!root.isConnected) { c.dispose(); return; }
+      coach = c; root.classList.add('has-coach'); move();
+    });
     const draw = () => {
       const last = i === lines.length - 1;
-      root.innerHTML = `<div class="gd-panel">
+      root.querySelector('[data-gd-body]').innerHTML = `
           <div class="gd-head"><b>${esc(stepName(id))}</b><span class="gd-dots" aria-hidden="true">${lines.map((_, k) => `<i${k === i ? ' class="is-on"' : ''}></i>`).join('')}</span></div>
-          ${dialogue({ text: lines[i], type: true, cls: 'gd-dlg' })}
+          ${dialogue({ who: coachName, text: lines[i], type: true, cls: 'gd-dlg' })}
           <div class="gd-row">
             ${last ? '' : `<button type="button" class="gd-skip" data-gd-skip>${esc(t('guide.skip'))}</button>`}
             <button type="button" class="b2 gd-next" data-gd-next>${esc(t(last ? 'guide.gotIt' : 'guide.next.btn'))}</button>
-          </div></div>`;
-      typeLines(root);
+          </div>`;
+      typeLines(root); move();
       root.querySelector('[data-gd-next]').focus({ preventScroll: true });
     };
     const close = () => {
       root.classList.add('is-out');
       document.removeEventListener('keydown', onKey, true);
-      setTimeout(() => { root.remove(); done(); }, 180);
+      clearTimeout(move.t); setTimeout(() => { coach?.dispose(); coach = null; root.remove(); done(); }, 180);
     };
     const next = () => { haptic('tick'); if (i < lines.length - 1) { i += 1; draw(); } else close(); };
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };

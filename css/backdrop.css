@@ -442,3 +442,23 @@ article.chc { border-radius: 18px; background: linear-gradient(#1C3F7C, #132C5C)
 /* the Journal's top: AI plan and Calendar, side by side */
 .home-acts { display: flex; gap: 6px; }
 .home-date h2 { white-space: nowrap; }
+/* the profile's two ranks: 1v1 and club, the same ten emblems */
+.pf-ranks { margin: 0 14px; padding: 12px; border-radius: 16px; background: #14305E; color: #fff; }
+.pf-ranks h4 { margin: 0 0 8px; font: 900 16px/1 var(--font-header); }
+.pf-ranks-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf-rank { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border-radius: 14px; background: #1F4F9E; text-align: center; }
+.pf-rank small { font: 800 12px/1 var(--font-header); color: #CFE0FA; text-transform: uppercase; letter-spacing: .04em; }
+.pf-rank img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .25)); }
+.pf-rank b { font: 900 18px/1.1 var(--font-header); }
+.pf-rank span { display: inline-flex; align-items: center; gap: 4px; font: 700 13px/1 var(--font-header); color: #E4EEFB; }
+.pf-rank span svg { width: 14px; height: 14px; }
+.pf-rank-empty { width: 72px; height: 72px; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, .3); }
+.pf-rank.is-none b { color: #CFE0FA; font-size: 15px; }
+/* the 3D coach over the guide's box: waist up, the box covers his legs */
+.gd-panel { position: relative; }
+.gd-body { display: grid; gap: 10px; position: relative; z-index: 1; }
+.gd-coach { display: none; width: 200px; height: 250px; justify-self: start; margin: 0 0 -96px 4px; pointer-events: none; }
+.gd-layer.has-coach .gd-coach { display: block; animation: gd-up .32s cubic-bezier(.2, .9, .3, 1.15) both; }
+.gd-layer.has-coach .gd-head { position: absolute; right: 0; top: -150px; max-width: 50%; flex-direction: column; align-items: flex-end; gap: 6px; }
+.gd-layer.has-coach .dlg-portrait { display: none; }
+.gd-layer.has-coach .dlg.has-portrait { grid-template-columns: 1fr; }

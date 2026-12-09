@@ -246,3 +246,17 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-storm { align-self: center; margin: 0; padding: 7px 13px; border-radius: 99px; background: rgba(233, 239, 245, .94); color: #16264D; font: 850 13px/1.2 var(--font-header); }
 .bl-gap.is-arrow { gap: 8px; }
 .bl-arrow { font-style: normal; font-size: 13px; }
+
+/* the box's cards (0076): a hand of four, the card you play, its mark on a row */
+.bl-pick.is-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bl-pick.is-cards img.bl-cardart { width: 100%; max-width: 112px; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 3px #16264D, 0 4px 0 3px rgba(10, 21, 48, .35); }
+.bl-pick.is-cards button { padding: 8px 8px 12px; }
+.bl-pick.is-cards b { font-size: 16px; }
+.bl-pick.is-cards span { font: 700 12px/1.3 var(--font-header); text-align: center; }
+.bl-pick button[disabled] { opacity: .45; cursor: default; }
+.bl-played { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; text-align: left; }
+.bl-played img.bl-cardart { width: 96px; height: 128px; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 3px #16264D; }
+.bl-played h3 { justify-content: flex-start; margin: 0 0 4px; }
+.bl-played p { margin: 0; text-align: left; font: 700 14px/1.35 var(--font-header); }
+.bl-mark.is-card img { object-fit: cover; border-radius: 5px; box-shadow: 0 0 0 1.5px #16264D; }
+.bl-aim.is-fx img { object-fit: cover; border-radius: 7px; box-shadow: 0 0 0 2px #fff; }

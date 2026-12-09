@@ -161,6 +161,11 @@ test('the maps: forest hides, summit only says who leads, a blizzard holds km ba
   assert.deepEqual([s.map, s.phase, s.race.teams[1].share, s.race.teams[1].pts, s.race.teams[1].on, s.race.gap], ['forest', 'race', null, null, null, null]);
   assert.ok(s.race.teams[0].share > 0 && s.race.teams[1].players.every((p) => p.part == null));
   assert.equal(s.me.box, true, 'the box still opens');
+  // the Lantern: the forest's fog lifts for A for 6 h
+  await db.exec(`create or replace function public.bluff_hand(p_race bigint, p_user uuid, p_n int, p_map text) returns text[] language sql stable as $$ select array['banana', 'gel', 'relic', 'fog'] $$;`);
+  s = await act(A[0], `public.bluff_throw('relic')`);
+  assert.deepEqual([s.race.teams[1].share > 0, Number(s.race.gap), (await state(B[0])).race.teams[1].share], [true, -4, null]);
+  await at(db, day('2026-12-11', 0, 18.5)); assert.equal((await state(A[0])).race.teams[1].share, null, 'for 6 h');
   // Summit Pass: only who's ahead
   await weekend('2026-12-18'); await at(db, day('2026-12-18', 0, 12));
   s = await state(A[0]);
@@ -175,4 +180,70 @@ test('the maps: forest hides, summit only says who leads, a blizzard holds km ba
   assert.equal(Number((await state(B[0])).race.gap), 12, 'your own km always show');
   await at(db, day('2026-12-25', 0, 21)); s = await state(A[0]);
   assert.equal(Number(s.race.gap), -12, 'it lands when the storm ends');
+});
+
+test('the cards: fog bomb, flare, horn, envelope, poker, recall, buddy, mark', { skip }, async () => {
+  const db = await freshDb(); await db.exec(`create or replace function public.bluff_map(p_week date) returns text language sql stable as $$ select 'village' $$;`);
+  const act = async (u, sql) => { await db.query(`select set_config('test.uid', $1, false)`, [u]); return (await db.query(`select ${sql} as j`)).rows[0].j; };
+  const state = (u) => act(u, 'public.bluff_state()');
+  const w = '2026-12-11'; const day = (h) => new Date(Date.parse(`${w}T00:00:00Z`) + h * 36e5).toISOString();
+  // a real hand: banana, gel and two more, the same each time
+  const hand = (await db.query(`select public.bluff_hand(7, $1, 1, 'village') h, public.bluff_hand(7, $1, 1, 'village') g, public.bluff_hand(7, $1, 1, 'forest') f`, [A[0]])).rows[0];
+  assert.deepEqual([hand.h.length, hand.h.slice(0, 2), hand.h], [4, ['banana', 'gel'], hand.g]);
+  assert.ok(!hand.h.includes('relic') && new Set(hand.h).size === 4);
+  await db.exec(`create or replace function public.bluff_hand(p_race bigint, p_user uuid, p_n int, p_map text) returns text[] language sql stable as $$
+    select array['banana', 'gel', 'fog', 'flare', 'poker', 'buddy', 'horn', 'envelope', 'mark', 'recall', 'relic'] $$;`);   // every card, for the test
+
+  await at(db, day(-14));
+  for (const u of [...A.slice(0, 3), ...B]) await act(u, `public.bluff_call(20, null, 'run')`);
+  for (const [u, h, km] of [[A[0], 6, 10], [A[1], 6, 6], [B[0], 6, 14], [B[1], 6, 4], [B[2], 6, 2]]) await workout(db, u, 'run', day(h), km);
+  const gapOf = async (u) => Number((await state(u)).race.gap);
+
+  // fog bomb: what A does now doesn't reach B for 12 h; a flare blows it away
+  await at(db, day(9)); assert.deepEqual((await state(A[0])).me.hand.length, 11);
+  await act(A[0], `public.bluff_throw('fog')`);
+  await workout(db, A[0], 'run', day(10), 8);
+  await at(db, day(10.2));
+  assert.equal(await gapOf(B[0]), 4, 'B sees 20 v 16');
+  assert.ok((await state(B[0])).race.teams[1].fx.fog, 'B sees the fog on A');
+  assert.equal(await gapOf(A[0]), 4, 'A sees its own 24');
+  await fails(act(A[1], `public.bluff_throw('fog')`), 'bluff:taken');
+  await act(B[0], `public.bluff_throw('flare')`);
+  assert.equal(await gapOf(B[0]), -4);
+  await fails(act(B[1], `public.bluff_throw('flare')`), 'bluff:nofog');
+  await fails(act(B[1], `public.bluff_throw('relic')`), 'bluff:target');   // not in the village
+
+  // horn: A2 and A0 train in its 4 h and open another box; A1, who blew it, doesn't
+  await at(db, day(10.25)); await act(A[1], `public.bluff_throw('horn')`);
+  await workout(db, A[2], 'run', day(10.5), 3); await workout(db, A[0], 'run', day(10.6), 1);
+  await at(db, day(10.75));
+  assert.deepEqual([(await state(A[0])).me.box, (await state(A[1])).me.box, (await state(A[2])).me.box], [true, false, true]);
+  assert.ok((await state(A[2])).race.teams[0].fx.horn && !('horn' in (await state(B[0])).race.teams[1].fx), "a horn is your club's");
+
+  // envelope: A0's km from 11:00 show at 17:00. A at 12:00: 10 + 8 + 1 + 5 = 24, 6, 3 = 33; B 20
+  await at(db, day(11)); await fails(act(A[0], `public.bluff_throw('envelope', null, 5)`), 'bluff:target');
+  await act(A[0], `public.bluff_throw('envelope', null, 6)`);
+  await workout(db, A[0], 'run', day(12), 5);
+  await at(db, day(13));
+  assert.deepEqual([await gapOf(B[0]), await gapOf(A[0])], [-8, 14]);
+  assert.ok((await state(B[0])).race.teams[1].players.find((p) => p.key === A[0]).fx.envelope);
+  await at(db, day(17)); assert.equal(await gapOf(B[0]), -14, 'it lands');
+
+  // poker: B1's call is ? to A, not to B
+  await act(B[1], `public.bluff_throw('poker')`);
+  assert.deepEqual([(await state(A[0])).race.teams[1].players.find((p) => p.key === B[1]).call, (await state(B[0])).race.teams[0].players.find((p) => p.key === B[1]).call], [null, 20]);
+  // recall: once, and everyone sees it was changed
+  await fails(act(B[2], `public.bluff_throw('recall', null, 200)`), 'bluff:range');
+  await act(B[2], `public.bluff_throw('recall', null, 10)`);
+  const b2 = (await state(A[0])).race.teams[1].players.find((p) => p.key === B[2]);
+  assert.deepEqual([b2.call, b2.fx.recall], [10, true]);
+  // buddy A2 + A0 (A0 at 12:00, A2 at 13:30: within 3 h) and A2 marks B1 (A2 3 + 2 > B1 4)
+  await at(db, day(11.5)); await act(A[2], `public.bluff_throw('buddy', '${A[0]}')`);
+  await fails(act(A[2], `public.bluff_throw('mark', '${A[0]}')`), 'bluff:target');
+  await act(A[2], `public.bluff_throw('mark', '${B[1]}')`);
+  await workout(db, A[2], 'run', day(13.5), 2);
+  await fails(act(A[2], `public.bluff_throw('gel', '${A[1]}')`), 'bluff:used');
+  await at(db, day(69.1));
+  const end = (await state(A[0])).race.teams[0].players;
+  assert.deepEqual(end.map((p) => Number(p.end?.extra || 0)), [0.05, 0, 0.15]);
 });

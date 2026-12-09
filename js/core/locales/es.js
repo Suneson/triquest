@@ -4087,6 +4087,22 @@ Object.assign(es.bl, {
     blizzard: 'Dos tormentas de 3 h, avisadas el viernes. Los km del otro club en una tormenta solo salen cuando acaba.', village: 'La carrera de siempre: ves al otro club hasta la niebla del domingo.' },
   mapThis: 'Este finde', mapTell: 'Mapa', storms: 'Tormentas', stormNow: '¡Tormenta! Sus km llegan a las {t}', ahead: { up: 'Vais por delante', down: 'Van por delante', level: 'Empatados' },
 });
+Object.assign(es.bl.item, { fog: 'Bomba de niebla', flare: 'Bengala', poker: 'Cara de póquer', buddy: 'Compi de entreno', horn: 'Cuerno', envelope: 'Sobre sellado', mark: 'Marca rival', recall: 'Rectificar', relic: 'Reliquia' });
+Object.assign(es.bl.what, { fog: 'Los km de tu club desaparecen para el otro club 12 h y luego llegan de golpe.', flare: 'Disipa ahora mismo la bomba de niebla del otro club.',
+  poker: 'El otro club ve tu reto como ? hasta el resultado.', buddy: 'Tú y alguien de tu club entrenáis con menos de 3 h de diferencia: +5% de vuestro reto.',
+  horn: 'Quien de tu club entrene en las próximas 4 h abre otra caja.', envelope: 'Tus km desde ahora quedan ocultos para el otro club y luego caen de golpe.',
+  mark: 'Elige un rival. Si entrenas más que él al final: +10% de tu reto.', recall: 'Cambia tu reto una vez, arriba o abajo. Todos ven que lo cambiaste.' });
+Object.assign(es.bl.who, { mark: '¿A quién marcas?', buddy: '¿Con quién entrenas?', envelope: 'Se abre en', recall: 'Tu nuevo reto' });
+Object.assign(es.bl.sent, { fog: 'Tu bomba de niebla está activa', flare: 'Tu bengala disipó su niebla', poker: 'Cara de póquer puesta', buddy: 'Entrenas con {name}', horn: 'Tu cuerno suena',
+  envelope: 'Tu sobre está sellado', mark: 'Has marcado a {name}', recall: 'Cambiaste tu reto', relic: 'Tu reliquia está activa' });
+Object.assign(es.bl.err, { nofog: 'No están en una bomba de niebla.' });
+Object.assign(es.bl, {
+  relic: { forest: 'Farol', summit: 'Cuerda', blizzard: 'Quitanieves' },
+  relicWhat: { forest: 'Levanta la niebla del bosque: tu club ve al otro club 6 h.', summit: 'Tu club ve la diferencia real 6 h.', blizzard: 'Tu club ve a través de las tormentas 6 h.' },
+  play: 'Jugar', hours: '{n} h', sealed: 'Sellado',
+  fx: { fogUs: 'Tu bomba de niebla oculta a tu club hasta las {t}', fogThem: 'Su club está en una bomba de niebla hasta las {t}', horn: '¡Cuerno! Entrena antes de las {t} para otra caja', relic: 'Tu {name} está activo hasta las {t}',
+    poker: 'Cara de póquer', envelope: 'Sellado hasta las {t}', mark: 'Marcado', buddy: 'Compi de entreno', recall: 'Cambió su reto' },
+});
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

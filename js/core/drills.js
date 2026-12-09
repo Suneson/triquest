@@ -43,6 +43,38 @@ export const DRILLS = {
       { km: 42.2, min: 210, cost: 170, clip: 'run' },
     ],
   },
+  // the pool: lengths in metres on the card (`unit`), swum with the club race's freestyle ('crawl', race-<body>-clips.glb)
+  swim: {
+    station: 'pool', room: 'pool', unit: 'm',
+    levels: [
+      { km: 0.2, min: 5, cost: 10, clip: 'crawl' },
+      { km: 0.4, min: 10, cost: 20, clip: 'crawl' },
+      { km: 0.75, min: 18, cost: 32, clip: 'crawl' },
+      { km: 1, min: 22, cost: 45, clip: 'crawl' },
+      { km: 1.5, min: 33, cost: 60, clip: 'crawl' },
+      { km: 0.5, min: 9, cost: 65, clip: 'crawl', pace: true },
+      { km: 2, min: 44, cost: 85, clip: 'crawl' },
+      { km: 3, min: 65, cost: 110, clip: 'crawl' },
+      { km: 3.8, min: 80, cost: 135, clip: 'crawl' },
+      { km: 5, min: 105, cost: 170, clip: 'crawl' },
+    ],
+  },
+  // your bike on the rollers: ridden on the 3D race bike ('ride': base-gl.js poses the rider on its pedals)
+  bike: {
+    station: 'smart-bike', room: 'bike',
+    levels: [
+      { km: 5, min: 12, cost: 10, clip: 'ride' },
+      { km: 10, min: 24, cost: 25, clip: 'ride' },
+      { km: 20, min: 45, cost: 45, clip: 'ride' },
+      { km: 20, min: 38, cost: 60, clip: 'ride', pace: true },
+      { km: 30, min: 65, cost: 75, clip: 'ride' },
+      { km: 40, min: 85, cost: 90, clip: 'ride' },
+      { km: 40, min: 70, cost: 105, clip: 'ride', pace: true },
+      { km: 60, min: 125, cost: 120, clip: 'ride' },
+      { km: 90, min: 180, cost: 140, clip: 'ride' },
+      { km: 180, min: 360, cost: 175, clip: 'ride' },
+    ],
+  },
 };
 export const DRILL_KINDS = Object.keys(DRILLS);
 
@@ -54,14 +86,25 @@ export const drillOfItem = (itemId) => DRILL_KINDS.find((k) => itemId === DRILLS
  * starts it (null: not in the game yet).
  */
 export const RECOVERY = {
-  'massage-gun': { min: 5, gain: 8, item: null },
+  // every recovery machine of the base (item-levels.js 'machine'), in the order they unlock: the later, the more it gives
+  'massage-gun': { min: 5, gain: 8, item: 'massage-gun' },
   'ice-bath': { min: 10, gain: 15, item: 'ice-bath' },
-  sauna: { min: 20, gain: 28, item: null },
-  'compression-boots': { min: 40, gain: 50, item: null },
+  'hot-tub': { min: 15, gain: 21, item: 'hot-tub' },
+  'massage-table': { min: 20, gain: 27, item: 'massage-table' },
+  'compression-boots': { min: 25, gain: 33, item: 'boots' },
+  sauna: { min: 30, gain: 39, item: 'sauna' },
+  'float-pod': { min: 40, gain: 49, item: 'float-pod' },
+  'contrast-plunge': { min: 45, gain: 55, item: 'contrast-plunge' },
+  'hydro-treadmill': { min: 50, gain: 61, item: 'hydro-treadmill' },
+  cryo: { min: 55, gain: 68, item: 'cryo' },
+  hyperbaric: { min: 70, gain: 80, item: 'hyperbaric' },
+  'antigrav-treadmill': { min: 80, gain: 92, item: 'antigrav-treadmill' },
 };
 export const recoveryOfItem = (itemId) => Object.keys(RECOVERY).find((k) => RECOVERY[k].item === itemId) || null;
+/** The base items that are recovery machines. */
+export const RECOVERY_ITEMS = Object.values(RECOVERY).map((r) => r.item).filter(Boolean);
 
-/** How much less a drill costs with a better treadmill (its tier, 1 to 4, from the run room's level). */
+/** How much less a drill costs with a better machine (its tier, 1 to 4: the treadmill's from the run room's level, the others' from their own). */
 export const MACHINE_EFFICIENCY = [0, 0.05, 0.1, 0.15];
 
 /** Efficiency from everything that gives it, capped. `machineTier`: 1 to 4. */

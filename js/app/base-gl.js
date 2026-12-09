@@ -21,6 +21,8 @@
 
 import { asleep, onWake } from './motion-budget.js';
 import { loadThree } from './runner3d.js';
+import { loadBike, poseRider, offBike } from './bike-rider.js';
+import { BIKE_FIT } from '../core/bike-fit.js';
 import { KTX } from '../core/ktx-list.js';
 
 const VENDOR = '../../vendor/three/';
@@ -198,7 +200,7 @@ function build(L, canvas, layer, reduced, lite) {
   // base, boot-guard.js). Asked all at once, the base's hundred-odd pictures were decoded together on start
   // and on coming back from the club room, and that burst of memory is what an iPhone kills a page for.
   const queue = []; let active = 0;
-  const MAX_LOADS = lite ? 1 : 2;
+  const MAX_LOADS = lite ? 1 : 3;   // the tiles are small .ktx2 files, decoded off the main thread
   const stats = { done: 0, total: 0, ever: 0, kept: 0 };   // ever: pictures asked for since the start; kept: found again in the spare cache
   /** Run `start(finish)` when a slot is free; it calls finish() once its picture is in (or failed). */
   const enqueue = (start) => {
@@ -217,7 +219,7 @@ function build(L, canvas, layer, reduced, lite) {
   }
   // A picture let go (its items gone, the club room opened) is kept a while on the GPU, up to a budget, so
   // coming back draws it at once instead of loading everything again. The oldest go first.
-  const SPARE_MB = lite ? 24 : 160;
+  const SPARE_MB = lite ? 24 : 112;   // was 160: an iPhone ended the page panning to a corner (9 Dec)
   const spare = new Map();   // key → { bytes, free() }, oldest first
   let spareBytes = 0;
   const bytesOf = (tx) => {
@@ -373,7 +375,7 @@ function build(L, canvas, layer, reduced, lite) {
     c.mesh.position.set(x, oy + (bottom - oy) * k - lift, c.z ?? FAR_Z + 1);
     c.mesh.scale.set(b.w * k, h * k, 1);
     c.mesh.renderOrder = b.flat ? -8 : 0;
-    c.mesh.visible = !!c.t.tex;
+    c.mesh.visible = !!c.t.tex && c.id !== ride.hide;   // the bike's picture while the 3D one is ridden over it
     // its 3D model in its place, once it's in
     if (c.model && placeModel(c, k, lift, spring)) c.mesh.visible = false;
     c.mat.color.set(b.bad ? 0xff9a9a : 0xffffff);
@@ -1056,6 +1058,24 @@ function build(L, canvas, layer, reduced, lite) {
   const rig = new THREE.Group(); rig.visible = false; scene.add(rig);
   let figure = null; let figKey = ''; let loading = null;
   let mode = null;   // 'walk' | 'machine' | null
+  // riding the bike on the base: the 3D bike (models/bikes) in the athlete's rig, pedalled by bike-rider.js's pose, its
+  // picture hidden meanwhile. { level, bike, crank, hide, body }
+  const ride = { level: 0, bike: null, crank: 0, hide: null, body: 'male', want: 0 };
+  function setRide(level, hide, body) {
+    if (ride.level === level && ride.hide === hide) return;
+    const was = ride.hide;
+    if (ride.bike) { rig.remove(ride.bike.root); ride.bike = null; }
+    if (figure && ride.level && !level) offBike(figure.root);
+    Object.assign(ride, { level, hide, body, want: ride.want + 1 });
+    for (const id of [was, hide]) { const c = byId.get(id); if (c) place(c); }
+    if (!level) { dirty = true; wake(); return; }
+    const want = ride.want;
+    loadBike(L, level).then((b) => {
+      if (ride.want !== want) return;
+      const n = BIKE_FIT.bikes[level] || {}; b.root.scale.setScalar(n.s ?? 1); b.root.position.set(n.x || 0, n.y || 0, n.z || 0);
+      ride.bike = b; rig.add(b.root); dirty = true; wake();
+    }).catch((e) => console.warn('bike', e));
+  }
   let clipNow = { name: 'idle', o: { fade: 0 } };
   const want = { u: 0, v: 0, y: 0, yaw: 0, scale: 2.52 };
   // On a seat: hips on the cushion, and the figure slid along the camera's own line, which leaves it at the same place
@@ -1079,7 +1099,7 @@ function build(L, canvas, layer, reduced, lite) {
     loading = (async () => {
       const uniforms = figTint;
       const { spawnChar } = await import('./char3d.js');
-      const f = await spawnChar(L, { model: char.model, clips: char.clips, uniforms, gear: char.gear || [], hair: char.hair || null });
+      const f = await spawnChar(L, { model: char.model, clips: char.clips, moves: char.moves || null, uniforms, gear: char.gear || [], hair: char.hair || null });
       if (figKey !== k) { f.dispose(); return; }
       if (figure) { rig.remove(figure.root); figure.dispose(); }
       figure = f;
@@ -1122,11 +1142,12 @@ function build(L, canvas, layer, reduced, lite) {
     };
   }
   function machine(spot, clip, char) {
+    setRide(spot?.bike && clip === 'ride' ? spot.bike : 0, spot?.hide || null, /female/.test(char?.model || '') ? 'female' : 'male');
     if (!spot) { if (mode === 'machine') { mode = null; putAthlete(); } return; }
     athlete(char);
     mode = 'machine';
     Object.assign(want, { u: spot.u, v: spot.v, y: spot.y ?? 0, yaw: spot.yaw ?? 0, scale: spot.scale ?? 2.52 });
-    if (clipNow.name !== clip) play(clip, { fade: 0.3 });
+    if (clipNow.name !== clip && clip !== 'ride') play(clip, { fade: 0.3 });
     putAthlete();
   }
 
@@ -1244,12 +1265,25 @@ function build(L, canvas, layer, reduced, lite) {
     lastT = busy ? now : 0;
     if (busy) dirty = true;
     const walking = (!!figure && mode === 'walk' && clipNow.name === 'walk') || [...workers].some((w) => w.fig && /^walk/.test(w.clip));
-    const fast = walking || (!!figure && mode === 'machine');   // a walk or a run on a machine: the higher rate
+    const fast = walking || (!!figure && mode === 'machine');   // (riding too)   // a walk or a run on a machine: the higher rate
     // a figure still walking finishes its walk; the rest hold still once nobody has touched the phone a while
     const moving = live() && (walking || !asleep());
     if ((moving || soft) && (!last || now - last >= 1000 / (fast ? FPS_WALK : FPS_IDLE) - 2)) {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      if (moving) { if (figure && mode) figure.update(dt); for (const w of workers) w.fig?.update(dt); }
+      if (moving) {
+        if (figure && mode === 'machine' && ride.bike) {
+          // pedalling: the pose is worked out from the bike's cranks each frame (no clip)
+          const p = BIKE_FIT.pose[ride.body] || {};
+          ride.crank += dt * ((p.rpm || 75) / 60) * Math.PI * 2;
+          ride.bike.spin(ride.crank);
+          // worked out with the rig standing straight at the origin, in metres (as the club race does), then put back
+          const was = [rig.position.clone(), rig.rotation.clone(), rig.scale.clone()];
+          rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); rig.scale.setScalar(1); rig.updateMatrixWorld(true);
+          poseRider(THREE, figure.root, ride.bike, p);
+          rig.position.copy(was[0]); rig.rotation.copy(was[1]); rig.scale.copy(was[2]); rig.updateMatrixWorld(true);
+        } else if (figure && mode) figure.update(dt);
+        for (const w of workers) w.fig?.update(dt);
+      }
       last = now;
       soft = false;
       dirty = true;

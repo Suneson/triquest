@@ -21,7 +21,7 @@ export const ENV = {
 // The club room is a screen of its own (opened from the club house on the map): the open top floor of the club house,
 // the town round it (club-art.js). The smallest zoom shows about 27 tiles across on a phone.
 // how far in you can zoom: until one tile of the room is this many px across on the screen
-const TILE_ZOOM = 68;
+const TILE_ZOOM = 60;   // 9 Dec: closer than this the painting looks soft
 const CLUB_OPEN = 20;   // it opens this many tiles across
 const clubEnv = () => {
   const { world, tiles, floor: f, tileW } = clubArt();
@@ -34,7 +34,7 @@ const clubEnv = () => {
 let plotOn = false;
 export const setPlotMode = (on) => { plotOn = !!on; };
 export const plotMode = () => plotOn;
-const TOWN_ZOOM = 52;   // as TILE_ZOOM: the painting has fewer px than the old map had
+const TOWN_ZOOM = 46;   // as TILE_ZOOM: the painting has fewer px than the old map had
 const mid = [(VILLE.floor.left[0] + VILLE.floor.right[0]) / 2, (VILLE.floor.back[1] + VILLE.floor.front[1]) / 2];
 const far = (p) => Math.hypot(p.x + p.w / 2 - mid[0], p.y + p.h / 2 - mid[1]);
 const townEnv = () => {

@@ -156,6 +156,12 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
     seated: () => !!seat,
     /** Stay put this long before wandering off again (seconds): you sent it there. */
     hold: (s) => { restUntil = performance.now() + s * 1000; },
+    /** A clip played once where it stands (the race's 'win' after a level), then back to idle. */
+    cheer: (name, s = 3) => {
+      if (path.length || seat) return;
+      r3d.play(name, { fade: 0.25 }); restUntil = performance.now() + s * 1000;
+      setTimeout(() => { if (!gone && !path.length && !seat) r3d.play('idle', { fade: 0.3 }); }, s * 1000);
+    },
     tile: here,
     walking: () => path.length > 0,
     model: char.key || char.model,

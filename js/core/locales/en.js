@@ -3418,12 +3418,16 @@ en.drill = {
   "menu": "Train",
   "menuRec": "Recover",
   "title": {
-    "run": "Treadmill"
+    "run": "Treadmill",
+    "swim": "Pool",
+    "bike": "Bike"
   },
-  "about": "Pick a level and press Start. Your athlete runs it in real time and it uses stamina as it goes. Finish it to open the next level.",
+  "about": "Pick a level and press Start. Your athlete trains it in real time and it uses stamina as it goes. Finish it to open the next level.",
   "level": "Level {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km in under {min} min",
+  "lineM": "{m} m · {min} min",
+  "paceLineM": "{m} m in under {min} min",
   "pace": "Beat the time",
   "eff": "{n}% less stamina",
   "start": "Start level {n}",
@@ -3446,8 +3450,16 @@ en.drill = {
   "tool": {
     "massage-gun": "Massage gun",
     "ice-bath": "Ice bath",
+    "hot-tub": "Hot tub",
+    "massage-table": "Massage table",
+    "compression-boots": "Compression boots",
     "sauna": "Sauna",
-    "compression-boots": "Compression boots"
+    "float-pod": "Float pod",
+    "contrast-plunge": "Contrast plunge",
+    "hydro-treadmill": "Underwater treadmill",
+    "cryo": "Cryo chamber",
+    "hyperbaric": "Hyperbaric chamber",
+    "antigrav-treadmill": "Anti-gravity treadmill"
   },
   "err": {
     "busy": "Something's already running.",

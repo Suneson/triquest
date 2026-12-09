@@ -3418,12 +3418,16 @@ es.drill = {
   "menu": "Entrenar",
   "menuRec": "Recuperar",
   "title": {
-    "run": "Cinta de correr"
+    "run": "Cinta de correr",
+    "swim": "Piscina",
+    "bike": "Bici"
   },
-  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo corre en tiempo real y gasta energía mientras tanto. Termínalo para abrir el siguiente nivel.",
+  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo entrena en tiempo real y gasta energía mientras tanto. Termínalo para abrir el siguiente nivel.",
   "level": "Nivel {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km en menos de {min} min",
+  "lineM": "{m} m · {min} min",
+  "paceLineM": "{m} m en menos de {min} min",
   "pace": "Bate el tiempo",
   "eff": "{n}% menos energía",
   "start": "Empezar nivel {n}",
@@ -3447,7 +3451,15 @@ es.drill = {
     "massage-gun": "Pistola de masaje",
     "ice-bath": "Baño de hielo",
     "sauna": "Sauna",
-    "compression-boots": "Botas de compresión"
+    "compression-boots": "Botas de compresión",
+    "hot-tub": "Jacuzzi",
+    "massage-table": "Camilla de masaje",
+    "float-pod": "Cápsula de flotación",
+    "contrast-plunge": "Baño de contraste",
+    "hydro-treadmill": "Cinta subacuática",
+    "cryo": "Criocámara",
+    "hyperbaric": "Cámara hiperbárica",
+    "antigrav-treadmill": "Cinta antigravedad"
   },
   "err": {
     "busy": "Ya hay algo en marcha.",

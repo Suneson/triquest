@@ -4087,6 +4087,12 @@ en.bl = { title: 'Call the bluff', motto: 'Call it.|Do it.|Catch them bluffing.'
   fineprint: ['Only the sport you picked counts.', 'On the course: whoever of each club trained last. The others see your km rounded.', '1 point is 1 km of running, 3 km on the bike or 333 m of swimming. 30 points a day at most.', 'Your lowest call is about 90% of what you did in that sport last week.', 'Miss your call without a banana and you lose nothing.',
     'Win and you get 150 coins if you trained. Making your call is 50 coins.', 'Fog: Sunday 12:00 UTC. The line: 20:00. The result: 21:00.', 'No rival club of your size? You race a team of bosses.'],
   err: { generic: 'That didn\'t work. Try again.', closed: 'Calls are closed. The next one is on Thursday.', fog: 'The fog is in: no more items.', taken: 'Somebody already got them.', range: 'That call is too low or too high.', nobox: 'Work out first to open your box.', used: 'You\'ve used your box.', target: 'You can\'t pick that.', out: 'You\'re not in this race.', club: 'Join a club to race.', auth: 'Sign in and join a club to race.' } };
+Object.assign(en.bl, {
+  map: { forest: 'Dark Forest', summit: 'Summit Pass', blizzard: 'Blizzard Ridge', village: 'Seaside Village' },
+  mapRule: { forest: "Fog all weekend: nobody sees the other club's km until the finish.", summit: "No numbers: only an arrow shows who's ahead.",
+    blizzard: "Two 3-hour storms, told on Friday. The other club's km done in a storm only show when it ends.", village: "The race as always: you see the other club until Sunday's fog." },
+  mapThis: 'This weekend', mapTell: 'Map', storms: 'Storms', stormNow: 'Storm! Their km land at {t}', ahead: { up: "You're ahead", down: "They're ahead", level: 'Neck and neck' },
+});
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

@@ -54,7 +54,7 @@ const workout = (db, uid, type, iso, km) => db.query(
   [`w${++n}`, uid, iso, type, 9000 + n, km, iso]);
 
 test('clubs are matched on their racers\' hidden rating', { skip }, async () => {
-  const db = await freshDb();
+  const db = await freshDb(); await db.exec(`create or replace function public.bluff_map(p_week date) returns text language sql stable as $$ select 'village' $$;`);   // the race as it was; maps in bluff-maps-sql
   const act = async (u, sql) => { await db.query(`select set_config('test.uid', $1, false)`, [u]); return (await db.query(`select ${sql} as j`)).rows[0].j; };
   assert.deepEqual((await db.query('select public.bluff_rules() r')).rows[0].r, BLUFF);
 

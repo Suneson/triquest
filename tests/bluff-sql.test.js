@@ -40,7 +40,7 @@ const workout = (db, uid, type, iso, km) => db.query(
   [`w${++n}`, uid, iso, type, 9000 + n, km, iso]);
 
 test('the club race: call, pair, box, reserves, result', { skip }, async () => {
-  const db = await freshDb();
+  const db = await freshDb(); await db.exec(`create or replace function public.bluff_map(p_week date) returns text language sql stable as $$ select 'village' $$;`);   // the race as it was; maps in bluff-maps-sql
   const act = async (u, sql, p = []) => { await db.query(`select set_config('test.uid', $1, false)`, [u]); return (await db.query(`select ${sql} as j`, p)).rows[0].j; };
   const state = (u) => act(u, 'public.bluff_state()');
   assert.deepEqual((await db.query('select public.bluff_rules() r')).rows[0].r, BLUFF);
@@ -137,4 +137,42 @@ test('the club race: call, pair, box, reserves, result', { skip }, async () => {
   await db.exec('set role authenticated');
   await fails(db.query('select public.bluff_roll()'), 'permission denied'); await fails(db.query('select * from public.bluff_calls'), 'permission denied');
   await db.exec('reset role');
+});
+
+test('the maps: forest hides, summit only says who leads, a blizzard holds km back till its storm ends', { skip }, async () => {
+  const { mapOf, stormsOf } = await import('../js/core/bluff-maps.js');
+  const db = await freshDb();
+  const act = async (u, sql) => { await db.query(`select set_config('test.uid', $1, false)`, [u]); return (await db.query(`select ${sql} as j`)).rows[0].j; };
+  const state = (u) => act(u, 'public.bluff_state()');
+  for (const w of ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-25', '2027-01-01', '2027-03-12']) {
+    const q = (await db.query(`select public.bluff_map($1::date) m, public.bluff_storms($1::date) s`, [w])).rows[0];
+    assert.deepEqual([q.m, q.s], [mapOf(w), stormsOf(w)], w);
+  }
+  const day = (w, n, h) => new Date(Date.parse(`${w}T00:00:00Z`) + (n * 24 + h) * 36e5).toISOString();
+  const weekend = async (w) => {
+    await at(db, day(w, -1, 10));
+    const s = await state(A[0]); assert.equal(s.map, mapOf(w)); assert.equal(s.storms, null, 'the storms are told on Friday');
+    for (const u of [...A.slice(0, 3), ...B]) await act(u, `public.bluff_call(20, null, 'run')`);
+    await workout(db, A[0], 'run', day(w, 0, 6), 10); await workout(db, B[0], 'run', day(w, 0, 7), 14);
+  };
+  // Dark Forest: no share, no points, no gap from the other club, all weekend
+  await weekend('2026-12-11'); await at(db, day('2026-12-11', 0, 12));
+  let s = await state(A[0]);
+  assert.deepEqual([s.map, s.phase, s.race.teams[1].share, s.race.teams[1].pts, s.race.teams[1].on, s.race.gap], ['forest', 'race', null, null, null, null]);
+  assert.ok(s.race.teams[0].share > 0 && s.race.teams[1].players.every((p) => p.part == null));
+  assert.equal(s.me.box, true, 'the box still opens');
+  // Summit Pass: only who's ahead
+  await weekend('2026-12-18'); await at(db, day('2026-12-18', 0, 12));
+  s = await state(A[0]);
+  assert.deepEqual([s.map, s.race.teams[1].share, s.race.gap], ['summit', null, -1]);
+  assert.equal((await state(B[0])).race.gap, 1);
+  // Blizzard Ridge: storms 18-21 and 44-47 h. B1 runs in the first: it shows at 21 h
+  await weekend('2026-12-25');
+  await workout(db, B[0], 'run', day('2026-12-25', 0, 19), 8);
+  await at(db, day('2026-12-25', 0, 20)); s = await state(A[0]);
+  assert.deepEqual([s.map, s.storms], ['blizzard', [[18, 21], [44, 47]]]);
+  assert.equal(Number(s.race.gap), -4, 'the storm hides the 8');
+  assert.equal(Number((await state(B[0])).race.gap), 12, 'your own km always show');
+  await at(db, day('2026-12-25', 0, 21)); s = await state(A[0]);
+  assert.equal(Number(s.race.gap), -12, 'it lands when the storm ends');
 });

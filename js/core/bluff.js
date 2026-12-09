@@ -12,6 +12,8 @@ export const BLUFF = {
   // the hidden rating clubs are paired on (0072 bluff_mmr), and what a result does to a club's league points
   mmr: { workouts: 20, days: 42, ratio: 0.1, recent: 0.5, band: 1.5, slack: 3 },
   league: { win: 30, tie: 10, loss: -20, div: 20, divUp: 5 },   // PvP only: the bosses give no league points
+  // the weekend's map (bluff-maps.js): the same for every race, in this order a week each from `from`; Blizzard Ridge's storms
+  maps: { order: ['forest', 'summit', 'blizzard', 'village'], from: '2026-12-11', storms: 2, hours: 3 },
 };
 
 /**

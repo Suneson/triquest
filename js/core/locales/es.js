@@ -4081,6 +4081,12 @@ es.bl = { title: 'Pilla el farol', motto: 'Dilo.|Hazlo.|Pilla su farol.', how: '
   fineprint: ['Solo cuenta el deporte que elijas.', 'En la pista: quien haya entrenado el último de cada club. Los demás ven tus km redondeados.', '1 punto es 1 km corriendo, 3 km en bici o 333 m nadando. Máximo 30 puntos al día.', 'Lo mínimo que puedes decir es cerca del 90% de lo que hiciste en ese deporte la última semana.', 'Si fallas sin plátano, no pierdes nada.',
     'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir son 50 monedas.', 'Niebla: domingo a las 12:00 UTC. Meta: 20:00. Resultado: 21:00.', '¿No hay un club rival de vuestro tamaño? Corréis contra un equipo de jefes.'],
   err: { generic: 'No ha funcionado. Inténtalo de nuevo.', closed: 'Ya está cerrado. La próxima es el jueves.', fog: 'Hay niebla: no más objetos.', taken: 'Alguien se te adelantó.', range: 'Es demasiado poco o demasiado.', nobox: 'Entrena primero para abrir tu caja.', used: 'Ya has usado tu caja.', target: 'No puedes elegir eso.', out: 'No estás en esta carrera.', club: 'Únete a un club para correr.', auth: 'Inicia sesión y únete a un club para correr.' } };
+Object.assign(es.bl, {
+  map: { forest: 'Bosque Oscuro', summit: 'Paso de la Cumbre', blizzard: 'Cresta Ventisca', village: 'Pueblo Costero' },
+  mapRule: { forest: 'Niebla todo el finde: nadie ve los km del otro club hasta la meta.', summit: 'Sin números: solo una flecha dice quién va delante.',
+    blizzard: 'Dos tormentas de 3 h, avisadas el viernes. Los km del otro club en una tormenta solo salen cuando acaba.', village: 'La carrera de siempre: ves al otro club hasta la niebla del domingo.' },
+  mapThis: 'Este finde', mapTell: 'Mapa', storms: 'Tormentas', stormNow: '¡Tormenta! Sus km llegan a las {t}', ahead: { up: 'Vais por delante', down: 'Van por delante', level: 'Empatados' },
+});
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

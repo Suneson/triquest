@@ -7,13 +7,14 @@
 import { VILLE } from './ville-art.js';
 import { CLUB } from './club-art.js';
 
-export const SCENERIES = ['ville', 'greek'];
+export const SCENERIES = ['ville', 'greek', 'ville-evening', 'greek-evening', 'ville-snow', 'greek-snow'];
 let now = 'ville';
 export const scenery = () => now;
 export const setScenery = (id) => { now = SCENERIES.includes(id) ? id : 'ville'; };
 
 const made = {};
-const pick = (name, art) => (made[`${name}-${now}`] ||= { ...art, ...art.skins[now] });
+// the club room has only the day pictures: at dusk or in snow it keeps its town's own (ville-snow -> ville)
+const pick = (name, art) => (made[`${name}-${now}`] ||= { ...art, ...(art.skins[now] || art.skins[now.split('-')[0]]) });
 /** The town round the gym, and the club room, in the scenery chosen. */
 export const townArt = () => pick('town', VILLE);
 export const clubArt = () => pick('club', CLUB);

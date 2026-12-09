@@ -7,7 +7,8 @@ ville-up.png (refs/taller.py, refs/up.py: the same with TOP px more town above a
 lays the gym's floor and the MOSKE sign, and writes icons/Ville/* and js/core/ville-art.js. One px of the painting
 is K px of the world, which keeps a floor tile the size it had on the old map (about 100 world px).
 The other sceneries (js/core/scenery.js) are painted on the same layout and laid exactly over the Ville's floor, so only
-their pictures differ: greek-up.png. Then: node tools/make-ktx.mjs
+their pictures differ: greek-up.png, and the evening and snow ones (ville-evening-up.png, ville-snow-up.png,
+greek-evening-up.png, greek-snow-up.png: repainted from the -up pictures and fitted back onto them, gym floor black). Then: node tools/make-ktx.mjs
 """
 import json, os, sys
 import cv2
@@ -111,8 +112,8 @@ def covered(one, roof, name, x0=4620, y0=900, x1=5460, y1=1400):
 cover = covered(one, roof, 'store-roof')
 
 # Greece: the sign, then moved over the Ville's floor (its template's floor is a hair off), then the gym's floor
-def greek():
-    g = cv2.imread('greek-up.png').astype(np.float32)
+def greek(name='greek-up.png'):
+    g = cv2.imread(name).astype(np.float32)
     up = len(g) - 2900
     T_ = master.town2('greek', W, tall=True)
     z = master.trim(T_, g[up:].copy())
@@ -144,6 +145,34 @@ GROOF = np.array([(4670, 1400), (4660, 1115), (4754, 1062), (4770, 1015), (4800,
 if os.environ.get('LOOK'):
     cv2.imwrite(os.path.join(os.environ['LOOK'], 'greek-look.png'), gre1)
 greece = dict(tiles=tiled(gre1, gre2, 'greek-'), cover=covered(gre1[TOP:], GROOF, 'greek-store-roof', y0=700), unbuilt=dict(ruins={}, rows=[]))
+
+
+# the evening and snow sceneries: every building standing, like Greece
+def ville_as(name):
+    t = cv2.imread(name).astype(np.float32)
+    s = master.sign(G, t[TOP:TOP + H].copy(), 10)
+    m1 = t.astype(np.uint8)
+    m1[TOP:TOP + H] = floor(s.copy(), 1).clip(0, 255).astype(np.uint8)
+    b = cv2.resize(s, (W * 2, H * 2), interpolation=cv2.INTER_LANCZOS4)
+    b = (b + (b - cv2.GaussianBlur(b, (0, 0), 2)) * .6).clip(0, 255)
+    b[cv2.resize((t[TOP:TOP + H].max(2) < 30).astype(np.uint8), (W * 2, H * 2), interpolation=cv2.INTER_NEAREST) > 0] = 0
+    t2 = cv2.resize(t, (W * 2, len(t) * 2), interpolation=cv2.INTER_LANCZOS4)
+    m2 = (t2 + (t2 - cv2.GaussianBlur(t2, (0, 0), 2)) * .6).clip(0, 255).astype(np.uint8)
+    m2[TOP * 2:(TOP + H) * 2] = floor(b, 2).clip(0, 255).astype(np.uint8)
+    return m1, m2
+
+
+more = {}
+for town in ('ville', 'greek'):
+    for when in ('evening', 'snow'):
+        k = f'{town}-{when}'
+        if not os.path.exists(f'{k}-up.png'):
+            continue
+        a, b = ville_as(f'{k}-up.png') if town == 'ville' else greek(f'{k}-up.png')
+        if os.environ.get('LOOK'):
+            cv2.imwrite(os.path.join(os.environ['LOOK'], f'{k}-look.jpg'), cv2.resize(a, (2400, 1336), interpolation=cv2.INTER_AREA))
+        cov = covered(a[TOP:], roof, f'{k}-store-roof') if town == 'ville' else covered(a[TOP:], GROOF, f'{k}-store-roof', y0=700)
+        more[k] = dict(tiles=tiled(a, b, f'{k}-'), cover=cov, unbuilt=dict(ruins={}, rows=[]))
 
 # what isn't built yet (town-view.js): the two ruins, and a row's empty ground with its buildings one by one
 import plots  # noqa: E402  (refs/plots.py)
@@ -184,7 +213,7 @@ art = dict(
     way=[[-13, 53], [6, 53], [6, 47]],
     # the road's middle, from where the van stops by the gym's side door to the map's edge
     road=dict(stop=[round(3738 * K), round(Y(1679))], far=[round(6450 * K), round(Y(311))]),
-    vans=vans, skins=dict(ville=dict(tiles=tiles, cover=cover, unbuilt=unbuilt), greek=greece),
+    vans=vans, skins=dict(ville=dict(tiles=tiles, cover=cover, unbuilt=unbuilt), greek=greece, **more),
 )
 with open(os.path.join(ROOT, 'js', 'core', 'ville-art.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write("// ville-art.js: the Ville, the town round the gym, in world px (2.5 to a px of the painting).\n// Written by tools/cut-ville.py. Don't edit by hand.\nexport const VILLE = " + json.dumps(art, indent=1) + ';\n')

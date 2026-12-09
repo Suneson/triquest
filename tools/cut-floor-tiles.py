@@ -35,7 +35,7 @@ def seamless(a):
 
 # the takes that need it: falloff evened on the plain surfaces with dark corners, the blend on organic ones
 # (geometric patterns and lines are left as drawn: they already tile, and the blend would ghost them)
-FLAT = {'clay-court', 'composite-deck', 'blue-track', 'rubber-track', 'club-parquet'}
+FLAT = {'clay-court', 'composite-deck', 'blue-track', 'rubber-track', 'club-parquet', 'hall-wood', 'polished-concrete'}
 SEAM = {'clay-court', 'grass-lush', 'gravel', 'pebbles', 'sand', 'flowerbed', 'club-terrazzo'}
 
 

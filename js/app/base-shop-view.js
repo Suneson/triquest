@@ -74,7 +74,7 @@ export function stallPanel(s, w, fresh) {
 /** The Base tab: `builders` are gear-view.js's cards. */
 export function basePanel(s, w, fresh, builders) {
   const of = (g) => ESSENTIALS.filter((e) => e.group === g).sort((a, b) => a.level - b.level).map((e) => card(e.id, s, w, fresh));
-  return `<div class="ks-shop">${section('train', of('train'))}${section('recover', of('recover'))}
+  return `<div class="ks-shop">${section('train', of('train'))}${section('recover', of('recover'))}${section('show', of('show'))}
     ${section('stands', STANDS.filter((id) => townPiece(TOWN_PIECES[id]).state === 'built').map((id) => card(id, s, w, fresh)))}${section('builders', builders)}</div>`;
 }
 

@@ -48,6 +48,8 @@ export const LEVEL_ITEMS = [
   ['water-fountain', 1, 1, 8, 'decor'],
   ['podium', 2, 4, 9, 'decor'],
   ['legend-statue', 2, 2, 10, 'decor'],
+  // the trophy showcase (showcase.js): one slot a level, its footprint growing with it (SHOWCASE_SIZES)
+  ['showcase', 2, 2, 1, 'show'],
   // the base's walls (Island/make-base-dividers-csv.py): Scrap Yard at level 1, then a theme a level like the
   // items, as Clash of Clans walls climb. Kept at their drawn size (no GROW), one tile thick, so they join end to end.
   ['base-wall', 1, 2, 1, 'wall'],
@@ -63,7 +65,7 @@ export const LEVEL_ITEMS = [
 /** The levels painted so far for each (the rest wait for their repaints). */
 export const PAINTED = {
   treadmill: 10, pool: 10, 'ice-bath': 10, 'hot-tub': 9, 'massage-table': 8, sauna: 7, 'float-pod': 6,
-  'contrast-plunge': 5, 'hydro-treadmill': 4, cryo: 3, hyperbaric: 2,
+  'contrast-plunge': 5, 'hydro-treadmill': 4, cryo: 3, hyperbaric: 2, showcase: 3,
 };
 
 export const levelItem = (id) => LEVEL_ITEMS.find((r) => r[0] === id) || null;

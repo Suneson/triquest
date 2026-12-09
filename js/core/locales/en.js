@@ -4114,3 +4114,9 @@ en.bl.err.owner = 'Only the club owner can change the queue.';
 en.bl.rank = { pts: '{n} league points', next: '{n} to the next division' };
 en.bl.board = { title: 'Boss board', how: 'This month\'s clubs that beat the bosses, by how much each racer won. The top clubs win special cosmetics. Boss races give no league points: only club against club does.', size: '{n}v{n}', mine: 'Your club: #{n} of {of}', none: 'No club has beaten the bosses this month yet.' };
 en.club.cr.league = 'League';
+
+en.cp.item.showcase = 'Trophy showcase';
+en.baseShop.show = 'Show off';
+en.cp.showcase = { title: 'Trophy showcase', about: 'Pick the {n} boss trophies people see on your showcase when they visit your base.', theirs: 'The boss trophies they have on show.', more: 'Upgrade the showcase for another slot (3 at most).', yours: 'Boss trophies', locked: 'Beat this boss in a club race', full: 'The showcase is full: it holds {n}. Take one off first.', remove: 'Take {name} off the showcase' };
+en.flair = { title: 'Banner and crest frame', empty: 'You show no banner or frame yet.', how: 'The top 3 clubs on the monthly boss board win a banner and a crest frame for every member. Others see the ones you pick on your profile.', banner: 'Banner', frame: 'Crest frame', none: 'None', place: '{n}. place', failed: 'That did not save. Try again.', aria: 'Boss board banner: place {banner}. Crest frame: place {frame}.' };
+en.testLevels.group.show = 'Showcase';

@@ -5,6 +5,7 @@
 // in core/scenes.js. The avatar opens the full-screen Fitness hub (activity
 // calendar, trend, strain, cardio drill-down).
 
+import { flairCard, wireFlair, flairHead, profileFlair } from './flair-view.js';
 import { sportProgress, levelFromTotalXp } from '../core/scoring.js';
 import { computeStreaks } from '../core/streaks.js';
 import { BADGES, evaluateBadges } from '../core/badges.js';
@@ -589,6 +590,7 @@ export function openFitnessHub(ctx) {
     action: `<button class="fh-avatar" data-pc-photo aria-label="${t('pg.changePhoto')}">${avatarInner(ctx, esc((name || 'A').charAt(0).toUpperCase()))}</button>
       <input type="file" accept="image/*" data-pc-file hidden>` })}
     ${accountBlock()}
+    ${flairCard()}
     ${statRow(ctx)}
     ${stravaCard()}
     ${gymCardHtml(ctx)}
@@ -597,6 +599,7 @@ export function openFitnessHub(ctx) {
 
   root.querySelector('[data-fh-close]').addEventListener('click', () => closeLayer(root));
   wireTrophies(root, ctx);
+  wireFlair(root, name || t('pg.athlete'), avatarInner(ctx, esc((name || 'A').charAt(0).toUpperCase())));
   wireRecords(root);
   wireGymCard(root, ctx);
   root.querySelector('[data-fh-cardio]')?.addEventListener('click', () => openCardioDetail(ctx));
@@ -637,7 +640,7 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
   const landed = new Promise((r) => setTimeout(r, 260));
   try {
     const { fetchPublicUserProfile } = await import('./profile.js');
-    const p = await fetchPublicUserProfile(uid);
+    const [p, fl] = await Promise.all([fetchPublicUserProfile(uid), profileFlair(uid).catch(() => null)]);
     await landed;
     if (!root.isConnected) return; // closed while loading
     const level = levelFromTotalXp(Number(xp) || 0).level;
@@ -645,6 +648,7 @@ export async function openPublicFitness({ uid, name, avatar, xp }) {
     // their levels and numbers; the base itself is not drawn here (it opens with Visit, once visiting is built)
     const sx = p.sport_xp || {};
     root.innerHTML = shell(`
+      ${flairHead(fl, name || t('pg.athlete'), avatarHtml)}
       <div class="pc-stats fh-stats">
         ${stat(xp == null ? '–' : level, t('pg.overallLevel'))}
         ${stat(fmtNum(Number(p.quest_xp) || 0), t('pg.questXpShort'))}

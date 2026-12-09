@@ -42,7 +42,7 @@ export function openTestLevels() {
         <b class="tl-n">${n}<small>/${max}</small></b>
         <button type="button" class="fe-step" data-tl="${attr}:${id}:1" aria-label="${esc(t('testLevels.up'))}"${n >= max ? ' disabled' : ''}>+</button>
       </div>`;
-    const groups = ['core', 'machine', 'decor', 'wall'];
+    const groups = ['core', 'machine', 'show', 'decor', 'wall'];
     root.innerHTML = `<div class="fh-screen gw-screen is-shop tl-screen" role="dialog" aria-modal="true" aria-labelledby="tl-title">
       ${sheetHead({ title: esc(t('testLevels.title')), lead: 'back', noLead: true, id: 'tl-title' })}
       <p class="wr-note tl-note">${esc(t('testLevels.note'))}</p>

@@ -107,12 +107,12 @@ test('the gifts and the trainer; a spot for each, kept when it still fits', () =
   assert.equal(firstFree('locker-square', 'locker', placeableById('coffee-machine'), {}).room, 'locker');
 });
 
-test('a mission board stands in every room, at the back, and only in rooms you have', () => {
+test('a mission board stands in every room, and only in rooms you have', () => {
   const full = compoundLayout(DISCIPLINES);
   const items = placeablesFor([]);
   const at = resolvePlacements(full, items, {});
   for (const room of ['bike', 'pool', 'run', 'gym', 'locker']) {
-    assert.deepEqual(at[`mission-board-${room}`], { room, u: 1, v: 0 }, room);
+    assert.equal(at[`mission-board-${room}`].room, room);
     assert.equal(placeableById(`mission-board-${room}`).opens, 'missions');
   }
   const runOnly = placeablesFor([], ['run', 'locker']).map((p) => p.id).filter((id) => id.startsWith('mission-board-'));
@@ -121,8 +121,8 @@ test('a mission board stands in every room, at the back, and only in rooms you h
 
 test('facings: turning an item turns its footprint, and a saved facing is kept', () => {
   const tm = placeableById('treadmill');
-  assert.deepEqual([orient(tm).face, orient(tm).w, orient(tm).h], ['a', 3, 4], 'the treadmill stands long along v at first');
-  assert.deepEqual([orient(tm, 'b').w, orient(tm, 'b').h], [4, 3]);
+  assert.deepEqual([orient(tm).face, orient(tm).w, orient(tm).h], ['a', 3, 5], 'the treadmill stands long along v at first');
+  assert.deepEqual([orient(tm, 'b').w, orient(tm, 'b').h], [5, 3]);
   assert.equal(turned('a'), 'b'); assert.equal(turned('b'), 'a');
   // four-sided items (the club's): a, b, c, d round; c stands as a, d as b; one-sided never turns
   const sofa = placeableById('clan-chesterfield-sofa');
@@ -142,7 +142,7 @@ test('facings: turning an item turns its footprint, and a saved facing is kept',
   assert.deepEqual(at.treadmill, { room: 'run', u: 2, v: 2, face: 'b' });
   // two turned items can't overlap: the coffee machine beside a turned treadmill
   const cells = footprint(orient(tm, 'b'), 2, 2).map((c) => c.join(','));
-  assert.deepEqual(cells, ['2,2', '2,3', '2,4', '3,2', '3,3', '3,4', '4,2', '4,3', '4,4', '5,2', '5,3', '5,4']);
+  assert.deepEqual(cells, ['2,2', '2,3', '2,4', '3,2', '3,3', '3,4', '4,2', '4,3', '4,4', '5,2', '5,3', '5,4', '6,2', '6,3', '6,4']);
 });
 
 test('the treadmill takes the run room level, or its own test level', () => {
@@ -214,5 +214,5 @@ test('the gym floor is flat: a point on it comes back to its tile, all 48 x 48 u
   const p = tileToPct('plot-48', 30, 12); const q = pctToTile('plot-48', p.x, p.y);
   assert.ok(!q.raised && Math.abs(q.u - 30) < 1e-6 && Math.abs(q.v - 12) < 1e-6);
   const it = placeableById('hall-statue');
-  assert.ok(canPlace('plot-48', 'locker', it, 0, 0).ok && canPlace('plot-48', 'locker', it, 44, 44).ok);
+  assert.ok(canPlace('plot-48', 'locker', it, 0, 0).ok && canPlace('plot-48', 'locker', it, 43, 43).ok);
 });

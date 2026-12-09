@@ -8,6 +8,7 @@
 
 import { ROOM_GEOMETRY, ROOM_SIZE } from './placement.js';
 import { VILLE } from './ville-art.js';
+import { CLUB } from './club-art.js';
 
 export const ENV = {
   src: 'icons/Pixelart/NEW/env-ground-sky.webp',
@@ -17,21 +18,15 @@ export const ENV = {
   roomWidth: 0.86, // the room's art width, as a share of the terrain's
 };
 /** The world a room stands in: the plot for the base, the club's own screen, or the terrain. */
-// The club room is a screen of its own (opened from the club house on the map): the room alone on
-// black, at its picture's own size. The world is the picture with black round it, tall enough for
-// a phone held upright to show the whole room's width.
+// The club room is a screen of its own (opened from the club house on the map): the open top floor of the club house,
+// the town round it (club-art.js). The smallest zoom shows about 27 tiles across on a phone.
 // how far in you can zoom: until one tile of the room is this many px across on the screen
 const TILE_ZOOM = 68;
-const clubEnv = (geom) => {
-  const [w, h] = ROOM_SIZE[geom];
-  const g = ROOM_GEOMETRY[geom];
-  const W = Math.round(w * 1.3); const H = Math.round(Math.max(h * 1.6, w * 2.4));
-  const floorW = ((g.right[0] - g.left[0]) * w) / 100;
-  const plotW = floorW / (g.share ?? 0.5);   // so the room is drawn at scale 1
-  const cx = W / 2; const cy = H / 2 + ((((g.right[1] + g.left[1]) / 2) - 50) * h) / 100;
-  const plot = { top: [cx, cy], bottom: [cx, cy], left: [cx - plotW / 2, cy], right: [cx + plotW / 2, cy] };
-  return { src: '', tiles: [], w: W, h: H, plot, floorShare: 0.5, club: true, slabView: plotW / (w * 1.04),
-    maxS: TILE_ZOOM / (floorW / g.cols), tower: [], rail: null };
+const CLUB_OPEN = 20;   // it opens this many tiles across
+const clubEnv = () => {
+  const { world, tiles, floor: f, tileW } = CLUB;
+  return { src: tiles[0].src, tiles, w: world.w, h: world.h, plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
+    club: true, slabView: 48 / CLUB_OPEN, maxS: TILE_ZOOM / tileW, tower: [], rail: null };
 };
 // The base: the Ville (ville-art.js), a town on one level with the gym in the middle, its floor the locker room's
 // 48 x 48 (placement.js 'plot-48'). You swipe along it: the smallest zoom fills the screen's height with the town.
@@ -49,7 +44,7 @@ const townEnv = () => {
     plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
     maxS: TOWN_ZOOM / tileW, pickS: 26 / tileW, sharpAt: 0.46, openH: 5800, tower: [], rail: null, plotBase: true };
 };
-export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? townEnv() : room === 'club' ? clubEnv(geom) : ENV);
+export const envFor = (room, geom = stageGeom(room)) => (geom === 'plot-48' ? townEnv() : room === 'club' ? clubEnv() : ENV);
 
 export const MAX_ZOOM = 2.5; // × the smallest zoom, in a world with no zoom of its own (the terrain)
 
@@ -62,7 +57,7 @@ export const STAGE_ROOMS = ['bike', 'pool', 'run', 'gym', 'locker'];
  * to the back 8 × 8.
  */
 export const stageGeom = (room, size = false, taped = false) => {
-  if (room === 'club') return 'club-32';   // the club room is always its whole 32 x 32 room
+  if (room === 'club') return 'club-48';
   if (plotOn && room === 'locker') return 'plot-48';
   if (taped) return `${room}-16-tape`;
   if (size) return size === 32 ? `${room}-32` : `${room}-16`;

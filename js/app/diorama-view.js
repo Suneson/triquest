@@ -193,7 +193,7 @@ const rooms32Preview = () => {
 // no way back to the old picture-by-picture base: a phone that crashed on start gets the light 3D base
 // (boot-guard.js), and only a phone with no WebGL at all is left with the pictures.
 const bigRoom = (room) => (rooms32Preview() ? ROOM32[room] : null);
-const geomOf = (room) => (room === 'club' ? 'club-32' : plotMode() && room === 'locker' ? 'plot-48' : bigRoom(room) ? `${room}-big` : stageGeom(room, expanded(room) && expansionSize(room), taped(room)));
+const geomOf = (room) => (room === 'club' ? 'club-48' : plotMode() && room === 'locker' ? 'plot-48' : bigRoom(room) ? `${room}-big` : stageGeom(room, expanded(room) && expansionSize(room), taped(room)));
 // every room, for working out where items stand
 const stageLayout = () => ({ rows: [ALL_ROOMS.map((room, i) => ({ room, geom: geomOf(room), col: i, span: 1, landscape: false }))] });
 
@@ -1226,7 +1226,7 @@ export function wireDiorama(root, ctx) {
   const roomImg = artEl.querySelector('img');
   // a big room's picture comes at half size first; its full size only once you've zoomed in far
   // enough to see the difference (and from then on, for this room)
-  const onPlot = (r) => plotMode() && r === 'locker';   // the plot's floor is the map: no room picture
+  const onPlot = (r) => r === 'club' || (plotMode() && r === 'locker');   // their floor is the map itself: no room picture
   const isBig = (r) => !onPlot(r) && !!(bigRoom(r) || expanded(r) || taped(r));
   const fullOf = (r) => (onPlot(r) ? BLANK : isBig(r) ? bigArt(r, levelOf(r, ctx)) : roomArt(r, levelOf(r, ctx)));
   const roomSrc = (r) => (isBig(r) && !stage.sharp?.[fullOf(r)] ? midArt(r, levelOf(r, ctx)) : fullOf(r));

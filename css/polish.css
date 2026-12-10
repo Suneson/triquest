@@ -440,3 +440,7 @@ body.chat-mode .ch-head .sh-act .icon-btn { margin: 0; background: rgba(255, 255
 .bl-who-btn, .cl-mem-open { position: absolute; inset: 0; padding: 0; margin: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .cl-mem-more { z-index: 1; }
 body [data-gset-name] b { text-transform: none; }
+
+/* online now (presence.js): a green dot on the avatar of a friend or club member who has the app open */
+.on-dot-host { position: relative; display: inline-block; }
+.on-dot-host.is-online::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #3DCB6C; box-shadow: 0 0 0 2px #fff; pointer-events: none; }

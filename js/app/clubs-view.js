@@ -24,6 +24,7 @@ import { CLUB_RULES, crestArt } from '../core/clubs.js';
 import { tierOf } from '../core/ranked.js';
 import { clubRankOf, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { socialState } from './social.js';
+import { onlineClass } from './presence.js';
 
 let pickedCrest = CLUB_RULES.crests[0];
 
@@ -249,7 +250,7 @@ function memberRow(m, i, meId) {
   return `<li class="cl-mem${i < 3 ? ` is-top${i + 1}` : ''}${mine ? ' is-me' : ''}" aria-label="${esc(t('club.cr.rankAria', { name, role, tier: rk.placement ? t('ranked.tier.placement') : rankLabel(rk), n: fmtNum(Number(m.trophies) || 0) }))}">
     <span class="cl-mem-n data-num" aria-hidden="true">${i + 1}</span>
     ${mine ? '' : `<button type="button" class="cl-mem-open" data-athlete="${esc(m.user_id)}" data-name="${esc(name)}" aria-label="${esc(t('room.openProfile', { name }))}"></button>`}
-    <span class="lb-avatar" aria-hidden="true">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(name.charAt(0).toUpperCase())}</span>
+    <span class="lb-avatar on-dot-host${mine ? '' : onlineClass(m.user_id)}" aria-hidden="true"${mine ? '' : ` data-online-uid="${esc(m.user_id)}"`}>${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(name.charAt(0).toUpperCase())}</span>
     <span class="cl-mem-txt" aria-hidden="true"><b>${esc(name)}${mine ? ` <i>${t('club.cr.you')}</i>` : ''}</b><small>${ROLE_BAND[m.role] ? ui3(ROLE_BAND[m.role]) : ''}${esc(role)}${m.username ? ` · @${esc(m.username)}` : ''}</small></span>
     <img class="cl-mem-badge" src="${rankArt(rk)}" width="40" height="40" alt="" aria-hidden="true">
     <span class="cl-mem-tr data-num" aria-hidden="true">${svg('trophy')}${fmtNum(Number(m.trophies) || 0)}</span>

@@ -4132,6 +4132,8 @@ Object.assign(en.ranked, { arena: { new: 'New arena unlocked', go: 'Race here', 
   bronze: { bike: 'Country Lane', run: 'Park Path', swim: 'Buoy Lake' }, silver: { bike: 'Town Circuit', run: 'School Track', swim: 'Town Pool' },
   gold: { bike: 'Coastal Hairpins', run: 'City Marathon', swim: 'Club Pool' }, platinum: { bike: 'Wooden Velodrome', run: 'Indoor Track', swim: 'Competition Pool' },
   diamond: { bike: 'Mountain Finish', run: 'National Stadium', swim: 'Championship Pool' }, champion: { bike: 'Grand Boulevard', run: 'World Final Stadium', swim: 'World Final Pool' } } });
+Object.assign(en.gameSet, { online: "Show when I'm online", onlineNote: 'Friends and your club see a green dot while you have the app open.' });
+en.online = { now: 'Online now' };
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

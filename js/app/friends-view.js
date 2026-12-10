@@ -10,6 +10,7 @@ import { toast } from './effects.js';
 import { haptic } from './haptics.js';
 import { accepted, refreshSocial } from './social.js';
 import { myFriendPerms, setFriendPerms } from './visit-state.js';
+import { onlineClass } from './presence.js';
 
 const avatar = (r) => `<span class="lb-avatar" aria-hidden="true">${r?.avatar
   ? `<img src="${esc(r.avatar)}" alt="" loading="lazy">`
@@ -28,7 +29,7 @@ export async function openFriends() {
       ${list.length ? `<ul class="fr-list">${list.map((f) => {
     const p = permOf(f.user_id);
     return `<li class="fr-row">
-          <div class="fr-who">${avatar(f)}<span class="fr-name"><b>${esc(f.display_name)}</b>${f.username ? `<small class="muted">@${esc(f.username)}</small>` : ''}</span>
+          <div class="fr-who"><span class="on-dot-host${onlineClass(f.user_id)}" data-online-uid="${esc(f.user_id)}" title="${esc(t('online.now'))}">${avatar(f)}</span><span class="fr-name"><b>${esc(f.display_name)}</b>${f.username ? `<small class="muted">@${esc(f.username)}</small>` : ''}</span>
             <button type="button" class="fr-visit" data-action="visit-base" data-uid="${esc(f.user_id)}" data-name="${esc(f.display_name)}">${esc(t('visit.btn'))}</button></div>
           <label class="toggle fr-tgl"><span>${esc(t('friends.walk'))}</span><input type="checkbox" data-fr-perm="walk" data-uid="${esc(f.user_id)}" ${p.walk ? 'checked' : ''}></label>
           <label class="toggle fr-tgl"><span>${esc(t('friends.machines'))}</span><input type="checkbox" data-fr-perm="machines" data-uid="${esc(f.user_id)}" ${p.machines ? 'checked' : ''}></label>

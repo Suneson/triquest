@@ -43,15 +43,18 @@ export function mountTown(worldEl, front, opts) {
   }
   refresh();
 }
-function refresh() { layPieces(ctx.world, townPieces(), !!ctx.world.querySelector('.dg-env .gl-on')); syncCover(); clocks(); }
+function refresh() { layPieces(ctx.world, townPieces(ctx.levels()?.hall), !!ctx.world.querySelector('.dg-env .gl-on')); syncCover(); clocks(); }
 
 // ---- what isn't built yet ------------------------------------------------------------------------------
 
 const standing = (id) => (TOWN_PIECES[id] ? townPiece(TOWN_PIECES[id]).state === 'built' : hasBuilder(builderById(id), gearState().inventory));
 /** The ruins and empty plots to lay over the painting. A row with a gap in it is its empty ground, with those that stand drawn on it, back to front. */
-export function townPieces() {
-  const { ruins, rows } = townArt().unbuilt;
-  const out = Object.keys(ruins).filter((id) => !standing(id)).map((id) => ruins[id].pic);
+export function townPieces(hall = 1) {
+  const { ruins, rows, walls } = { ...townArt().unbuilt, walls: townArt().walls };
+  // the gym's two back walls in the base level's style (cut-ville.py; the painting's own are level 1's shape)
+  const lv = Math.max(1, Math.min(10, Math.floor(Number(hall) || 1)));
+  const out = [...(walls?.[lv] || [])];
+  out.push(...Object.keys(ruins).filter((id) => !standing(id)).map((id) => ruins[id].pic));
   for (const r of rows) if (!r.on.every((o) => standing(o.id))) out.push(r.empty, ...r.on.filter((o) => standing(o.id)).map((o) => o.pic));
   return out;
 }

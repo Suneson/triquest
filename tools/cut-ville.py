@@ -33,6 +33,52 @@ os.makedirs(OUT, exist_ok=True)
 P = lambda u, v, z=0: (BX + (u - v) * TX, BY + (u + v) * TY - z * 25.3)
 
 
+# The low ledge along the gym's two front sides is painted out (10 Dec: the grid runs to the floor's edge). Each
+# scenery has its own patch, painted on ComfyUI from this strip (DUMP=dir writes it): Base/city/ville/ledge/<skin>.png,
+# RGBA at 2 px a painting px over the box LBOX of the 2320 strip.
+LBOX = (1960, 1080, 4100, 1900)
+# The gym's two back walls in each base level's style (10 Dec, the items' level themes, no windows): RGBA at 2 px a
+# painting px over WBOX of the 2320 strip, walls/<skin>/lv<n>.png (Base/city/ville/walls/make-walls.py). Cut in two
+# at the corner so no picture is wider than a phone's GPU allows.
+WBOX = (1990, 540, 4080, 1430)
+
+
+def walls(pre, skin):
+    out = {}
+    x0, y0, x1, y1 = WBOX
+    cx = round(BX) - x0
+    for n in range(1, 11):
+        f = os.path.join('walls', skin, f'lv{n}.png')
+        if not os.path.exists(f):
+            continue
+        im = Image.open(f).convert('RGBA')
+        parts = []
+        for side, (a, b) in (('l', (0, cx)), ('r', (cx, x1 - x0))):
+            parts.append(dict(src=save(f'{pre}wall{n}-{side}', im.crop((a * 2, 0, b * 2, im.height)), 84), x=(x0 + a) * K, y=Y(y0), w=(b - a) * K, h=(y1 - y0) * K))
+        out[n] = parts
+    return out
+
+
+
+
+def unledge(im, k, skin):
+    x0, y0, x1, y1 = LBOX
+    if os.environ.get('DUMP') and k == 2:
+        cv2.imwrite(os.path.join(os.environ['DUMP'], f'{skin}.png'), im[y0 * 2:y1 * 2, x0 * 2:x1 * 2].clip(0, 255).astype(np.uint8))
+        wx0, wy0, wx1, wy1 = WBOX
+        cv2.imwrite(os.path.join(os.environ['DUMP'], f'walls-{skin}.png'), im[wy0 * 2:wy1 * 2, wx0 * 2:wx1 * 2].clip(0, 255).astype(np.uint8))
+    f = os.path.join('ledge', f'{skin}.png')
+    if not os.path.exists(f):
+        return im
+    pa = cv2.imread(f, cv2.IMREAD_UNCHANGED).astype(np.float32)
+    if k != 2:
+        pa = cv2.resize(pa, ((x1 - x0) * k, (y1 - y0) * k), interpolation=cv2.INTER_AREA)
+    al = pa[..., 3:] / 255
+    part = im[y0 * k:y1 * k, x0 * k:x1 * k]
+    im[y0 * k:y1 * k, x0 * k:x1 * k] = part * (1 - al) + pa[..., :3] * al
+    return im
+
+
 def floor(im, k, col=FLOOR):
     """The gym's floor: grey slabs of 2 x 2 tiles on the true grid, darker along the two walls."""
     H, W = im.shape[:2]
@@ -63,11 +109,11 @@ signed = master.sign(G, raw, 10)
 tall = cv2.imread('ville-up.png').astype(np.float32)
 SEAM = 60           # px under the old top edge where the two were painted together
 signed[:SEAM] = tall[TOP:TOP + SEAM]
-one = floor(signed.copy(), 1).clip(0, 255).astype(np.uint8)
+one = floor(unledge(signed.copy(), 1, 'ville'), 1).clip(0, 255).astype(np.uint8)
 big = cv2.resize(signed, (W * 2, H * 2), interpolation=cv2.INTER_LANCZOS4)
 big = (big + (big - cv2.GaussianBlur(big, (0, 0), 2)) * .6).clip(0, 255)   # a touch sharper when you're close
 big[cv2.resize((raw.max(2) < 30).astype(np.uint8), (W * 2, H * 2), interpolation=cv2.INTER_NEAREST) > 0] = 0
-big = floor(big, 2).clip(0, 255).astype(np.uint8)
+big = floor(unledge(big, 2, 'ville'), 2).clip(0, 255).astype(np.uint8)
 # the whole map: the strips above and below round the painting
 tall2 = cv2.resize(tall, (W * 2, len(tall) * 2), interpolation=cv2.INTER_LANCZOS4)
 tall2 = (tall2 + (tall2 - cv2.GaussianBlur(tall2, (0, 0), 2)) * .6).clip(0, 255).astype(np.uint8)
@@ -112,7 +158,7 @@ def covered(one, roof, name, x0=4620, y0=900, x1=5460, y1=1400):
 cover = covered(one, roof, 'store-roof')
 
 # Greece: the sign, then moved over the Ville's floor (its template's floor is a hair off), then the gym's floor
-def greek(name='greek-up.png'):
+def greek(name='greek-up.png', skin='greek'):
     g = cv2.imread(name).astype(np.float32)
     up = len(g) - 2900
     T_ = master.town2('greek', W, tall=True)
@@ -132,7 +178,7 @@ def greek(name='greek-up.png'):
     for k, im, x in ((1, g, X), (2, big, two)):
         im = cv2.warpAffine(im, x, (W * k, len(map1) * k), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         im[:600 * k] = cv2.resize(im[26 * k:600 * k], (W * k, 600 * k), interpolation=cv2.INTER_CUBIC)   # the move left a sliver open on top
-        im[TOP * k:(TOP + H) * k] = floor(im[TOP * k:(TOP + H) * k].copy(), k, master.SK['greek']['floor'])
+        im[TOP * k:(TOP + H) * k] = floor(unledge(im[TOP * k:(TOP + H) * k].copy(), k, skin), k, master.SK['greek']['floor'])
         out.append(im.clip(0, 255).astype(np.uint8))
     return out
 
@@ -144,21 +190,21 @@ GROOF = np.array([(4670, 1400), (4660, 1115), (4754, 1062), (4770, 1015), (4800,
                  + [(5191 + 236 * np.cos(t), 925 - 170 * np.sin(t)) for t in np.linspace(1.4, 0, 9)] + [(5455, 950), (5460, 1010), (5460, 1400)], np.float32)
 if os.environ.get('LOOK'):
     cv2.imwrite(os.path.join(os.environ['LOOK'], 'greek-look.png'), gre1)
-greece = dict(tiles=tiled(gre1, gre2, 'greek-'), cover=covered(gre1[TOP:], GROOF, 'greek-store-roof', y0=700), unbuilt=dict(ruins={}, rows=[]))
+greece = dict(walls=walls('greek-', 'greek'), tiles=tiled(gre1, gre2, 'greek-'), cover=covered(gre1[TOP:], GROOF, 'greek-store-roof', y0=700), unbuilt=dict(ruins={}, rows=[]))
 
 
 # the evening and snow sceneries: every building standing, like Greece
-def ville_as(name):
+def ville_as(name, skin):
     t = cv2.imread(name).astype(np.float32)
     s = master.sign(G, t[TOP:TOP + H].copy(), 10)
     m1 = t.astype(np.uint8)
-    m1[TOP:TOP + H] = floor(s.copy(), 1).clip(0, 255).astype(np.uint8)
+    m1[TOP:TOP + H] = floor(unledge(s.copy(), 1, skin), 1).clip(0, 255).astype(np.uint8)
     b = cv2.resize(s, (W * 2, H * 2), interpolation=cv2.INTER_LANCZOS4)
     b = (b + (b - cv2.GaussianBlur(b, (0, 0), 2)) * .6).clip(0, 255)
     b[cv2.resize((t[TOP:TOP + H].max(2) < 30).astype(np.uint8), (W * 2, H * 2), interpolation=cv2.INTER_NEAREST) > 0] = 0
     t2 = cv2.resize(t, (W * 2, len(t) * 2), interpolation=cv2.INTER_LANCZOS4)
     m2 = (t2 + (t2 - cv2.GaussianBlur(t2, (0, 0), 2)) * .6).clip(0, 255).astype(np.uint8)
-    m2[TOP * 2:(TOP + H) * 2] = floor(b, 2).clip(0, 255).astype(np.uint8)
+    m2[TOP * 2:(TOP + H) * 2] = floor(unledge(b, 2, skin), 2).clip(0, 255).astype(np.uint8)
     return m1, m2
 
 
@@ -168,11 +214,11 @@ for town in ('ville', 'greek'):
         k = f'{town}-{when}'
         if not os.path.exists(f'{k}-up.png'):
             continue
-        a, b = ville_as(f'{k}-up.png') if town == 'ville' else greek(f'{k}-up.png')
+        a, b = ville_as(f'{k}-up.png', k) if town == 'ville' else greek(f'{k}-up.png', k)
         if os.environ.get('LOOK'):
             cv2.imwrite(os.path.join(os.environ['LOOK'], f'{k}-look.jpg'), cv2.resize(a, (2400, 1336), interpolation=cv2.INTER_AREA))
         cov = covered(a[TOP:], roof, f'{k}-store-roof') if town == 'ville' else covered(a[TOP:], GROOF, f'{k}-store-roof', y0=700)
-        more[k] = dict(tiles=tiled(a, b, f'{k}-'), cover=cov, unbuilt=dict(ruins={}, rows=[]))
+        more[k] = dict(walls=walls(f'{k}-', k), tiles=tiled(a, b, f'{k}-'), cover=cov, unbuilt=dict(ruins={}, rows=[]))
 
 # what isn't built yet (town-view.js): the two ruins, and a row's empty ground with its buildings one by one
 import plots  # noqa: E402  (refs/plots.py)
@@ -213,7 +259,7 @@ art = dict(
     way=[[-13, 53], [6, 53], [6, 47]],
     # the road's middle, from where the van stops by the gym's side door to the map's edge
     road=dict(stop=[round(3738 * K), round(Y(1679))], far=[round(6450 * K), round(Y(311))]),
-    vans=vans, skins=dict(ville=dict(tiles=tiles, cover=cover, unbuilt=unbuilt), greek=greece, **more),
+    vans=vans, skins=dict(ville=dict(tiles=tiles, cover=cover, unbuilt=unbuilt, walls=walls('', 'ville')), greek=greece, **more),
 )
 with open(os.path.join(ROOT, 'js', 'core', 'ville-art.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write("// ville-art.js: the Ville, the town round the gym, in world px (2.5 to a px of the painting).\n// Written by tools/cut-ville.py. Don't edit by hand.\nexport const VILLE = " + json.dumps(art, indent=1) + ';\n')

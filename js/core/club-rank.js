@@ -1,14 +1,14 @@
 // club-rank.js: a club's league rank from its league points (0072, 0073). Only club against club moves the points.
-// Ten ranks, races from the shortest to the hardest: 5K to Challenger. Each but the last has three divisions, 3 up
+// Ten ranks, Rookie to Challenger. Each but the last has three divisions, 3 up
 // to 1. A division is BLUFF.league.div points wide at the bottom and divUp wider each rank up. Pure.
 
 import { BLUFF } from './bluff.js';
 
 /** The ranks, bottom to top: id (its emblem: icons/UI/club-ranks/<id>.webp) and the name on it. */
 export const CLUB_RANKS = [
-  { id: 'r01-5k', name: '5K' }, { id: 'r02-10k', name: '10K' }, { id: 'r03-21k', name: '21K' },
-  { id: 'r04-sprint', name: 'Sprint' }, { id: 'r05-113', name: '113' }, { id: 'r06-42k', name: '42K' },
-  { id: 'r07-82k', name: '82K' }, { id: 'r08-226', name: '226' }, { id: 'r09-moske', name: 'MOSKE' },
+  { id: 'r01-5k', name: 'Rookie' }, { id: 'r02-10k', name: 'Pacer' }, { id: 'r03-21k', name: 'Strider' },
+  { id: 'r04-sprint', name: 'Racer' }, { id: 'r05-113', name: 'Contender' }, { id: 'r06-42k', name: 'Elite' },
+  { id: 'r07-82k', name: 'Pro' }, { id: 'r08-226', name: 'Titan' }, { id: 'r09-moske', name: 'MOSKE' },
   { id: 'r10-challenger', name: 'Challenger' },
 ];
 const DIVS = 3;
@@ -31,7 +31,7 @@ export function clubRankOf(points = 0) {
 }
 /** The points Challenger starts at. */
 export const CHALLENGER = clubRankOf(1e9).from;
-/** "42K 2", "Challenger". */
+/** "Elite 2", "Challenger". */
 export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
 export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;
 
@@ -40,7 +40,7 @@ export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;
 // 2500 trophies (where Champion was), so every division is DUEL_SCALE times as many trophies as a club's points.
 export const DUEL_TOP = 2500;
 export const DUEL_SCALE = DUEL_TOP / CHALLENGER;
-/** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): 5K with placement: true. */
+/** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): Rookie with placement: true. */
 export function duelRankOf(trophies = 0, placing = false) {
   const r = clubRankOf((Math.max(0, Number(trophies) || 0)) / DUEL_SCALE);
   const sc = (x) => (x == null ? null : Math.round(x * DUEL_SCALE));

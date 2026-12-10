@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T12:00:00Z",
+  "title": "Design System: Sprint Ville",
+  "extensions": {
+    "shadows": [
+      { "name": "deep", "value": "0 10px 18px rgba(8,25,60,.42), 0 24px 44px rgba(8,25,60,.26)", "purpose": "A card or panel far off the backdrop." },
+      { "name": "lift", "value": "0 6px 12px rgba(8,25,60,.38), 0 14px 26px rgba(8,25,60,.22)", "purpose": "A button or chip over the backdrop." },
+      { "name": "bevel-edge", "value": "inset 0 -3px 0 #B9A684", "purpose": "The pressed-in bottom of every cream card and tab." },
+      { "name": "art-drop", "value": "drop-shadow(0 2px 1px rgba(0,0,0,.35))", "purpose": "Seats painted icons on a plate." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Arrivals; sheets 300ms, panels 240ms." },
+      { "name": "ease-in", "value": "cubic-bezier(0.7, 0, 0.84, 0)", "purpose": "Exits, 160-180ms." },
+      { "name": "spring-pop", "value": "cubic-bezier(.3, 1.45, .5, 1)", "purpose": "Pops, 270ms." },
+      { "name": "press", "value": "transform 90-100ms ease-out, translateY(2px)", "purpose": "Every tappable thing sinks 2px." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Game card",
+      "kind": "card",
+      "refersTo": "game-card",
+      "description": "Cream session card that floats on the backdrop and sinks when pressed.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Easy run</p><p class=\"ds-card-xp\"><b>+120</b> XP</p></div>",
+      "css": ".ds-card{display:grid;gap:8px;padding:12px 14px 14px;border-radius:16px;color:#0A2715;background:linear-gradient(#F4EAD6,#E6D7BD);box-shadow:inset 0 -3px 0 #B9A684,0 10px 18px rgba(8,25,60,.42),0 24px 44px rgba(8,25,60,.26);transition:transform 100ms ease;cursor:pointer}.ds-card:active{transform:translateY(2px)}.ds-card:focus-visible{outline:3px solid #fff;outline-offset:2px}.ds-card-title{margin:0;font:900 18px/1.2 'Libre Franklin',sans-serif}.ds-card-xp{margin:0;color:#6B5A3E}.ds-card-xp b{color:#0C4CAE}"
+    },
+    {
+      "name": "Pop button",
+      "kind": "button",
+      "refersTo": "pop-button",
+      "description": "Glossy secondary button on a solid base it presses into. The main action button is a painted image plate, not CSS.",
+      "html": "<button class=\"ds-pop\">Start</button>",
+      "css": ".ds-pop{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:0;border-radius:16px;background:linear-gradient(180deg,#5EA8F5,#1F62C4);color:#fff;font:900 16px/1 'Libre Franklin',sans-serif;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.1),0 4px 0 #123C80;transition:transform .08s ease-out,box-shadow .08s ease-out;cursor:pointer}.ds-pop:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 #123C80}.ds-pop:focus-visible{outline:3px solid #6CB4FF;outline-offset:3px}"
+    },
+    {
+      "name": "Game tab",
+      "kind": "nav",
+      "refersTo": "game-tab",
+      "description": "Cream tab plate; the open one turns glossy sky blue and rises.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab is-on\">Kit</button><button class=\"ds-tab\">Fuel</button></div>",
+      "css": ".ds-tabs{display:flex;gap:8px}.ds-tab{min-height:72px;min-width:72px;border:0;border-radius:14px;background:linear-gradient(#F4EAD6,#E6D7BD);color:#0A2715;font:860 12px/1.1 'Libre Franklin',sans-serif;box-shadow:inset 0 -3px 0 #B9A684,0 2px 0 rgba(0,0,0,.35);transition:transform 100ms ease;cursor:pointer}.ds-tab.is-on{background:linear-gradient(#8FC0FF,#3F86E8);color:#fff;transform:translateY(-2px)}.ds-tab:active{transform:translateY(2px)}.ds-tab:focus-visible{outline:3px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Day ribbon",
+      "kind": "custom",
+      "refersTo": "day-ribbon",
+      "description": "Sport-coloured ribbon with a V-notched tail under each Journal day.",
+      "html": "<div class=\"ds-ribbon\">Run</div>",
+      "css": ".ds-ribbon{width:56px;height:44px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:#fff;font:860 11px/1 'Libre Franklin',sans-serif;background:#39A672;border-radius:3px 3px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Clubhouse Locker",
+    "keyCharacteristics": [
+      "Painted, image-generated art for every icon, badge, button plate and nav tab.",
+      "Warm cream game cards with a darker bottom edge, floating on a blue backdrop.",
+      "Glossy, bevelled buttons that sink 2px when pressed.",
+      "Sport-coloured ribbons under the Journal's day strip.",
+      "Springy, physical motion that answers every touch."
+    ],
+    "rules": [
+      { "name": "The Earned Gold Rule", "body": "Gold appears only on what the player earned or spends: coins, trophies, chests, rewards. If it isn't a reward, it isn't gold.", "section": "colors" },
+      { "name": "The One Sport, One Colour Rule", "body": "A sport's ribbon colour means that sport everywhere. Never reuse swim, bike, run or gym colours for decoration.", "section": "colors" },
+      { "name": "The Same Letters Everywhere Rule", "body": "The self-hosted MOSKE Franklin must lead the font stack, so iOS, Android and Windows render identically.", "section": "typography" },
+      { "name": "The Read Lighter Rule", "body": "Sentences are not set at the heavy display weight. Heavy weights are for glance-reading only.", "section": "typography" },
+      { "name": "The Nothing Overlaps Rule", "body": "Floating art never covers a control or text. Collisions are fixed by layout and a single, documented z-index order, not by raising z-index or adding !important.", "section": "layout" },
+      { "name": "The Press Sinks Rule", "body": "Anything tappable has a visible bottom edge and moves down 2px when pressed. A tappable thing with no depth is a bug.", "section": "elevation" }
+    ]
+  }
+}

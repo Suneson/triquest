@@ -21,7 +21,7 @@ body.jh-mode { --bg: var(--bg-canvas); background: var(--bg-canvas); }
   background: linear-gradient(var(--surface-neutral-hi), var(--surface-neutral)); color: var(--ink-green);
   box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), 0 2px 0 rgba(0, 0, 0, .35);
   font-family: var(--font-header); font-variation-settings: 'wght' 860; text-shadow: none;
-  transition: transform 100ms ease; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press); -webkit-tap-highlight-color: transparent;
 }
 .jh-day small { font-size: 11px; line-height: 1; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
 .jh-day b { font-size: 18px; line-height: 1; text-shadow: none; }
@@ -70,7 +70,7 @@ body.jh-mode { --bg: var(--bg-canvas); background: var(--bg-canvas); }
 .jh-go {
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 2px 0 0; padding: 0 16px; border: 0; border-radius: 12px;
   background: var(--act-grad); color: var(--text-white); cursor: pointer;
-  box-shadow: inset 0 2px 0 var(--act-rim), 0 4px 0 var(--act-edge); transition: transform 100ms ease, box-shadow 100ms ease;
+  box-shadow: inset 0 2px 0 var(--act-rim), 0 4px 0 var(--act-edge); transition: transform var(--t-press), box-shadow 100ms ease;
   font: 900 16px/1 var(--font-header); font-variation-settings: 'wght' 860; text-shadow: var(--act-ink); -webkit-tap-highlight-color: transparent;
 }
 .jh-go .ic { width: 18px; height: 18px; }
@@ -166,7 +166,7 @@ body.rm .jh-day, body.rm .jh-go, body.rm .jh-track i { transition: none; }
 .jr-today { padding: 4px 10px; border-radius: 9999px; background: var(--act-grad); color: #fff !important; text-shadow: var(--act-ink);
   font: 900 11px/1 var(--font-header); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 2px 0 var(--act-rim), 0 2px 0 var(--act-edge); }
 .jr-card { display: grid; gap: 8px; padding: 12px 14px 14px; border-radius: 16px; cursor: pointer; color: var(--ink-green);
-  background: var(--panel-beige); box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), var(--deep); transition: transform 100ms ease; -webkit-tap-highlight-color: transparent; }
+  background: var(--panel-beige); box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), var(--deep); transition: transform var(--t-press); -webkit-tap-highlight-color: transparent; }
 .jr-card:active { transform: translateY(2px); }
 .jr-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .jr-row.is-today .jr-card { box-shadow: inset 0 0 0 3px #FFD34D, inset 0 -3px 0 var(--surface-neutral-lo), var(--deep); }

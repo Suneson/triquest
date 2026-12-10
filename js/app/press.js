@@ -36,8 +36,8 @@ function target(e) {
 export function pressShape(width, height) {
   const big = Math.max(width, height);
   if (big >= 260) return { x: 0.985, y: 0.985, anchor: 'finger' };
-  if (big >= 140) return { x: 1.02, y: 0.93, anchor: 'foot' };
-  return { x: 1.05, y: 0.88, anchor: 'foot' };
+  if (big >= 140) return { x: 1.015, y: 0.955, anchor: 'foot' };
+  return { x: 1.03, y: 0.92, anchor: 'foot' };
 }
 
 /**

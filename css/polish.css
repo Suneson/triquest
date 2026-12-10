@@ -42,13 +42,15 @@
 }
 
 /* ---- 1. layers come and go smoothly ------------------------------------------------------------- */
-.layer > .modal { animation: modal-up var(--t-enter); }
+/* a partial sheet or pop-up rises a little and grows from its foot, and a tap sends it back down the
+   same path (a drag-close carries on at the finger instead, nav.js) */
+.layer > .modal { transform-origin: 50% 100%; animation: modal-up var(--t-enter); }
 .layer.is-leaving > .modal { animation: modal-down var(--t-exit) forwards; }
 .layer.is-leaving > .fh-screen, .layer.is-leaving > .ob-screen, .layer.is-leaving > .level-lightbox { animation: layer-out var(--t-exit) forwards; }
 .layer.is-leaving > .modal-backdrop { animation: scrim-out var(--t-exit) forwards; }
 .layer.is-instant > .modal, .layer.is-instant > .fh-screen, .layer.is-instant > .modal-backdrop { animation: none; }
-@keyframes modal-up { from { translate: 0 32%; opacity: 0; } }
-@keyframes modal-down { to { translate: 0 60%; opacity: 0; } }
+@keyframes modal-up { from { translate: 0 10%; scale: .96; opacity: 0; } }
+@keyframes modal-down { to { translate: 0 10%; scale: .96; opacity: 0; } }
 /* a partial sheet says it can be pulled down */
 .layer > .modal::before { content: ''; position: absolute; left: 50%; top: 6px; z-index: 7; width: 44px; height: 5px; translate: -50% 0; border-radius: 9999px;
   background: rgba(255, 255, 255, .45); pointer-events: none; }
@@ -312,6 +314,9 @@ body:is(.jh-mode, .chat-mode, .battle-mode, .lb-mode) .sync-prompt .btn { --b: t
 body.rm :is(.layer > .modal, .layer.is-leaving > *, .layer.is-entering *, .wr-panel.is-in > *, .tab.active .tab-img, .tab-badge,
   .dg-orb .dg-orb-ico > img, .roll.rolling, .layer > .ob-screen .ob-grid > *) { animation: none !important; }
 body.rm .layer.is-sheet::before, body.rm .sh-close, body.rm .dg-orb.is-gold::after, body.rm .dg-lift-btn.is-on::after { animation: none !important; }
+/* still, but not abrupt: a pop-up fades in where it will be */
+@media (prefers-reduced-motion: reduce) { .layer:not(.is-leaving, .is-instant) > .modal { animation: scrim-in var(--t-enter) !important; } }
+body.rm .layer:not(.is-leaving, .is-instant) > .modal { animation: scrim-in var(--t-enter) !important; }
 body.rm .toast { transition: opacity 120ms linear; transform: none; }
 
 /* a toast over an open screen clears the Close button and the currency bar */
@@ -359,7 +364,7 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: var(--img) 0 var(--sl) fill / 0 calc(var(--bh) / 2) stretch;
   color: var(--ink); font: 800 1.02rem/1 var(--font-header); letter-spacing: .01em; text-transform: none; -webkit-text-stroke: 0; text-shadow: 0 1px 0 var(--ink-sh);
-  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 90ms ease-out, filter 90ms ease-out; }
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform var(--t-press), filter var(--t-press); }
 .b2:active, .layer :is(.modal, .fh-screen, .ob-screen) .btn.b2.b2:active { transform: translateY(2px); filter: brightness(.93); }
 .b2:disabled, .layer :is(.modal, .fh-screen, .ob-screen) .btn.b2.b2:disabled { color: var(--ink); background: none; box-shadow: none; filter: grayscale(.65) brightness(.92); opacity: .8; cursor: default; }
 .b2:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 3px; border-radius: 9999px; }
@@ -391,7 +396,7 @@ body.has-layer .toast-wrap { bottom: calc(var(--safe-b) + 150px); }
 
 /* The game's coloured buttons: gold for the main thing on a screen, then blue, green, coral and navy, each with its own job. */
 .pop-btn { --a: #5EA8F5; --b: #1F62C4; --c: #123C80; --ink: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 16px; cursor: pointer;
-  background: linear-gradient(180deg, var(--a), var(--b)); color: var(--ink); font: 900 var(--fs-lg)/1 var(--font-header); text-decoration: none; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .1), 0 4px 0 var(--c); transition: transform .08s ease-out, box-shadow .08s ease-out; }
+  background: linear-gradient(180deg, var(--a), var(--b)); color: var(--ink); font: 900 var(--fs-lg)/1 var(--font-header); text-decoration: none; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .1), 0 4px 0 var(--c); transition: transform var(--t-press), box-shadow var(--t-press); }
 .pop-btn.is-gold { --a: #FFE07A; --b: #F2AE2B; --c: #A86A10; --ink: #3B2500; }
 .pop-btn.is-green { --a: #3FA55A; --b: #1E7A38; --c: #0F4A20; }
 .pop-btn.is-coral { --a: #E2583F; --b: #C23A28; --c: #7A1F14; }

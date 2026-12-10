@@ -2,7 +2,11 @@
 .ev-sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: #16264D; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
 .ev-side { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 0; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: #D8E5F8; font: 850 16px/1.1 var(--font-header); cursor: pointer; }
 .ev-side > img { width: 32px; height: 32px; object-fit: contain; flex: none; }
-.ev-side:is([aria-selected="true"], [aria-pressed="true"]) { background: linear-gradient(#FDFBF6, #E9E2D2); color: #16264D; box-shadow: 0 2px 0 #0A1530; }
+/* the cream pill is the picked side's ::before, so it can slide across when the side changes (swap.js) */
+.ev-side { isolation: isolate; }
+.ev-side:is([aria-selected="true"], [aria-pressed="true"]) { color: #16264D; }
+.ev-side:is([aria-selected="true"], [aria-pressed="true"])::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(#FDFBF6, #E9E2D2); box-shadow: 0 2px 0 #0A1530; }
 .ev-side:focus-visible, .ev-open:focus-visible, .ev-mine:focus-visible, .ev-shelf button:focus-visible, .ev-i:focus-visible, .ev-leave:focus-visible, .ev-held button:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
 .ev-dot { width: 12px; height: 12px; border-radius: 50%; background: #E5342B; box-shadow: 0 0 0 2px #fff; flex: none; }
 .ev-page { display: grid; gap: 14px; }

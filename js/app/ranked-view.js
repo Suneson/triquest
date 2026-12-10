@@ -322,7 +322,7 @@ function openNewRanked() {
 // ---- the ranks -------------------------------------------------------------------------------
 
 /** Every rank side by side: where it starts and what a win pays there. Opens on yours. */
-function openRanks() {
+export function openRanks() {
   // the Ranks road (rank-road-view.js): your best ladder's trophies, the arenas of the ladder you're on
   const r = myRanked() || {};
   const best = Math.max(Number(r.trophies) || 0, ...LADDERS.map((l) => Number(ladderOf(r, l)?.trophies) || 0));

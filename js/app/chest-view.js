@@ -88,7 +88,7 @@ function rewardsOf(c) {
 
 /** "Your last session rewards are ready", while any chest waits (renderHome). */
 export function homeChestCard() {
-  const p = pendingChests();
+  const p = pendingChests().filter((c) => c.source !== 'rank');
   if (!p.length) return '';
   const top = topTier(p);
   const latest = p[0];
@@ -108,7 +108,7 @@ export function homeChestCard() {
  *  then it rattles as if something inside wants out, and a tap opens the queue. Updated in place
  *  when the chests change (main.js onChests), so the base isn't drawn again. */
 export function chestFloat() {
-  const p = pendingChests();
+  const p = pendingChests().filter((c) => c.source !== 'rank');
   if (!p.length) return '';
   const top = topTier(p);
   return `<button type="button" class="cx-float" data-action="open-chests" style="--tc:${TIER_COLOR[top]}"

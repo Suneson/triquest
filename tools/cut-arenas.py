@@ -12,6 +12,20 @@ PICK = {
     'platinum': {'backdrop': 'a', 'ground': 'a', 'lamp': 'a', 'rail': 'b', 'seats': 'a'},
     'diamond': {'backdrop': 'a', 'ground': 'b', 'fans': 'b', 'screen': 'b', 'podium': 'b'},
     'champion': {'backdrop': 'a', 'ground': 'a', 'torch': 'a', 'fireworks': 'a', 'trophy': 'a'},
+    # one a sport (arenas-2.csv); the six above are bronze/silver/platinum bike, gold/diamond/champion run.
+    # A pick can be another kit's piece by its whole name.
+    'bronze-run': {'backdrop': 'a', 'ground': 'a', 'bench': 'a', 'flowers': 'b', 'oak': 'b'},
+    'bronze-swim': {'backdrop': 'a', 'ground': 'bronze-run-ground-a', 'buoy': 'a', 'jetty': 'b', 'reeds': 'a'},
+    'silver-run': {'backdrop': 'b', 'ground': 'silver-ground-a', 'bleacher': 'a', 'board': 'a', 'hurdle': 'b'},
+    'silver-swim': {'backdrop': 'b', 'ground': 'a', 'lifeguard': 'a', 'lounger': 'a', 'umbrella': 'b'},
+    'gold-bike': {'backdrop': 'a', 'ground': 'b', 'barrier': 'a', 'cypress': 'a', 'rock': 'a'},
+    'gold-swim': {'backdrop': 'b', 'ground': 'silver-swim-ground-a', 'block': 'a', 'boards': 'b', 'clock': 'b'},
+    'platinum-run': {'backdrop': 'a', 'ground': 'b', 'bench': 'a', 'gate': 'a', 'mat': 'a'},
+    'platinum-swim': {'backdrop': 'b', 'ground': 'b', 'block': 'a', 'chair': 'b', 'reel': 'b'},
+    'diamond-bike': {'backdrop': 'b', 'ground': 'a', 'camper': 'a', 'fans': 'b', 'flags': 'a'},
+    'diamond-swim': {'backdrop': 'b', 'ground': 'platinum-swim-ground-b', 'camera': 'b', 'podium': 'b', 'stand': 'b'},
+    'champion-bike': {'backdrop': 'a', 'ground': 'a', 'barrier': 'b', 'lamp': 'b', 'tree': 'b'},
+    'champion-swim': {'backdrop': 'a', 'ground': 'a', 'fans': 'a', 'flame': 'b', 'spotlight': 'a'},
 }
 
 def key(im):
@@ -22,7 +36,7 @@ def key(im):
 only = sys.argv[1:]
 for tier, pick in PICK.items():
     if only and tier not in only: continue
-    src = lambda piece: os.path.join(SRC, f'{tier}-{piece}-{pick[piece]}.jpg')
+    src = lambda piece: os.path.join(SRC, (pick[piece] if len(pick[piece]) > 1 else f'{tier}-{piece}-{pick[piece]}') + '.jpg')
     bd = Image.open(src('backdrop')).convert('RGB'); bd = bd.resize((1400, round(1400 * bd.height / bd.width)), Image.LANCZOS)
     bd.save(os.path.join(OUT, f'arena-{tier}-backdrop.webp'), quality=86)
     Image.open(src('ground')).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, f'arena-{tier}-ground.webp'), quality=86)

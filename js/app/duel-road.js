@@ -8,9 +8,14 @@ import { prefersReducedMotion } from './effects.js';
 import { esc } from './ui.js';
 import { t } from '../core/i18n.js';
 
-/** The arena each rank races in (bluff-set.js SETS['arena-…']); placement races at Bronze's. */
+/**
+ * Where each rank races, by sport (bluff-set.js SETS['arena-<rank>-<sport>']): Bronze rides a country lane, runs a park
+ * path and swims a lake; Champion rides a city boulevard at dusk, runs the world final's stadium and swims under its
+ * lights. Placement races at Bronze; the triathlon ladder in its run arena.
+ */
 export const ARENAS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'champion'];
 export const arenaOf = (tier) => (ARENAS.includes(tier) ? tier : 'bronze');
+export const arenaMap = (tier, sport) => `arena-${arenaOf(tier)}-${['bike', 'swim'].includes(sport) ? sport : 'run'}`;
 
 let cur = null;   // { id, host, road, opts }
 
@@ -39,7 +44,7 @@ export function placeDuelRoad(slot, id, opts) {
   const host = document.createElement('div'); host.className = 'du-road bl-road'; host.dataset.arena = opts.arena;
   slot.replaceWith(host);
   const c = { id, host, road: null, opts }; cur = c;
-  import('./bluff3d.js').then((m) => m.mountRoad(host, { still: prefersReducedMotion(), map: `arena-${arenaOf(opts.arena)}` })).then((r) => {
+  import('./bluff3d.js').then((m) => m.mountRoad(host, { still: prefersReducedMotion(), map: arenaMap(opts.arena, opts.sport) })).then((r) => {
     if (cur !== c) { r?.dispose(); return; }
     if (!r) { host.classList.add('is-flat'); return; }
     c.road = r; show();

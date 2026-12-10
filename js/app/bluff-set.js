@@ -33,11 +33,37 @@ const SETS = {
     props: { fans: [3.03, 2.4, 4.6], screen: [3.51, 3.0, 5.0], podium: [2.54, 1.2, 3.6] }, row: ['fans', 'podium', 'screen', 'fans', 'fans', 'screen', 'podium', 'fans', 'screen', 'fans'] },
   'arena-champion': { sky: 0x0b1530, haze: 0x1e2c52, fog: [16, 50], light: [0xdfe8ff, 0x24304f, 1.6, 2.2], far: `${M}/arena-champion-backdrop.webp`, grass: `${M}/arena-champion-ground.webp`,
     props: { torch: [1.26, 2.6, 4.0], fireworks: [1.3, 1.8, 4.4], trophy: [1.7, 2.2, 4.8] }, row: ['torch', 'fireworks', 'torch', 'trophy', 'torch', 'fireworks', 'torch', 'torch', 'trophy', 'fireworks'] },
+  // …and one a sport (arenas-2.csv); the six above serve bronze/silver/platinum bike and gold/diamond/champion run
+  'arena-bronze-run': { sky: 0x78b4ee, haze: 0xdfeaf0, fog: [20, 54], light: [0xf6f8ff, 0x7f9470, 1.8, 2.4], far: `${M}/arena-bronze-run-backdrop.webp`, grass: `${M}/arena-bronze-run-ground.webp`,
+    props: { bench: [1.54, 0.9, 3.2], flowers: [1.58, 1.0, 3.4], oak: [3.18, 3.8, 4.6] }, row: ['oak', 'bench', 'flowers', 'oak', 'oak', 'bench', 'oak', 'flowers', 'oak', 'bench'] },
+  'arena-bronze-swim': { sky: 0x7cb8ee, haze: 0xe2edf2, fog: [20, 56], light: [0xf6f8ff, 0x7f9470, 1.8, 2.3], far: `${M}/arena-bronze-swim-backdrop.webp`, grass: `${M}/arena-bronze-swim-ground.webp`,
+    props: { buoy: [1.53, 1.0, 3.6], jetty: [1.55, 0.8, 3.8], reeds: [1.72, 1.6, 3.2] }, row: ['reeds', 'buoy', 'reeds', 'jetty', 'reeds', 'buoy', 'reeds', 'reeds', 'jetty', 'buoy'] },
+  'arena-silver-run': { sky: 0x78b4ee, haze: 0xdfeaf0, fog: [20, 54], light: [0xf6f8ff, 0x7f9470, 1.8, 2.4], far: `${M}/arena-silver-run-backdrop.webp`, grass: `${M}/arena-silver-run-ground.webp`,
+    props: { bleacher: [1.88, 1.2, 3.8], board: [2.43, 2.4, 4.6], hurdle: [1.28, 0.9, 3.0] }, row: ['hurdle', 'bleacher', 'hurdle', 'board', 'hurdle', 'bleacher', 'hurdle', 'hurdle', 'board', 'bleacher'] },
+  'arena-silver-swim': { sky: 0x78b4ee, haze: 0xdfeaf0, fog: [20, 54], light: [0xf6f8ff, 0x7f9470, 1.8, 2.4], far: `${M}/arena-silver-swim-backdrop.webp`, grass: `${M}/arena-silver-swim-ground.webp`,
+    props: { lifeguard: [2.37, 2.8, 4.2], lounger: [1.11, 0.8, 3.2], umbrella: [2.09, 2.2, 3.6] }, row: ['lounger', 'umbrella', 'lounger', 'lifeguard', 'lounger', 'umbrella', 'lounger', 'lounger', 'lifeguard', 'umbrella'] },
+  'arena-gold-bike': { sky: 0x5fa4ee, haze: 0xe8eef4, fog: [20, 56], light: [0xfff8ea, 0x9a8f7a, 1.9, 2.6], far: `${M}/arena-gold-bike-backdrop.webp`, grass: `${M}/arena-gold-bike-ground.webp`,
+    props: { barrier: [1.36, 0.9, 3.0], cypress: [1.22, 4.2, 4.4], rock: [2.25, 2.0, 4.6] }, row: ['cypress', 'barrier', 'barrier', 'rock', 'cypress', 'barrier', 'barrier', 'cypress', 'rock', 'barrier'] },
+  'arena-gold-swim': { sky: 0x9fb4cc, haze: 0xc9d4e0, fog: [14, 44], light: [0xf0f4ff, 0x7d8796, 1.9, 1.8], far: `${M}/arena-gold-swim-backdrop.webp`, grass: `${M}/arena-gold-swim-ground.webp`,
+    props: { block: [1.32, 1.0, 3.0], boards: [1.08, 0.5, 3.2], clock: [1.18, 1.8, 3.8] }, row: ['block', 'boards', 'block', 'clock', 'block', 'block', 'boards', 'block', 'clock', 'block'] },
+  'arena-platinum-run': { sky: 0x9fb4cc, haze: 0xc9d4e0, fog: [14, 44], light: [0xf0f4ff, 0x7d8796, 1.9, 1.8], far: `${M}/arena-platinum-run-backdrop.webp`, grass: `${M}/arena-platinum-run-ground.webp`,
+    props: { bench: [1.8, 0.9, 3.4], gate: [2.4, 1.6, 3.2], mat: [1.69, 1.4, 4.2] }, row: ['gate', 'bench', 'mat', 'bench', 'gate', 'bench', 'mat', 'bench', 'gate', 'bench'] },
+  'arena-platinum-swim': { sky: 0x9fb4cc, haze: 0xc9d4e0, fog: [14, 44], light: [0xf0f4ff, 0x7d8796, 1.9, 1.8], far: `${M}/arena-platinum-swim-backdrop.webp`, grass: `${M}/arena-platinum-swim-ground.webp`,
+    props: { block: [1.16, 1.0, 3.0], chair: [0.9, 1.0, 3.4], reel: [1.5, 1.2, 3.8] }, row: ['block', 'chair', 'block', 'reel', 'block', 'block', 'chair', 'block', 'reel', 'block'] },
+  'arena-diamond-bike': { sky: 0x5f9ee6, haze: 0xe6eef6, fog: [22, 58], light: [0xf8faff, 0x8a9aa6, 1.9, 2.5], far: `${M}/arena-diamond-bike-backdrop.webp`, grass: `${M}/arena-diamond-bike-ground.webp`,
+    props: { camper: [3.58, 2.4, 5.0], fans: [2.42, 1.9, 3.6], flags: [3.86, 3.2, 4.0] }, row: ['fans', 'fans', 'camper', 'fans', 'flags', 'fans', 'fans', 'camper', 'fans', 'flags'] },
+  'arena-diamond-swim': { sky: 0x9fb4cc, haze: 0xc9d4e0, fog: [14, 44], light: [0xf0f4ff, 0x7d8796, 1.9, 1.8], far: `${M}/arena-diamond-swim-backdrop.webp`, grass: `${M}/arena-diamond-swim-ground.webp`,
+    props: { camera: [1.81, 2.6, 4.4], podium: [1.99, 0.9, 3.4], stand: [3.73, 2.2, 4.6] }, row: ['stand', 'podium', 'stand', 'camera', 'stand', 'stand', 'podium', 'stand', 'camera', 'stand'] },
+  'arena-champion-bike': { sky: 0x3a3f7a, haze: 0xc89aa0, fog: [16, 50], light: [0xffe6d0, 0x3c3a5a, 1.7, 2.2], far: `${M}/arena-champion-bike-backdrop.webp`, grass: `${M}/arena-champion-bike-ground.webp`,
+    props: { barrier: [2.52, 1.9, 3.4], lamp: [1.28, 3.6, 3.8], tree: [4.45, 4.4, 5.0] }, row: ['barrier', 'lamp', 'barrier', 'tree', 'barrier', 'lamp', 'barrier', 'tree', 'barrier', 'lamp'] },
+  'arena-champion-swim': { sky: 0x0b1530, haze: 0x1e2c52, fog: [16, 50], light: [0xdfe8ff, 0x24304f, 1.6, 2.2], far: `${M}/arena-champion-swim-backdrop.webp`, grass: `${M}/arena-champion-swim-ground.webp`,
+    props: { fans: [2.94, 1.8, 3.8], flame: [1.52, 1.4, 3.4], spotlight: [2.27, 3.8, 4.6] }, row: ['fans', 'flame', 'fans', 'spotlight', 'fans', 'flame', 'fans', 'fans', 'spotlight', 'flame'] },
 };
 
 /** `redraw`: called when a picture has come in. `map`: forest, summit, blizzard or village. */
 export function buildSet(THREE, redraw, map = 'village') {
-  const set = SETS[map] || SETS.village; const fogAt = set.fog;
+  // an arena by sport (arena-gold-swim) falls back to its rank's first one (arena-gold) until it's painted
+  const set = SETS[map] || SETS[String(map).replace(/-(run|bike|swim)$/, '')] || SETS.village; const fogAt = set.fog;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(set.sky);
   scene.fog = new THREE.Fog(set.haze, ...fogAt);

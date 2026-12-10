@@ -492,17 +492,27 @@ function mountRace(host, src) {
     } });
   };
   const rules = async (from) => {
-    const { popUp } = await import('./siege-view.js');
+    // the how-to (race-howto.js): the weekend's film in four steps, and every card of the box
+    const { openRaceHowTo } = await import('./race-howto.js');
     if (gone) return;
     const over = openLayer('bluff-pop', { className: 'sg-rules-layer', instant: true, reuse: false });
-    const pics = [`${ART}/call.webp`, `${ART}/box.webp`, ITEM.banana, ITEM.gel, `${ART}/made.webp`];
-    const sc = [['made', 'made', '+10%'], ['banana', 'jump', '+10%'], ['gel', 'gel', '+5%'], ['caught', 'slip', '−20%']];
-    const s = src.state; const map = s && s.phase !== 'call' && mapNow() !== 'village' ? mapCard(s, true) : '';
-    popUp(over, `${map}<h3>${esc(t('bl.title'))}</h3><ol class="bl-rules">${pics.map((p, i) => `<li>${pic(p)}<div><b>${esc(t(`bl.rule.${i}.t`))}</b><span>${esc(t(`bl.rule.${i}.d`))}</span></div></li>`).join('')}</ol>
-      <dl class="bl-sc">${sc.map(([p, k, v]) => `<div><dt>${pic(p === 'gel' ? ITEM.gel : `${ART}/${p}.webp`)}${esc(t(`bl.sc.${k}`))}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <button type="button" class="b2 is-cream bl-wide" data-bl-tut>${esc(t('raceTut.again'))}</button><details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<li>${esc(t(`bl.fineprint.${i}`))}</li>`).join('')}</ul></details>`,
-    { from, cls: 'is-rules', label: t('bl.title'), onClose: () => setTimeout(() => closeLayer(over), 150), onClick: (e, shut) => { if (!e.target.closest('[data-bl-tut]')) return; shut(); setTimeout(() => { if (src.practice) closeLayer(root.closest('.layer')); openPractice({ tutorial: true }); }, 200); } });
+    const s = src.state;
+    // the film's two: you and a rival of theirs (or a teammate, or a boss), on the road on foot
+    let castList = [];
+    try {
+      const [a, b] = s?.race?.teams || [];
+      const me = s?.me && (a?.players || []).find((p) => p.key === s.me.key) || a?.players?.[0];
+      const rival = (b?.players || [])[0] || (a?.players || []).find((p) => p !== me);
+      if (me && rival) castList = [me, rival].map((p) => ({ key: `rh-${p.key}`, sport: 'run', body: bodyOf(p), char: charOf(p, 'run') }));
+    } catch { castList = []; }
+    openRaceHowTo(over, {
+      from, map: mapNow(), cast: castList,
+      fine: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => t(`bl.fineprint.${i}`)),
+      onClose: () => setTimeout(() => closeLayer(over), 150),
+      onTutorial: () => setTimeout(() => { if (src.practice) closeLayer(root.closest('.layer')); openPractice({ tutorial: true }); }, 200),
+    });
   };
+
 
   const act = async (fn) => {
     busy = true; let ok = true;

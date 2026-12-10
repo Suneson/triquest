@@ -10,6 +10,7 @@ import { t } from '../core/i18n.js';
 import { esc } from './ui.js';
 import { haptic } from './haptics.js';
 import { EASE_OUT } from '../core/spring.js';
+import { openLayer, closeLayer } from './nav.js';
 
 const ART = 'icons/UI/bluff';
 /** The box's cards, in the order the collection shows them. */
@@ -191,7 +192,7 @@ export async function openRaceHowTo(root, { from = null, map = 'village', cast =
 }
 
 /** A card of the collection, up close: it spins in from its back, then its film, its name and what it does. */
-function cardWindow(root, k, from, { map, cast, popUp }) {
+function cardWindow(root, k, from, { map, cast, popUp, onClose = null }) {
   haptic('select');
   const name = k === 'relic' ? t(`bl.relic.${relicMap(map)}`) : t(`bl.item.${k}`);
   const what = k === 'relic' ? t(`bl.relicWhat.${relicMap(map)}`) : t(`bl.what.${k}`);
@@ -200,7 +201,7 @@ function cardWindow(root, k, from, { map, cast, popUp }) {
       <span class="sg-cv-back rh-back"><img src="${ART}/card-back.webp" alt="" draggable="false"></span></div></div>`;
   let film = null;
   const { box } = popUp(root, `<h3>${esc(name)}</h3><p class="sg-pop-note">${esc(what)}</p><div class="cd-host rh-film" data-rh-cardfilm></div>`,
-    { from, head, cls: 'is-card rh-cardwin', label: name, onClose: () => { film?.dispose(); film = null; } });
+    { from, head, cls: 'is-card rh-cardwin', label: name, onClose: () => { film?.dispose(); film = null; onClose?.(); } });
   const start = () => { if (box.isConnected && !box.classList.contains('is-out')) film = mountFilm(box.querySelector('[data-rh-cardfilm]'), [cardScene(k, map)], { map, cast }); };
   if (reduced()) { requestAnimationFrame(start); return; }
   // the spin: from its back, two and a half turns, slowing into place with a little overshoot (the Siege card's)
@@ -213,4 +214,11 @@ function cardWindow(root, k, from, { map, cast, popUp }) {
   box.querySelector('.sg-cv-rays').animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(0deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(60deg)' }],
     { duration: 900, easing: EASE_OUT, fill: 'backwards' });
   setTimeout(start, 650);
+}
+
+/** A card up close on its own (the Ranks road's unlocks): its spin, its film, what it does. */
+export async function openRaceCard(k, from = null, { map = 'forest' } = {}) {
+  const { popUp } = await import('./siege-view.js');
+  const over = openLayer('race-card', { className: 'sg-rules-layer', instant: true, reuse: false });
+  cardWindow(over, k, from, { map, cast: [], popUp, onClose: () => setTimeout(() => closeLayer(over), 150) });
 }

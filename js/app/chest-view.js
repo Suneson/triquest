@@ -60,6 +60,7 @@ const boxName = (tier) => t(`chest.box.${tier}`);
 /** "Hard ride · Tue 4 Nov", or "A gift" for a chest that isn't from a session. */
 function fromLine(c) {
   if (c.source === 'gift') return t('chest.gift');
+  if (c.source === 'rank') return t('road.chestFrom');
   const w = workoutOf(c);
   const type = w?.type || c.type;
   const sport = type ? (DISCIPLINES[type] || DISCIPLINES.other).label : '';

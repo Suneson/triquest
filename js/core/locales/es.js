@@ -4128,6 +4128,7 @@ Object.assign(es.ranked, { arena: { new: 'Nueva arena desbloqueada', go: 'Correr
   diamond: { bike: 'Final en la montaña', run: 'Estadio nacional', swim: 'Piscina del campeonato' }, champion: { bike: 'Gran bulevar', run: 'Estadio de la final mundial', swim: 'Piscina de la final mundial' } } });
 Object.assign(es.gameSet, { online: 'Mostrar cuando estoy en línea', onlineNote: 'Tus amigos y tu club ven un punto verde mientras tienes la app abierta.' });
 es.online = { now: 'En línea ahora' };
+es.drill.away = { swim: 'Tu atleta está nadando en tu base', bike: 'Tu atleta está pedaleando en tu base', run: 'Tu atleta está corriendo en tu base' };
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

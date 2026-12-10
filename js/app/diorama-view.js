@@ -763,6 +763,14 @@ export function wireDiorama(root, ctx) {
     return id ? { id, kind, p: placements[id] } : null;
   };
   const hideAthlete = () => { walk.w?.dispose(); walk.w = null; walk.going = null; };
+  /** The note while your athlete is out training: 'Your athlete is swimming on your base'. */
+  const awayNote = (kind) => {
+    let el = root.querySelector('.dg-away');
+    if (!kind) { el?.remove(); return; }
+    if (!el) { el = document.createElement('p'); el.className = 'dg-away'; el.setAttribute('role', 'status'); root.appendChild(el); }
+    const txt = t(`drill.away.${kind}`);
+    if (el.textContent !== txt) el.textContent = txt;
+  };
   const gridFor = (r) => floorGrid(geomOf(r), r, placements);
   // the same floor with your walls in the way
   const walled = (g) => { const wall = wallBusy(geom); return { ...g, free: (u, v) => g.free(u, v) && !wall(u, v) }; };
@@ -1052,7 +1060,10 @@ export function wireDiorama(root, ctx) {
     // visiting: your athlete walks round only a friend's base that lets you in
     const guest = visiting();
     const use = guest && !guest.can_walk ? null : inUse();
-    const ath = room === 'club' ? (syncMe(shown), athSaved()) : guest && !guest.can_walk ? (hideAthlete(), null) : syncAthlete(shown, use);
+    // out training (a drill on your own base): not in the club room or on a friend's base meanwhile, a note says where
+    const d0 = drillsSaved().active; const away = d0 && d0.endAt > Date.now() && (room === 'club' || guest) ? d0.kind : null;
+    awayNote(away);
+    const ath = room === 'club' ? (away ? (hideAthlete(), clubGone(), athSaved()) : (syncMe(shown), athSaved())) : guest && (!guest.can_walk || away) ? (hideAthlete(), null) : syncAthlete(shown, use);
     if (room !== 'club') clubGone();
     syncBuilders(shown);
     syncPeople(shown);

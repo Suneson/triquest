@@ -204,7 +204,8 @@ export const tierFor = (level, bands) => 1 + bands.filter((b) => (Number(level) 
 const RUNNER = { a: { u: 1.33, v: 1.3, yaw: 0, y: 0.46, scale: 2.88 }, b: { u: 1.3, v: 1.33, yaw: Math.PI / 2, y: 0.46, scale: 2.88 } };
 // where the athlete swims in the pool and sits on the bike (base-gl.js: the swimmer floats a little under the floor, the
 // rider is the 3D bike's). In the footprint's own tiles; diorama-view.js machineSpot grows them with the item's picture.
-const SWIMMER = { a: { u: 2.5, v: 4.2, yaw: 0, y: -0.25, scale: 2.88 }, b: { u: 4.2, v: 2.5, yaw: Math.PI / 2, y: -0.25, scale: 2.88 } };
+// (10 Dec: back from the near walls, which his head poked over, and a little deeper)
+const SWIMMER = { a: { u: 1.85, v: 3.3, yaw: 0, y: -0.36, scale: 2.88 }, b: { u: 3.3, v: 1.85, yaw: Math.PI / 2, y: -0.36, scale: 2.88 } };
 /**
  * Where the athlete recovers on each machine, facing a, and the pose they hold there (race-<body>-clips.glb, from Tripo's
  * text-to-motion: tools/retarget-tripo.mjs). In the footprint's own tiles (item-sizes.js), `y` up from the floor in tiles,

@@ -284,7 +284,7 @@
 .gs-btn[aria-disabled="true"] { background: #7C849C; box-shadow: 0 4px 0 #4A516A; }
 
 .gs-stars { display: flex; gap: 2cqw; }
-.gs-stars i { display: block; width: 12cqw; height: 12cqw; transform: scale(0); animation: gs-star .4s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(.3s + var(--i) * .18s); }
+.gs-stars i { display: block; width: 12cqw; height: 12cqw; transform: scale(.9); opacity: 0; animation: gs-star .4s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(.3s + var(--i) * .18s); }
 .gs-stars img { width: 100%; height: 100%; object-fit: contain; }
 .gs-carbs.is-on { animation: gs-shake .35s ease-in-out; }
 
@@ -313,12 +313,12 @@
 @keyframes gs-fall { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(14cqw); } }
 @keyframes gs-rise { 0% { opacity: .9; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(-10cqw) scale(1); } }
 @keyframes gs-squish { 0% { transform: scale(1); } 40% { transform: scale(1.12, .9); } 100% { transform: scale(1); } }
-@keyframes gs-star { to { transform: scale(1); } }
+@keyframes gs-star { to { transform: scale(1); opacity: 1; } }
 @keyframes gs-made { 0% { transform: scale(.4) rotate(-10deg); } 100% { transform: none; } }
 @keyframes gs-ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
 @keyframes gs-spark { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
 
 @media (prefers-reduced-motion: reduce) {
   .gs *, .gs *::before, .gs *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  .gs-stars i { transform: none; }
+  .gs-stars i { transform: none; opacity: 1; }
 }

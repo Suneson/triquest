@@ -92,12 +92,8 @@
   --pg-top-h: 84px;                                   /* Profile sport switcher block */
   --pg-hud-h: 124px;                                  /* Profile HUD card */
 
-  /* motion */
-  --t-press: 80ms steps(2, end);
-  --t-ui: 160ms steps(4, end);
-  --t-enter: 240ms steps(6, end);
+  /* motion: the timings (--t-press, --t-ui, --t-enter, --t-exit, --t-fill) and curves live in polish.css */
   --sh-h: 60px;      /* the one header row (sheet.js) */
-  --t-fill: 600ms steps(12, end);
 
   /* legacy aliases still read by inline styles */
   --accent-2: var(--danger);
@@ -354,10 +350,10 @@ img { image-rendering: pixelated; }
 .tab:first-child { border-left: 0; }
 .tab:last-child { border-right: 0; }
 .tab-img { width: 46px; height: 46px; object-fit: contain; pointer-events: none; -webkit-user-drag: none; image-rendering: auto;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)) opacity(.85); transition: transform 160ms cubic-bezier(.3, 1.5, .6, 1), width 160ms ease, height 160ms ease; }
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)) opacity(.85); transition: transform var(--t-press); }
 /* the label only shows on the active tab (screen readers always have it) */
 .tab:not(.active) .tab-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tab:active .tab-img { transform: scale(.92); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)) brightness(.9); transition-duration: 80ms; }
+.tab:active .tab-img { transform: scale(.92); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)) brightness(.9); }
 .tab.active {
   margin: 6px 4px; height: calc(var(--tabs-row) - 12px); border: 0; border-radius: 16px;
   background: var(--act-grad);
@@ -365,11 +361,12 @@ img { image-rendering: pixelated; }
 }
 .tab.active + .tab { border-left-color: transparent; }
 .tab:has(+ .tab.active) { border-right-color: transparent; }
-.tab.active .tab-img { width: 56px; height: 56px; transform: translateY(-12px); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
-.tab.active:active .tab-img { transform: translateY(-12px) scale(.92); }
-.tab.active .tab-lbl { margin-top: -12px; color: var(--text-white); text-shadow: var(--act-ink); }
-.tab-img.hop { animation: tab-hop 260ms ease-out; }
-@keyframes tab-hop { 0% { transform: translateY(0) scale(.85); } 60% { transform: translateY(-16px) scale(1.06); } 100% { transform: translateY(-12px); } }
+/* the open icon is drawn 1.22x (46 -> 56px) by scale, not by size: no layout on switch */
+.tab.active .tab-img { transform: translateY(-2px) scale(1.22); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
+.tab.active:active .tab-img { transform: translateY(-2px) scale(1.12); }
+.tab.active .tab-lbl { margin-top: -2px; color: var(--text-white); text-shadow: var(--act-ink); }
+.tab-img.hop { animation: tab-hop var(--pop-ms) var(--spring-pop); }
+/* tab-hop: see polish.css */
 .tab:focus { outline: none; }
 .tab:focus-visible { outline: 2px solid var(--text-white); outline-offset: -4px; border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .tab-img { transition: none; } .tab-img.hop { animation: none; } }
@@ -400,8 +397,8 @@ body.rm .tab-img { transition: none; } body.rm .tab-img.hop { animation: none; }
 .layer > .modal-backdrop { animation: scrim-in var(--t-enter); }
 .layer.is-leaving { pointer-events: none; }
 .layer.is-leaving > .modal, .layer.is-leaving > .fh-screen, .layer.is-leaving > .ob-screen,
-.layer.is-leaving > .level-lightbox { animation: layer-out 160ms steps(4, end) forwards; }
-.layer.is-leaving > .modal-backdrop { animation: scrim-out 160ms steps(4, end) forwards; }
+.layer.is-leaving > .level-lightbox { animation: layer-out var(--t-exit) forwards; }
+.layer.is-leaving > .modal-backdrop { animation: scrim-out var(--t-exit) forwards; }
 @keyframes layer-in { from { translate: 14% 0; opacity: 0; } }
 @keyframes layer-out { to { translate: 14% 0; opacity: 0; } }
 @keyframes scrim-in { from { opacity: 0; } }
@@ -524,7 +521,7 @@ input[type=checkbox]:checked::after {
 .meter.info i.on { background: var(--info); }
 .meter.over i.on { background: var(--c-threshold); }
 /* segments lit since the meter was last on screen light up one at a time (motion.js) */
-.meter i.seg-new { animation: seg-in 120ms steps(2, end) both; }
+.meter i.seg-new { animation: seg-in var(--t-ui) both; }
 @keyframes seg-in { from { background: var(--bg-4); } }
 
 /* ---- HOME ---------------------------------------------------------------------------------------------------- */
@@ -581,7 +578,7 @@ input[type=checkbox]:checked::after {
 .q-xp { font-family: var(--font-display); font-size: var(--fs-d3); color: var(--accent); white-space: nowrap; }
 .q-row.done .q-xp { color: var(--good); }
 .q-empty { color: var(--muted); font-size: var(--fs-small); margin: 0; }
-.q-row.just-done .q-box { animation: q-pop 480ms steps(4, end); }
+.q-row.just-done .q-box { animation: q-pop var(--t-enter); }
 @keyframes q-pop { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
 
 /* today's target */
@@ -711,7 +708,7 @@ input[type=checkbox]:checked::after {
 .gl-ring-svg rect.on { fill: var(--info); }
 .gl-ring .gl-rest-left { position: relative; font-size: var(--fs-md); }
 .gl-rest.is-ending .gl-ring-svg rect.on { fill: var(--accent); }
-.gl-rest.is-ending .gl-ring { animation: ring-pulse 500ms steps(2, end) 2; }
+.gl-rest.is-ending .gl-ring { animation: ring-pulse 300ms var(--ease-out) 2; }
 @keyframes ring-pulse { 50% { transform: scale(1.08); } }
 .gl-rest-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .gl-rest-btns .btn { margin: 2px 2px 6px; gap: 4px; }
@@ -776,11 +773,11 @@ span.gl-prev { cursor: default; }
 /* a ticked set: gold sweeps across the row in four steps, then settles to done */
 .gl-row.just-ticked { position: relative; isolation: isolate; }
 .gl-row.just-ticked::before { content: ''; position: absolute; inset: -4px; z-index: -1; background: var(--accent); opacity: .35;
-  animation: row-fill 240ms steps(4, end) both, row-settle 200ms steps(2, end) 320ms both; }
+  animation: row-fill var(--t-enter) both, row-settle var(--t-exit) 320ms both; }
 @keyframes row-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes row-settle { to { opacity: 0; } }
 /* the rest ran out: the set to do now blinks on, twice */
-.gl-row.lit-in { animation: row-lit 360ms steps(2, end) 2; }
+.gl-row.lit-in { animation: row-lit 300ms ease-in-out 2; }
 @keyframes row-lit { 50% { outline-color: transparent; } }
 /* "+1 set" flies from the tick to Finish */
 .fly-chip { position: fixed; z-index: 10500; pointer-events: none; padding: 3px 6px; background: var(--accent); color: var(--on-accent);
@@ -811,10 +808,10 @@ span.gl-prev { cursor: default; }
 .gl-sum-cell { --eo: 4px; background: var(--bg-3); padding: 10px; margin: 2px; display: grid; gap: 6px; }
 .gl-sum-cell b { font-size: var(--fs-xl); }
 /* finishing: sets, then volume, then time step in; the XP chip lands last */
-.gl-sum-reveal .gl-sum-cell { animation: step-in 180ms steps(3, end) both; animation-delay: calc(var(--d, 0) * 220ms); }
+.gl-sum-reveal .gl-sum-cell { animation: step-in var(--t-enter) both; animation-delay: calc(var(--d, 0) * 220ms); }
 @keyframes step-in { from { opacity: 0; translate: 0 8px; } }
 .xp-land { display: inline-block; margin-top: 6px; padding: 4px 8px; background: var(--accent); color: var(--on-accent);
-  font-family: var(--font-display); font-size: var(--fs-d3); animation: xp-land 320ms steps(4, end) both 760ms; }
+  font-family: var(--font-display); font-size: var(--fs-d3); animation: xp-land 320ms var(--ease-out) both 760ms; }
 @keyframes xp-land { 0% { opacity: 0; translate: 0 -24px; } 75% { opacity: 1; translate: 0 2px; } 100% { translate: 0 0; } }
 
 /* ---- logger editing, supersets ----------------------------------------------------------- */
@@ -915,7 +912,7 @@ span.gl-prev { cursor: default; }
   display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; color: var(--fg); text-align: left; cursor: pointer;
 }
 .rc-plaque:active { transform: translateY(2px); }
-.rc-plaque.is-new { animation: shelf-land 360ms steps(4, end) both 200ms; }
+.rc-plaque.is-new { animation: shelf-land 360ms var(--ease-out) both 200ms; }
 @keyframes shelf-land { 0% { opacity: 0; translate: 0 -16px; } 60% { opacity: 1; translate: 0 2px; scale: 1.04 .92; } 100% { translate: 0 0; scale: 1; } }
 .rc-txt { display: grid; min-width: 0; }
 .rc-txt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -950,7 +947,7 @@ span.gl-prev { cursor: default; }
   position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center;
   background: var(--danger); color: var(--shade); font-size: var(--fs-sm); box-shadow: 0 0 0 2px var(--bg);
 }
-.bell-btn.ring .ic { animation: bell-ring 640ms steps(8) 1; }
+.bell-btn.ring .ic { animation: bell-ring 640ms var(--ease-out) 1; }
 @keyframes bell-ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-8deg); } }
 .tab { position: relative; }
 .tab-badge {
@@ -1260,7 +1257,7 @@ body.chat-mode .view > .chat { flex: 1 0 auto; }
 .ob-gen { align-items: center; justify-content: center; text-align: center; gap: 22px; display: flex; }
 .ob-gen h2 { font-size: var(--fs-xl); max-width: 300px; min-height: 3em; }
 .ob-gen-orb { width: 64px; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.ob-gen-orb::before { content: ''; grid-column: 1 / -1; height: 16px; background: var(--accent); animation: load-bar 1.2s steps(4, end) infinite; transform-origin: left; }
+.ob-gen-orb::before { content: ''; grid-column: 1 / -1; height: 16px; background: var(--accent); animation: load-bar 1.2s ease-in-out infinite; transform-origin: left; }
 @keyframes load-bar { from { transform: scaleX(.25); } to { transform: scaleX(1); } }
 .cap-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
 .cap-row::-webkit-scrollbar { display: none; }
@@ -1437,13 +1434,13 @@ body.pg-mode .view { padding: 0; max-width: none; }
 }
 /* run: the lap clock / LED board flickers */
 .fx-clock { left: var(--x); top: var(--y); width: var(--w); height: var(--h); background: #B6FFC8; mix-blend-mode: screen; opacity: 0;
-  animation: fx-flicker 2.4s steps(1, end) infinite; }
+  animation: fx-flicker 2.4s ease-in-out infinite; }
 @keyframes fx-flicker { 0%, 62%, 70%, 100% { opacity: 0; } 64% { opacity: .22; } 66% { opacity: .05; } 68% { opacity: .18; } }
 /* gym: ceiling lights pulse and dust drifts through their light */
 .fx-glow { left: var(--x); top: var(--y); width: var(--w); height: var(--h);
   background: #FFE7A6; mix-blend-mode: soft-light; opacity: .18;
   clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
-  animation: fx-pulse 3.2s steps(4, end) infinite; animation-delay: var(--delay); }
+  animation: fx-pulse 3.2s ease-in-out infinite; animation-delay: var(--delay); }
 @keyframes fx-pulse { 0%, 100% { opacity: .14; } 50% { opacity: .34; } }
 .fx-dust { width: .5%; height: .5%; background: #FFF3CC; left: var(--x); top: var(--y); opacity: 0;
   animation: fx-mote var(--dur) steps(var(--steps), end) infinite; animation-delay: var(--delay); }
@@ -1452,10 +1449,10 @@ body.pg-mode .view { padding: 0; max-width: none; }
 .fx-shimmer { inset: 0; clip-path: var(--poly); mix-blend-mode: screen; opacity: .55;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' shape-rendering='crispEdges'%3E%3Crect x='3' y='3' width='6' height='2' fill='%23fff'/%3E%3Crect x='23' y='12' width='4' height='2' fill='%23fff' opacity='.7'/%3E%3Crect x='31' y='6' width='3' height='1' fill='%23fff' opacity='.6'/%3E%3C/svg%3E");
   background-size: 40px 20px; image-rendering: pixelated;
-  animation: fx-water 3.2s steps(8, end) infinite; }
+  animation: fx-water 3.2s ease-in-out infinite; }
 @keyframes fx-water { from { background-position: 0 0; } to { background-position: 40px 20px; } }
 .fx-ripple { left: var(--x); top: var(--y); width: 10%; height: 5%; margin: -2.5% 0 0 -5%; border: 2px solid rgba(255,255,255,.7); border-radius: 50%;
-  opacity: 0; animation: fx-ring 2.4s steps(6, end) infinite; animation-delay: var(--delay); }
+  opacity: 0; animation: fx-ring 2.4s ease-in-out infinite; animation-delay: var(--delay); }
 @keyframes fx-ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
 .pg-screen.paused *, .pg-screen.paused { animation-play-state: paused !important; }
 
@@ -1485,12 +1482,12 @@ body.pg-mode .view { padding: 0; max-width: none; }
 .tod-dusk .fx-glow { animation-name: fx-pulse-night; }
 /* stars: one art pixel, a few two; twinkle in hard steps */
 .fx-star { left: var(--x); top: var(--y); width: .5%; height: .5%; min-width: 2px; min-height: 2px; background: #F2F5FC;
-  animation: fx-twinkle 4s steps(1, end) infinite; animation-delay: var(--delay); }
+  animation: fx-twinkle 4s ease-in-out infinite; animation-delay: var(--delay); }
 .fx-star.big { width: .8%; height: .8%; background: #FFE7A6; }
 @keyframes fx-twinkle { 0%, 100% { opacity: .9; } 40% { opacity: .3; } 55% { opacity: 1; } 80% { opacity: .5; } }
 
 /* level-up wipe on the stage */
-.pg-wipe { position: absolute; inset: 0; background: var(--bd-top, var(--bg)); animation: pg-wipe 640ms steps(8, end) forwards; pointer-events: none; }
+.pg-wipe { position: absolute; inset: 0; background: var(--bd-top, var(--bg)); animation: pg-wipe 640ms var(--ease-out) forwards; pointer-events: none; }
 @keyframes pg-wipe { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
 
 /* sport switcher + avatar over the sky */
@@ -1524,8 +1521,8 @@ body.pg-mode .view { padding: 0; max-width: none; }
 
 /* sport switch: the scene slides in from the side you swiped/tapped toward */
 .pg-scene { position: absolute; inset: 0; }
-.pg-slide-left { animation: pg-slide-l 280ms steps(6, end); }
-.pg-slide-right { animation: pg-slide-r 280ms steps(6, end); }
+.pg-slide-left { animation: pg-slide-l 280ms var(--ease-out); }
+.pg-slide-right { animation: pg-slide-r 280ms var(--ease-out); }
 @keyframes pg-slide-l { from { transform: translateX(14%); opacity: 0; } }
 @keyframes pg-slide-r { from { transform: translateX(-14%); opacity: 0; } }
 .pg-screen[data-pg-swipe] { touch-action: pan-y; }
@@ -1550,8 +1547,8 @@ body.pg-mode .view { padding: 0; max-width: none; }
 /* in the card, the sport switch moves the art inside its box (2%, within the
    overscan) and fades it in; the box itself never moves, so no band shows */
 .pg-embed .pg-scene.pg-slide-left, .pg-embed .pg-scene.pg-slide-right { animation: none; }
-.pg-embed .pg-slide-left > * { animation: pg-art-l 280ms steps(6, end); }
-.pg-embed .pg-slide-right > * { animation: pg-art-r 280ms steps(6, end); }
+.pg-embed .pg-slide-left > * { animation: pg-art-l 280ms var(--ease-out); }
+.pg-embed .pg-slide-right > * { animation: pg-art-r 280ms var(--ease-out); }
 @keyframes pg-art-l { from { translate: 2% 0; opacity: 0; } }
 @keyframes pg-art-r { from { translate: -2% 0; opacity: 0; } }
 .pg-embed .lvl-chip { cursor: default; }
@@ -1565,7 +1562,7 @@ body.pg-mode .view { padding: 0; max-width: none; }
 
 /* ---- XP pop + level-up sheet ------------------------------------------------------------------------------------------ */
 .xp-pop { position: fixed; z-index: 9600; pointer-events: none; font-family: var(--font-display); font-size: var(--fs-d2); color: var(--accent);
-  text-shadow: 2px 2px 0 var(--shade); animation: xp-rise 720ms steps(9, end) forwards; transform: translate(-50%, 0); white-space: nowrap; }
+  text-shadow: 2px 2px 0 var(--shade); animation: xp-rise 720ms var(--ease-out) forwards; transform: translate(-50%, 0); white-space: nowrap; }
 @keyframes xp-rise { 0% { opacity: 0; transform: translate(-50%, 8px); } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -40px); } }
 .lvlup { text-align: center; display: grid; gap: 14px; justify-items: center; }
 .lvlup-art { position: relative; width: min(100%, 360px); aspect-ratio: var(--ar, 1); overflow: hidden; }
@@ -1573,10 +1570,10 @@ body.pg-mode .view { padding: 0; max-width: none; }
 .lvlup h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-d1); color: var(--accent); text-transform: uppercase; line-height: 1; }
 /* level up: the old scene leaves on a stepped curtain (two halves part from
    the middle), the new level's art arrives behind it, then the number rolls */
-.lvlup-art.has-curtain .lvlup-new { animation: lvl-arrive 640ms steps(4, end) both; }
+.lvlup-art.has-curtain .lvlup-new { animation: lvl-arrive 640ms var(--ease-out) both; }
 @keyframes lvl-arrive { from { scale: 1.08; opacity: .35; } }
-.lvlup-curtain.is-l { clip-path: inset(0 50% 0 0); animation: curtain-l 640ms steps(8, end) 200ms forwards; }
-.lvlup-curtain.is-r { clip-path: inset(0 0 0 50%); animation: curtain-r 640ms steps(8, end) 200ms forwards; }
+.lvlup-curtain.is-l { clip-path: inset(0 50% 0 0); animation: curtain-l 640ms var(--ease-out) 200ms forwards; }
+.lvlup-curtain.is-r { clip-path: inset(0 0 0 50%); animation: curtain-r 640ms var(--ease-out) 200ms forwards; }
 @keyframes curtain-l { to { translate: -51% 0; } }
 @keyframes curtain-r { to { translate: 51% 0; } }
 .lvl-roll { display: inline-grid; height: 1em; overflow: hidden; vertical-align: top; }
@@ -1608,7 +1605,7 @@ body.rm .lvlup-badge img { animation: none; }
 .pull-ico .ic { width: 24px; height: 24px; transform: rotate(calc(var(--wind, 0) * 45deg)); }
 .pull-sprite.is-ready .pull-ico { --b: var(--accent); color: var(--accent); }
 .pull-sprite.is-busy { transform: translate(-50%, 24px); }
-.pull-sprite.is-busy .pull-ico .ic { animation: pull-spin 640ms steps(8, end) infinite; }
+.pull-sprite.is-busy .pull-ico .ic { animation: pull-spin 640ms linear infinite; }
 .pull-sprite.is-busy .pull-meter { visibility: hidden; }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 .pull-meter { display: flex; gap: 2px; }
@@ -1661,7 +1658,7 @@ body.rm .lvlup-curtain, body.rm .lvl-roll i:first-child, body.rm .stamp-wrap, bo
 .ref-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: var(--px) solid var(--line-soft); font-size: var(--fs-small); }
 .ref-list b { flex: 1; }
 .principles { margin: 0; padding-left: 18px; color: var(--muted); font-size: var(--fs-small); }
-.sk { background: var(--bg-3); min-height: 60px; animation: sk 1.2s steps(2, end) infinite; }
+.sk { background: var(--bg-3); min-height: 60px; animation: sk 1.2s ease-in-out infinite; }
 @keyframes sk { 50% { background: var(--bg-4); } }
 
 /* ---- Today's target scene strip (C8) ----------------------------------------------------------------------------- */
@@ -1749,7 +1746,7 @@ a.btn { text-decoration: none; white-space: nowrap; } /* links styled as buttons
   clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%); }
 /* "you are here": a gold marker that steps up and down above today */
 .wk-me { position: absolute; left: 50%; top: -12px; width: 8px; height: 6px; margin-left: -4px; background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 50% 100%); animation: wk-step 900ms steps(2, end) infinite; }
+  clip-path: polygon(0 0, 100% 0, 50% 100%); animation: wk-step 900ms ease-in-out infinite; }
 @keyframes wk-step { 50% { transform: translateY(-3px); } }
 /* the finish gate: two posts and a gold banner */
 .wk-gate .wk-day { color: var(--accent); font-weight: 400; }
@@ -1792,8 +1789,8 @@ a.btn { text-decoration: none; white-space: nowrap; } /* links styled as buttons
    travels from where you tapped into the layer that opens. The view keeps
    still meanwhile (no wipe); the travel is stepped like everything else. */
 html.vt-shared .view { view-transition-name: none; }
-html.vt-shared::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: steps(6, end); }
-html.vt-shared::view-transition-old(*), html.vt-shared::view-transition-new(*) { animation-timing-function: steps(3, end); }
+html.vt-shared::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: var(--ease-out); }
+html.vt-shared::view-transition-old(*), html.vt-shared::view-transition-new(*) { animation-timing-function: var(--ease-out); }
 .sh-lvl { margin: 0 0 0 4px; font-size: var(--fs-sm); padding: 4px 6px; flex: none; }
 @media (max-width: 359px) { .sh-lvl { display: none; } } /* narrow: the name wins; the level is in the stats below */
 
@@ -1806,7 +1803,7 @@ html.vt-shared::view-transition-old(*), html.vt-shared::view-transition-new(*) {
    lit in a stepped wave down the list (--sk-i staggers it) */
 .sk-line { display: inline-block; height: .8em; max-width: 100%; vertical-align: middle; background: var(--bg-4); }
 .sk-tile { background: var(--bg-3); }
-.sk-line, .sk-tile { animation: sk-wave 1.2s steps(2, end) infinite; animation-delay: calc(var(--sk-i, 0) * 150ms); }
+.sk-line, .sk-tile { animation: sk-wave 1.2s ease-in-out infinite; animation-delay: calc(var(--sk-i, 0) * 150ms); }
 .is-sk .sk-line, .is-sk .sk-tile { animation-delay: calc(var(--sk-i, 0) * 150ms); }
 @keyframes sk-wave { 50% { background: var(--line-soft); } }
 .is-sk { pointer-events: none; }
@@ -2053,13 +2050,13 @@ img.cur-ico.is-img { width: 1.2em; height: 1.2em; vertical-align: -0.25em; objec
 .pg-board:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 .pg-board-glint { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none; transform: translateX(-134%);
   background: linear-gradient(90deg, transparent 0 40%, rgba(242,245,252,.35) 40% 60%, transparent 60%);
-  animation: board-glint 7s steps(14, end) infinite; }
+  animation: board-glint 7s ease-in-out infinite; }
 @keyframes board-glint { 0%, 80% { transform: translateX(-134%); } 100% { transform: translateX(400%); } }
 @media (hover: hover) { .pg-board:hover { background: var(--bg-3); } .chc:hover { background: var(--bg-3); } .chn-sug:hover { background: var(--bg-3); } }
 body.rm .pg-board-glint { display: none; }
 /* a feat just won: the board flashes three times (stepped), then rests */
 .pg-board.is-fresh::after { content: ''; position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none;
-  animation: board-won .24s steps(1, end) 6 alternate; }
+  animation: board-won .24s ease-in-out 6 alternate; }
 @keyframes board-won { 0% { opacity: 0; } 100% { opacity: .55; } }
 body.rm .pg-board.is-fresh::after { animation: none; }
 
@@ -2422,7 +2419,7 @@ img[src*="Pixelart/GEAR/"], img[src*="Pixelart/FEATS/"] { image-rendering: auto 
 .cp-cell.is-bad { fill: rgba(240, 60, 60, .5); stroke: rgba(255, 150, 150, .95); }
 /* the four blue arrows round a picked-up item; each moves it a tile */
 .cp-arrow { fill: #3DA9FC; stroke: #CDEBFF; stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer;
-  filter: drop-shadow(0 0 6px rgba(61, 169, 252, .9)); animation: cp-arrow 1.2s steps(6, end) infinite alternate; }
+  filter: drop-shadow(0 0 6px rgba(61, 169, 252, .9)); animation: cp-arrow 1.2s ease-in-out infinite alternate; }
 @keyframes cp-arrow { from { opacity: .7; } to { opacity: 1; } }
 /* items stand on their footprint: centred on it, base on its front corner */
 .cp-item { position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
@@ -2440,7 +2437,7 @@ img[src*="Pixelart/GEAR/"], img[src*="Pixelart/FEATS/"] { image-rendering: auto 
 /* over a wall, the water or another item: tinted red and see-through, so the red tiles show */
 .cp-item.is-bad { opacity: .72; }
 .cp-item.is-bad img { filter: sepia(1) saturate(6) hue-rotate(-50deg) brightness(.9) drop-shadow(0 18px 8px rgba(0, 0, 0, .55)); }
-.cp-item.spring { transition: left 380ms cubic-bezier(.34, 1.56, .64, 1), top 380ms cubic-bezier(.34, 1.56, .64, 1); }
+.cp-item.spring { transition: left var(--pop-ms) var(--spring-pop), top var(--pop-ms) var(--spring-pop); }
 .cp-item.landed { animation: cp-land 220ms cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes cp-land { 0% { transform: translate(-50%, calc(var(--ty) - 8px / var(--s, 1))); } 100% { transform: translate(-50%, var(--ty)); } }
 /* each room's plate sits on its front curb and keeps its size whatever the zoom */
@@ -2597,7 +2594,7 @@ h1, h2, h3, h4, .btn, .tab, .sh-title-text, .gw-row-h, .lvl-chip, .data-num, .dg
 .dg-item.is-lift img { filter: drop-shadow(0 18px 8px rgba(0, 0, 0, .55)); }
 .dg-item.is-bad { opacity: .75; }
 .dg-item.is-bad img { filter: sepia(1) saturate(6) hue-rotate(-50deg) brightness(.9); }
-.dg-item.spring { transition: left 440ms cubic-bezier(.175, .885, .32, 1.275), top 440ms cubic-bezier(.175, .885, .32, 1.275); }
+.dg-item.spring { transition: left var(--pop-ms) var(--spring-pop), top var(--pop-ms) var(--spring-pop); }
 .dg-item.landed { animation: dg-land 220ms cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes dg-land { 0% { transform: translate(-50%, calc(var(--ty) - 8px)); } 100% { transform: translate(-50%, var(--ty)); } }
 

@@ -325,7 +325,7 @@ body.chat-mode .cl-head-txt { justify-items: start; text-align: left; }
 .jh-next .ic { width: 14px; height: 14px; flex: none; color: #FFE08A; }
 .gd-layer { position: fixed; inset: 0; z-index: 10300; display: flex; align-items: flex-end; justify-content: center;
   padding: 16px 12px calc(var(--tabs-h, 84px) + 12px); background: rgba(5, 12, 30, .55); animation: gd-in .2s ease-out both; }
-.gd-layer.is-out { animation: gd-out .18s ease-in both; }
+.gd-layer.is-out { animation: gd-out 180ms var(--ease-in) both; }
 @keyframes gd-in { from { opacity: 0; } }
 @keyframes gd-out { to { opacity: 0; } }
 .gd-panel { width: min(100%, 460px); display: grid; gap: 10px; cursor: pointer; animation: gd-up .32s cubic-bezier(.2, .9, .3, 1.15) both; }

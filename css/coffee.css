@@ -105,14 +105,15 @@
 /* the shut fridge's hint: an outline round the fridge alone (its picture also covers the open door painted behind it) */
 .cf-fridge-hint { position: absolute; z-index: 2; pointer-events: none; border: .6cqw solid #FF7A00; border-radius: 1.4cqw; animation: cf-fridge-glow 1.4s ease-in-out infinite; }
 @keyframes cf-fridge-glow { 0%, 100% { box-shadow: 0 0 .6cqw rgba(255, 140, 20, .5); } 50% { box-shadow: 0 0 2.4cqw rgba(255, 150, 30, .95); } }
-.cf-pf { width: 25cqw; height: auto; transform: translate(-72%, -38%); transition: left .25s ease-out, top .25s ease-out, transform .2s; filter: drop-shadow(0 1cqw 1cqw rgba(0,0,0,.3)); }
+.cf-pf { width: 25cqw; height: auto; transform: translate(-72%, -38%); transition: transform var(--t-press); filter: drop-shadow(0 1cqw 1cqw rgba(0,0,0,.3)); }
 .cf-pf.is-held { transition: none; transform: translate(-72%, -38%) scale(1.06); z-index: 5; }
 .cf-pf.is-locked { transform: translate(-72%, -38%) rotate(-4deg); }
-.cf-tamper { height: 12cqw; width: auto; transform: translate(-50%, calc(-100% + var(--p, 0) * 3cqw - 1cqw)); pointer-events: auto !important; transition: left .2s ease-out, top .2s ease-out; z-index: 5; filter: drop-shadow(0 1cqw 1cqw rgba(0,0,0,.3)); }
+.cf-tamper { height: 12cqw; width: auto; transform: translate(-50%, calc(-100% + var(--p, 0) * 3cqw - 1cqw)); pointer-events: auto !important; z-index: 5; filter: drop-shadow(0 1cqw 1cqw rgba(0,0,0,.3)); }
 .cf-tamper.is-held { transition: none; z-index: 7; }
-.cf-cup { transform: translate(-50%, -100%); width: auto; transition: left .3s ease-out, top .3s ease-out; filter: drop-shadow(0 1cqw .8cqw rgba(0,0,0,.25)); z-index: 2; }
+.cf-cup { transform: translate(-50%, -100%); width: auto; filter: drop-shadow(0 1cqw .8cqw rgba(0,0,0,.25)); z-index: 2; }
 .cf-cup.is-held { transition: none; z-index: 6; transform: translate(-50%, -100%) scale(1.05); }
-.cf-cup.is-served { transition: top .45s ease-in, opacity .45s ease-in, transform .45s ease-in; top: -10% !important; opacity: 0; transform: translate(-50%, -100%) scale(.7); }
+/* served: up through the hatch on the exit curve, compositor only (left/top glides are FLIP in coffee-view.js landed()) */
+.cf-cup.is-served { transition: translate 180ms var(--ease-in), opacity 180ms var(--ease-in), transform 180ms var(--ease-in); translate: 0 -40cqw; opacity: 0; transform: translate(-50%, -100%) scale(.7); }
 .cf-carton { height: 9.8cqw; width: auto; transform: translate(-50%, -100%) rotate(var(--rot, 0deg)); transform-origin: 50% 30%; filter: drop-shadow(0 1cqw 1cqw rgba(0,0,0,.25)); transition: transform .15s; }
 .cf-carton.is-now { animation: cf-bob 1.1s ease-in-out infinite; }
 .cf-carton.is-held { animation: none; z-index: 6; }

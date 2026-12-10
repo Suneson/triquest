@@ -87,7 +87,7 @@
   background: linear-gradient(rgba(5, 12, 35, .55), rgba(5, 12, 35, .75)); border: 1.5px solid rgba(0, 0, 0, .35); }
 .sv-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); border-radius: 9999px;
   background: linear-gradient(#9FE0FF, #3EA6F2 55%, #1F78CC); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
-  transition: width 420ms var(--sv-ease); }
+  transition: width var(--t-fill); }
 .sv-bar.is-stock i { background: linear-gradient(#B4F59A, #55C93A 55%, #2F9A1E); }
 .sv-bar b { position: relative; display: block; text-align: center; font-size: 13px; line-height: 18px; }
 .sv-sell { position: absolute; top: -6px; left: -4px; z-index: 2; padding: 1px 6px 1px 5px; border-radius: 9999px;

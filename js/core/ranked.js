@@ -27,26 +27,41 @@ export const RANKED_RULES = {
   /** a week's ranked stakes, at most this many times one duel's cap */
   weekCapTimes: 2,
   /** ranked duels you can be in at once (open or running) */
-  maxActive: 3,
+  maxActive: 4,
   /** days a duel runs (it starts tomorrow). Strava's km last 7 days and a duel settles 2 days after its last: 4 at most */
   windows: [1, 2, 4],
   /** what a duel can be about */
-  kinds: { distance: ['run', 'bike', 'swim'], fastest: ['run'] },
+  kinds: { best: ['run', 'bike', 'swim'], fastest: ['run'] },
 };
 
 /**
- * Find a match (0057_ranked_match.sql, match_rules()): someone searching the same sport, within `near` trophies
+ * Find a match (0057_ranked_match.sql, 0078_ladders.sql, match_rules()): someone searching the same ladder, within `near` trophies
  * (wider by `widenPerHour` for each hour waited). The duel is drawn from `draws` and runs `days` whole days from
  * the next midnight. A search nobody has looked at for `idleHours` is over.
  */
 export const MATCH_RULES = {
-  days: 2, near: 300, widenPerHour: 100, idleHours: 24,
+  days: 2, daysBy: { tri: 3 }, near: 300, widenPerHour: 100, idleHours: 24,
+  ladders: ['run', 'bike', 'swim', 'tri'],
   draws: {
-    run: [{ kind: 'distance' }, { kind: 'fastest', params: { dist: '5k' } }],
-    bike: [{ kind: 'distance' }],
-    swim: [{ kind: 'distance' }],
+    run: [{ kind: 'best' }, { kind: 'fastest', params: { dist: '5k' } }],
+    bike: [{ kind: 'best' }],
+    swim: [{ kind: 'best' }],
+    tri: [{ kind: 'points' }],
   },
 };
+
+/**
+ * The four ladders (0078_ladders.sql): swim, bike and run go by your one best workout in 48 hours (the longest, or the
+ * fastest over a distance), so a triathlete's single long run is a match for three short ones. Triathlon runs 72 hours
+ * and every swim, ride and run counts, in points (1 km run = 3 km ride = 333 m swim). Each has its own trophies.
+ */
+export const LADDERS = MATCH_RULES.ladders;
+/** Points for a workout in the triathlon ladder, in run-metres. */
+export const POINTS_PER_M = { run: 1, bike: 1 / 3, swim: 3 };
+/** How long a matched duel in this ladder runs, in days. */
+export const daysOf = (ladder) => MATCH_RULES.daysBy[ladder] || MATCH_RULES.days;
+/** Your standing in one ladder from ranked_me() ({ trophies, duels, tier }); a new one starts in placement. */
+export const ladderOf = (me, ladder) => me?.ladders?.[ladder] || { trophies: 0, duels: 0, tier: 'placement' };
 
 export const TIERS = RANKED_RULES.tiers.map(([id]) => id);
 

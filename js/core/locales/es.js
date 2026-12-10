@@ -2418,6 +2418,8 @@ es.chx = {
   },
   "gone": "Este reto ya no está disponible.",
   "kind": {
+    "best": "El entreno más largo",
+    "points": "Más puntos",
     "distance": "Más distancia",
     "xp": "Más XP",
     "sessions": "Más entrenos",
@@ -2427,6 +2429,7 @@ es.chx = {
     "segment": "Rey del segmento"
   },
   "sport": {
+    "tri": "Triatlón",
     "any": "Cualquiera (correr, bici, nadar)",
     "run": "Carrera",
     "bike": "Ciclismo",
@@ -4149,3 +4152,7 @@ es.baseShop.show = 'Presume';
 es.cp.showcase = { title: 'Vitrina de trofeos', about: 'Elige los {n} trofeos de jefe que la gente ve en tu vitrina cuando visita tu base.', theirs: 'Los trofeos de jefe que tiene a la vista.', more: 'Mejora la vitrina para tener otro hueco (3 como máximo).', yours: 'Trofeos de jefe', locked: 'Gana a este jefe en una carrera de club', full: 'La vitrina está llena: caben {n}. Quita uno primero.', remove: 'Quitar {name} de la vitrina' };
 es.flair = { title: 'Estandarte y marco de escudo', empty: 'Aún no muestras estandarte ni marco.', how: 'Los 3 mejores clubes de la tabla de jefes de cada mes ganan un estandarte y un marco para cada miembro. Los demás ven los que elijas en tu perfil.', banner: 'Estandarte', frame: 'Marco de escudo', none: 'Ninguno', place: '{n}.º puesto', failed: 'No se ha guardado. Inténtalo otra vez.', aria: 'Estandarte de la tabla de jefes: puesto {banner}. Marco: puesto {frame}.' };
 es.testLevels.group.show = 'Vitrina';
+// the four 1v1 ladders (0078)
+Object.assign(es.ranked, { pts: '{n} pts', ladder: { best: 'Cuenta tu mejor entreno en {h} horas: el más largo o el más rápido.', tri: 'Triatlón: {h} horas, y cuenta cada nado, salida en bici y carrera, en puntos (1 km a pie = 3 km en bici = 333 m nadando).', also: 'También buscando: {list}' } });
+es.ranked.kind.best = 'Entreno más largo';
+es.ranked.ladderName = { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' };

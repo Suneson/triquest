@@ -506,6 +506,9 @@ function mountRace(host, src) {
 }
 
 /** The PvP page of the Battle tab. Returns its clean-up. */
+/** A racer's body and figure for the 3D road (duel-road.js races 1v1s on it too). */
+export { bodyOf, charOf };
+
 export function mountBluff(host) {
   let r = null;
   const start = () => { r?.stop(); r = mountRace(host, isDemo() ? made() : live()); r.again = start; };

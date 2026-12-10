@@ -4,7 +4,7 @@ import { clubRankOf, rankLabel, CLUB_RANKS, CHALLENGER } from '../js/core/club-r
 
 test('club ranks: 10 races, three divisions each but Challenger', () => {
   assert.equal(CLUB_RANKS.length, 10);
-  assert.deepEqual([0, 19, 20, 40, 60].map((p) => rankLabel(clubRankOf(p))), ['5K III', '5K III', '5K II', '5K I', '10K III']);
+  assert.deepEqual([0, 19, 20, 40, 60].map((p) => rankLabel(clubRankOf(p))), ['Rookie III', 'Rookie III', 'Rookie II', 'Rookie I', 'Pacer III']);
   assert.equal(CHALLENGER, 1080);
   assert.deepEqual([rankLabel(clubRankOf(CHALLENGER - 1)), rankLabel(clubRankOf(CHALLENGER))], ['MOSKE I', 'Challenger']);
   // every division is wider than the one a rank below, and the steps join up

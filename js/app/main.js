@@ -43,6 +43,7 @@ import { startRoom, stopRoom } from './room.js';
 import { refreshClub, stopClub } from './clubs-state.js';
 import { startSocial, stopSocial, refreshSocial } from './social.js';
 import { startPresence, stopPresence } from './presence.js';
+import { pillFrom, slidePill, riseIn, dayPicked } from './swap.js';
 import { confetti, playLevelUp, playBadge, playQuest, playComplete, playRestDone, playAccept, toast, xpPop, typeLines, prefersReducedMotion } from './effects.js';
 import { syncGuide, gateTab, tabAllowed, introFor, replayIntros, nextUpLine } from './guide-view.js';
 import { SYNC_ENABLED, STRAVA_ENABLED } from './config.js';
@@ -497,7 +498,7 @@ function onClick(e) {
 
   switch (action) {
     case 'tab': goTab(el.dataset.tab); break;
-    case 'home-side': setHomeSide(el.dataset.side); haptic('tick'); render(); document.getElementById('view').scrollTo(0, 0); document.querySelector(`.ev-side[data-side="${el.dataset.side}"]`)?.focus({ preventScroll: true }); break;
+    case 'home-side': { const from = pillFrom(); setHomeSide(el.dataset.side); haptic('tick'); render(); document.getElementById('view').scrollTo(0, 0); slidePill(from); riseIn([document.querySelector('#view > .ev-sides + *')]); document.querySelector(`.ev-side[data-side="${el.dataset.side}"]`)?.focus({ preventScroll: true }); break; }
     case 'jr-week':
       appState.journalDate = addDays(appState.journalDate || todayISO(), Number(el.dataset.dir) * 7);
       render();
@@ -575,6 +576,7 @@ function onClick(e) {
       appState.homeDay = el.dataset.date === todayISO() ? null : el.dataset.date;
       render();
       document.querySelector(`.jh-day[data-date="${el.dataset.date}"]`)?.focus({ preventScroll: true });
+      dayPicked(el.dataset.date);
       break;
     case 'toggle-quests':
       appState.questsOpen = !appState.questsOpen;

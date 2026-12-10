@@ -1,7 +1,7 @@
 // bluff.test.js: the club race's rules (js/core/bluff.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bluffScore, inKm, practice, phaseEnd, relay, castOf, gapOf, bonusOf, legsOf, legOf, inPoints, floorFor, amountOf, splitOf } from '../js/core/bluff.js';
+import { bluffScore, inKm, practice, phaseEnd, relay, castOf, gapOf, bonusOf, legsOf, legOf, inPoints, floorFor, amountOf, splitOf, guessOf, rankRacers, topCast } from '../js/core/bluff.js';
 
 test('the table the game is sold on: a call of 20', () => {
   assert.equal(bluffScore(22, 20), 24);
@@ -51,4 +51,15 @@ test('multisport calls: sports in race order, points not km, the floor, the spli
   const p = practice({ crew: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }], bots: ['x'], club: {}, look: {}, name: 'Me', rnd: () => 0.5 });
   const s = p.call(30, ['run', 'swim']);
   assert.deepEqual([s.me.legs, s.me.leg, s.in[1].legs, Object.keys(s.in[0].split)], [['swim', 'run'], 'swim', ['swim', 'run'], ['swim', 'run']]);
+});
+
+test('a big race: racers best first, the top 3 on the road with you among them', () => {
+  const p = (key, call, part, more) => ({ key, call, part, spot: 'in', leg: 'run', ...more });
+  const team = { players: [p('a', 20, 1, { end: { made: true } }), p('b', 30, 0.5), p('c', 10, 1), p('d', 40, 0.75), p('e', 8, 1), p('r', 50, 1, { spot: 'reserve' })] };
+  assert.deepEqual([guessOf(team.players[0]), guessOf(team.players[1]), guessOf(team.players[5])], [22, 15, -1]);
+  assert.deepEqual(rankRacers(team.players).map((x) => x.key), ['d', 'a', 'b', 'c', 'e']);
+  assert.deepEqual(rankRacers(team.players, { key: 'e', points: 50 }).map((x) => x.key), ['e', 'd', 'a', 'b', 'c']);
+  assert.deepEqual(topCast(team).map((x) => x.p.key), ['a', 'b', 'd']);
+  assert.deepEqual(topCast(team, { key: 'c', points: 10 }).map((x) => x.p.key), ['a', 'c', 'd']);
+  assert.equal(topCast({ players: team.players.slice(0, 3) }).length, 3);
 });

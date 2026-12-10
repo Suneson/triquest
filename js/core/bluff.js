@@ -84,6 +84,30 @@ export function castOf(team, first = []) {
   const keep = [...all].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   return all.filter((x) => keep.includes(x));
 }
+/**
+ * A racer's points as far as the screen knows them: theirs exactly when shown (you, the bosses), else their call times the
+ * quarter of it they reached; plus what making or missing it added once it's over. For ordering, never shown as a number.
+ */
+export const guessOf = (p, mine = null) => {
+  if (!p || p.spot !== 'in' || p.call == null) return -1;
+  const pts = mine != null ? mine : p.points != null ? Number(p.points) : p.call * Math.min(1, Number(p.part) || 0);
+  return pts + (p.end ? p.call * bonusOf(p) : 0);
+};
+/** A side's racers, best first (guessOf); the rest (reserves, out) after. `me`: your key and your exact points. */
+export function rankRacers(players = [], me = null) {
+  const g = (p) => guessOf(p, me && p.key === me.key ? me.points : null);
+  return [...players].filter((p) => p.spot === 'in').sort((a, b) => g(b) - g(a) || String(a.key).localeCompare(String(b.key)));
+}
+/**
+ * Who's on the road for the finish of a big race (more than `n` a side): its best `n`, you among them if you're on that
+ * side, in race order. A small race: everyone (castOf).
+ */
+export function topCast(team, me = null, n = 3) {
+  const all = relay(team.players); if (all.length <= n) return all;
+  const keys = rankRacers(team.players, me).slice(0, n).map((p) => p.key);
+  if (me && all.some((x) => x.p.key === me.key) && !keys.includes(me.key)) keys[n - 1] = me.key;
+  return all.filter((x) => keys.includes(x.p.key));
+}
 /** What making or missing a call adds to it, as a share of the call. */
 export const bonusOf = (p) => (!p.end ? 0 : (p.end.made ? BLUFF.made + (p.end.jump ? BLUFF.jump : 0) + (p.gel ? BLUFF.gel : 0) : p.end.slip ? -BLUFF.slip : 0) + (p.end.extra || 0));
 /** A club's points as they're shown, and the gap between the two (0064 bluff_gap): rounded. */

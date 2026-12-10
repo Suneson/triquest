@@ -181,3 +181,26 @@ export function markAnnounced(ids) {
 }
 
 export { CHEST_RULES };
+
+// ---- the Ranks road's chests (rank-road.js, 0080) ----
+const ROAD_KEY = 'moske-road-claimed';   // the demo's claimed steps
+/** The road for you: { best, rank, claimed: [steps] } (best: null when it can't be read; the view uses its own). */
+export async function roadMe() {
+  if (isDemo()) { try { return { best: null, claimed: JSON.parse(localStorage.getItem(ROAD_KEY) || '[]') }; } catch { return { best: null, claimed: [] }; } }
+  try { const c = await client(); const { data, error } = await c.rpc('rank_road_me'); if (error) throw error; return data; } catch { return { best: null, claimed: [] }; }
+}
+/** Claim the chest at a step of the road: the chest, to open at once. */
+export async function claimRoadChest(step, tier) {
+  if (isDemo()) {
+    const chest = await giftChest(tier);
+    chest.source = 'rank';
+    try { const done = JSON.parse(localStorage.getItem(ROAD_KEY) || '[]'); localStorage.setItem(ROAD_KEY, JSON.stringify([...new Set([...done, step])])); } catch { /* private mode */ }
+    return chest;
+  }
+  const c = await client();
+  const { data, error } = await c.rpc('rank_road_claim', { p_step: step });
+  if (error) throw error;
+  replace(data);
+  emit();
+  return data;
+}

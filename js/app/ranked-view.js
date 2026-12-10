@@ -323,22 +323,11 @@ function openNewRanked() {
 
 /** Every rank side by side: where it starts and what a win pays there. Opens on yours. */
 function openRanks() {
-  const s = standing(sport || 'run');
-  const root = openLayer('ranks', { className: 'gear-layer', instant: true, reuse: false });
-  const at = rankOfMe(s).rank;
-  const left = myRanked()?.bonusLeft ?? RANKED_RULES.bonusWins;
-  const fact = (label, value) => `<div><dt>${esc(label)}</dt><dd class="data-num">${value}</dd></div>`;
-  // the ten ranks; what a win pays and the top bet come from the board a rank's trophies play on
-  const boardAt = (tr) => RANKED_RULES.tiers.filter(([, from]) => from <= tr).at(-1)[0];
-  root.innerHTML = `<div class="fh-screen gw-screen rk-screen rl-screen" role="dialog" aria-modal="true" aria-labelledby="rl-title">
-    ${sheetHead({ lead: 'back', title: t('ranked.ranks'), id: 'rl-title', action: '' })}
-    <ol class="rl" tabindex="0" aria-label="${esc(t('ranked.ranks'))}">${CLUB_RANKS.map((rk, i) => { const from = DUEL_STARTS[i]; const id = boardAt(from); return `<li class="rl-card${i === at ? ' is-me' : ''}" data-tier="${id}" ${i === at ? 'aria-current="true"' : ''}>
-      ${i === at ? `<em>${esc(t(s.tier === 'placement' ? 'ranked.startHere' : 'ranked.youHere'))}</em>` : ''}
-      <img src="${rankArt(rk)}" width="132" height="132" alt=""><h3>${esc(rk.name)}</h3><p>${svg('trophy')}${fmtNum(from)}${i < CLUB_RANKS.length - 1 ? `–${fmtNum(DUEL_STARTS[i + 1] - 1)}` : '+'}</p>
-      <dl><div class="rl-bonus"><dt>${esc(t('ranked.winBonus'))}</dt><dd class="data-num">${COIN}${fmtNum(RANKED_RULES.winBonus[id])}</dd></div>
-        ${fact(t('ranked.weekMax'), `${COIN}${fmtNum(RANKED_RULES.winBonus[id] * RANKED_RULES.bonusWins)}`)}${fact(t('ranked.topBet'), `${COIN}${fmtNum(RANKED_RULES.stakeCap[id])}`)}</dl></li>`; }).join('')}</ol>
-    <p class="rl-left">${esc(left ? t('ranked.bonusLeft', { n: left }) : t('ranked.bonusDone'))}</p>
-  </div>`;
-  const list = root.querySelector('.rl'); const mine = root.querySelector('.rl-card.is-me');
-  list.scrollLeft = mine.offsetLeft - list.offsetLeft - (list.clientWidth - mine.offsetWidth) / 2;
+  // the Ranks road (rank-road-view.js): your best ladder's trophies, the arenas of the ladder you're on
+  const r = myRanked() || {};
+  const best = Math.max(Number(r.trophies) || 0, ...LADDERS.map((l) => Number(ladderOf(r, l)?.trophies) || 0));
+  const s0 = standing(sport || 'run');
+  const boardAt0 = (tr) => RANKED_RULES.tiers.filter(([, from]) => from <= tr).at(-1)[0];
+  const perks = CLUB_RANKS.map((_, i) => { const id = boardAt0(DUEL_STARTS[i]); return `<dl class="rr-perks"><div><dt>${esc(t('ranked.winBonus'))}</dt><dd class="data-num">${COIN}${fmtNum(RANKED_RULES.winBonus[id])}</dd></div><div><dt>${esc(t('ranked.topBet'))}</dt><dd class="data-num">${COIN}${fmtNum(RANKED_RULES.stakeCap[id])}</dd></div></dl>`; });
+  import('./rank-road-view.js').then((m) => m.openRankRoad({ best, ladder: sport || 'run', placing: s0.tier === 'placement', perks }));
 }

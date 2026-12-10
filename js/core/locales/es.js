@@ -4122,6 +4122,10 @@ Object.assign(es.bl, { mixHow: 'Marca cada deporte que vas a entrenar. Más de u
   worthMix: '{n} puntos: {list}', kmOf: '{km} km de {sport}', orList: ' o ', unit: { km: 'km', pts: 'pts' } });
 Object.assign(es.bl.train, { mix: 'Entrena para abrir tu caja.' }); Object.assign(es.bl.verb, { mix: 'Entrena' });
 Object.assign(es.bl, { moreRacing: '{n} más corriendo', res: { title: 'Resultados', open: 'Resultados completos', back: 'Volver a la carrera', made: 'Cumplió su apuesta', jump: 'La cumplió saltando un plátano', slip: 'Resbaló en un plátano', missed: 'No cumplió su apuesta', off: 'No corren: {names}' } });
+Object.assign(es.ranked, { arena: { new: 'Nueva arena desbloqueada', go: 'Correr aquí', where: 'Tus duelos de {ladder} ahora se corren aquí',
+  bronze: { bike: 'Camino rural', run: 'Sendero del parque', swim: 'Lago de boyas' }, silver: { bike: 'Circuito urbano', run: 'Pista del colegio', swim: 'Piscina municipal' },
+  gold: { bike: 'Curvas de la costa', run: 'Maratón de la ciudad', swim: 'Piscina del club' }, platinum: { bike: 'Velódromo de madera', run: 'Pista cubierta', swim: 'Piscina de competición' },
+  diamond: { bike: 'Final en la montaña', run: 'Estadio nacional', swim: 'Piscina del campeonato' }, champion: { bike: 'Gran bulevar', run: 'Estadio de la final mundial', swim: 'Piscina de la final mundial' } } });
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

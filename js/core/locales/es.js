@@ -4121,6 +4121,7 @@ es.raceTut = {"title": "Tutorial de la carrera de club", "skip": "Saltar tutoria
 Object.assign(es.bl, { mixHow: 'Marca cada deporte que vas a entrenar. Más de uno: apuestas en puntos.', mixOn: 'Cuenta todo lo que marques, en puntos: 1 km corriendo = 3 km en bici = 333 m nadando.',
   worthMix: '{n} puntos: {list}', kmOf: '{km} km de {sport}', orList: ' o ', unit: { km: 'km', pts: 'pts' } });
 Object.assign(es.bl.train, { mix: 'Entrena para abrir tu caja.' }); Object.assign(es.bl.verb, { mix: 'Entrena' });
+Object.assign(es.bl, { moreRacing: '{n} más corriendo', res: { title: 'Resultados', open: 'Resultados completos', back: 'Volver a la carrera', made: 'Cumplió su apuesta', jump: 'La cumplió saltando un plátano', slip: 'Resbaló en un plátano', missed: 'No cumplió su apuesta', off: 'No corren: {names}' } });
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
 es.siege.cards.shield.d = "El golpe de esta noche no le da.";
 es.siege.lobby.title = 'El Asedio';

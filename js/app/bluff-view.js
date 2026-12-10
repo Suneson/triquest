@@ -17,7 +17,7 @@ import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { BOSSES } from '../core/bosses.js';
 import { SKINS } from '../core/skins.js';
 import { ALL_OUTFITS, modelFor, clipsFor, gearFor, hairOf, skinTint, eyeColour, normaliseLook } from '../core/wardrobe.js';
-import { BLUFF, SPORTS, inKm, phaseEnd, practice, relay, castOf, legOf, legsOf, inPoints, floorFor, amountOf, splitOf, bonusOf } from '../core/bluff.js';
+import { BLUFF, SPORTS, inKm, phaseEnd, practice, relay, castOf, topCast, rankRacers, legOf, legsOf, inPoints, floorFor, amountOf, splitOf, bonusOf } from '../core/bluff.js';
 import { MAPS, mapOf, weekOf, stormAt } from '../core/bluff-maps.js';
 import { getWorkouts } from './store.js';
 import { addDays, todayISO, parseISO } from '../core/dates.js';
@@ -107,7 +107,10 @@ function onMap(s, map) {
 function made() {
   const bots = [...BOSSES].sort(() => Math.random() - 0.5).slice(0, 3).map((b) => b.id);
   const week = mapOf(weekOf(Date.now())); const map = week !== 'village' ? week : MAPS[Math.floor(Math.random() * 3)];
-  const p = practice({ crew: demoBluffCrew(), bots, club: { name: t('bl.yourClub'), crest: 'wave' }, look: loadLook(), name: t('bl.you'), map });
+  const nine = isDemo() && /[?&]race=9\b/.test(location.search);
+  const crew = nine ? Array.from({ length: 8 }, (_, i) => ({ ...demoBluffCrew()[i % 2], key: `m${i}`, name: ['Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn', 'Gus', 'Hana'][i] })) : demoBluffCrew();
+  if (nine) bots.push(...[...BOSSES].filter((b) => !bots.includes(b.id)).slice(0, 6).map((b) => b.id));
+  const p = practice({ crew, bots, club: { name: t('bl.yourClub'), crest: 'wave' }, look: loadLook(), name: t('bl.you'), map });
   return { practice: true, part: '0|ana', at: Date.now(), load: async () => {}, get state() { return onMap(p.state, map); }, call: async (n, leg) => p.call(n, leg), throw: async (k, x, v) => p.throw(k, x, v), emote: async (e) => p.emote(e), next: (did) => p.next(did) };
 }
 
@@ -165,6 +168,10 @@ function mountRace(host, src) {
   const onRoad = () => !!src.state?.race && src.state.phase !== 'call';
   /** Who a club has on the course: [{ p, sport }], you first of all. */
   const cast = (team) => castOf(team, [src.state.me?.key]);
+  /** How many race for a side; a big race (6 or more a side) ends on the results table. */
+  const racing = (team) => team.players.filter((p) => p.spot === 'in').length;
+  const bigRace = (s) => !!s?.race && Math.max(...s.race.teams.map(racing)) >= 6;
+  const meOf = (s) => (s.me ? { key: s.me.key, points: s.me.points == null ? null : Number(s.me.points) } : null);
   const partSeen = (id) => { let x = ''; try { x = src.practice ? src.part || '' : localStorage.getItem(PART) || ''; } catch { /* private mode */ } const [i, p] = x.split('|'); return i === String(id) ? p : null; };
   const keepPart = (id, p) => { const x = `${id}|${p}`; if (src.practice) src.part = x; else try { localStorage.setItem(PART, x); } catch { /* private mode */ } };
 
@@ -188,7 +195,7 @@ function mountRace(host, src) {
     const bar = (team, i) => {
       const name = team.bots ? t('bl.bosses') : team.club?.name || t('bl.club'); const hide = film || team.share == null;
       const rk = !team.bots && team.club?.league != null && clubRankOf(team.club.league);
-      return `<div class="bl-team is-${i ? 'them' : 'us'}">${pic(team.bots ? 'icons/UI/battle/tab-pve.webp' : crestArt(team.club?.crest))}<b>${esc(name)}${rk ? `<img class="bl-rank" src="${rankArt(rk)}" alt="${esc(rankLabel(rk))}" title="${esc(rankLabel(rk))}" width="28" height="28" style="scale:${0.85 + rk.rank * 0.04}">` : ''}</b>
+      return `<div class="bl-team is-${i ? 'them' : 'us'}">${pic(team.bots ? 'icons/UI/battle/tab-pve.webp' : crestArt(team.club?.crest))}<b>${esc(name)}${film && racing(team) > 3 ? `<span class="bl-more" title="${esc(t('bl.moreRacing', { n: racing(team) - 3 }))}">+${racing(team) - 3}</span>` : ''}${rk ? `<img class="bl-rank" src="${rankArt(rk)}" alt="${esc(rankLabel(rk))}" title="${esc(rankLabel(rk))}" width="28" height="28" style="scale:${0.85 + rk.rank * 0.04}">` : ''}</b>
         <span class="bl-bar" role="img" aria-label="${esc(hide ? t('bl.hidden') : `${Math.round(team.share * 100)}%`)}"><i style="scale:${hide ? (film ? 0.5 : 0) : Math.max(0.03, team.share)} 1"></i>${hide && !film ? '<em>?</em>' : ''}</span><strong>${film || team.pts == null ? '?' : fmtNum(Number(team.pts))}</strong></div>`;
     };
     el.innerHTML = `${skip}<div class="bl-score">${s.race.teams.map(bar).join(pic('icons/siege/vs-crest.webp', 'bl-vs'))}</div>${gapPill(s)}
@@ -304,7 +311,7 @@ function mountRace(host, src) {
   const donePanel = (s) => {
     const m = s.me; const how = Number(m?.points) >= m?.call ? 'made' : myRow(s)?.end?.slip ? 'caught' : 'card-back';
     return `${m?.spot === 'in' ? `<div class="bl-sum"><span>${pic(`${ART}/${how}.webp`)}${esc(t({ made: 'bl.madeIt', caught: 'bl.caught' }[how] || 'bl.missed'))}</span>${m.coins ? `<span class="bl-coins">${COIN}+${m.coins}</span>` : ''}</div>${adds(m, myRow(s))}` : ''}${whyLines(s)}${teams(s)}
-      <div class="bl-two"><button type="button" class="b2 is-cream" data-bl-replay>${esc(t('bl.replay'))}</button><button type="button" class="b2" ${src.practice ? 'data-bl-again' : 'data-bl-practice'}>${esc(t(src.practice ? 'bl.again' : 'bl.practice'))}</button></div>`;
+      ${bigRace(s) ? `<button type="button" class="b2 is-cream bl-wide" data-bl-results>${esc(t('bl.res.open'))}</button>` : ''}<div class="bl-two"><button type="button" class="b2 is-cream" data-bl-replay>${esc(t('bl.replay'))}</button><button type="button" class="b2" ${src.practice ? 'data-bl-again' : 'data-bl-practice'}>${esc(t(src.practice ? 'bl.again' : 'bl.practice'))}</button></div>`;
   };
   const ask = () => `<div class="bl-ask"><h3>${esc(t('bl.didYou'))}</h3><div class="bl-two"><button type="button" class="b2 is-confirm" data-bl-next="1.05">${esc(t('bl.yesMade'))}</button><button type="button" class="b2 is-danger" data-bl-next="0.8">${esc(t('bl.noMissed'))}</button></div></div>`;
   // the boss board: this month's clubs that beat the bosses, by how much (0073); filled in once it comes
@@ -380,7 +387,7 @@ function mountRace(host, src) {
     if (film || !road) return;
     film = 'end'; tray = false; hud(); panel();
     for (const x of stage.querySelectorAll('.bl-bubble.is-end')) x.remove();   // a replay
-    const s = src.state; const all = s.race.teams.flatMap((x) => x.players); const on = s.race.teams.map(cast); const { gap } = s.race;
+    const s = src.state; const all = s.race.teams.flatMap((x) => x.players); const on = s.race.teams.map((x) => (racing(x) > 3 ? topCast(x, meOf(s)) : cast(x))); const { gap } = s.race;
     road.hold(); road.show(on.map((l) => l.map(man)), { on: on.map((l) => l[0]?.p.key), all: true, sign: signOf(s), wait: [true, true] }); await road.ready();
     if (gone || !road) return;
     // over each head: the km going up to what they did, against what they called
@@ -408,6 +415,23 @@ function mountRace(host, src) {
     if (!src.practice) try { localStorage.setItem(SEEN, String(s.race.id)); } catch { /* private mode */ }
     hud(); panel();
     if (s.race.won === 'us') { haptic('win'); const r = stage.getBoundingClientRect(); if (!still()) confetti(r.left + r.width / 2, r.top + r.height / 2); }
+    if (bigRace(s)) setTimeout(() => { if (!gone) results(s); }, s.race.won === 'us' ? 900 : 300);
+  };
+  /** The results of a big race, full screen: each side best first, place, name, sports, points, how the call went. */
+  const results = (s) => {
+    const over = openLayer('bluff-results', { className: 'gear-layer bl-layer bl-results-layer', reuse: false });
+    const side = (team, i) => {
+      const name = team.bots ? t('bl.bosses') : team.club?.name || t('bl.club'); const list = rankRacers(team.players, meOf(s));
+      const off = team.players.filter((p) => p.spot !== 'in');
+      const how = (p) => (p.end?.slip ? ['caught', 'bl.res.slip'] : p.end?.made ? ['made', p.end.jump ? 'bl.res.jump' : 'bl.res.made'] : ['card-back', 'bl.res.missed']);
+      const rows = list.map((p, n) => { const [art, k] = how(p); return `<li class="bl-res-row${p.key === s.me?.key ? ' is-me' : ''}"><span class="bl-res-place">${n + 1}</span><span class="bl-res-end" title="${esc(t(k))}">${pic(`${ART}/${art}.webp`, '', t(k))}</span>${row(p, s).replace(/^<li class="[^"]*">/, '<div class="bl-res-body">').replace(/<\/li>$/, '</div>')}</li>`; }).join('');
+      return `<section class="bl-res is-${i ? 'them' : 'us'}${s.race.won === (i ? 'them' : 'us') ? ' is-won' : ''}"><h3>${pic(team.bots ? 'icons/UI/battle/tab-pve.webp' : crestArt(team.club?.crest))}<b>${esc(name)}</b><strong>${team.pts == null ? '?' : fmtNum(Number(team.pts))}<i>${esc(t('bl.ptsShort'))}</i></strong></h3>
+        <ol class="bl-res-list">${rows}</ol>${off.length ? `<p class="bl-res-off">${esc(t('bl.res.off', { names: off.map((p) => short(nameOf(p, s.me?.key))).join(', ') }))}</p>` : ''}</section>`;
+    };
+    const order = s.race.won === 'them' ? [1, 0] : [0, 1];
+    over.innerHTML = `<div class="fh-screen bl-screen bl-results">${sheetHead({ lead: 'back', title: esc(t('bl.res.title')) })}<div class="bl-res-sign is-${s.race.won}" role="status"><b>${esc(signOf(s))}</b></div>
+      ${order.map((i) => side(s.race.teams[i], i)).join('')}<button type="button" class="b2 bl-wide" data-bl-res-close>${esc(t('bl.res.back'))}</button></div>`;
+    over.querySelector('[data-bl-res-close]').onclick = () => closeLayer(over);
   };
   const draw = () => { if (gone) return; hud(); panel(); if (src.state) drawRoad(); };
   // someone changed their call (Recall): say so once, on this phone
@@ -503,7 +527,7 @@ function mountRace(host, src) {
     if (has('blInfo')) { haptic('select'); rules(b); } else if (has('blStep')) { haptic('tick'); setPick(pick + +d.blStep); } else if (has('blCall')) {
       b.disabled = true; editing = false;
       if (await act(() => src.call(pick, leg))) haptic('win'); else { editing = true; panel(); }
-    } else if (has('blEdit')) { haptic('tick'); editing = true; pick = null; leg = null; panel(); } else if (has('blBox')) { haptic('select'); openBox(b); } else if (has('blTray')) { haptic('tick'); tray = !tray; hud(); $('tray')?.focus({ preventScroll: true }); } else if (has('blEmote')) { haptic('select'); tray = false; act(() => src.emote(d.blEmote)); } else if (has('blPractice')) { haptic('tick'); openPractice(); } else if (has('blReplay')) { haptic('select'); finish(); } else if (has('blRetry')) load(); else if (has('blNext')) { haptic('select'); src.next(+d.blNext || 1); host.closest('.fh-screen, .view')?.scrollTo({ top: 0 }); draw(); } else if (has('blAgain')) { haptic('tick'); api.again?.(); }
+    } else if (has('blEdit')) { haptic('tick'); editing = true; pick = null; leg = null; panel(); } else if (has('blBox')) { haptic('select'); openBox(b); } else if (has('blTray')) { haptic('tick'); tray = !tray; hud(); $('tray')?.focus({ preventScroll: true }); } else if (has('blEmote')) { haptic('select'); tray = false; act(() => src.emote(d.blEmote)); } else if (has('blPractice')) { haptic('tick'); openPractice(); } else if (has('blReplay')) { haptic('select'); finish(); } else if (has('blResults')) { haptic('select'); results(src.state); } else if (has('blRetry')) load(); else if (has('blNext')) { haptic('select'); src.next(+d.blNext || 1); host.closest('.fh-screen, .view')?.scrollTo({ top: 0 }); draw(); } else if (has('blAgain')) { haptic('tick'); api.again?.(); }
   };
 
   const load = async () => {

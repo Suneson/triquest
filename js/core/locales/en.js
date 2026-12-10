@@ -4127,6 +4127,7 @@ en.raceTut = {"title": "Club race tutorial", "skip": "Skip tutorial", "yourTurn"
 Object.assign(en.bl, { mixHow: 'Tick every sport you\'ll train. More than one: you call in points.', mixOn: 'All you tick counts, in points: 1 km run = 3 km ride = 333 m swim.',
   worthMix: '{n} points: {list}', kmOf: '{km} km {sport}', orList: ' or ', unit: { km: 'km', pts: 'pts' } });
 Object.assign(en.bl.train, { mix: 'Train to open your box.' }); Object.assign(en.bl.verb, { mix: 'Train' });
+Object.assign(en.bl, { moreRacing: '{n} more racing', res: { title: 'Race results', open: 'Full results', back: 'Back to the race', made: 'Made the call', jump: 'Made it over a banana', slip: 'Slipped on a banana', missed: 'Missed the call', off: 'Not racing: {names}' } });
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

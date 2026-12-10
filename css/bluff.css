@@ -384,3 +384,59 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .bl-res-body .bl-r2 .bl-of { flex: none; }
 .bl-res-body .bl-mark img { display: block; width: 18px; height: 18px; }
 .bl-results > .bl-wide { width: auto; margin: 4px 0 0; }
+
+/* the race's how-to (race-howto.js): Rules film + steps, Cards collection, a card up close */
+.sg-pop.rh .rh-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(22, 38, 77, .08); }
+.rh-tabs button { min-height: 44px; border: 0; border-radius: 11px; background: none; color: #16264D; font: 850 15px/1 var(--font-header); }
+.rh-tabs button[aria-selected="true"] { background: #16264D; color: #fff; box-shadow: 0 2px 0 rgba(10, 21, 48, .35); }
+.rh-panel { display: grid; gap: 10px; }
+.rh-panel[hidden] { display: none; }
+.rh-film { padding: 0 0 8px; justify-items: stretch; }
+.rh-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px 14px 0 0; }
+.rh-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rh-stage.has-road .rh-bg, .rh-stage.has-road .rh-pins { display: none; }
+.rh-road { position: absolute; inset: 0; }
+.rh-road .bl-call { font-size: 11px; }
+.rh-pins { position: absolute; inset: 0; pointer-events: none; }
+.rh-pin { position: absolute; top: 58%; display: grid; justify-items: center; gap: 4px; transform: translate(-50%, -100%); }
+.rh-pin.is-me { left: 36%; } .rh-pin.is-them { left: 64%; top: 52%; }
+.rh-pin .bl-call.is-us { background: #1F62C4; color: #fff; } .rh-pin .bl-call.is-them { background: #B92F20; color: #fff; }
+.rh-mid { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; pointer-events: none; }
+.rh-at { display: grid; justify-items: center; gap: 3px; }
+.rh-fogcloth { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; background: radial-gradient(70% 60% at 62% 55%, rgba(240, 244, 250, .92), rgba(240, 244, 250, .55) 60%, rgba(240, 244, 250, 0)); }
+.rh-stage.is-fog:not(.has-road) .rh-fogcloth { opacity: 1; }
+.rh-thing { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px 4px 4px; border-radius: 99px; background: #fff; color: #16264D; font: 900 14px/1 var(--font-header); white-space: nowrap; box-shadow: 0 2px 0 rgba(10, 21, 48, .45); }
+.rh-thing:not(:has(img)) { padding: 5px 10px; }
+.rh-thing:not(:has(b)) { padding: 0; background: none; box-shadow: none; }
+.rh-thing img { width: 30px; height: 30px; object-fit: contain; }
+.rh-thing.big img { width: 64px; height: 64px; }
+.rh-thing.big b { font-size: 18px; }
+.rh-thing.card img { width: 46px; height: 61px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 2px #fff, 0 6px 10px rgba(0, 0, 0, .45); }
+.rh-thing.good { background: #2E9A4E; color: #fff; } .rh-thing.bad { background: #C0392B; color: #fff; }
+.rh-thing.good:not(:has(b)), .rh-thing.bad:not(:has(b)) { background: none; }
+.rh-thing.pop { animation: rh-pop .42s cubic-bezier(.34, 1.56, .64, 1) both; }
+.rh-thing.fly { animation: rh-fly .6s cubic-bezier(.16, .84, .3, 1) both; }
+@keyframes rh-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes rh-fly { from { opacity: 0; transform: translateY(70px) rotate(-25deg) scale(.6); } 70% { opacity: 1; } }
+.rh-film .cd-cap { min-height: 3em; }
+.sg-pop.rh .sg-steps li { padding: 0; background: none; box-shadow: none; }
+.rh-stepbtn { position: relative; width: 100%; min-height: 76px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 8px 4px; border: 0; border-radius: 14px; background: #fff; color: #16264D; box-shadow: 0 0 0 1px rgba(22, 38, 77, .12), 0 2px 0 rgba(22, 38, 77, .12); }
+.sg-steps li.is-on .rh-stepbtn { background: #16264D; color: #fff; }
+.rh-stepbtn img { width: 34px; height: 34px; object-fit: contain; }
+.rh-stepbtn b { font: 800 .8rem/1.15 var(--font-display, inherit); }
+.rh-stepbtn i { position: absolute; left: 5px; top: 5px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: #16264D; color: #fff; font: 900 12px/1 var(--font-display, inherit); font-style: normal; }
+.sg-steps li.is-on .rh-stepbtn i { background: #F1ECE1; color: #16264D; }
+.rh-deck { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rh-card { position: relative; width: 100%; display: grid; gap: 6px; padding: 5px 5px 8px; border: 0; border-radius: 14px; background: #fff; color: #16264D; box-shadow: 0 0 0 1px rgba(22, 38, 77, .12), 0 3px 0 rgba(22, 38, 77, .18); }
+.rh-card:active { transform: scale(.96); }
+.rh-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.rh-card b { font: 850 .78rem/1.15 var(--font-header); text-align: center; }
+.rh-card-n { position: absolute; left: 9px; top: 9px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #16264D; color: #fff; font: 900 12px/1 var(--font-header); box-shadow: 0 0 0 2px #fff; }
+.rh-cv { aspect-ratio: 3 / 4; }
+.rh-face { display: grid; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 0 0 4px #fff; }
+.rh-face img { width: 100%; height: 100%; object-fit: cover; }
+.rh-face b { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 6px 4px; border-radius: 10px; background: #16264D; color: #fff; text-align: center; font: 900 1rem/1.1 var(--font-header); }
+.rh-back { display: grid; place-items: center; border-radius: 16px; background: #16264D; box-shadow: 0 0 0 4px #fff; }
+.rh-back img { width: 70% !important; height: auto !important; }
+@media (prefers-reduced-motion: reduce) { .rh-thing.pop, .rh-thing.fly { animation: none; } }
+body.rm .rh-thing { animation: none; }

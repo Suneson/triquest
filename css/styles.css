@@ -2623,7 +2623,7 @@ h1, h2, h3, h4, .btn, .tab, .sh-title-text, .gw-row-h, .lvl-chip, .data-num, .dg
 .dg-track::after { content: ''; position: absolute; left: 6px; right: 6px; top: 2px; height: 42%; border-radius: 9999px; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .08)); }
 .dg-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f) * 100%); border-radius: 9999px;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 0 10px var(--glow, transparent); transition: width 400ms ease; }
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 0 10px var(--glow, transparent); transition: width var(--t-fill); }
 .dg-gauge.is-coins .dg-fill { --glow: rgba(255, 210, 80, .8); background: linear-gradient(#FFE78A, #F2C14E 55%, #C98F1E); }
 .dg-gauge.is-carbs .dg-fill { --glow: rgba(120, 190, 255, .8); background: linear-gradient(#B8E1FF, #4FA8F0 55%, #1F6FC2); }
 .dg-gauge.is-stamina .dg-fill { --glow: rgba(255, 230, 60, .8); background: linear-gradient(#FFF59A, #FFE600 50%, #FFB800); }
@@ -2633,6 +2633,11 @@ h1, h2, h3, h4, .btn, .tab, .sh-title-text, .gw-row-h, .lvl-chip, .data-num, .dg
 @keyframes dg-sheen { from { transform: translateX(-100%); } to { transform: translateX(275%); } }
 .dg-num { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-end; padding-right: 20px;
   font-size: var(--fs-md); color: #fff; text-shadow: 0 2px 3px rgba(0, 0, 0, .8), 0 0 2px #000; }
+/* coins or carbs that went up since the HUD was last drawn: the number bumps once, from where it reads */
+.dg-gauge.is-up .dg-num { transform-origin: calc(100% - 20px) 50%; animation: dg-num-up var(--pop-ms) var(--ease-out); }
+@keyframes dg-num-up { 35% { scale: 1.18; } }
+@media (prefers-reduced-motion: reduce) { .dg-gauge.is-up .dg-num { animation: none; } }
+body.rm .dg-gauge.is-up .dg-num { animation: none; }
 .dg-ico { position: absolute; right: 0; top: 50%; width: 34px; height: 34px; transform: translateY(-50%); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
 
 /* the room's plate, under the HUD */

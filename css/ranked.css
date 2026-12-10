@@ -220,6 +220,14 @@ form > .rkn { margin-bottom: 12px; }
 .rr-state.is-lock { background: rgba(10, 21, 48, .8); box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
 .rr-state svg { width: 22px; height: 22px; }
 .rr-claim { --bh: 46px; min-width: 108px; }
+/* the bar is still on its way: the chest waits, locked; it unlocks as the bar passes (rank-road-view.js paint) */
+.rr-row.is-ahead .rr-claim { visibility: hidden; }
+.rr-row.is-ahead .rr-chest { animation: none; filter: grayscale(.55) brightness(.72) drop-shadow(0 6px 6px rgba(0, 0, 0, .5)); }
+.rr-row.is-reach .rr-claim { animation: rr-reach var(--pop-ms) var(--spring-pop) both; }
+.rr-row.is-reach .rr-chest { transition: filter var(--t-enter); }
+@keyframes rr-reach { from { scale: .8; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rr-row.is-reach .rr-claim { animation: none; } }
+body.rm .rr-row.is-reach .rr-claim { animation: none; }
 .rr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .rr-head { position: relative; display: grid; justify-items: center; gap: 8px; padding: 14px 0 10px; }
 .rr-head > .rr-tr { display: none; }

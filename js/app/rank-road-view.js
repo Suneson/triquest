@@ -134,6 +134,12 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
     const y0 = marks[0].y; const yTop = marks.at(-1).y;
     Object.assign(track.style, { top: `${yTop}px`, height: `${y0 - yTop}px` });
     fill.style.height = `${Math.max(0, y0 - yAt(v))}px`;
+    // a chest the bar hasn't reached yet waits, and unlocks with a pop as the bar goes past it
+    for (const li of root.querySelectorAll('.rr-row.is-can')) {
+      const ahead = +li.dataset.tr > v + 0.5;
+      if (li.classList.contains('is-ahead') && !ahead) li.classList.add('is-reach');
+      li.classList.toggle('is-ahead', ahead);
+    }
   };
 
   // ---- scrolling: the arenas grow as they come to the middle; the jump-back button when you're off screen ----

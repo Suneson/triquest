@@ -228,9 +228,15 @@ const stageLayout = () => ({ rows: [ALL_ROOMS.map((room, i) => ({ room, geom: ge
 
 // ---- the HUD -----------------------------------------------------------------------------
 
+// what each gauge showed last time: coins and carbs that went up since then pop once (polish.css);
+// stamina refills by itself every few minutes, so it never pops
+const lastShown = {};
+
 function gauge(kind, value, max, icon, label) {
   const f = Math.max(0, Math.min(1, value / max));
-  return `<div class="dg-gauge is-${kind}" role="img" aria-label="${esc(label)}" style="--f:${f.toFixed(4)}">
+  const up = kind !== 'stamina' && lastShown[kind] != null && value > lastShown[kind];
+  lastShown[kind] = value;
+  return `<div class="dg-gauge is-${kind}${up ? ' is-up' : ''}" role="img" aria-label="${esc(label)}" style="--f:${f.toFixed(4)}">
     <span class="dg-track"><i class="dg-fill"></i><b class="dg-num" data-dg-${kind}>${fmtNum(value)}</b></span>
     <img class="dg-ico" src="${icon}" width="64" height="64" alt="">
   </div>`;

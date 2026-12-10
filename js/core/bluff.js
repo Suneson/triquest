@@ -1,8 +1,9 @@
 // bluff.js: the club race, "Call the bluff": call your weekend, do it, catch them bluffing. Pure.
 // The server keeps the same rules (0063_bluff_race.sql, bluff_rules(); 0065_race_km_and_stakes.sql); tests/bluff*.test.js hold the two together.
 //
-// On Thursday you pick your sport and call your km in it; only that sport counts. Points make the sports even: 1 km run
-// = 3 km ride = 333 m swim, at most 30 points a day. From Friday it's a race between two clubs. Making your call is worth 10% of it more. Missing costs nothing, unless a rival put a
+// On Thursday you tick your sports (one, two or all three) and call your weekend in them; only those count. Points make
+// the sports even: 1 km run = 3 km ride = 333 m swim, at most 30 points a day. One sport: you call it in km of it. More:
+// you call it in points (0079). From Friday it's a race between two clubs. Making your call is worth 10% of it more. Missing costs nothing, unless a rival put a
 // banana in front of you: then you slip and lose 20% of it. Make it and you jump the banana, for 10% more again.
 // A gel from a teammate adds 5% when you make it.
 
@@ -45,7 +46,36 @@ export const SPORTS = ['swim', 'bike', 'run'];
 export const TIMES_KM = { swim: 3, bike: 1 / 3, run: 1 };
 /** Points in km of a sport. */
 export const inKm = (points, sport) => Math.round((points / (TIMES_KM[sport] || 1)) * 10) / 10;
-export const legOf = (p) => (SPORTS.includes(p?.leg) ? p.leg : 'run');
+/** The sports a racer called, in race order: `legs` (0079), or their one `leg`. */
+export const legsOf = (p) => { const l = Array.isArray(p?.legs) ? SPORTS.filter((s) => p.legs.includes(s)) : []; return l.length ? l : [SPORTS.includes(p?.leg) ? p.leg : 'run']; };
+/** Their main sport: the one they race in 3D (the first they ticked in race order, unless `leg` is one of them). */
+export const legOf = (p) => { const l = legsOf(p); return l.includes(p?.leg) ? p.leg : l[0]; };
+/** Whether a racer's call is in points (two or three sports) rather than km of one. */
+export const inPoints = (p) => legsOf(p).length > 1;
+/**
+ * The least you may call in these sports (bluff_state().me.floors): 90% of last week's points in them, keyed by the
+ * sports in race order joined with '+' ('swim+run'). Without that key: the highest of their own floors.
+ */
+export const floorFor = (floors = {}, legs = ['run']) => {
+  const l = legsOf({ legs }); const v = Number(floors?.[l.join('+')]);
+  return Math.max(BLUFF.minCall, Number.isFinite(v) ? v : Math.max(0, ...l.map((x) => Number(floors?.[x]) || 0)));
+};
+/**
+ * How a racer's points read: km of their one sport, or points. { n, unit: 'km' | 'pts' }.
+ */
+export const amountOf = (points, p) => (inPoints(p) ? { n: Math.round(points * 10) / 10, unit: 'pts' } : { n: inKm(points, legOf(p)), unit: 'km' });
+/**
+ * Each sport's share of a racer's points so far, { swim, bike, run } summing to 1, in tenths (0079 bluff_split): what the
+ * bar is coloured by. One sport: all of it. Nothing yet: the sports they ticked, evenly.
+ */
+export function splitOf(p) {
+  const legs = legsOf(p); const raw = p?.split && typeof p.split === 'object' ? p.split : null;
+  const tot = raw ? SPORTS.reduce((a, s) => a + (Number(raw[s]) || 0), 0) : 0;
+  const out = {}; for (const s of SPORTS) out[s] = 0;
+  if (tot > 0) for (const s of SPORTS) out[s] = (Number(raw[s]) || 0) / tot;
+  else for (const s of legs) out[s] = 1 / legs.length;
+  return out;
+}
 /** A team in the order it races: [{ p, sport }], the swimmers first, then the bikes, then the runners. Any mix will do. */
 export const relay = (players) => SPORTS.flatMap((sport) => players.filter((p) => p.spot === 'in' && legOf(p) === sport).map((p) => ({ p, sport })));
 /** Who of a team is on the course in 3D, three at most, in that order. `first`: keys that go first. */
@@ -73,9 +103,12 @@ export const phaseEnd = (phase, go) => go + { call: 0, race: TIMES.fog, fog: TIM
 export function practice({ crew, bots, club, look, name, now = Date.now(), rnd = Math.random, map = 'village' }) {
   const go = now + 8 * H;
   const call = (n) => Math.round(n * (0.8 + rnd() * 0.5));
-  const us = [{ key: 'me', name, look, call: null, spot: 'in' }, ...crew.map((c, i) => ({ ...c, call: call(18), spot: 'in', leg: ['swim', 'run'][i % 2] }))];
+  const us = [{ key: 'me', name, look, call: null, spot: 'in' }, ...crew.map((c, i) => ({ ...c, call: call(18), spot: 'in', ...[{ leg: 'swim', legs: ['swim', 'run'] }, { leg: 'run' }][i % 2] }))];
   const them = bots.map((id, i) => ({ key: `bot:${id}`, call: call(20), spot: 'in', leg: ['run', 'swim', 'bike'][i % 3] }));
   for (const p of [...us, ...them]) if (p.call) p.total = p.call * (0.75 + rnd() * 0.5);
+  // what each sport brought: a teammate on two sports did a bit more of the first
+  const mix = (p) => { const l = legsOf(p); p.split = Object.fromEntries(l.map((x, i) => [x, l.length === 1 ? 1 : Math.round(10 * (i ? 0.4 : 0.6) / (l.length - 1 || 1)) / 10])); };
+  for (const p of [...us, ...them]) mix(p);
   const s = { practice: true, now, go, phase: 'call', club, me: { key: 'me', call: null, floors: { swim: 6, bike: 10, run: 12 } }, in: us.slice(1), race: null };
   const sum = (l, f) => l.reduce((a, p) => a + f(p), 0);
   const share = (l, part) => Math.min(1, Math.round((sum(l, (p) => p.total * part) / (Math.max(sum(us, (p) => p.call), sum(them, (p) => p.call)) * BLUFF.road)) * 20) / 20);
@@ -97,7 +130,11 @@ export function practice({ crew, bots, club, look, name, now = Date.now(), rnd =
   const find = (key) => [...us, ...them].find((x) => x.key === key);
   return {
     get state() { return s; },
-    call(n, leg) { s.me.call = us[0].call = n; s.me.leg = us[0].leg = leg || 'run'; s.in = us; return s; },
+    /** `legs`: the sports ticked (or one sport, as before). */
+    call(n, legs) {
+      const l = legsOf({ legs: [].concat(legs || 'run') }); s.me.call = us[0].call = n;
+      s.me.legs = us[0].legs = l; s.me.leg = us[0].leg = l[0]; mix(us[0]); s.in = us; return s;
+    },
     /** A card from the box (0076 bluff_throw): on a racer, on your club, or on you. */
     throw(kind, target, value) {
       const until = (h) => new Date(s.now + h * H).toISOString(); const fx = (p, k, v = true) => { p.fx = { ...p.fx, [k]: v }; };

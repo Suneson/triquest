@@ -1,7 +1,7 @@
 // bluff.test.js: the club race's rules (js/core/bluff.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bluffScore, inKm, practice, phaseEnd, relay, castOf, gapOf, bonusOf } from '../js/core/bluff.js';
+import { bluffScore, inKm, practice, phaseEnd, relay, castOf, gapOf, bonusOf, legsOf, legOf, inPoints, floorFor, amountOf, splitOf } from '../js/core/bluff.js';
 
 test('the table the game is sold on: a call of 20', () => {
   assert.equal(bluffScore(22, 20), 24);
@@ -37,4 +37,18 @@ test('the practice race goes from the call to the line', () => {
   assert.equal(s.me.final, 12);
   assert.ok(['us', 'them', 'tie'].includes(s.race.won));
   assert.equal(phaseEnd('race', 0), 60 * 3600e3);
+});
+
+test('multisport calls: sports in race order, points not km, the floor, the split (0079)', () => {
+  assert.deepEqual([legsOf({ legs: ['run', 'swim', 'x'] }), legsOf({ leg: 'bike' }), legsOf({})], [['swim', 'run'], ['bike'], ['run']]);
+  assert.deepEqual([legOf({ legs: ['run', 'bike'] }), legOf({ legs: ['run', 'bike'], leg: 'run' }), legOf({ leg: 'swim' })], ['bike', 'run', 'swim']);
+  assert.deepEqual([inPoints({ leg: 'run' }), inPoints({ legs: ['bike', 'run'] })], [false, true]);
+  assert.deepEqual([amountOf(20, { leg: 'bike' }), amountOf(20.04, { legs: ['swim', 'run'] })], [{ n: 60, unit: 'km' }, { n: 20, unit: 'pts' }]);
+  const floors = { swim: 6, bike: 10, run: 12, 'bike+run': 19 };
+  assert.deepEqual([floorFor(floors, ['run', 'bike']), floorFor(floors, ['swim', 'run']), floorFor({}, ['swim'])], [19, 12, 3]);
+  assert.deepEqual(splitOf({ legs: ['bike', 'run'], split: { bike: 3, run: 1 } }), { swim: 0, bike: 0.75, run: 0.25 });
+  assert.deepEqual(splitOf({ legs: ['bike', 'run'] }), { swim: 0, bike: 0.5, run: 0.5 });
+  const p = practice({ crew: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }], bots: ['x'], club: {}, look: {}, name: 'Me', rnd: () => 0.5 });
+  const s = p.call(30, ['run', 'swim']);
+  assert.deepEqual([s.me.legs, s.me.leg, s.in[1].legs, Object.keys(s.in[0].split)], [['swim', 'run'], 'swim', ['swim', 'run'], ['swim', 'run']]);
 });

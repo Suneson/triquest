@@ -64,7 +64,7 @@
 .sc-hit { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .sc-hit[disabled], .sc-hit[aria-disabled="true"] { cursor: default; }
 .sc-hit:focus-visible { outline: 3px solid var(--text-white); outline-offset: 2px; }
-.sc-card.is-shake { animation: sc-shake 320ms steps(6, end); }
+.sc-card.is-shake { animation: sc-shake 320ms var(--ease-out); }
 @keyframes sc-shake { 0%, 100% { translate: 0; } 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 /* name, top left; the (i), top right, above the hit area */
 .sc-head { position: absolute; left: 8%; right: 29%; top: 5.5%; pointer-events: none; }

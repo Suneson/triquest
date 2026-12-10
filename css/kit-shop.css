@@ -67,7 +67,7 @@
 .ks-card.is-short .ks-price b { color: #FF9C94; }
 .ks-card.is-owned { filter: saturate(.55) brightness(.92); }
 .ks-card.is-sk { cursor: default; opacity: .55; }
-.ks-card.is-shake { animation: sc-shake 320ms steps(6, end); }
+.ks-card.is-shake { animation: sc-shake 320ms var(--ease-out); }
 .ks-card.is-fresh .ks-pic > img { animation: sc-pop 420ms cubic-bezier(.3, 1.6, .5, 1); }
 
 @media (prefers-reduced-motion: reduce) { .ks-card, .ks-card.is-fresh .ks-pic > img, .ks-card.is-shake { transition: none; animation: none; } }

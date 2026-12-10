@@ -89,7 +89,7 @@ body.jh-mode { --bg: var(--bg-canvas); background: var(--bg-canvas); }
 .jh-track { position: relative; height: 14px; border-radius: 9999px; background: #0A2715; overflow: hidden;
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .08); }
 .jh-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #4A8FE6, #A9D3FF);
-  box-shadow: 0 0 10px rgba(169, 211, 255, .6); transition: width 400ms ease; }
+  box-shadow: 0 0 10px rgba(169, 211, 255, .6); transition: width var(--t-fill); }
 .jh-prog-note { margin: 0; font-size: 14px; color: var(--mint-light); }
 .jh-prog-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 

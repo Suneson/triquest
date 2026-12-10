@@ -136,7 +136,7 @@
 .tab .tab-img { transform-origin: 50% 100%; }
 .tab.active .tab-img.hop { animation: tab-hop var(--pop-ms) var(--spring-pop), tab-breathe 2.8s ease-in-out var(--pop-ms) infinite; }
 /* it leaves the bar squashed, as if it had pushed off */
-@keyframes tab-hop { from { transform: translateY(0) scale(1.14, .78); } to { transform: translateY(-12px); } }
+@keyframes tab-hop { from { transform: translateY(0) scale(1.14, .78); } to { transform: translateY(-2px) scale(1.22); } }
 @keyframes tab-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
 .tab-badge { animation: badge-nudge 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes badge-nudge { 0%, 84%, 100% { rotate: 0deg; scale: 1; } 88% { rotate: -10deg; scale: 1.12; } 92% { rotate: 8deg; scale: 1.12; } 96% { rotate: -4deg; } }

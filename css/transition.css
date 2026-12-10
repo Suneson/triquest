@@ -21,7 +21,7 @@
 .tr-top { left: 0 !important; right: 0; top: 0; bottom: auto !important; width: 100% !important; height: auto !important; aspect-ratio: 1100 / 441; min-height: 120px;
   background-size: 100% 100% !important; transform: translateY(-105%); z-index: 1; }
 .tr-cover.is-shut .tr-top { transform: none; transition: transform 300ms cubic-bezier(.23, 1, .32, 1); }
-.tr-cover.is-open .tr-top { transform: translateY(-105%); transition: transform 300ms ease-in calc(var(--open) * .5); }
+.tr-cover.is-open .tr-top { transform: translateY(-105%); transition: transform 180ms var(--ease-in) calc(var(--open) * .5); }
 .tr-cover.is-calm i { transition: opacity 180ms ease !important; transform: none !important; opacity: 0; }
 .tr-cover.is-calm.is-shut i { opacity: 1; }
 .tr-cover.is-calm.is-open i { opacity: 0; }

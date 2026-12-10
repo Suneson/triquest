@@ -17,6 +17,18 @@ import { mountCustomer } from './coffee3d.js';
 import { bossesOut } from '../core/bosses.js';
 import { releaseDay } from '../core/releases.js';
 import { isChestAdmin } from './chests-state.js';
+import { DUR, EASE_OUT } from '../core/spring.js';
+
+/** A piece let go: `place()` moves its left/top in one jump, then it glides from where it was on `translate`
+ *  (compositor only; offsetLeft/Top ignore transforms, so the held scale does not count). */
+function landed(el, place) {
+  const x0 = el.offsetLeft; const y0 = el.offsetTop;
+  place();
+  if (!el.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('rm')) return;
+  const dx = x0 - el.offsetLeft; const dy = y0 - el.offsetTop;
+  if (Math.abs(dx) + Math.abs(dy) < 1) return;
+  el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: DUR.enter, easing: EASE_OUT });
+}
 
 const ART = 'icons/Coffee';
 const KEY = 'coffeeShop';
@@ -408,7 +420,7 @@ export function openCoffeeShop({ level = null } = {}) {
       up(ev) {
         el.classList.remove('is-held');
         const p = at(scene, ev);
-        if (!drop(p)) { el.style.left = startLeft; el.style.top = startTop; sfx.play('put-down', { gain: 0.5 }); }
+        landed(el, () => { if (!drop(p)) { el.style.left = startLeft; el.style.top = startTop; sfx.play('put-down', { gain: 0.5 }); } });
       },
     };
   }
@@ -506,7 +518,7 @@ export function openCoffeeShop({ level = null } = {}) {
         // let go too soon (or off the coffee): it goes back, and you press again
         if (over && performance.now() - since >= TAMP_HOLD) { done = true; m.tamp = 1; el.classList.remove('is-held'); finishStep(1); return; }
         el.classList.remove('is-held');
-        el.style.left = `${TAMPER_REST.x}%`; el.style.top = `${TAMPER_REST.y}%`; el.style.setProperty('--p', '0');
+        landed(el, () => { el.style.left = `${TAMPER_REST.x}%`; el.style.top = `${TAMPER_REST.y}%`; el.style.setProperty('--p', '0'); });
         sfx.play('put-down', { gain: 0.5 });
       } };
     } else if (s.kind === 'lock' && e.target.closest('[data-cf-pf]')) {
@@ -647,8 +659,8 @@ export function openCoffeeShop({ level = null } = {}) {
         up(ev) {
           const q = at(finishEl, ev);
           cupEl.classList.remove('is-held');
-          if (q.y < HATCH_Y + 10) { cupEl.classList.add('is-served'); sfx.play('serve-hatch'); busy = true; setTimeout(() => { busy = false; serve(); }, 450); return; }
-          cupEl.style.left = `${COASTER.x}%`; cupEl.style.top = `${COASTER.y}%`; sfx.play('cup-down');
+          if (q.y < HATCH_Y + 10) { cupEl.classList.add('is-served'); sfx.play('serve-hatch'); busy = true; setTimeout(() => { busy = false; serve(); }, DUR.sheetOut); return; }
+          landed(cupEl, () => { cupEl.style.left = `${COASTER.x}%`; cupEl.style.top = `${COASTER.y}%`; }); sfx.play('cup-down');
         },
       };
     } else if (syrupEl) {

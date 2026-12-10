@@ -6,7 +6,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-radius: 9999px;
   background: #0F3A20; box-shadow: inset 0 0 0 2px #E6D7BD, 0 10px 24px rgba(0, 0, 0, .45); color: #F2F5FC;
   animation: cx-drop-in 420ms cubic-bezier(.2, 1.4, .4, 1) both; }
-.cx-banner.is-leaving { animation: cx-drop-out 240ms ease-in both; }
+.cx-banner.is-leaving { animation: cx-drop-out 180ms var(--ease-in) both; }
 @keyframes cx-drop-in { from { transform: translateY(-140%); } to { transform: none; } }
 @keyframes cx-drop-out { to { transform: translateY(-140%); opacity: 0; } }
 .cx-banner-main { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 60px; padding: 6px 4px 6px 6px;

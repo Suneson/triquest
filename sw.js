@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v341';
+const CACHE = 'triquest-v342';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -82,6 +82,7 @@ const ASSETS = [
   './js/dist/c-A2EO6H6E.js',
   './js/dist/c-A3CB5CPD.js',
   './js/dist/c-AB2LOL74.js',
+  './js/dist/c-ASEQYXXB.js',
   './js/dist/c-BHHKRPEY.js',
   './js/dist/c-CASVOCYW.js',
   './js/dist/c-CBMXLCLL.js',
@@ -93,7 +94,6 @@ const ASSETS = [
   './js/dist/c-GFJPS6KL.js',
   './js/dist/c-IQOWMCML.js',
   './js/dist/c-JJVZEIZG.js',
-  './js/dist/c-JMBHVYMV.js',
   './js/dist/c-KCVLSP5G.js',
   './js/dist/c-KKM2ZF62.js',
   './js/dist/c-KUMLUWI5.js',

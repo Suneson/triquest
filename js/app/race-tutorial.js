@@ -25,7 +25,7 @@ const STEPS = [
   { id: 'hello', when: () => on('[data-bl-call]'), intro: true, move: 'wave' },
   { id: 'sport', when: () => on('[data-bl-call]'), at: '.bl-screen .bl-card .bl-legs', touch: '.bl-legs', move: 'point' },
   { id: 'call', when: () => on('[data-bl-call]'), done: () => !on('[data-bl-call]'), at: '.bl-dial', touch: '.bl-dial, .bl-card input[type=range]', press: '[data-bl-call]', pic: 'tut-call', move: 'talk' },
-  { id: 'sealed', when: () => on('.bl-mine'), done: () => !on('.bl-mine'), at: '.bl-mine', press: '.bl-card [data-bl-next]', move: 'thumbs' },
+  { id: 'sealed', when: () => on('.bl-mine') && !on('.bl-lead'), done: () => !on('.bl-mine') || on('.bl-lead'), at: '.bl-mine', press: '.bl-card [data-bl-next]', move: 'thumbs' },
   { id: 'train', when: () => on('.bl-lead'), at: '.bl-lead', pic: 'tut-train', move: 'point' },
   { id: 'bars', when: () => on('.bl-teams'), at: '.bl-teams', move: 'think' },
   { id: 'box', when: () => on('[data-bl-box]'), done: () => !on('[data-bl-box]'), at: '[data-bl-box]', touch: '[data-bl-box]', press: '[data-bl-box]', pic: 'tut-box', move: 'point' },
@@ -62,7 +62,15 @@ export function runRaceTutorial(layer) {
     if (!el) { ring.hidden = true; card.classList.remove('is-up'); return; }
     // once per step, straight to the middle (a smooth scroll leaves the ring behind)
     if (!place.scrolled) { el.scrollIntoView({ block: 'center' }); place.scrolled = true; }
-    const r = el.getBoundingClientRect();
+    // the ring hugs what's drawn: the union of the children (an element can reach under its neighbours)
+    const kids = [...el.children].map((x) => x.getBoundingClientRect()).filter((b) => b.width && b.height);
+    const box = el.getBoundingClientRect();
+    const r = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+    if (kids.length) {
+      r.top = Math.max(box.top, Math.min(...kids.map((b) => b.top)) - 8);
+      r.bottom = Math.min(box.bottom, Math.max(...kids.map((b) => b.bottom)) + 8);
+    }
+    r.width = r.right - r.left; r.height = r.bottom - r.top;
     // the card goes where the target isn't, and drops its picture when they'd overlap
     const up = r.top + r.height / 2 > innerHeight * 0.5;
     card.classList.toggle('is-up', up);
@@ -138,7 +146,7 @@ export function runRaceTutorial(layer) {
       // a step that waits on the race: Next presses its button, and the step ends when the race moves on
       const b = s?.press && seen(s.press);
       if (b) { pressing = true; try { b.click(); } finally { pressing = false; } root.classList.add('is-hidden'); return; }
-      if (s?.done) return;
+      // Next never does nothing: with no button to press (the race already moved on), it just moves on too
       i += 1; shownId = null; tick();
     }
   });

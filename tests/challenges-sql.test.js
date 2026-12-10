@@ -76,6 +76,7 @@ test('JS and SQL give the same scores', { skip: !PGlite && 'PGlite not installed
     { kind: 'distance', sport: 'run', params: {} }, { kind: 'xp', sport: 'any', params: {} }, { kind: 'sessions', sport: 'any', params: {} },
     { kind: 'fastest', sport: 'run', params: { dist: '5k' } }, { kind: 'longest', sport: 'run', params: { targetMin: 60 } },
     { kind: 'climb', sport: 'bike', params: {} }, { kind: 'segment', sport: 'bike', params: { segmentId: 42 } },
+    { kind: 'best', sport: 'run', params: {} }, { kind: 'best', sport: 'bike', params: {} }, { kind: 'points', sport: 'tri', params: {} },
   ];
   for (const k of kinds) {
     const c = { id: 'p', starts_on: day(-7), ends_on: day(-1), stake: 0, payout: 'winner', state: 'open', ...k };

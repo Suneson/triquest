@@ -20,7 +20,7 @@
 .rk-bar .ic { width: 15px; height: 15px; }
 
 /* Run, Bike, Swim: three tabs standing on the panel they open */
-.rk-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 12px; align-items: end; }
+.rk-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 12px; align-items: end; }
 .rk-tabs button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 76px; padding: 6px 4px 8px; border: 0; border-radius: 18px 18px 0 0; cursor: pointer;
   background: linear-gradient(180deg, #7C8BA8, #56647F); color: #E8EEF8; font: 900 14px/1 var(--font-header); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .25); }
 .rk-tabs .ui3 { width: 46px; height: 46px; object-fit: contain; }
@@ -29,6 +29,7 @@
 .rk-tabs [data-rk-sport="run"][aria-selected="true"] { background: linear-gradient(180deg, #F0645A, #CC2F2C); }
 .rk-tabs [data-rk-sport="bike"][aria-selected="true"] { background: linear-gradient(180deg, #F8CB3C, #D69A0C); }
 .rk-tabs [data-rk-sport="swim"][aria-selected="true"] { background: linear-gradient(180deg, #55B7F5, #1F76CF); }
+.rk-tabs [data-rk-sport="tri"][aria-selected="true"] { background: linear-gradient(180deg, #8E7CF0, #5B44C9); }
 .rk-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 .rk-tabs span { text-shadow: 0 1px 0 rgba(8, 18, 44, .5), 0 0 5px rgba(8, 18, 44, .45); }
 .rk-n { position: absolute; top: -6px; right: 4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #E5383B; color: #fff; font: 900 13px/24px var(--font-header); font-style: normal; text-align: center; box-shadow: 0 0 0 2px #fff; }
@@ -36,6 +37,7 @@
 .rk-tabs:has([data-rk-sport="run"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #CC2F2C; }
 .rk-tabs:has([data-rk-sport="bike"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #D69A0C; }
 .rk-tabs:has([data-rk-sport="swim"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #1F76CF; }
+.rk-tabs:has([data-rk-sport="tri"][aria-selected="true"]) + .rk-panel { border-top: 5px solid #5B44C9; }
 .rk-go { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; }
 .rk-seek { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; color: #fff; }
 .rk-seek b { font: 900 17px/1.2 var(--font-header); }
@@ -170,3 +172,11 @@ button.du-side { cursor: pointer; } button.du-side:focus-visible { outline: 3px 
 .rkn-body { gap: 8px; padding: 12px; } .rkn-body > div + h3 { margin-top: 4px; }
 .rkn .du-win { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 6px 12px; padding: 10px 14px 12px; } .rkn .du-win p { grid-column: 1 / -1; } .rkn .du-win > b { font-size: 32px; } .rkn .du-win > b img { width: 30px; height: 30px; }
 form > .rkn { margin-bottom: 12px; }
+
+/* the ladder's rule, and the other ladders you're searching (0078) */
+.rk-rule { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 700 13px/1.3 var(--font-body, inherit); color: #DCE6FA; }
+.rk-rule svg { flex: none; width: 18px; height: 18px; }
+.rk-also { margin: 6px 0 0; font: 700 12px/1.2 var(--font-body, inherit); color: #AFC0E6; text-align: center; }
+/* a duel on the road, in your rank's arena (duel-road.js) */
+.du-road.bl-road { position: relative; inset: auto; height: clamp(190px, 34vh, 280px); margin: -16px -12px 0; border-radius: 0; overflow: hidden; background: #16264D center / cover no-repeat; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .15); }
+.du-road .bl-tags { position: absolute; inset: 0; }

@@ -65,7 +65,9 @@ export const KINDS = {
 /** Lower score wins for these. */
 export const LOWER_WINS = new Set(['fastest', 'segment']);
 /** Machines (treadmill, trainer, e-bike) never count for these. */
-const OUTDOOR = new Set(['distance', 'fastest', 'longest', 'climb', 'segment']);
+const OUTDOOR = new Set(['distance', 'best', 'points', 'fastest', 'longest', 'climb', 'segment']);
+/** Points in the triathlon ladder, per metre (as the club race: 1 km run = 3 km ride = 333 m swim). */
+const PTS_PER_M = { run: 1, bike: 1 / 3, swim: 3 };
 const SPORTS_ANY = ['run', 'bike', 'swim', 'brick'];
 
 /** Suggestions, one tap each; the custom form takes it from there. */
@@ -129,7 +131,7 @@ export function effortSec(w, sport, dist) {
 export function qualifies(c, w, planned) {
   if (!w || w.type === 'gym' || !earnsXp(w) || !hasStravaProof(w) || A(w).manual === true) return false;
   if (String(w.date) < c.starts_on || String(w.date) > c.ends_on) return false;
-  if (c.sport === 'any' ? !SPORTS_ANY.includes(w.type) : w.type !== c.sport) return false;
+  if (c.sport === 'tri' ? !['run', 'bike', 'swim'].includes(w.type) : c.sport === 'any' ? !SPORTS_ANY.includes(w.type) : w.type !== c.sport) return false;
   if (restOf(w, planned)) return false;
   if (OUTDOOR.has(c.kind)) {
     const types = FEAT_RULES.sportTypes[w.type];
@@ -189,6 +191,12 @@ export function scoreFor(c, workouts) {
     const r = cappedSum(c, q, ws, elev, R.climbDayCap[c.sport], R.climbWeekFloor[c.sport]);
     return { score: Math.round(r.total), sessions: ids, cut: r.cut };
   }
+  // the ladders (0078): your one longest workout; or everything, in points
+  if (c.kind === 'best') {
+    const top = [...q].sort((a, b) => distM(b) - distM(a) || String(a.date).localeCompare(String(b.date)))[0];
+    return { score: Math.round(distM(top) / 10), sessions: [top.id], cut: false };
+  }
+  if (c.kind === 'points') return { score: Math.round(q.reduce((n, w) => n + distM(w) * (PTS_PER_M[w.type] || 0), 0) / 10), sessions: ids, cut: false };
   if (c.kind === 'xp') return { score: q.reduce((n, w) => n + contestXp(w), 0), sessions: ids, cut: false };
   if (c.kind === 'sessions') return { score: new Set(q.map((w) => w.date)).size, sessions: ids, cut: false };
   if (c.kind === 'longest') {

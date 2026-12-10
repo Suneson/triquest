@@ -2418,6 +2418,8 @@ en.chx = {
   },
   "gone": "This challenge is no longer available.",
   "kind": {
+    "best": "Longest workout",
+    "points": "Most points",
     "distance": "Most distance",
     "xp": "Most XP",
     "sessions": "Most sessions",
@@ -2427,6 +2429,7 @@ en.chx = {
     "segment": "King of the segment"
   },
   "sport": {
+    "tri": "Triathlon",
     "any": "Any (run, ride, swim)",
     "run": "Running",
     "bike": "Cycling",
@@ -4152,3 +4155,7 @@ en.baseShop.show = 'Show off';
 en.cp.showcase = { title: 'Trophy showcase', about: 'Pick the {n} boss trophies people see on your showcase when they visit your base.', theirs: 'The boss trophies they have on show.', more: 'Upgrade the showcase for another slot (3 at most).', yours: 'Boss trophies', locked: 'Beat this boss in a club race', full: 'The showcase is full: it holds {n}. Take one off first.', remove: 'Take {name} off the showcase' };
 en.flair = { title: 'Banner and crest frame', empty: 'You show no banner or frame yet.', how: 'The top 3 clubs on the monthly boss board win a banner and a crest frame for every member. Others see the ones you pick on your profile.', banner: 'Banner', frame: 'Crest frame', none: 'None', place: '{n}. place', failed: 'That did not save. Try again.', aria: 'Boss board banner: place {banner}. Crest frame: place {frame}.' };
 en.testLevels.group.show = 'Showcase';
+// the four 1v1 ladders (0078)
+Object.assign(en.ranked, { pts: '{n} pts', ladder: { best: 'Your one best workout in {h} hours counts: the longest, or the fastest.', tri: 'Triathlon: {h} hours, and every swim, ride and run counts, in points (1 km run = 3 km ride = 333 m swim).', also: 'Also searching: {list}' } });
+en.ranked.kind.best = 'Longest workout';
+en.ranked.ladderName = { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' };

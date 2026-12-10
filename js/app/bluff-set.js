@@ -20,6 +20,19 @@ const SETS = {
     props: { hut: [4.4, 3.39, 6], larch: [2.5, 3.4, 4.2], rock: [2, 1.52, 3.6], cairn: [1.27, 1.6, 3.4] }, row: ['larch', 'rock', 'hut', 'cairn', 'larch', 'rock', 'larch', 'cairn', 'hut', 'larch'] },
   blizzard: { sky: 0xc5d3e0, haze: 0xe9eff5, fog: [11, 40], light: [0xf4f8ff, 0x9aa8b6, 1.9, 1.7], far: `${M}/blizzard-backdrop.webp`, grass: `${M}/blizzard-ground.webp`, snow: true,
     props: { cabin: [4.4, 3.48, 6], pine: [2.77, 3.6, 4.3], marker: [1.01, 1.7, 3.3], snowman: [1.35, 1.5, 3.5] }, row: ['pine', 'marker', 'cabin', 'pine', 'snowman', 'pine', 'marker', 'pine', 'cabin', 'pine'] },
+  // the 1v1 arenas, one a rank (duel-road.js): a country lane at Bronze up to the world final at Champion
+  'arena-bronze': { sky: 0x78b4ee, haze: 0xdfeaf0, fog: [20, 54], light: [0xf6f8ff, 0x7f9470, 1.8, 2.4], far: `${M}/arena-bronze-backdrop.webp`, grass: `${M}/arena-bronze-ground.webp`,
+    props: { bales: [1.81, 1.4, 3.6], fence: [1.75, 1.0, 3.2], tractor: [2.9, 2.2, 4.6] }, row: ['fence', 'bales', 'fence', 'tractor', 'fence', 'bales', 'fence', 'fence', 'bales', 'tractor'] },
+  'arena-silver': { sky: 0x6fa9ea, haze: 0xdde8f0, fog: [18, 52], light: [0xf4f7ff, 0x86929c, 1.8, 2.3], far: `${M}/arena-silver-backdrop.webp`, grass: `${M}/arena-silver-ground.webp`,
+    props: { bunting: [2.74, 3.3, 3.6], cones: [1.79, 1.5, 3.3], stand: [3.46, 2.6, 4.4] }, row: ['bunting', 'cones', 'stand', 'bunting', 'cones', 'bunting', 'stand', 'cones', 'bunting', 'cones'] },
+  'arena-gold': { sky: 0x5fa4ee, haze: 0xe8eef4, fog: [20, 56], light: [0xfff8ea, 0x9a8f7a, 1.9, 2.6], far: `${M}/arena-gold-backdrop.webp`, grass: `${M}/arena-gold-ground.webp`,
+    props: { arch: [3.77, 2.6, 5.4], barrier: [1.34, 1.0, 3.0], palm: [2.46, 3.7, 4.2] }, row: ['palm', 'barrier', 'palm', 'barrier', 'arch', 'palm', 'barrier', 'palm', 'barrier', 'palm'] },
+  'arena-platinum': { sky: 0x9fb4cc, haze: 0xc9d4e0, fog: [14, 44], light: [0xf0f4ff, 0x7d8796, 1.9, 1.8], far: `${M}/arena-platinum-backdrop.webp`, grass: `${M}/arena-platinum-ground.webp`,
+    props: { lamp: [2.5, 4.4, 4.0], rail: [1.71, 1.0, 3.0], seats: [3.05, 1.9, 4.4] }, row: ['rail', 'lamp', 'seats', 'rail', 'rail', 'lamp', 'seats', 'rail', 'lamp', 'rail'] },
+  'arena-diamond': { sky: 0x6c9fdc, haze: 0xdae4ee, fog: [18, 52], light: [0xfff6e6, 0x8a8f9a, 1.9, 2.4], far: `${M}/arena-diamond-backdrop.webp`, grass: `${M}/arena-diamond-ground.webp`,
+    props: { fans: [3.03, 2.4, 4.6], screen: [3.51, 3.0, 5.0], podium: [2.54, 1.2, 3.6] }, row: ['fans', 'podium', 'screen', 'fans', 'fans', 'screen', 'podium', 'fans', 'screen', 'fans'] },
+  'arena-champion': { sky: 0x0b1530, haze: 0x1e2c52, fog: [16, 50], light: [0xdfe8ff, 0x24304f, 1.6, 2.2], far: `${M}/arena-champion-backdrop.webp`, grass: `${M}/arena-champion-ground.webp`,
+    props: { torch: [1.26, 2.6, 4.0], fireworks: [1.3, 1.8, 4.4], trophy: [1.7, 2.2, 4.8] }, row: ['torch', 'fireworks', 'torch', 'trophy', 'torch', 'fireworks', 'torch', 'torch', 'trophy', 'fireworks'] },
 };
 
 /** `redraw`: called when a picture has come in. `map`: forest, summit, blizzard or village. */

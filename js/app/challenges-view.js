@@ -23,15 +23,17 @@ import { featById } from '../core/feats.js';
 import { earnsXp, hasStravaProof } from '../core/xp-rules.js';
 import {
   challengesEnabled, challengesState, challengeById, peopleOf, rivalOf, resultOf, standingsOf, myStatus, me, onChallenges,
-  refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf,
+  refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf, myRanked,
 } from './challenges-state.js';
 import { duelBody, COIN } from './duel-view.js';
+import { placeDuelRoad, dropDuelRoad } from './duel-road.js';
+import { ladderOf } from '../core/ranked.js';
 import { walletNow } from './gear-state.js';
 import { accepted } from './social.js';
 import { currentUser } from './auth.js';
 import * as store from './store.js';
 
-const KIND_ICON = { distance: 'route', xp: 'xp', sessions: 'calendar', fastest: 'bolt', longest: 'clock', climb: 'flag', segment: 'target' };
+const KIND_ICON = { distance: 'route', best: 'route', points: 'route', xp: 'xp', sessions: 'calendar', fastest: 'bolt', longest: 'clock', climb: 'flag', segment: 'target' };
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const coin = (n) => `<span class="cur-amt is-coins"><img class="cur-ico is-img" src="icons/Pixelart/GEAR/coin.png" width="64" height="64" alt=""><b class="data-num">${fmtNum(n)}</b></span>`;
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
@@ -49,7 +51,8 @@ export const kindName = (c) => (c.kind === 'fastest' && c.params?.dist ? t('rank
 export function scoreText(kind, score) {
   if (score == null) return t('chx.noShow');
   switch (kind) {
-    case 'distance': return t('feat.ui.km', { n: fmtNum(score / 100, { maximumFractionDigits: 2 }) });
+    case 'distance': case 'best': return t('feat.ui.km', { n: fmtNum(score / 100, { maximumFractionDigits: 2 }) });
+    case 'points': return t('ranked.pts', { n: fmtNum(score / 100, { maximumFractionDigits: 1 }) });
     case 'climb': return t('feat.ui.m', { n: fmtNum(score) });
     case 'xp': return t('chx.xp', { n: fmtNum(score) });
     case 'sessions': return t('chx.days', { n: fmtNum(score) });
@@ -158,7 +161,7 @@ export function openChallenges() {
 
 export function openChallenge(id) {
   let off = null;
-  const root = openLayer('challenge', { className: 'gear-layer', instant: true, reuse: false, onClose: () => off?.() });
+  const root = openLayer('challenge', { className: 'gear-layer', instant: true, reuse: false, onClose: () => { off?.(); dropDuelRoad(); } });
   const draw = () => {
     const c = challengeById(id);
     if (!c) {
@@ -180,6 +183,9 @@ export function openChallenge(id) {
         ${act ? `<div class="du-act">${act}</div>` : ''}
         <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-haspopup="dialog" aria-label="${esc(t('ranked.how'))}">i</button></div>
       </div>`;
+      // the duel races on the road, in the arena of your rank in its ladder
+      const slot = root.querySelector('[data-du-road]');
+      if (slot) placeDuelRoad(slot, c.id, { arena: ladderOf(myRanked(), c.sport).tier, sport: c.sport, ahead: Number(slot.dataset.ahead) || 0, me: t('chx.you'), them: slot.dataset.them });
       return;
     }
     const people = peopleOf(id).filter((p) => p.status === 'joined');

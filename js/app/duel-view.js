@@ -68,6 +68,7 @@ export function duelBody(c, { scoreText, kindName }) {
   const tone = joined && started ? (ahead > 0 ? ' is-up' : ahead < 0 ? ' is-down' : '') : '';
   return `<section class="du${tone}" aria-label="${esc(kindName(c))}">
     <div class="du-stage">
+      <div data-du-road data-ahead="${ahead}" data-them="${esc(them?.display_name || '')}"></div>
       <p class="du-line" aria-live="polite">${esc(line)}</p>
       <div class="du-vs"><span class="du-side">${side('is-you', you ? you.display_name : '', score(mine), ahead > 0)}</span>${ui3(phase === 'settled' && joined && ahead > 0 ? 'won' : 'vs')}
         <${tag} class="du-side"${open}>${side('is-them', them?.display_name, theirs, ahead < 0)}</${tag}></div>

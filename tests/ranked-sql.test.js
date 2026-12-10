@@ -51,10 +51,11 @@ const as = (db, uid) => db.query(`select set_config('test.uid', $1, false)`, [ui
 const code = (p) => p.then(() => 'ok', (e) => String(e.message).replace(/^.*ch:/, ''));
 const coins = async (db, uid) => Number((await db.query('select coins from public.wallet_fold($1)', [uid])).rows[0].coins);
 const history = () => [-20, -18, -16, -14, -12, -10].map((k) => st(day(k), 'run', 5, 30));
-const me = async (db, uid) => { await as(db, uid); return (await db.query('select public.ranked_me() as m')).rows[0].m; };
+const meAll = async (db, uid) => { await as(db, uid); return (await db.query('select public.ranked_me() as m')).rows[0].m; };
+const me = async (db, uid) => { const { ladders, ...m } = await meAll(db, uid); return m; };
 async function post(db, uid, over = {}) {
   await as(db, uid);
-  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'distance', sport: 'run', days: 2, stake: 50, params: {}, ...over }])).rows[0].id;
+  return (await db.query('select public.create_ranked($1) as id', [{ kind: 'best', sport: 'run', days: 2, stake: 50, params: {}, ...over }])).rows[0].id;
 }
 const backdate = (db, id, from, to) => db.query('update public.challenges set starts_on = $2, ends_on = $3 where id = $1', [id, day(from), day(to)]);
 
@@ -94,7 +95,7 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   await as(db, U.ana); await db.query('select public.cancel_challenge($1)', [again]);
   // the duel runs: Ana runs more
   await backdate(db, id, -6, -4);
-  await put(db, U.ana, [st(day(-5), 'run', 12, 60), st(day(-4), 'run', 18, 90)]);   // no week ceiling in a duel
+  await put(db, U.ana, [st(day(-5), 'run', 12, 60), st(day(-4), 'run', 18, 90)]);   // only her longest counts: 18 km
   await put(db, U.ben, [st(day(-5), 'run', 6.7, 45)]);   // Ana sees 6: rounded to 2 km
   await as(db, U.ana);
   const before_ = (await db.query('select * from public.ranked_rivals()')).rows[0];
@@ -102,10 +103,13 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   assert.equal((await db.query('select public.resolve_challenge($1) as s', [id])).rows[0].s, 'settled');
   assert.equal(await coins(db, U.ana), mid.ana + 95 + 20, 'the pot of 100 less 5%, and the Bronze bonus');
   const after = (await db.query('select * from public.ranked_rivals()')).rows[0];
-  assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [3000, 600, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [3000, 600, 1]);
+  assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [1800, 600, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [1800, 600, 1]);
   assert.equal(await coins(db, U.ben), mid.ben);
   assert.deepEqual(await me(db, U.ana), { trophies: 30, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 2 });
   assert.deepEqual(await me(db, U.ben), { trophies: 0, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 3 });
+  // each ladder its own: the run duel is in run's, the others untouched
+  const l = (await meAll(db, U.ana)).ladders;
+  assert.deepEqual([l.run.trophies, l.run.duels, l.bike.duels, l.tri.duels], [30, 1, 0, 0]);
   const rows = (await db.query('select rows from public.challenge_results where challenge_id = $1', [id])).rows[0].rows;
   assert.deepEqual(rows.map((r) => r.bonus ?? 0), [20, 0]);
 });
@@ -124,10 +128,11 @@ test('ranked limits: the board, its cap, the window, three at once', { skip: !PG
   await db.query(`update public.challenges set rank_tier = 'silver' where id = $1`, [id]);
   await as(db, U.ben);
   assert.equal(await code(db.query('select public.join_challenge($1)', [id])), 'ranked_board');
-  // three at once
+  // four at once
   await post(db, U.ana, { stake: 20, kind: 'fastest', params: { dist: '400m' } });
   await post(db, U.ana, { stake: 20, sport: 'bike' });
-  assert.equal(await code(post(db, U.ana, { stake: 20, sport: 'swim' })), 'ranked_active');
+  await post(db, U.ana, { stake: 20, sport: 'swim' });
+  assert.equal(await code(post(db, U.ana, { stake: 20, sport: 'bike' })), 'ranked_active');
 });
 
 test('find a match: the same sport and near in trophies, 48 hours, no backing out', { skip: !PGlite && 'PGlite not installed' }, async () => {
@@ -144,15 +149,44 @@ test('find a match: the same sport and near in trophies, 48 hours, no backing ou
   const c = (await db.query(`select kind, sport, matched, stake, (ends_on - starts_on) as span, (starts_on - current_date) as lead from public.challenges where id = $1`, [m.id])).rows[0];
   assert.ok(MATCH_RULES.draws.run.some((d) => d.kind === c.kind));
   assert.deepEqual([c.sport, c.matched, c.stake, c.span, c.lead], ['run', true, 0, 1, 1]);
+  assert.equal(await code(search(U.ben, 'run')), 'ranked_ladder', 'one duel per ladder');
   assert.equal((await db.query(`select 1 from public.notifications where kind = 'ranked_match'`)).rows.length, 2);
   assert.equal(await code(db.query('select public.decline_challenge($1)', [m.id])), 'matched');
   await as(db, U.ana);
-  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s, null, 'paired: looking does not search again');
+  assert.deepEqual((await db.query('select public.ranked_search_look() as s')).rows[0].s, [], 'paired: looking does not search again');
   assert.equal(await code(db.query('select public.cancel_challenge($1)', [m.id])), 'matched');
   // the same two aren't paired again this week
-  assert.equal((await search(U.ana, 'run')).state, 'searching');
-  assert.equal((await search(U.ben, 'run')).state, 'searching');
-  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s.sport, 'run');
+  // (both are in a run duel already, so they search another ladder: every ladder at once)
+  assert.equal((await search(U.ana, 'bike')).state, 'searching');
+  assert.equal((await search(U.ana, 'tri')).state, 'searching');
+  assert.deepEqual((await db.query('select public.ranked_search_look() as s')).rows[0].s.map((x) => x.sport), ['bike', 'tri']);
+  assert.equal((await search(U.ben, 'bike')).state, 'searching', 'the same two not again this week');
+  await as(db, U.ana);
+  await db.query(`select public.ranked_search_stop('bike')`);
+  assert.deepEqual((await db.query('select public.ranked_search_look() as s')).rows[0].s.map((x) => x.sport), ['tri']);
   await db.query('select public.ranked_search_stop()');
-  assert.equal((await db.query('select public.ranked_search_look() as s')).rows[0].s, null);
+  assert.deepEqual((await db.query('select public.ranked_search_look() as s')).rows[0].s, []);
+});
+
+test('ladders: one best workout in swim, bike and run; every workout in points in triathlon', { skip: !PGlite && 'PGlite not installed' }, async () => {
+  const db = await freshDb();
+  const search = async (u, sport) => { await as(db, u); return (await db.query('select public.ranked_search($1) as s', [sport])).rows[0].s; };
+  const score = async (id, u) => Number((await db.query('select s.score from public.challenges c, public.challenge_score(c, $2) s where c.id = $1', [id, u])).rows[0].score);
+  // run: three short runs don't beat one long one
+  await search(U.ana, 'run');
+  let m = await search(U.ben, 'run');
+  await db.query(`update public.challenges set kind = 'best', params = '{}' where id = $1`, [m.id]);
+  const d1 = (await db.query('select starts_on from public.challenges where id = $1', [m.id])).rows[0].starts_on;
+  const on = (k) => new Date(new Date(d1).getTime() + k * 864e5).toISOString().slice(0, 10);
+  // (each at its own time of day: workouts that overlap are one)
+  const at = (w, h) => ({ ...w, completedAt: `${w.date}T${h}:00:00.000Z`, actual: { ...w.actual, startUtc: `${w.date}T${h - 1}:00:00Z` } });
+  await put(db, U.ana, [at(st(on(0), 'run', 5, 30), 8), at(st(on(0), 'run', 5, 30), 18), at(st(on(1), 'run', 5, 30), 8), at(st(on(1), 'bike', 60, 120), 15)]);
+  await put(db, U.ben, [st(on(1), 'run', 10, 55)]);
+  assert.deepEqual([await score(m.id, U.ana), await score(m.id, U.ben)], [500, 1000]);
+  // triathlon: 72 hours, all of it in points (1 km run = 3 km ride = 333 m swim)
+  await search(U.ana, 'tri');
+  m = await search(U.caro, 'tri');
+  const c = (await db.query('select kind, (ends_on - starts_on) as span from public.challenges where id = $1', [m.id])).rows[0];
+  assert.deepEqual([c.kind, c.span], ['points', 2]);
+  assert.equal(await score(m.id, U.ana), Math.round((15000 + 60000 / 3) / 10));
 });

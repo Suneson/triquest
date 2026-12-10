@@ -13,6 +13,7 @@ import { refreshMusic } from './village-music.js';
 import { langToggle } from './lang-toggle.js';
 import { socialEnabled, socialState } from './social.js';
 import { editUsername } from './chat.js';
+import { showingOnline, setShowOnline } from './presence.js';
 
 const S = () => store.getSettings();
 // id, icon, whether it's on, how it's set, its volume's setting, what to play as a sample
@@ -25,6 +26,7 @@ const ROWS = {
   feel: [
     { id: 'haptics', icon: 'vibrate', on: hapticsOn, set: setHaptics, sample: () => haptic('place'), hide: () => !hapticsSupported() },
     { id: 'motion', icon: 'motion', on: () => !!S().reduceMotion, set: (v) => store.setSetting('reduceMotion', v) },
+    { id: 'online', icon: 'friend', on: showingOnline, set: setShowOnline, hide: () => !socialEnabled() },
   ],
 };
 

@@ -42,6 +42,7 @@ import { chatShell, mountChat, openThread, openBell, paintBell, wireSocialUi, ch
 import { startRoom, stopRoom } from './room.js';
 import { refreshClub, stopClub } from './clubs-state.js';
 import { startSocial, stopSocial, refreshSocial } from './social.js';
+import { startPresence, stopPresence } from './presence.js';
 import { confetti, playLevelUp, playBadge, playQuest, playComplete, playRestDone, playAccept, toast, xpPop, typeLines, prefersReducedMotion } from './effects.js';
 import { syncGuide, gateTab, tabAllowed, introFor, replayIntros, nextUpLine } from './guide-view.js';
 import { SYNC_ENABLED, STRAVA_ENABLED } from './config.js';
@@ -1069,7 +1070,7 @@ function renderSyncBanner() {
 function onAuthChange(user, opts = {}) {
   if (!opts.remote) { appState.lastLevel = null; appState.seen = null; } // no level-up or XP pops on a data swap
   if (user && !opts.remote) { autoStravaSync(); syncQuestClaims({ force: true }); }
-  if (user) { startSocial(); startRoom(); refreshGear(); refreshFeats(); refreshChallenges(); refreshClub(); refreshChests(); refreshPlacements(); } else { stopSocial(); stopRoom(); stopChallenges(); stopClub(); }
+  if (user) { startSocial(); startPresence(); startRoom(); refreshGear(); refreshFeats(); refreshChallenges(); refreshClub(); refreshChests(); refreshPlacements(); } else { stopSocial(); stopPresence(); stopRoom(); stopChallenges(); stopClub(); }
   paintBell();
   render();
   if (topLayerName() === 'settings') openSettings();
@@ -1285,7 +1286,7 @@ async function boot() {
   });
   if (chestsEnabled()) { chestsAsked = Date.now(); refreshChests(); }
 
-  if (SYNC_ENABLED) Promise.resolve(auth.initAuth(onAuthChange)).then(() => { autoStravaSync(); startSocial().then(() => paintBell()); startRoom(); });
+  if (SYNC_ENABLED) Promise.resolve(auth.initAuth(onAuthChange)).then(() => { autoStravaSync(); startSocial().then(() => paintBell()); startPresence(); startRoom(); });
   else { startSocial().then(() => paintBell()); startRoom(); } // demo mode
 
   wirePress();

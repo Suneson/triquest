@@ -770,7 +770,9 @@ export function wireDiorama(root, ctx) {
   const wayTo = (from, to) => { const g = gridFor(room); return findPath(walled(g), from, to) || findPath(g, from, to); };
   /** The nearest tile to (u, v) that can be walked to, and the way: { tile, way }, or null. */
   const nearTile = (from, u, v, far = 3) => {
-    const g = gridFor(room);
+    // a tile off the walls if there's one near, else any free one (a wall can stand right where you tapped)
+    const g0 = gridFor(room); const gw = walled(g0);
+    const g = (() => { for (let a = u - far; a <= u + far; a++) for (let b = v - far; b <= v + far; b++) if (gw.free(a, b)) return gw; return g0; })();
     const near = [];
     for (let a = u - far; a <= u + far; a++) for (let b = v - far; b <= v + far; b++) if (g.free(a, b)) near.push([a, b]);
     near.sort((p, q) => Math.hypot(p[0] - u, p[1] - v) - Math.hypot(q[0] - u, q[1] - v));
@@ -787,7 +789,7 @@ export function wireDiorama(root, ctx) {
     const char = athlete();
     const g = gridFor(room);
     if (walk.w && (walk.room !== room || walk.w.model !== char.key)) { walk.w.dispose(); walk.w = null; }
-    walk.grid = () => gridFor(room); walk.redraw = draw;
+    walk.grid = () => walled(gridFor(room)); walk.redraw = draw;   // wandering keeps off the walls
     if (!walk.w) {
       const was = walk.room === room && walk.club ? walk.club : myClubSpot();
       const start = was && g.free(was.u, was.v) ? [was.u, was.v] : freeByDistance(g, g.cols / 2, g.rows * 0.55).find(([u, v]) => !clubPeople().some((p) => p.u === u && p.v === v));
@@ -885,7 +887,7 @@ export function wireDiorama(root, ctx) {
   /** Put the athlete where it should be now; returns its state. */
   const syncAthlete = (shown, use) => {
     let a = athSaved();
-    walk.grid = () => gridFor(room); walk.redraw = draw;
+    walk.grid = () => walled(gridFor(room)); walk.redraw = draw;   // wandering keeps off the walls
     // training in another room: the athlete goes there, coming in at the middle of its floor
     if (use && a.room !== use.p.room) {
       const spot = entryTile(gridFor(use.p.room));

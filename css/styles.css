@@ -2494,6 +2494,13 @@ h1, h2, h3, h4, .btn, .tab, .sh-title-text, .gw-row-h, .lvl-chip, .data-num, .dg
 .dg-sign-panel b { margin-top: 4px; font-size: 21px; font-weight: 900; }
 .dg-truck { position: absolute; left: 0; top: 0; z-index: 6; max-width: none; pointer-events: none; -webkit-user-drag: none; }
 .dg-truck[hidden] { display: none; }
+.dg-van-bubble { position: absolute; z-index: 8; display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border: 0; border-radius: 99px; transform: translate(-50%, -100%); background: linear-gradient(#fff, #E8EEF8); color: #16264D; font: 900 13px/1 var(--font-header); white-space: nowrap; box-shadow: 0 0 0 3px #16264D, 0 5px 0 rgba(10, 21, 48, .45); animation: dg-van-bob 1.6s ease-in-out infinite alternate; }
+.dg-van-bubble::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; background: #E8EEF8; transform: rotate(45deg); box-shadow: 3px 3px 0 #16264D; }
+.dg-van-bubble img { position: relative; z-index: 1; width: 34px; height: 34px; margin: -8px 0; object-fit: contain; }
+.dg-van-bubble.is-rank { background: linear-gradient(#7CC4FF, #2F86D6); color: #fff; text-shadow: 0 1px 0 rgba(10, 21, 48, .6); }
+.dg-van-bubble.is-rank::after { background: #2F86D6; }
+@keyframes dg-van-bob { to { transform: translate(-50%, calc(-100% - 6px)); } }
+@media (prefers-reduced-motion: reduce) { .dg-van-bubble { animation: none; } }
 .dg-sign-hit { position: absolute; z-index: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dg-sign-hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 12px; }
 /* the parcel waiting at the garage door: a bubble that bobs until it's opened */

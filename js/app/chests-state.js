@@ -4,6 +4,7 @@
 // ones the device hasn't announced yet (the banner shows each chest once).
 // Demo mode keeps two chests on the device and opens them locally.
 
+import { claimable as claimableRoad } from '../core/rank-road.js';
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
@@ -69,6 +70,7 @@ export async function refreshChests() {
     state = { uid, chests: data?.chests || [], admin: !!data?.admin, bottles: data?.bottles || NO_BOTTLES, at: Date.now() };
     write(KEY, state);
     emit();
+    refreshRoad();
   } catch (e) {
     // before 0027 is live there are no chests
     if (!/my_chests|function|404/i.test(String(e?.message || e?.code || ''))) console.warn('chests refresh failed', e);
@@ -172,7 +174,7 @@ const seenKey = () => `${SEEN}:${raw().uid || 'none'}`;
 /** Unopened chests this device hasn't shown the banner for yet. */
 export const unannounced = () => {
   const seen = new Set(read(seenKey(), []));
-  return pendingChests().filter((c) => !seen.has(String(c.id)));
+  return pendingChests().filter((c) => c.source !== 'rank' && !seen.has(String(c.id)));   // the road's open where they're claimed
 };
 export function markAnnounced(ids) {
   const seen = new Set(read(seenKey(), []));
@@ -189,18 +191,29 @@ export async function roadMe() {
   if (isDemo()) { try { return { best: null, claimed: JSON.parse(localStorage.getItem(ROAD_KEY) || '[]') }; } catch { return { best: null, claimed: [] }; } }
   try { const c = await client(); const { data, error } = await c.rpc('rank_road_me'); if (error) throw error; return data; } catch { return { best: null, claimed: [] }; }
 }
+/** The road's rewards waiting to be claimed (the delivery van brings them: town-view.js). */
+let road = { best: null, claimed: [] };
+export const roadWaiting = () => (road.best == null ? 0 : claimableRoad(road.best, road.claimed).length);
+export async function refreshRoad() {
+  const r = await roadMe();
+  if (r.best == null && isDemo()) r.best = 0;
+  road = { best: r.best, claimed: r.claimed || [] };
+  emit();
+}
 /** Claim the chest at a step of the road: the chest, to open at once. */
 export async function claimRoadChest(step, tier) {
   if (isDemo()) {
     const chest = await giftChest(tier);
     chest.source = 'rank';
     try { const done = JSON.parse(localStorage.getItem(ROAD_KEY) || '[]'); localStorage.setItem(ROAD_KEY, JSON.stringify([...new Set([...done, step])])); } catch { /* private mode */ }
+    road = { ...road, claimed: [...road.claimed, step] }; emit();
     return chest;
   }
   const c = await client();
   const { data, error } = await c.rpc('rank_road_claim', { p_step: step });
   if (error) throw error;
   replace(data);
+  road = { ...road, claimed: [...road.claimed, step] };
   emit();
   return data;
 }

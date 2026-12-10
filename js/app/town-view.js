@@ -15,11 +15,12 @@ import { placeableById } from '../core/placement.js';
 import { builderById, hasBuilder } from '../core/builders.js';
 import { ISLAND_RULES, TOWN_PIECES } from '../core/island.js';
 import { gearState, townPiece, startIslandBuild, gearError } from './gear-state.js';
-import { pendingChests, onChests } from './chests-state.js';
+import { pendingChests, onChests, roadWaiting } from './chests-state.js';
 import { openGelStand } from './gel-stand-view.js';
 import { openCoffeeShop } from './coffee-view.js';
 import { openUpgrade, buildingJob, timeLeft } from './upgrade-sheet.js';
 import { haptic } from './haptics.js';
+import { chestArt } from '../core/rewards.js';
 import { prefersReducedMotion, toast } from './effects.js';
 
 let ctx = { levels: () => ({}), screen: null, world: null, front: null, shop: () => {}, deselect: () => {} };
@@ -215,7 +216,8 @@ function mountVan() {
   ctx.world.querySelector('.dg-items').after(layer);
   van.el = layer; van.state = 'away';
   const w = vans.in.w; const h = w * vans.in.ar;
-  van.hit = area('van', { x: road.stop[0] - w / 2, y: road.stop[1] + w * 0.21 - h, w, h }, 'none', () => { showTag('van'); haptic('tick'); import('./chest-view.js').then((m) => m.openChestQueue()); });
+  van.hit = area('van', { x: road.stop[0] - w / 2, y: road.stop[1] + w * 0.21 - h, w, h }, 'none', () => { showTag('van'); haptic('tick'); openVan(); });
+  van.box = { x: road.stop[0], y: road.stop[1] + w * 0.21 - h };
   van.hit.hidden = true;
   if (!mountVan.on) { mountVan.on = true; onChests(() => syncVan()); }
   syncVan();
@@ -249,9 +251,30 @@ function drive(which, ms, ease, done) {
   };
   van.raf = requestAnimationFrame(step);
 }
+/** The van's load: the chests to open first, then the Ranks road's rewards (claimed and opened on the road). */
+function openVan() {
+  if (pendingChests().some((c) => c.source !== 'rank')) { import('./chest-view.js').then((m) => m.openChestQueue()); return; }
+  if (roadWaiting()) import('./ranked-view.js').then((m) => m.openRanks());
+}
+/** Over the van while it waits: what it brought (a rank reward bubble when the road has some). */
+function vanBubble() {
+  let tag = ctx.front?.querySelector('[data-van-bubble]');
+  const n = roadWaiting(); const boxes = pendingChests().filter((c) => c.source !== 'rank').length;
+  if (van.state !== 'here' || (!n && !boxes) || visiting()) { tag?.remove(); return; }
+  if (!tag) {
+    tag = document.createElement('button'); tag.type = 'button'; tag.className = 'dg-van-bubble'; tag.dataset.vanBubble = '';
+    tag.addEventListener('click', (e) => { e.stopPropagation(); haptic('tick'); openVan(); });
+    ctx.front.append(tag);
+  }
+  Object.assign(tag.style, { left: `${van.box.x}px`, top: `${van.box.y}px` });
+  tag.classList.toggle('is-rank', !boxes && n > 0);
+  tag.innerHTML = boxes ? `<img src="${chestArt('rare').still}" alt=""><span>${esc(t('van.boxes', { n: boxes }))}</span>`
+    : `<img src="${chestArt('legendary').still}" alt=""><span>${esc(t('van.rank', { n }))}</span>`;
+}
 function syncVan() {
   if (!van.el) return;
-  const boxes = pendingChests().length > 0;
+  vanBubble();
+  const boxes = pendingChests().length > 0 || roadWaiting() > 0;
   if (boxes && (van.state === 'away' || van.state === 'leaving')) {
     van.state = 'coming';
     drive('in', ARRIVE, (k) => (1 - k) ** 2, () => { van.state = 'here'; at('in', 0); show('in'); syncVan(); });
@@ -259,4 +282,5 @@ function syncVan() {
     van.state = 'leaving';
     drive('out', LEAVE, (k) => k * k * (1.6 - 0.6 * k), () => { van.state = 'away'; show(null); });
   }
+  vanBubble();
 }

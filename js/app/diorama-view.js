@@ -695,7 +695,7 @@ export function wireDiorama(root, ctx) {
   // the tower's storeys and its roof slab, stacked on the street floor for this room's floor
   let towerEl = worldEl.querySelector('.dg-tower');
   if (!towerEl) { towerEl = document.createElement('div'); towerEl.className = 'dg-tower'; envImg.after(towerEl); }
-  layPieces(worldEl, env.plotBase ? townPieces() : env.tower || [], !!stage.gl);
+  layPieces(worldEl, env.plotBase ? townPieces(lastLevels.hall) : env.tower || [], !!stage.gl);
   // the railing round the slab: its back half behind the room, its front half in front of it
   // (over the room and what stands in it), so the room stands inside it
   // (a part is one picture, or a list of them: the base's walls, a picture a side)

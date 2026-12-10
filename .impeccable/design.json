@@ -62,8 +62,8 @@
     "rules": [
       { "name": "The Earned Gold Rule", "body": "Gold appears only on what the player earned or spends: coins, trophies, chests, rewards. If it isn't a reward, it isn't gold.", "section": "colors" },
       { "name": "The One Sport, One Colour Rule", "body": "A sport's ribbon colour means that sport everywhere. Never reuse swim, bike, run or gym colours for decoration.", "section": "colors" },
-      { "name": "The Same Letters Everywhere Rule", "body": "The self-hosted MOSKE Franklin must lead the font stack, so iOS, Android and Windows render identically.", "section": "typography" },
-      { "name": "The Read Lighter Rule", "body": "Sentences are not set at the heavy display weight. Heavy weights are for glance-reading only.", "section": "typography" },
+      { "name": "The Same Letters Everywhere Rule", "body": "No installed font comes first in any stack. Every face is self-hosted and named MOSKE Display or MOSKE Sans.", "section": "typography" },
+      { "name": "The Read Lighter Rule", "body": "Sentences are set in the sans at 500, never the heavy display face. Heavy is for glance-reading only.", "section": "typography" },
       { "name": "The Nothing Overlaps Rule", "body": "Floating art never covers a control or text. Collisions are fixed by layout and a single, documented z-index order, not by raising z-index or adding !important.", "section": "layout" },
       { "name": "The Press Sinks Rule", "body": "Anything tappable has a visible bottom edge and moves down 2px when pressed. A tappable thing with no depth is a bug.", "section": "elevation" }
     ]

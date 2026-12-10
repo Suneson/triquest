@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v354';
+const CACHE = 'triquest-v355';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -62,6 +62,8 @@ const ASSETS = [
   './icons/AnimatedRewards/still/Mythic-open-2.webp',
   './fonts/libre-franklin-latin.woff2',
   './fonts/libre-franklin-latin-ext.woff2',
+  './fonts/figtree-latin.woff2',
+  './fonts/figtree-latin-ext.woff2',
   './icons/trainer/portrait.png',
   './icons/trainer/full.png',
   './icons/logo.png',

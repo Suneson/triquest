@@ -21,29 +21,29 @@ colors:
   chalk-white: "#F2F5FC"
 typography:
   display:
-    fontFamily: "'MOSKE Franklin', 'Franklin Gothic Heavy', sans-serif"
-    fontSize: "23px"
+    fontFamily: "'MOSKE Display', 'Arial Black', sans-serif"
+    fontSize: "24px"
     fontWeight: 900
     lineHeight: 1
   headline:
-    fontFamily: "'MOSKE Franklin', 'Franklin Gothic Heavy', sans-serif"
+    fontFamily: "'MOSKE Display', 'Arial Black', sans-serif"
     fontSize: "20px"
     fontWeight: 900
     lineHeight: 1.1
   title:
-    fontFamily: "'MOSKE Franklin', 'Franklin Gothic Heavy', sans-serif"
-    fontSize: "18px"
-    fontWeight: 860
+    fontFamily: "'MOSKE Display', 'Arial Black', sans-serif"
+    fontSize: "17px"
+    fontWeight: 900
     lineHeight: 1.2
   body:
-    fontFamily: "'MOSKE Franklin', 'Franklin Gothic Medium', sans-serif"
-    fontSize: "16px"
-    fontWeight: 600
+    fontFamily: "'MOSKE Sans', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 500
     lineHeight: 1.4
   label:
-    fontFamily: "'MOSKE Franklin', 'Franklin Gothic Heavy', sans-serif"
-    fontSize: "12px"
-    fontWeight: 860
+    fontFamily: "'MOSKE Sans', system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
     lineHeight: 1.1
 rounded:
   ribbon: "3px"
@@ -147,24 +147,28 @@ A navy-and-cream sports-club palette, lit by sky blue, with each sport keeping i
 
 ## Typography
 
-**Display Font:** Franklin Gothic Heavy, falling back to MOSKE Franklin (self-hosted Libre Franklin, variable 100–900)
-**Body Font:** the same family, at a lighter weight
+**Display Font:** MOSKE Display, self-hosted Libre Franklin held at 800–900 (its @font-face weight range clamps the axis, so it can never render light)
+**Body Font:** MOSKE Sans, self-hosted Figtree (variable 300–900), at 500 for sentences and 600 for labels
 
-**Character:** one sturdy, sporty grotesque used heavy for anything you read at a glance (titles, numbers, buttons) and lighter for sentences.
+**Character:** a sturdy, sporty grotesque, always heavy, for anything you read at a glance (titles, buttons, badges, numbers), next to a clean, friendly sans for anything you read through. Both are served from `fonts/`, so iPhone, Android and Windows draw the same letters.
+
+### Scale
+Seven steps (`--fs-xs` to `--fs-3xl`): 11, 13, 15, 17, 20, 24 and 30px. Nothing in between. The only exceptions are text painted onto sign art and the parcel badge, which are scaled with their pictures.
 
 ### Hierarchy
-- **Display** (900, 23px, line-height 1): the Close plate and big screen titles.
-- **Headline** (900, 20px, 1.1): section heads and painted-button labels (button labels run about 16px).
-- **Title** (860, 18px, 1.2): game-card titles.
-- **Body** (600, 16px, 1.4): sentences, notes and form text. Keep lines under about 65 characters on wide screens.
-- **Label** (860, 12px, 1.1): tab captions, chips and stat labels, in sentence case.
+- **Display** (Display 900, 24–30px, line-height 1): the Close plate, screen titles, hero numbers and level-ups.
+- **Headline** (Display 900, 20px, 1.1): section heads, sheet titles and painted-button labels (button labels run about 16px).
+- **Title** (Display 900, 17px, 1.2): game-card titles.
+- **Body** (Sans 500, 17px, 1.5): sentences, notes, descriptions and form text. 700 for bold words. Keep lines under about 65 characters on wide screens.
+- **Label** (Sans 600 or Display, 13px, 1.1): tab captions, chips and stat labels, in sentence case. Only short badges and tags (one or two words) stay in capitals.
+- **Numbers:** coins, carbs, stamina, timers, km, trophies and XP use tabular figures.
 
 ### Named Rules
-**The Same Letters Everywhere Rule.** Every phone must draw the same font.
-- Today the stack names Franklin Gothic Heavy first. Windows has it and iPhones don't, so the two drift apart.
-- The self-hosted MOSKE Franklin must lead the stack, so iOS, Android and Windows render identically.
+**The Same Letters Everywhere Rule.** No installed font comes first in any stack. Every face is self-hosted and named MOSKE Display or MOSKE Sans.
 
-**The Read Lighter Rule.** Sentences are not set at the heavy display weight. Heavy weights are for glance-reading only.
+**The Read Lighter Rule.** Sentences are set in the sans at 500, never the heavy display face. Heavy is for glance-reading only.
+
+**The No Axis Lock Rule.** Never set `font-variation-settings: 'wght'` on `html`, `body` or a whole screen. It overrides every `font-weight` below it. Use `font-weight` and the `--fw-*` tokens.
 
 ## Layout
 

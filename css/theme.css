@@ -30,8 +30,8 @@
   --text-white: #F2F5FC;         /* crisp white */
   --ink-green: #0A2715;          /* dark text on beige */
 
-  /* type: heavy Franklin for titles; the body stack is set per screen (see shop.css),
-     because styles.css owns --font-body for the rest of the app */
-  --font-header: 'Franklin Gothic Heavy', 'MOSKE Franklin', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-reading: 'Franklin Gothic Medium', 'Franklin Gothic', 'MOSKE Franklin', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* type: the heavy game face for titles, the sans for reading (faces in styles.css);
+     styles.css owns --font-body for the rest of the app */
+  --font-header: 'MOSKE Display', 'Arial Black', sans-serif;
+  --font-reading: 'MOSKE Sans', system-ui, sans-serif;
 }

@@ -1,1 +1,0 @@
-import{l,m as r}from"./c-HZSDA4EO.js";var i=["ville","greek","ville-evening","greek-evening","ville-snow","greek-snow"],e="ville",k=()=>e,g=n=>{e=i.includes(n)?n:"ville"},t={},c=(n,o)=>{var s;return t[s=`${n}-${e}`]||(t[s]={...o,...o.skins[e]||o.skins[e.split("-")[0]]})},w=()=>c("town",r),x=()=>c("club",l);export{i as a,k as b,g as c,w as d,x as e};

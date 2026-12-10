@@ -39,8 +39,10 @@ const artAt = (id, n = null) => {
   const l = itemLevels() || {}; const lv = n ?? (isTarget(id) ? buildingLevel(id) : 1);
   return placeableById(id).art({ levels: { ...l, gels: id === 'gel-stand' ? lv : l.gels, coffee: id === 'coffee-shop' ? lv : l.coffee, items: { ...l.items, ...(isTarget(id) ? { [id]: lv } : {}) } }, face: 'a' });
 };
-/** Yours for real: bought, won from a chest, or everyone's. (Testers' try-out items don't count.) */
-const owns = (id, s) => STANDS.includes(id) || id === 'treadmill' || [...s.inventory, ...ownBaseRows()].some((r) => r.item_id === id);
+/** Yours: bought, won from a chest, everyone's, or standing on your base now (a tester's try-out set down counts:
+ *  it shows its level and Upgrade, not a price for something you can see on your base). */
+const owns = (id, s) => STANDS.includes(id) || id === 'treadmill' || [...s.inventory, ...ownBaseRows()].some((r) => r.item_id === id)
+  || (() => { const p = savedPlacements()[id]; return !!p && !p.stashed && p.room !== 'club'; })();
 /** Not standing anywhere: in the stash. */
 const away = (id) => stashedItems(placeablesFor([{ item_id: id }], null, { plot: plotMode() }), savedPlacements()).some((p) => p.id === id);
 

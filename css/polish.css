@@ -444,3 +444,6 @@ body [data-gset-name] b { text-transform: none; }
 /* online now (presence.js): a green dot on the avatar of a friend or club member who has the app open */
 .on-dot-host { position: relative; display: inline-block; }
 .on-dot-host.is-online::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #3DCB6C; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+
+/* your athlete is out training (diorama-view.js awayNote): a pill at the top of the club room / a friend's base */
+.dg-away { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 120px); transform: translateX(-50%); z-index: 6; margin: 0; padding: 8px 16px; border-radius: 999px; background: rgba(22, 38, 77, 0.88); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; pointer-events: none; }

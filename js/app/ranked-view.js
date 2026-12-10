@@ -33,6 +33,7 @@ import { COIN, ui3, winBox, myBonus } from './duel-view.js';
 import { openChallenge, duelBlock, kindName, scoreText } from './challenges-view.js';
 import { walletNow } from './gear-state.js';
 import * as store from './store.js';
+import { newArenas, revealArenas } from './arena-reveal.js';
 
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const KIND_ART = { best: 'kind-km', distance: 'kind-km', fastest: 'clock-48' };
@@ -181,6 +182,9 @@ export function mountRanked(root, { page = false } = {}) {
     } else if (!st.ready) {
       body = `<p class="gw-note" aria-busy="true">${t('chx.loading')}</p>`;
     } else {
+      // a ladder ranked up into a new arena since you last looked: show it (once)
+      const fresh = newArenas(myRanked());
+      if (fresh.length) setTimeout(() => { if (root.isConnected) revealArenas(fresh, (l) => { sport = l; draw(); }); }, 450);
       const all = Object.fromEntries(SPORTS.map((sp) => [sp, duelsIn(sp, s.board, today)]));
       // opens on the sport with something in it
       sport ||= mySearches()[0]?.sport || SPORTS.find((sp) => all[sp].on.length) || SPORTS.find((sp) => all[sp].open.length) || 'run';

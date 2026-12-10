@@ -4128,6 +4128,10 @@ Object.assign(en.bl, { mixHow: 'Tick every sport you\'ll train. More than one: y
   worthMix: '{n} points: {list}', kmOf: '{km} km {sport}', orList: ' or ', unit: { km: 'km', pts: 'pts' } });
 Object.assign(en.bl.train, { mix: 'Train to open your box.' }); Object.assign(en.bl.verb, { mix: 'Train' });
 Object.assign(en.bl, { moreRacing: '{n} more racing', res: { title: 'Race results', open: 'Full results', back: 'Back to the race', made: 'Made the call', jump: 'Made it over a banana', slip: 'Slipped on a banana', missed: 'Missed the call', off: 'Not racing: {names}' } });
+Object.assign(en.ranked, { arena: { new: 'New arena unlocked', go: 'Race here', where: 'Your {ladder} duels race here now',
+  bronze: { bike: 'Country Lane', run: 'Park Path', swim: 'Buoy Lake' }, silver: { bike: 'Town Circuit', run: 'School Track', swim: 'Town Pool' },
+  gold: { bike: 'Coastal Hairpins', run: 'City Marathon', swim: 'Club Pool' }, platinum: { bike: 'Wooden Velodrome', run: 'Indoor Track', swim: 'Competition Pool' },
+  diamond: { bike: 'Mountain Finish', run: 'National Stadium', swim: 'Championship Pool' }, champion: { bike: 'Grand Boulevard', run: 'World Final Stadium', swim: 'World Final Pool' } } });
 en.guide.war = { name: 'Club race', lines: ['The club race: your club against another, every weekend.', 'Call it. Do it. Catch them bluffing.'] };
 en.siege.cards.shield.d = "Tonight's strike misses them.";
 en.siege.lobby.title = 'The Siege';

@@ -6,7 +6,7 @@
 
 import { asleep, onWake } from './motion-budget.js';
 import { mountRunner } from './runner3d.js';
-import { findPath, wanderTile, facing } from '../core/walk.js';
+import { findPath, wanderTile, facing, freeByDistance } from '../core/walk.js';
 
 /** Tiles a second: about the walk clip's own pace at this size. */
 const SPEED = 2.5;   // (a smaller body walks slower, so its feet don't slide: body.size)
@@ -98,7 +98,9 @@ export function mountWalker(layer, { at, toPx, tile, grid, char, still = false, 
       // an item set down on its tile: step off to the nearest free one
       const g = grid();
       const t = around ? aroundTile(g) : g.free(...here()) ? wanderTile(g, here()) : null;
-      if (t) go(t); else rest();
+      // standing where a wall or an item now is: a step out to the nearest free tile
+      const out = !t && !around && !g.free(...here()) ? freeByDistance(g, ...here())[0] : null;
+      if (t) go(t); else if (out) jump(out); else rest();
     }
     // turn smoothly towards where it's going
     if (seat) { cancelAnimationFrame(raf); raf = 0; return; }

@@ -315,6 +315,15 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .rt-card { pointer-events: auto; position: fixed; left: 50%; bottom: calc(var(--safe-b, 0px) + 14px); width: min(calc(100% - 20px), 440px); translate: -50% 0; overflow: hidden;
   border-radius: 22px; background: #F1ECE1; color: #16264D; box-shadow: 0 6px 0 #0B1530, 0 14px 30px rgba(0, 0, 0, .35); }
 .rt-card.is-up { bottom: auto; top: calc(var(--safe-t, 0px) + 14px); }
+.rt-card.no-pic .rt-pic { display: none; }
+.rt-card.has-pic.no-pic .rt-coach { margin-top: -40px; }
+/* the first step: the coach on his own, big, over a dark screen (the race waits behind) */
+.rt-layer.is-intro::before { content: ''; position: fixed; inset: 0; background: radial-gradient(120% 70% at 50% 30%, #23386B, #0B1530); pointer-events: auto; }
+.rt-layer.is-intro .rt-ring { display: none; }
+.rt-layer.is-intro .rt-card { bottom: 50%; translate: -50% 50%; overflow: visible; }
+.rt-layer.is-intro .rt-row { grid-template-columns: 1fr; }
+.rt-layer.is-intro.has-coach .rt-coach { width: 100%; height: min(46vh, 340px); margin: -150px 0 0; }
+.rt-layer.is-intro .rt-body { padding: 0 18px 14px; text-align: left; }
 .rt-card.is-in { animation: rt-in .34s cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes rt-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
 .rt-pic img { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }

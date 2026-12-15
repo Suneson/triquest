@@ -1,0 +1,12 @@
+{
+  "appId": "com.moskesport.sprintville",
+  "appName": "Sprint Ville",
+  "webDir": "www",
+  "backgroundColor": "#0B1222",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 600, "backgroundColor": "#0B1222", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}

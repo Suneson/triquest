@@ -229,7 +229,7 @@ function feedbackMoments(ctx) {
     const b = ctx.boost.byId.get(w.id);
     const base = xpStatus(w, ctx.workouts).xp;
     const got = earnedBySession(w, ctx.workouts);
-    const sub = [b && b.total !== base ? t('xp.baseN', { n: base }) : '', got.coins ? t('xp.coinsN', { n: got.coins }) : '', got.carbs ? t('xp.carbsN', { n: got.carbs }) : ''].filter(Boolean).join(' · ');
+    const sub = [b && b.total !== base ? t('xp.baseN', { n: base }) : '', got.coins ? t('xp.coinsN', { n: got.coins }) : ''].filter(Boolean).join(' · ');
     xpPop(`+${b ? b.total : base} XP`, r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + 12 : window.innerHeight / 3, sub);
     playComplete();
   }, 300 + i * 500));

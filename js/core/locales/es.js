@@ -2845,7 +2845,7 @@ es.mission = {
     "count": "{n} de {of}",
     "hours": "{n} h de {of} h",
     "km": "{n} de {of} km",
-    "rewardAria": "Paga {coins} monedas y {carbs} g de carbohidratos",
+    "rewardAria": "Paga {coins} monedas",
     "paid": "Cobrada",
     "paying": "Hecha",
     "paidToast": { "one": "Misión semanal cobrada", "other": "{n} misiones semanales cobradas" },
@@ -3689,7 +3689,7 @@ es.wardrobe.skinsNote = "Un skin es el personaje entero: mientras lo llevas, tu 
 es.wardrobe.skinsNone = "Los skins llegan con el pase de batalla, o sueltos en la tienda.";
 es.wardrobe.skinPass = "Pase · mes {n}";
 es.wardrobe.skinSpecial = "Especial";
-es.bp = {"bannerOpen": "Ver los aspectos del mes: {name}", "viewTitle": "Este mes: {name}", "viewNote": "Compra el pase y elige uno.", "title": "Pase de batalla", "free": "Gratis", "pass": "Pase", "ok": "OK", "preview": "Ver el pase", "previewOff": "Ruta gratis", "level": "Nivel {n}", "bannerAlt": "Los skins del mes: {name}", "reward": {"coins": "Monedas", "carbs": "Carbos", "medals": "Medallas", "pb-token": "Ficha de récord", "chest": "Cofre", "bottle": "Botella", "xp-boost": "XP doble, 24 horas", "builder-rush": "Prisa de constructor", "coffee-voucher": "Café gratis", "gel-pack": "Pack de geles", "kit-token": "Descuento en la tienda", "frame": "Marco de perfil", "emote": "Gesto", "banner": "Estandarte del club", "decor": "Decoración de base"}};
+es.bp = {"bannerOpen": "Ver los aspectos del mes: {name}", "viewTitle": "Este mes: {name}", "viewNote": "Compra el pase y elige uno.", "title": "Pase de batalla", "free": "Gratis", "pass": "Pase", "ok": "OK", "preview": "Ver el pase", "previewOff": "Ruta gratis", "level": "Nivel {n}", "bannerAlt": "Los skins del mes: {name}", "reward": {"coins": "Monedas", "carbs": "Carbos", "medals": "Medallas", "pb-token": "Ficha de récord", "chest": "Cofre", "bottle": "Botella", "xp-boost": "XP doble, 24 horas", "builder-rush": "Prisa de constructor", "coffee-voucher": "Café gratis", "gel-pack": "Pack de geles", "kit-token": "Descuento en la tienda", "frame": "Marco de perfil", "emote": "Gesto", "banner": "Estandarte del club", "decor": "Decoración del club"}};
 es.skin = Object.assign(es.skin || {}, {"frostbite": "Frostbite", "heartbreaker": "Heartbreaker", "clover": "Clover", "sprout": "Sprout", "ronin": "Ronin", "surf-patrol": "Surf Patrol", "tiki": "Tiki", "solar-flare": "Solar Flare", "varsity": "Varsity", "pumpkin-pacer": "Pumpkin Pacer", "storm-chaser": "Storm Chaser", "gingerbread": "Gingerbread", "aurora": "Aurora", "masquerade": "Masquerade", "neon-ninja": "Neon Ninja", "bunny-bolt": "Bunny Bolt", "desert-wanderer": "Desert Wanderer", "shark-bait": "Shark Bait", "sunset-cruiser": "Sunset Cruiser", "reef-guardian": "Reef Guardian", "rock-golem": "Rock Golem", "bone-sprinter": "Bone Sprinter", "space-cadet": "Space Cadet", "nutcracker": "Nutcracker", "dragon-knight": "Dragon Knight", "mech-pilot": "Mech Pilot", "magma": "Magma", "galaxy": "Galaxy", "jackal": "Jackal", "wolf": "Wolf", "corsair": "Corsair", "street-racer": "Street Racer", "jungle": "Jungle", "yeti": "Yeti", "android": "Android", "phantom": "Phantom", "gladiator": "Gladiator", "streetwear": "Streetwear", "valkyrie": "Valkyrie", "mermaid": "Mermaid", "kunoichi": "Kunoichi", "star-idol": "Star Idol", "moon": "Moon", "lava-empress": "Lava Empress", "panther": "Panther", "kitsune": "Kitsune", "biker-punk": "Biker Punk", "neon-racer": "Neon Racer"});
 
 export default es;

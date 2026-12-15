@@ -169,24 +169,23 @@ test('carbs come with coins: grams from the day’s base XP, capped per day', ()
   assert.equal(coinDays([big])[0].carbs, GEAR_RULES.dailyCarbCap);
 });
 
-test('missions pay coins or carbs, from launch on', () => {
+test('missions pay coins, from launch on', () => {
   const f = walletFold({ quests: [{ day: '2026-11-10', quest_id: 'brick' }, { day: '2026-11-10', quest_id: 'min-45' }, { day: '2026-10-01', quest_id: 'brick' }] });
-  assert.equal(f.coins, GEAR_RULES.starterPurse + QUEST_REWARDS.brick.coins);
-  assert.equal(f.carbs, GEAR_RULES.starterCarbs + QUEST_REWARDS['min-45'].carbs);
+  assert.equal(f.coins, GEAR_RULES.starterPurse + QUEST_REWARDS.brick.coins + QUEST_REWARDS['min-45'].coins);
 });
 
 test('storage: each currency holds at most the cap; a full store loses what comes in, a spend makes room', () => {
-  const days = Array.from({ length: 100 }, (_, i) => ride({ id: `d${i}`, date: new Date(Date.parse('2026-11-03') + i * 864e5).toISOString().slice(0, 10), durationMin: 300, metrics: { distanceKm: 150 } }));
+  const days = Array.from({ length: 420 }, (_, i) => ride({ id: `d${i}`, date: new Date(Date.parse('2026-11-03') + i * 864e5).toISOString().slice(0, 10), durationMin: 300, metrics: { distanceKm: 150 } }));
   const full = walletFold({ workouts: days });
   assert.equal(full.coins, GEAR_RULES.storageCap);
   assert.equal(full.earned.coins - full.lost.coins, GEAR_RULES.storageCap);
   assert.ok(full.lost.coins > 0);
   // spending in the middle makes room, so less is lost
-  const mid = walletFold({ workouts: days, spends: [{ item_id: 'bike-frame-t1', coins: 850, currency: 'coins', created_at: '2027-01-20T12:00:00Z' }] });
+  const mid = walletFold({ workouts: days, spends: [{ item_id: 'bike-frame-t1', coins: 850, currency: 'coins', created_at: '2027-12-20T12:00:00Z' }] });
   assert.equal(mid.coins, GEAR_RULES.storageCap);
   assert.equal(mid.lost.coins, full.lost.coins - 850);
   // a spend after the last earning stays spent
-  const late = walletFold({ workouts: days, spends: [{ item_id: 'gel', coins: 120, currency: 'carbs', created_at: '2027-12-01T00:00:00Z' }] });
+  const late = walletFold({ workouts: days, spends: [{ item_id: 'gel', coins: 120, currency: 'carbs', created_at: '2028-12-01T00:00:00Z' }] });
   assert.equal(late.carbs, GEAR_RULES.storageCap - 120);
 });
 

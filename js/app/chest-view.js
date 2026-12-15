@@ -87,8 +87,9 @@ function rewardsOf(c) {
 // ---- the Home card ---------------------------------------------------------------------------
 
 /** "Your last session rewards are ready", while any chest waits (renderHome). */
-export function homeChestCard() {
-  const p = pendingChests().filter((c) => c.source !== 'rank');
+/** `skipOf`: a day whose workouts already show their own chests (after-view.js), so they aren't offered twice. */
+export function homeChestCard({ skipOf = '' } = {}) {
+  const p = pendingChests().filter((c) => c.source !== 'rank' && !(skipOf && c.workout_id && (store.workoutById(c.workout_id)?.date === skipOf)));
   if (!p.length) return '';
   const top = topTier(p);
   const latest = p[0];

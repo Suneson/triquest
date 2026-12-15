@@ -522,7 +522,7 @@ es.coach = {
   "moment": {
     "accepted": "Misión aceptada. Nos vemos ahí fuera.",
     "questDone": "Misión completada: {text}.",
-    "sportLevel": "{label}, nivel {level}. Nuevo terreno desbloqueado.",
+    "sportLevel": "{label}, nivel {level}. Cada vez estás más fuerte.",
     "accountLevel": "Nivel de cuenta {level}. Estás construyendo algo.",
     "stravaNudge": "Conecta Strava. Las sesiones verificadas son las que dan XP y completan misiones."
   }
@@ -4183,3 +4183,10 @@ es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, mone
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
 es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
+
+// the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
+es.jh = { restOk: 'Según el plan', restTitle: 'Hoy descansas, mañana compites', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
+  free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno de Strava aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
+  loadGone: 'Los detalles de Strava se guardan 7 días, así que no podemos comparar semanas anteriores.' };
+es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',
+  race: 'Carrera de clubes contra {name}', raceNone: 'La carrera de tu club', boss: 'Pelea contra el jefe con tu club', counts: 'Este entreno cuenta', ahead: 'Vas por delante', behind: 'Va por delante', none: 'Ninguna batalla en marcha', find: 'Busca un 1v1 para tu próximo entreno' };

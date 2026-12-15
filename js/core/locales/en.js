@@ -522,7 +522,7 @@ en.coach = {
   "moment": {
     "accepted": "Quest accepted. I will see you out there.",
     "questDone": "Quest complete: {text}.",
-    "sportLevel": "{label} level {level}. New ground unlocked.",
+    "sportLevel": "{label} level {level}. You're getting stronger.",
     "accountLevel": "Account level {level}. You are building something.",
     "stravaNudge": "Connect Strava. Verified sessions are what earn XP and quests."
   }
@@ -4186,3 +4186,10 @@ en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coin
 en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
 en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
+
+// the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
+en.jh = { restOk: 'On plan', restTitle: 'Rest today, race tomorrow', restSub: 'Rest is part of the plan. Your streak is safe.', restPast: 'Well rested', restPastSub: 'A planned rest day. Your streak carried on.',
+  free: 'Open day', freeTitle: 'Nothing planned yet', freePast: 'No workout', freeToday: 'Train and your Strava workout lands here by itself. Or plan one now.', freeLater: 'Plan a session for this day.', freeLaterShort: 'Nothing planned',
+  loadGone: 'Strava details stay for 7 days, so we can’t compare older weeks.' };
+en.after = { title: 'What your workout did', chests: '{n} chests', chestWaits: 'Waiting for you', chestDone: 'Opened', coins: '+{n} coins', clubShare: 'and {n} to your club', duel: '1v1 against {name}', duelNone: 'Your 1v1',
+  race: 'Club race against {name}', raceNone: 'Your club race', boss: 'Boss fight with your club', counts: 'This workout counts', ahead: 'You’re ahead', behind: 'They’re ahead', none: 'No battle on', find: 'Find a 1v1 for your next workout' };

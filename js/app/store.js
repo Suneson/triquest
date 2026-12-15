@@ -128,6 +128,8 @@ export function duplicateWorkout(id) {
   copy.seeded = false;
   copy.source = 'custom';
   copy.strava_activity_id = null;
+  // a copy is a plan: what the first one earned, measured or logged stays with the first one
+  for (const k of ['kept', 'dupOf', 'actual', 'gymStartedAt', 'gymLoggedAt', 'gymDurationSec', 'gymCheckin']) copy[k] = null;
   activeStore.upsert(copy);
   emit();
   return copy;

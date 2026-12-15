@@ -12,6 +12,7 @@
 // as timestamps in localStorage, so they survive a reload or a locked phone.
 
 import { esc, dialogue } from './ui.js';
+import { afterCard } from './after-view.js';
 import { svg } from '../core/icons.js';
 import { exerciseArtSrc, cuesForId, exerciseById, exName, muscleLabel, equipLabel } from '../core/exercises.js';
 import { cuesFor, poseSvgFor } from '../core/poses.js';
@@ -278,6 +279,7 @@ export function finishView(w, workouts = []) {
       <div class="gl-sum-cell" style="--d:2"><span class="gl-k">${t('gym.sumTime')}</span><b class="data-num">${dur != null ? fmtClock(dur) : '–'}</b></div>
     </div>
     <div role="status">${earned}</div>
+    ${afterCard([w])}
     <button class="btn primary" data-action="gym-done" data-id="${esc(w.id)}">${t('main.done')}</button>
     <button class="btn ghost" data-action="gym-back" data-id="${esc(w.id)}">${t('gym.backToLog')}</button>`;
 }

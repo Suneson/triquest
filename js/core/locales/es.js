@@ -4185,7 +4185,7 @@ es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
 
 // the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
-es.jh = { restOk: 'Según el plan', restTitle: 'Hoy descansas, mañana compites', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
+es.jh = { restOk: 'Según el plan', restTitle: 'Descansa y recupera', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
   free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno de Strava aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
   loadGone: 'Los detalles de Strava se guardan 7 días, así que no podemos comparar semanas anteriores.' };
 es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',

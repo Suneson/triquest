@@ -4188,7 +4188,7 @@ en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a tea
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
 
 // the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
-en.jh = { restOk: 'On plan', restTitle: 'Rest today, race tomorrow', restSub: 'Rest is part of the plan. Your streak is safe.', restPast: 'Well rested', restPastSub: 'A planned rest day. Your streak carried on.',
+en.jh = { restOk: 'On plan', restTitle: 'Rest and recover', restSub: 'Rest is part of the plan. Your streak is safe.', restPast: 'Well rested', restPastSub: 'A planned rest day. Your streak carried on.',
   free: 'Open day', freeTitle: 'Nothing planned yet', freePast: 'No workout', freeToday: 'Train and your Strava workout lands here by itself. Or plan one now.', freeLater: 'Plan a session for this day.', freeLaterShort: 'Nothing planned',
   loadGone: 'Strava details stay for 7 days, so we can’t compare older weeks.' };
 en.after = { title: 'What your workout did', chests: '{n} chests', chestWaits: 'Waiting for you', chestDone: 'Opened', coins: '+{n} coins', clubShare: 'and {n} to your club', duel: '1v1 against {name}', duelNone: 'Your 1v1',

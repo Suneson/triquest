@@ -273,6 +273,8 @@ function sportLeveling(ctx) {
 }
 
 const KCAL = { run: 11, bike: 9, swim: 9, gym: 6, brick: 10, mobility: 4, other: 8 };
+/** Minutes for a card: what it took once it's done, the plan before that. */
+const minsOf = (w) => Math.round(Number((w.completed && w.actual?.durationMin) || w.durationMin) || 0);
 const kcalEst = (w) => Math.round(w.actual?.calories || (w.durationMin || 0) * (KCAL[w.type] || 8));
 
 // CSS power-interval chart (Zwift-style). Prefers the structured `power` array
@@ -322,7 +324,7 @@ export function sessionCard(w, units, { isNext = false, workouts = null } = {}) 
     </div>
     <h3 class="jr-card-title">${esc(planTitle(w.title))}</h3>
     <div class="jh-stats">
-      ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
+      ${w.faded ? '' : stat('clock', `${minsOf(w)}`, 'min')}
       ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
       ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
       ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
@@ -347,7 +349,7 @@ export function renderWorkoutDetail(w, units, ctx) {
   const segs = segmentBar(w.segments);
   const logger = hasLogger(w) ? renderLogger(w, ctx?.workouts || []) : '';
   const actuals = w.faded ? `<section class="wd-panel"><p class="wd-tip">${svg('clock')}<span>${esc(t('privacy.faded'))}</span></p></section>`
-    : w.strava_activity_id || w.kept ? actualsPanel(w, units) : actualEntry(w);
+    : w.strava_activity_id || w.kept ? actualsPanel(w, units) : logger ? '' : actualEntry(w);   // the logger is the gym's own result
   // the logger's session bar goes first so it can stick to the top of the sheet
   const [bar, exercises] = logger ? logger.split('<!--gl-split-->') : ['', ''];
   return `${bar}
@@ -359,7 +361,7 @@ export function renderWorkoutDetail(w, units, ctx) {
     ${segs ? `<div class="block">${segs}</div>` : ''}
     ${exercises}
     ${actuals}
-    ${packingPanel(w, ctx?.settings)}
+    ${w.completed ? '' : packingPanel(w, ctx?.settings)}
     ${w.completed && !w.faded && (w.strava_activity_id || w.source === 'strava')
       ? `<button class="btn primary block" data-action="share-card" data-id="${esc(w.id)}">${svg('upload')} ${t('ui.shareCard')}</button>` : ''}
     <div class="card-foot">
@@ -493,9 +495,9 @@ function journalWorkout(ctx, iso) {
         <span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>
         ${proofBadges(w, workouts)}
         <span class="jh-state">${w.completed ? `${svg('check')} ${t('ui.done')}` : esc(INTENSITIES[w.intensity] || '')}</span></div>
-      <h3 class="jh-title">${esc(planTitle(w.title))}${w.faded ? '' : ` <span class="jh-min">— ${t('ui.minLong', { n: w.durationMin || 0 })}</span>`}</h3>
+      <h3 class="jh-title">${esc(planTitle(w.title))}${w.faded ? '' : ` <span class="jh-min">— ${t('ui.minLong', { n: minsOf(w) })}</span>`}</h3>
       <div class="jh-stats">
-        ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
+        ${w.faded ? '' : stat('clock', `${minsOf(w)}`, 'min')}
         ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
         ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
         ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
@@ -503,7 +505,7 @@ function journalWorkout(ctx, iso) {
       ${pace ? `<p class="jh-sub">${svg('spark')} ${esc(pace)}</p>` : ''}
       <button class="jh-go" data-action="open-workout" data-id="${esc(w.id)}"><h3 class="sr">${esc(planTitle(w.title))}</h3>${w.completed ? t('ui.viewSession') : `${svg('play')} ${t('ui.startWorkout')}`}</button>
     </section>`
-    + others.map((x) => `<button class="jh-also sp-${SPORT_TAG[x.type] || 'other'}" data-action="open-workout" data-id="${esc(x.id)}"><span class="jh-also-ico">${svg(x.type)}</span><span class="jh-also-t"><b>${esc(planTitle(x.title))}</b><small>${esc([(DISCIPLINES[x.type] || DISCIPLINES.other).label, x.faded || !x.durationMin ? '' : `${Math.round(x.actual?.durationMin || x.durationMin)} min`].filter(Boolean).join(' · '))}</small></span>${x.completed ? `<span class="jh-also-ok" aria-label="${t('ui.done')}">${svg('check')}</span>` : `<span class="jh-also-go" aria-hidden="true">${svg('chevron')}</span>`}</button>`).join('');
+    + others.map((x) => `<button class="jh-also sp-${SPORT_TAG[x.type] || 'other'}" data-action="open-workout" data-id="${esc(x.id)}"><span class="jh-also-ico">${svg(x.type)}</span><span class="jh-also-t"><b>${esc(planTitle(x.title))}</b><small>${esc([(DISCIPLINES[x.type] || DISCIPLINES.other).label, x.faded || !minsOf(x) ? '' : `${minsOf(x)} min`].filter(Boolean).join(' · '))}</small></span>${x.completed ? `<span class="jh-also-ok" aria-label="${t('ui.done')}">${svg('check')}</span>` : `<span class="jh-also-go" aria-hidden="true">${svg('chevron')}</span>`}</button>`).join('');
 }
 
 /** This week's sessions against the goal, with the goal editor and the season path. */

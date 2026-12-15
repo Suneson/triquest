@@ -237,3 +237,9 @@ body.rm .jh-day, body.rm .jh-go, body.rm .jh-track i { transition: none; }
 /* the coach's box: what's behind it goes quiet, and Skip is a button you can read */
 body .gd-layer { background: rgba(5, 12, 30, .78); }
 body .gd-skip { border-radius: 12px; background: #16264D; padding: 0 18px; }
+/* the gym logger: the set you're on reads on its blue */
+.layer .gl-row.is-next .gl-set.gl-set, .layer .gl-row.is-next .gl-set.gl-set > span { color: #fff; }
+#modal-workout .sh-title-text, .layer .sh-title-text { line-height: 1.12; }
+.modal .gl-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* "Not counted" says it calmly: a soft red pill */
+.jh .tag.not-counted.not-counted { --b: transparent; --e: transparent; padding: 5px 10px; border: 0; border-radius: 999px; background: #F9DDD9; color: #8A1F18; box-shadow: none; }

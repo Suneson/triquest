@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="css/transition.css">
   <link rel="stylesheet" href="css/art.css">
   <link rel="stylesheet" href="css/notify.css">
+  <link rel="stylesheet" href="css/dock.css">
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -66,11 +67,12 @@
     <main id="view" class="view"></main>
 
     <nav class="tabs" aria-label="Views" data-i18n-aria="nav.views">
-      <button class="tab" data-action="tab" data-tab="home"><img class="tab-img" src="icons/UI/nav/nav-journal.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.journal">Journal</span></button>
-      <button class="tab" data-action="tab" data-tab="battle"><img class="tab-img" src="icons/UI/nav/nav-battle.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.battle">Battle</span></button>
-      <button class="tab active" data-action="tab" data-tab="progress"><img class="tab-img" src="icons/UI/nav/nav-home.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.home">Home</span></button>
-      <button class="tab" data-action="tab" data-tab="chat"><img class="tab-img" src="icons/UI/nav/nav-chat.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.chat">Chat</span></button>
-      <button class="tab" data-action="tab" data-tab="leaderboards"><img class="tab-img" src="icons/UI/nav/nav-ranks.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.ranks">Ranks</span></button>
+      <span class="dock-pill" aria-hidden="true"></span>
+      <button class="tab" data-action="tab" data-tab="home" data-no-press><img class="tab-img" src="icons/UI/nav/nav-journal.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.journal">Journal</span></button>
+      <button class="tab" data-action="tab" data-tab="club" data-no-press><img class="tab-img" src="icons/UI/nav/nav-club.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.club">Club</span></button>
+      <button class="tab active" data-action="tab" data-tab="battle" data-no-press><img class="tab-img" src="icons/UI/nav/nav-battle.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.battle">Battle</span></button>
+      <button class="tab" data-action="tab" data-tab="chat" data-no-press><img class="tab-img" src="icons/UI/nav/nav-chat.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.chat">Chat</span></button>
+      <button class="tab" data-action="tab" data-tab="leaderboards" data-no-press><img class="tab-img" src="icons/UI/nav/nav-boards.webp" width="128" height="128" alt="" draggable="false"><span class="tab-lbl" data-i18n="nav.ranks">Ranks</span></button>
     </nav>
 
   </div>

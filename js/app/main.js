@@ -20,7 +20,7 @@ import {
   sportLevelCarousel, stillCorners, dialogue, coachMini,
 } from './ui.js';
 import { leaderboardShell, loadLeaderboard, athleteByUid } from './leaderboard.js';
-import { mountBattle, leaveBattle } from './battle-view.js';
+import { mountBattle, leaveBattle, refreshLobby } from './battle-view.js';
 import { openOnboarding } from './onboarding.js';
 import { mountEvents, homeSide, setHomeSide, homeTabs } from './events-view.js';
 import { openPublicProfile } from './profile.js';
@@ -28,7 +28,10 @@ import { renderProfileGame, openFitnessHub, openPublicFitness, SPORT_ORDER, avat
 import { openWhatNext } from './base-view.js';
 import { openStravaConsent, openStravaDisconnect, openSupport, openDeleteAccount, privacyUrl } from './privacy-view.js';
 import { shown, askStrava } from './strava-live.js';
-import { renderDiorama, wireDiorama, resetDiorama, closeClubRoom, activeRoom } from './diorama-view.js';
+import { renderDiorama, wireDiorama, resetDiorama } from './diorama-view.js';
+import { wireDock, dockTo } from './dock.js';
+import { clubState, onClub } from './clubs-state.js';
+import { mountClubTab, openClubBoard } from './clubs-view.js';
 import { refreshPlacements, onPlacements } from './placement-state.js';
 import { PRESTIGE, canPrestige } from '../core/collections.js';
 import { onSwipe, nextSport } from './swipe.js';
@@ -95,7 +98,7 @@ import { startGelTicker } from './gel-chip.js';
 }
 
 const appState = {
-  tab: 'progress', // HOME, the base, until a tab has been chosen
+  tab: 'battle',   // the main tab, until one has been chosen
   homeDay: null,   // the day the Journal shows (null = today)
   lbView: 'season',
   journalDate: null, // ISO date selected in the Journal strip (null = today)
@@ -301,7 +304,7 @@ function render() {
     chip.setAttribute('aria-label', t('nav.accountLevelFull', { level: ctx.acct.level, toNext: ctx.acct.toNext }));
   }
 
-  paintTabCursor();
+  dockTo(appState.tab === 'journal' ? 'home' : appState.tab);
   document.querySelectorAll('.tab').forEach((tab) => {
     // the calendar (route id 'journal') opens from Home, so Home stays lit while it's showing
     const on = tab.dataset.tab === appState.tab || (appState.tab === 'journal' && tab.dataset.tab === 'home');
@@ -310,9 +313,11 @@ function render() {
   });
 
   // Profile tab is a sealed full-screen game viewport: hide app chrome, lock scroll.
-  document.body.classList.toggle('pg-mode', appState.tab === 'progress');
+  const inRoom = appState.tab === 'club' && !!clubState().board;   // the club's room, or the finder
+  document.body.classList.toggle('pg-mode', inRoom);
+  document.body.classList.toggle('club-mode', appState.tab === 'club' && !inRoom);
   // on the base the page itself is sea-coloured: iPhone paints the strip under the dock in it
-  document.documentElement.classList.toggle('city-mode', appState.tab === 'progress' && appState.pgView === 'base');
+  document.documentElement.classList.toggle('city-mode', inRoom && appState.pgView === 'base');
   document.body.classList.toggle('home-mode', appState.tab === 'home' && homeSide() === 'training');
   document.body.classList.toggle('jh-mode', appState.tab === 'home' || appState.tab === 'journal'); // the Journal is bottle green, like the shop
   document.body.classList.toggle('chat-mode', appState.tab === 'chat'); // the + button would cover the composer
@@ -320,7 +325,7 @@ function render() {
   document.body.classList.toggle('battle-mode', appState.tab === 'battle');
   document.body.classList.toggle('lb-mode', appState.tab === 'leaderboards');
 
-  villageMusic(appState.tab === 'progress' && appState.pgView === 'base', activeRoom() === 'club');
+  villageMusic(inRoom && appState.pgView === 'base', true);
 
   const view = document.getElementById('view');
   if (appState.tab !== 'battle') leaveBattle();
@@ -329,10 +334,12 @@ function render() {
     loadLeaderboard(appState.lbView, ctx.today);
   } else if (appState.tab === 'battle') {
     mountBattle(view);   // keeps itself live: a re-render for training data leaves it alone
-  } else if (appState.tab === 'progress' && appState.pgView === 'base') {
+  } else if (appState.tab === 'club' && appState.pgView === 'base' && !clubState().board) {
+    mountClubTab(view);   // not in a club yet: find one, or start one
+  } else if (appState.tab === 'club' && appState.pgView === 'base') {
     view.innerHTML = renderDiorama(ctx, avatarButton(ctx));
     wireDiorama(view, ctx);
-  } else if (appState.tab === 'progress') {
+  } else if (appState.tab === 'club') {
     view.innerHTML = renderProfileGame(ctx, appState.pgSport, appState.pgSlide);
     appState.pgSlide = '';
     startScene(view);
@@ -356,20 +363,6 @@ function render() {
   }
 }
 
-// ---- tab bar: the dock (css/styles.css) --------------------------------------
-// The active tab's icon pops up out of the dock; the one you enter gives a hop.
-let _tabIdx = -1;
-function paintTabCursor() {
-  const tabs = [...document.querySelectorAll('.tabs .tab')];
-  const lit = appState.tab === 'journal' ? 'home' : appState.tab;
-  const i = Math.max(0, tabs.findIndex((tab) => tab.dataset.tab === lit));
-  if (_tabIdx >= 0 && i !== _tabIdx) {
-    const ico = tabs[i]?.querySelector('.tab-img');
-    if (ico) { ico.classList.remove('hop'); void ico.offsetWidth; ico.classList.add('hop'); }
-  }
-  _tabIdx = i;
-}
-
 // ---- Profile scene lifecycle --------------------------------------------------
 // Switch sport from the buttons or a swipe; the new scene slides in from the
 // side you're heading to (no slide under reduced motion: CSS drops it).
@@ -390,7 +383,7 @@ function enterScene(sport) {
   appState.pgSlide = '';
   try { localStorage.setItem('moske-pg-sport', sport); } catch { /* private mode */ }
   appState.pgView = 'scene';
-  openRoute('pg-scene', { onClose: () => { appState.pgView = 'base'; if (appState.tab === 'progress') render(); } });
+  openRoute('pg-scene', { onClose: () => { appState.pgView = 'base'; if (appState.tab === 'club') render(); } });
   render();
 }
 function leaveScene() {
@@ -434,7 +427,7 @@ function openLevelUp(sport, level) {
   typeLines(root);
   playLevelUp();
   haptic('levelUp');
-  if (appState.tab === 'progress') { appState.pgSport = sport; render(); }
+  if (appState.tab === 'club') { appState.pgSport = sport; render(); }
 }
 
 // Quest reset countdown on Home ticks once a minute (no per-second redraws).
@@ -472,7 +465,7 @@ const tabScroll = new Map();
 function goTab(tab, { fromDx = 0 } = {}) {
   if (!gateTab(tab)) return; // not open yet: the coach says what opens it
   closeAllLayers(); // a tab is the root: nothing stays open over it
-  if (tab !== 'progress') endVisit();   // a visit is to a base: leaving it goes home
+  if (tab !== 'club') endVisit();   // a visit is to a base: leaving it goes home
   const from = appState.tab;
   const view = document.getElementById('view'); // #view is the scroller
   tabScroll.set(from, view.scrollTop);
@@ -481,7 +474,7 @@ function goTab(tab, { fromDx = 0 } = {}) {
   if (appState.tab === 'journal') appState.journalDate = todayISO(); // list anchors to Today
   if (appState.tab === 'home') appState.homeDay = null; // the Journal opens on today
   localStorage.setItem('moske-tab', appState.tab);
-  if (appState.tab === 'progress') { appState.pgView = 'base'; resetDiorama(); autoStravaSync(); } // lands on the base; silent background pull
+  if (appState.tab === 'club') { appState.pgView = 'base'; resetDiorama(); autoStravaSync(); } // lands on the base; silent background pull
   withTabTransition(from, appState.tab, () => {
     render();
     // each tab comes back where you left it; the calendar opens on today's row
@@ -530,13 +523,14 @@ function onClick(e) {
     case 'pg-base': leaveScene(); break;
     case 'open-inventory': openInventory(); break;
     case 'open-club-inventory': openInventory({ club: true }); break;
-    case 'close-club-room': closeClubRoom(); break;
+    case 'open-club-board': openClubBoard(); break;
+    case 'tab-journal': goTab('home'); break;
     case 'end-visit': endVisit(); break;
     case 'open-race': import('./battle-view.js').then((m) => { m.leaveBattle(); m.setBattlePage('war'); closeAllLayers(); if (appState.tab === 'battle') render(); else goTab('battle'); }); break;
     case 'open-friends': import('./friends-view.js').then((m) => m.openFriends()); break;
     case 'visit-base':
       startVisit(el.dataset.uid, el.dataset.name || '')
-        .then(() => { closeAllLayers(); if (appState.tab !== 'progress') goTab('progress'); else render(); })
+        .then(() => { closeAllLayers(); if (appState.tab !== 'club') goTab('club'); else render(); })
         .catch(() => toast(esc(t('visit.failed')), { icon: svg('warn') }));
       break;
     case 'open-wardrobe': openWardrobe(); break;
@@ -1145,7 +1139,7 @@ async function boot() {
   appState.journalDate = today;
   // Restore last tab.
   const savedTab = localStorage.getItem('moske-tab');
-  if (['home', 'journal', 'leaderboards', 'battle', 'chat', 'progress'].includes(savedTab)) appState.tab = savedTab;
+  if (['home', 'journal', 'leaderboards', 'battle', 'chat', 'club'].includes(savedTab)) appState.tab = savedTab;
 
   // pixel icons for the static chrome (tab bar, FAB)
   document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = svg(el.dataset.icon); });
@@ -1222,27 +1216,31 @@ async function boot() {
   });
   // Profile tab: swipe left / right to change sport, as well as the four buttons
   onSwipe(document.getElementById('view'), (dir) => setPgSport(nextSport(SPORT_ORDER, appState.pgSport, dir)), {
-    when: () => appState.tab === 'progress' && appState.pgView === 'scene' && !document.querySelector('.layer'),
+    when: () => appState.tab === 'club' && appState.pgView === 'scene' && !document.querySelector('.layer'),
   });
 
   // gear and gels: re-render when the server copy changes; a gel running out redraws too
-  onGear(() => render());
+  onGear(() => { render(); refreshLobby(); });
+  // joined, left or opened a club: the Club tab is the room or the finder
+  let clubWas = clubState().board?.id || 0;
+  onClub(() => { const id = clubState().board?.id || 0; if (id !== clubWas) { clubWas = id; if (appState.tab === 'club') render(); } });
+  wireDock(document.querySelector('.tabs'), goTab);
   // swipe between the dock's tabs (never from Home, whose base takes every drag: the camera, the
   // floor picker; nor while anything is open)
   wireTabSwipe(document.getElementById('view'), {
     current: () => appState.tab,
     go: goTab,
-    blocked: () => hasLayers() || appState.tab === 'progress',
+    blocked: () => hasLayers() || document.body.classList.contains('pg-mode'),
     label: (key) => t(key),
   });
   // a visit starts or ends: the base is drawn from the other copy
-  document.addEventListener('visit-changed', () => { if (appState.tab === 'progress') render(); });
+  document.addEventListener('visit-changed', () => { if (appState.tab === 'club') render(); });
   // the stage's room buttons switch the room on the Profile tab
-  document.addEventListener('dg-room', () => { if (appState.tab === 'progress') render(); });
+  document.addEventListener('dg-room', () => { if (appState.tab === 'club') render(); });
   // an item came out of the stash: show it in the base
-  document.addEventListener('dg-show-base', () => { if (appState.tab === 'progress') render(); else goTab('progress'); });
+  document.addEventListener('dg-show-base', () => { if (appState.tab === 'club') render(); else goTab('club'); });
   // where your compound items stand, from the server (another device may have moved them)
-  onPlacements(() => { if (appState.tab === 'progress') render(); });
+  onPlacements(() => { if (appState.tab === 'club') render(); });
   refreshPlacements();
   // a season that closed while you were away leaves its recap card, once
   setTimeout(maybeShowRecap, 1500);
@@ -1278,7 +1276,7 @@ async function boot() {
   });
   startGelTicker(() => render());
   // a finished session left a chest: the banner slides down once, the Home card keeps it
-  onChests(() => { showChestBanner(); refreshChestFloat(); if (appState.tab === 'home') render(); });
+  onChests(() => { showChestBanner(); refreshChestFloat(); refreshLobby(); if (appState.tab === 'home') render(); });
   // back in the app (a ride synced while it was closed): ask again, at most once a minute
   let chestsAsked = 0;
   document.addEventListener('visibilitychange', () => {

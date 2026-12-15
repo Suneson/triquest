@@ -4174,3 +4174,12 @@ es.testLevels.group.show = 'Vitrina';
 Object.assign(es.ranked, { pts: '{n} pts', ladder: { best: 'Cuenta tu mejor entreno en {h} horas: el más largo o el más rápido.', tri: 'Triatlón: {h} horas, y cuenta cada nado, salida en bici y carrera, en puntos (1 km a pie = 3 km en bici = 333 m nadando).', also: 'También buscando: {list}' } });
 es.ranked.kind.best = 'Entreno más largo';
 es.ranked.ladderName = { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' };
+// el cambio del 15 de diciembre: el club es la única base
+Object.assign(es.nav, { club: 'Club', ranks: 'Rankings' });
+es.lobby = { coins: '{n} monedas', pass: 'Pase de batalla', chest: { one: 'Abre tu cofre', other: 'Abre tus {n} cofres' }, closet: 'Tu armario', friends: 'Amigos', trophies: 'Trofeos' };
+es.club.room = { aria: 'La sala de {name}. Toca para ver a sus miembros.', members: 'Miembros' };
+es.guide.locked.club = '{name} se abre cuando estés en un club. Búscalo en la pestaña Club.';
+es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, monedas y un cofre.', 'Abre cofres para conseguir monedas, equipación y conjuntos. A más esfuerzo, mejor cofre.', 'Ahora compite con alguien: el 1v1 está en la pestaña Batalla.'];
+es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
+es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
+es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];

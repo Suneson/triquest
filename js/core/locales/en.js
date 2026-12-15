@@ -4177,3 +4177,12 @@ en.testLevels.group.show = 'Showcase';
 Object.assign(en.ranked, { pts: '{n} pts', ladder: { best: 'Your one best workout in {h} hours counts: the longest, or the fastest.', tri: 'Triathlon: {h} hours, and every swim, ride and run counts, in points (1 km run = 3 km ride = 333 m swim).', also: 'Also searching: {list}' } });
 en.ranked.kind.best = 'Longest workout';
 en.ranked.ladderName = { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' };
+// the 15 December rework: the club is the only base (js/app/clubs-view.js mountClubTab, battle-view.js lobby)
+Object.assign(en.nav, { club: 'Club', ranks: 'Ranks' });
+en.lobby = { coins: '{n} coins', pass: 'Battle pass', chest: { one: 'Open your chest', other: 'Open your {n} chests' }, closet: 'Your closet', friends: 'Friends', trophies: 'Trophies' };
+en.club.room = { aria: 'The room of {name}. Tap for its members.', members: 'Members' };
+en.guide.locked.club = '{name} opens once you’re in a club. Find one in the Club tab.';
+en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coins and a reward chest.', 'Open chests for coins, kit and outfits. Bigger efforts drop better chests.', 'Now race someone: 1v1 is in the Battle tab.'];
+en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
+en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
+en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];

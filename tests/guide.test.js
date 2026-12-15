@@ -5,27 +5,20 @@ import { isOpen, blocker, start, newlyOpen, nextUp, stepOfTab, guideState, wants
 
 const fresh = (p) => start(null, p);
 
-test('a new player gets the journal only; each step opens at its level or event', () => {
+test('a new player can go to the Journal, 1v1 and Clubs at once; chests and the club race open on their own event', () => {
   const p = { level: 1, workouts: 0, club: false };
   const g = fresh(p);
   assert.equal(g.veteran, false);
-  assert.deepEqual(GUIDE_STEPS.filter((s) => isOpen(s.id, p, g)).map((s) => s.id), ['journal']);
+  assert.deepEqual(GUIDE_STEPS.filter((s) => isOpen(s.id, p, g)).map((s) => s.id), ['journal', 'ranked', 'clubs']);
   assert.ok(isOpen('chests', { ...p, workouts: 1 }, g));
-  assert.ok(isOpen('base', { ...p, level: 2 }, g));
-  assert.ok(isOpen('ranked', { ...p, level: 3 }, g));
-  assert.ok(!isOpen('ranked', { ...p, level: 2 }, g));
-  assert.ok(isOpen('clubs', { ...p, level: 4 }, g));
-  assert.ok(!isOpen('siege', { ...p, level: 4 }, g));
-  assert.ok(isOpen('siege', { ...p, level: 4, club: true }, g));
   assert.ok(!isOpen('war', { ...p, level: 4 }, g));
-  assert.ok(isOpen('war', { ...p, level: 4, club: true }, g));
+  assert.ok(isOpen('war', { ...p, club: true }, g));
 });
 
 test('what blocks a step is said plainly', () => {
   const g = fresh({ level: 1 });
-  assert.deepEqual(blocker('ranked', { level: 1 }, g), { kind: 'level', n: 3 });
+  assert.equal(blocker('ranked', { level: 1 }, g), null);
   assert.deepEqual(blocker('chests', { level: 1, workouts: 0 }, g), { kind: 'workouts', n: 1 });
-  assert.deepEqual(blocker('siege', { level: 5, club: false }, g), { kind: 'club' });
   assert.deepEqual(blocker('war', { level: 5, club: false }, g), { kind: 'club' });
   assert.equal(blocker('journal', { level: 1 }, g), null);
   assert.deepEqual(nextUp({ level: 1, workouts: 0 }, g), { id: 'chests', blocker: { kind: 'workouts', n: 1 } });
@@ -44,11 +37,10 @@ test('someone already playing is a veteran: all open, nothing announced, intros 
 
 test('a step is announced once it opens, and tabs map to steps', () => {
   const g = fresh({ level: 1 });
-  assert.deepEqual(newlyOpen({ level: 3, workouts: 2 }, g), ['chests', 'base', 'ranked']);
+  assert.ok(newlyOpen({ level: 3, workouts: 2 }, g).includes('chests'));
   g.told.chests = 1;
-  assert.deepEqual(newlyOpen({ level: 3, workouts: 2 }, g), ['base', 'ranked']);
+  assert.ok(!newlyOpen({ level: 3, workouts: 2 }, g).includes('chests'));
   assert.equal(stepOfTab('battle'), 'ranked');
-  assert.equal(stepOfTab('chat'), 'clubs');
-  assert.equal(stepOfTab('home'), null);
-  assert.equal(stepOfTab('leaderboards'), null);
+  assert.equal(stepOfTab('club'), 'clubs');
+  for (const tab of ['home', 'chat', 'leaderboards']) assert.equal(stepOfTab(tab), null);
 });

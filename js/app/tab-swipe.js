@@ -13,6 +13,7 @@
 
 import { TAB_ORDER } from './motion.js';
 import { inEdge } from '../core/gesture.js';
+import { dockPeek, dockBack } from './dock.js';
 
 const IGNORE = 'input, textarea, select, [contenteditable], .no-swipe, .dg-viewport, .dg-stage, .layer, .modal-root';
 const LOCK = 10;          // px before the gesture picks a direction
@@ -20,8 +21,8 @@ const RATIO = 1.2;        // how much more sideways than down it must be
 const COMMIT = 1 / 3;     // of the screen's width
 const FLICK = 0.5;        // px/ms
 
-const ICON = { home: 'journal', battle: 'battle', progress: 'home', chat: 'chat', leaderboards: 'ranks' };
-const LABEL = { home: 'nav.journal', battle: 'nav.battle', progress: 'nav.home', chat: 'nav.chat', leaderboards: 'nav.ranks' };
+const ICON = { home: 'journal', club: 'club', battle: 'battle', chat: 'chat', leaderboards: 'boards' };
+const LABEL = { home: 'nav.journal', battle: 'nav.battle', club: 'nav.club', chat: 'nav.chat', leaderboards: 'nav.ranks' };
 
 /** Does something between the target and the view scroll sideways? */
 function scrollsSideways(el, stop) {
@@ -64,6 +65,7 @@ export function wireTabSwipe(view, { current, go, blocked, label }) {
   const place = (dx) => {
     const w = view.clientWidth;
     view.style.transform = `translateX(${dx}px)`;
+    dockPeek(-dx / w);
     if (!g.peek) return;
     const dir = Number(g.peek.dataset.dir);
     g.peek.style.transform = `translateX(${dx + dir * w}px)`;
@@ -75,6 +77,7 @@ export function wireTabSwipe(view, { current, go, blocked, label }) {
 
   const reset = (animate) => {
     const peek = g?.peek;
+    if (g?.lock === 'x') dockBack();
     view.classList.remove('is-dragging');
     if (animate) {
       view.style.transition = 'transform 200ms cubic-bezier(.2, .8, .2, 1)';

@@ -265,7 +265,7 @@ export function finishView(w, workouts = []) {
   const b = sessionXp(w, workouts);
   const split = splitText(b);
   const got = earnedBySession(w, workouts);
-  const extra = [split, got.coins ? t('xp.coinsN', { n: got.coins }) : '', got.carbs ? t('xp.carbsN', { n: got.carbs }) : ''].filter(Boolean).join(' · ');
+  const extra = [split, got.coins ? t('xp.coinsN', { n: got.coins }) : ''].filter(Boolean).join(' · ');
   const earned = st.xp > 0
     ? dialogue({ text: t('gym.savedEarned'), body: `<span class="xp-land">+${b ? b.total : st.xp} XP</span>${extra ? `<small class="xp-land-sub">${esc(extra)}</small>` : ''}${st.capped ? `<p class="xp-line is-cap">${esc(t('xp.reason.cap'))}</p>` : ''}`, cls: 'coach-say gl-done' })
     : dialogue({ text: t('xp.savedNot'), body: `<p class="xp-line is-off">${esc(t(`xp.reason.${st.reason || 'sets'}`))}</p>`, cls: 'coach-say gl-done' });

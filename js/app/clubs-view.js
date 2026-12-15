@@ -36,7 +36,6 @@ const clubTrophies = (b) => (b.trophies != null ? Number(b.trophies) : b.members
 async function enterClubRoom() {
   haptic('tick');
   const go = () => {
-    document.dispatchEvent(new CustomEvent('dg-enter-room', { detail: { room: 'club' } }));
     document.dispatchEvent(new CustomEvent('dg-show-base'));
   };
   try {
@@ -194,6 +193,14 @@ export function drawClub(root, view) {
   }
   wire(host, view);
 }
+
+/** The Club tab when you're not in a club: invites, every club there is, or start your own. In one, the tab is the room. */
+export function mountClubTab(view) {
+  let root = view.querySelector('#club-tab');
+  if (!root) { view.innerHTML = '<div class="club-tab" id="club-tab"><div id="club-root"></div></div>'; root = view.querySelector('#club-tab'); }
+  drawClub(root, view);
+}
+onClub(() => { const root = document.getElementById('club-tab'); if (root && !clubState().board) drawClub(root, document.getElementById('view')); });
 
 function wire(host, view) {
   host.onclick = async (e) => {

@@ -22,7 +22,7 @@ export const MISSION_RULES = {
   /** Training missions on each week's board; one rest mission joins them. */
   training: 2,
   /** Every mission pays this, rest missions included. */
-  reward: { coins: 60, carbs: 40 },
+  reward: { coins: 100, carbs: 0 },
   /** Weeks after its own a mission can still be claimed (a Sunday rest day is only over on Monday). */
   claimWindow: 1,
 };

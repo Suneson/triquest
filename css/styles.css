@@ -365,8 +365,6 @@ img { image-rendering: pixelated; }
 .tab.active .tab-img { transform: translateY(-2px) scale(1.22); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
 .tab.active:active .tab-img { transform: translateY(-2px) scale(1.12); }
 .tab.active .tab-lbl { margin-top: -2px; color: var(--text-white); text-shadow: var(--act-ink); }
-.tab-img.hop { animation: tab-hop var(--pop-ms) var(--spring-pop); }
-/* tab-hop: see polish.css */
 .tab:focus { outline: none; }
 .tab:focus-visible { outline: 2px solid var(--text-white); outline-offset: -4px; border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .tab-img { transition: none; } .tab-img.hop { animation: none; } }
@@ -3223,7 +3221,6 @@ body.pg-mode:has(.dg-screen) .tabs { background: transparent; }
 /* the single-plot base zoomed out past the map's top and bottom: its paving's colour */
 .dg-screen.is-plot, .dg-screen.is-plot .dg-viewport { background: #e6dccb; }
 .dg-screen.is-club .dg-row { display: none; }
-.app:has(.dg-screen.is-club) .tabs { display: none; }   /* a screen of its own, like the stadium */
 
 /* the locker room's upgrade orb (diorama-view.js hallOrb): its level, or the builder on it and the clock */
 .dg-orb-n.is-lv { white-space: nowrap; }

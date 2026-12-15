@@ -41,6 +41,7 @@ import { tierFor, TREADMILL_BANDS } from '../core/placement.js';
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
 import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom } from './club-room-state.js';
+import { clubState } from './clubs-state.js';
 import { SEATS, canSit, seatAt } from '../core/seats.js';
 import { normaliseLook, ALL_OUTFITS } from '../core/wardrobe.js';
 import { SKINS } from '../core/skins.js';
@@ -153,23 +154,9 @@ const itemName = (id) => t(`cp.item.${id}`);
 
 // the rooms you can be in: the tower's floors, and the club room (in the club house: tap it)
 const ALL_ROOMS = [...STAGE_ROOMS, 'club'];
-// The club room is a screen of its own, opened from the club house on the map (island-view.js):
-// the room alone on black, a Close button back to the tower. It isn't remembered: the app always
-// opens on a floor of the tower.
-let inClub = false;
-const goRoom = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
-document.addEventListener('dg-enter-room', (e) => {
-  if (e.detail?.room !== 'club' || inClub) return;
-  inClub = true; view.sel = null; view.v = null; view.landing = true;
-  coverLoading();
-  refreshClubRoom();
-  goRoom();
-});
-export function closeClubRoom() {
-  if (!inClub) return;
-  inClub = false; view.sel = null; view.v = null;
-  goRoom();
-}
+// The club is the only base (15 Dec): the stage is always the club room. A player's own base stays in the code and
+// the database, but nothing opens it any more.
+let inClub = true;
 const towerRoom = () => {
   try { const r = localStorage.getItem(ROOM_KEY); if (STAGE_ROOMS.includes(r)) return r; } catch { /* private mode */ }
   return 'bike';
@@ -183,7 +170,6 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 export function activeRoom() { return inClub ? 'club' : plotMode() ? 'locker' : towerRoom(); }
 export function setActiveRoom(room) {
   if (!STAGE_ROOMS.includes(room)) return;
-  inClub = false;
   try { localStorage.setItem(ROOM_KEY, room); } catch { /* private mode */ }
   view.sel = null;
   view.v = null; // a new room opens at its home view
@@ -253,16 +239,11 @@ function hud(ctx, avatarBtn) {
   }
   const u = currentUser?.();
   const name = (u?.user_metadata?.display_name || u?.email?.split('@')[0] || t('pg.athlete')).trim();
-  const w = gearEnabled() ? walletNow(ctx.workouts) : { coins: 0, carbs: 0, cap: 10000 };
+  const w = gearEnabled() ? walletNow(ctx.workouts) : { coins: 0 };
   settleDrills();
-  const st = staminaNow();
   return `<header class="dg-hud">
     <div class="dg-badge">${avatarBtn}<span class="dg-who"><b>${esc(name)}</b><i>${t('cp.lvl', { n: ctx.acct?.level || 1 })}</i></span></div>
-    <div class="dg-gauges">
-      ${gauge('coins', w.coins, w.cap, 'icons/Pixelart/GEAR/coin.png', t('cp.coinsAria', { n: fmtNum(w.coins) }))}
-      ${gauge('carbs', w.carbs, w.cap, 'icons/Gels/ui-carbs.webp', t('cp.carbsAria', { n: fmtNum(w.carbs) }))}
-      ${gauge('stamina', st, STAMINA.max, 'icons/Pixelart/NEW/stamina-bolt.png', t('cp.staminaAria', { n: st, max: STAMINA.max }))}
-    </div>
+    <span class="dg-coins" aria-label="${esc(t('cp.coinsAria', { n: fmtNum(w.coins) }))}"><img src="icons/Pixelart/GEAR/coin.png" alt="" width="64" height="64" draggable="false"><b>${fmtNum(w.coins)}</b></span>
   </header>`;
 }
 
@@ -271,7 +252,8 @@ function roomPill(room, ctx) {
   const lvl = levelOf(room, ctx);
   if (room === 'locker') return '';   // its level and upgrade are on the statue (placement.js hall-statue)
   if (room === 'club') {
-    return `<div class="dg-pill"><span class="dg-pill-name" aria-label="${esc(t('cp.roomAlt', { room: roomName('club'), n: lvl }))}"><b>${esc(roomName('club'))}</b><i>${t('loop.quad.lv', { n: lvl })}</i></span></div>`;
+    const name = clubState().board?.name || roomName('club');
+    return `<div class="dg-pill"><button type="button" class="dg-pill-name" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i></button></div>`;
   }
   const s = gearState();
   const sport = SPORT_OF[room];
@@ -306,7 +288,6 @@ function trophyOrb(room) {
 /** The GYM tab (it was Profile). */
 export function renderDiorama(ctx, avatarBtn = '') {
   const guest = visiting();
-  if (guest) inClub = false;   // a visit is to their base, never a club room
   setScenery(guest ? guestSetting('scenery') : store.getSettings().scenery);
   if (lastScenery && lastScenery !== scenery()) coverLoading();
   lastScenery = scenery(); warmScenery(lastScenery);
@@ -338,7 +319,6 @@ export function renderDiorama(ctx, avatarBtn = '') {
         <div class="dg-size-row"><button type="button" data-dg-sz-reset>${esc(t('cp.size.reset'))}</button><button type="button" data-dg-sz-copy>${esc(t('cp.size.copy'))}</button></div>
       </div>` : ''}
     </div>
-    ${club ? `<button type="button" class="sh-close dg-club-close" data-action="close-club-room"><span>${esc(t('sheet.close'))}</span></button>` : ''}
     <div class="dg-row"${club ? ' hidden' : ''}>
       ${orb('navy', 'icons/UI/side/side-target.webp', `data-action="open-next" aria-label="${esc(t('loop.base.next'))}"`)}
       ${trophyOrb(room)}
@@ -508,7 +488,7 @@ export function takeFromStash(id) {
   const base = placeableById(id);
   // a club item goes to the club room (its screen opens); anything else back to the tower
   const club = base?.home === 'club';
-  if (club !== (here === 'club')) { inClub = club; view.v = null; here = activeRoom(); }
+  if (!club) return false;   // an item of the old base has nowhere to stand
   // on the single-plot base there are no other rooms: what lived in one (the treadmill) goes on the plot
   const room = base && !plotMode() && OWN_ROOM.has(base.home) && geomOf(base.home) ? base.home : here;
   const geom = geomOf(room);

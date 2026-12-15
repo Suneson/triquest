@@ -217,7 +217,7 @@ const TAPS = 3;
  *   burst   a flash, the stage jolts, the open still takes over in a squash-and-stretch
  *           pop, shards and stars fly out
  *   ready   the open chest breathes, lit by the tier's rays, sparkles rising from it
- *   coins, carbs, done   a tap each, the rewards rising on top of the open chest
+ *   coins, bottles, done   a tap each, the rewards rising on top of the open chest
  */
 export function openChestModal(chest, { queue = [] } = {}) {
   const art = chestArt(chest.tier);
@@ -424,13 +424,10 @@ export function openChestModal(chest, { queue = [] } = {}) {
   };
   const advance = async () => {
     if (phase === 'shut') { tap(); return; }
-    if (phase === 'ready') { phase = 'coins'; stage.classList.add('is-open'); hint.textContent = t('chest.hint.more'); await reveal('coins'); return; }
+    if (phase === 'ready') { phase = 'coins'; stage.classList.add('is-open'); hint.textContent = t('chest.hint.more'); await reveal('coins'); if (!hasBottles()) { phase = 'play'; later(finish, 700); } return; }
     if (phase === 'coins') {
-      phase = 'carbs'; await reveal('carbs');
-      if (hasBottles()) hint.textContent = t('chest.hint.more'); else later(finish, 700);
-      return;
+      phase = 'bottles'; await revealBottles(); later(finish, 700);
     }
-    if (phase === 'carbs' && hasBottles()) { phase = 'bottles'; await revealBottles(); later(finish, 700); }
   };
   const skip = async () => {
     if (phase === 'done') return;
@@ -443,7 +440,6 @@ export function openChestModal(chest, { queue = [] } = {}) {
     toReady();
     stage.classList.add('is-open');
     if (!loot.querySelector('.is-coins')) await reveal('coins', { quick: true });
-    if (!loot.querySelector('.is-carbs')) await reveal('carbs', { quick: true });
     await revealBottles({ quick: true });
     finish();
   };

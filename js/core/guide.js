@@ -4,10 +4,8 @@
 // A new player gets one thing at a time, so the app doesn't land on them all at once:
 //   journal   from the start          the plan, the week, logging a workout
 //   chests    after the first workout reward chests, XP and levels
-//   base      level 2                 your base and its builders
-//   ranked    level 3                 the Battle tab, with Ranked, the 1v1 duels
-//   clubs     level 4                 chat and clubs
-//   siege     in a club               the Siege, the club against a boss (PvE)
+//   ranked    from the start          the Battle tab, with the 1v1 races
+//   clubs     from the start          the Club tab: find one, or start your own
 //   war       in a club               the club race, club against club (PvP)
 // Someone who was already playing before the guide came in (level 6 or 10 workouts when it first looks) is a veteran:
 // everything is open to them and they only get each intro once, the first time they go in.
@@ -17,11 +15,9 @@
 export const GUIDE_STEPS = [
   { id: 'journal', need: {} },
   { id: 'chests', need: { workouts: 1 } },
-  { id: 'base', need: { level: 2 }, tab: 'progress' },
-  { id: 'ranked', need: { level: 3 }, tab: 'battle' },
-  { id: 'clubs', need: { level: 4 }, tab: 'chat' },
-  { id: 'siege', need: { level: 4, club: true } },
-  { id: 'war', need: { level: 4, club: true } },
+  { id: 'ranked', need: {}, tab: 'battle' },
+  { id: 'clubs', need: {}, tab: 'club' },
+  { id: 'war', need: { club: true } },
 ];
 const BY_ID = Object.fromEntries(GUIDE_STEPS.map((s) => [s.id, s]));
 export const VETERAN = { level: 6, workouts: 10 };
@@ -65,8 +61,8 @@ export function start(raw, p) {
   if (raw?.v) return guideState(raw);
   const g = guideState(null);
   g.veteran = (p.level || 1) >= VETERAN.level || (p.workouts || 0) >= VETERAN.workouts;
-  // the veteran already knows what's open: nothing is announced as new
-  if (g.veteran) for (const s of GUIDE_STEPS) g.told[s.id] = 1;
+  // the veteran already knows what's open, and what's open from the start isn't new: neither is announced
+  for (const s of GUIDE_STEPS) if (g.veteran || !Object.keys(s.need).length) g.told[s.id] = 1;
   return g;
 }
 

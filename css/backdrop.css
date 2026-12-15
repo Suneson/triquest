@@ -18,7 +18,7 @@ body.jh-mode .view, body.chat-mode .view, body.battle-mode .view, body.lb-mode .
 body.jh-mode .tabs, body.chat-mode .tabs, body.battle-mode .tabs, body.lb-mode .tabs { background: transparent; }
 body.jh-mode .app-header, body.chat-mode .app-header, body.battle-mode .app-header, body.lb-mode .app-header { background: linear-gradient(rgba(10, 32, 74, .72), rgba(10, 32, 74, .45)); border-bottom: 0;
   box-shadow: 0 8px 18px rgba(8, 25, 60, .35); }
-body.jh-mode .muted, body.chat-mode .muted, body.battle-mode .muted, body.lb-mode .muted { color: #E4EEFB; }
+:is(body.jh-mode, body.chat-mode, body.battle-mode, body.lb-mode) .view .muted { color: #E4EEFB; }
 
 /* ---- framed panels ---------------------------------------------------------------------------- */
 /* the Journal's panels */

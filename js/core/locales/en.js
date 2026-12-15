@@ -2845,7 +2845,7 @@ en.mission = {
     "count": "{n} of {of}",
     "hours": "{n} h of {of} h",
     "km": "{n} of {of} km",
-    "rewardAria": "Pays {coins} coins and {carbs} g of carbs",
+    "rewardAria": "Pays {coins} coins",
     "paid": "Paid",
     "paying": "Done",
     "paidToast": { "one": "Weekly mission paid", "other": "{n} weekly missions paid" },
@@ -3689,7 +3689,7 @@ en.wardrobe.skinsNote = "A skin is the whole character: while it's on, your outf
 en.wardrobe.skinsNone = "Skins come with the battle pass, or on their own in the shop.";
 en.wardrobe.skinPass = "Pass · month {n}";
 en.wardrobe.skinSpecial = "Special";
-en.bp = {"bannerOpen": "See this month's skins: {name}", "viewTitle": "This month: {name}", "viewNote": "Buy the pass and pick one of them.", "title": "Battle pass", "free": "Free", "pass": "Pass", "ok": "OK", "preview": "Preview pass", "previewOff": "Free track", "level": "Level {n}", "bannerAlt": "This month's skins: {name}", "reward": {"coins": "Coins", "carbs": "Carbs", "medals": "Medals", "pb-token": "PB token", "chest": "Chest", "bottle": "Bottle", "xp-boost": "Double XP, 24 hours", "builder-rush": "Builder rush", "coffee-voucher": "Free coffee", "gel-pack": "Gel pack", "kit-token": "Kit shop discount", "frame": "Profile frame", "emote": "Emote", "banner": "Club banner", "decor": "Base decoration"}};
+en.bp = {"bannerOpen": "See this month's skins: {name}", "viewTitle": "This month: {name}", "viewNote": "Buy the pass and pick one of them.", "title": "Battle pass", "free": "Free", "pass": "Pass", "ok": "OK", "preview": "Preview pass", "previewOff": "Free track", "level": "Level {n}", "bannerAlt": "This month's skins: {name}", "reward": {"coins": "Coins", "carbs": "Carbs", "medals": "Medals", "pb-token": "PB token", "chest": "Chest", "bottle": "Bottle", "xp-boost": "Double XP, 24 hours", "builder-rush": "Builder rush", "coffee-voucher": "Free coffee", "gel-pack": "Gel pack", "kit-token": "Kit shop discount", "frame": "Profile frame", "emote": "Emote", "banner": "Club banner", "decor": "Club decoration"}};
 en.skin = Object.assign(en.skin || {}, {"frostbite": "Frostbite", "heartbreaker": "Heartbreaker", "clover": "Clover", "sprout": "Sprout", "ronin": "Ronin", "surf-patrol": "Surf Patrol", "tiki": "Tiki", "solar-flare": "Solar Flare", "varsity": "Varsity", "pumpkin-pacer": "Pumpkin Pacer", "storm-chaser": "Storm Chaser", "gingerbread": "Gingerbread", "aurora": "Aurora", "masquerade": "Masquerade", "neon-ninja": "Neon Ninja", "bunny-bolt": "Bunny Bolt", "desert-wanderer": "Desert Wanderer", "shark-bait": "Shark Bait", "sunset-cruiser": "Sunset Cruiser", "reef-guardian": "Reef Guardian", "rock-golem": "Rock Golem", "bone-sprinter": "Bone Sprinter", "space-cadet": "Space Cadet", "nutcracker": "Nutcracker", "dragon-knight": "Dragon Knight", "mech-pilot": "Mech Pilot", "magma": "Magma", "galaxy": "Galaxy", "jackal": "Jackal", "wolf": "Wolf", "corsair": "Corsair", "street-racer": "Street Racer", "jungle": "Jungle", "yeti": "Yeti", "android": "Android", "phantom": "Phantom", "gladiator": "Gladiator", "streetwear": "Streetwear", "valkyrie": "Valkyrie", "mermaid": "Mermaid", "kunoichi": "Kunoichi", "star-idol": "Star Idol", "moon": "Moon", "lava-empress": "Lava Empress", "panther": "Panther", "kitsune": "Kitsune", "biker-punk": "Biker Punk", "neon-racer": "Neon Racer"});
 
 // visiting other players' bases (js/app/visit-state.js) and the friends list (js/app/friends-view.js)
@@ -4177,3 +4177,12 @@ en.testLevels.group.show = 'Showcase';
 Object.assign(en.ranked, { pts: '{n} pts', ladder: { best: 'Your one best workout in {h} hours counts: the longest, or the fastest.', tri: 'Triathlon: {h} hours, and every swim, ride and run counts, in points (1 km run = 3 km ride = 333 m swim).', also: 'Also searching: {list}' } });
 en.ranked.kind.best = 'Longest workout';
 en.ranked.ladderName = { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' };
+// the 15 December rework: the club is the only base (js/app/clubs-view.js mountClubTab, battle-view.js lobby)
+Object.assign(en.nav, { club: 'Club', ranks: 'Ranks' });
+en.lobby = { coins: '{n} coins', pass: 'Battle pass', chest: { one: 'Open your chest', other: 'Open your {n} chests' }, closet: 'Your closet', friends: 'Friends', trophies: 'Trophies' };
+en.club.room = { aria: 'The room of {name}. Tap for its members.', members: 'Members' };
+en.guide.locked.club = '{name} opens once you’re in a club. Find one in the Club tab.';
+en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coins and a reward chest.', 'Open chests for coins, kit and outfits. Bigger efforts drop better chests.', 'Now race someone: 1v1 is in the Battle tab.'];
+en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
+en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
+en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];

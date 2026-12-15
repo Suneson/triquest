@@ -59,7 +59,7 @@ test('a job: paid when it starts, the level goes up when it finishes', { skip },
   const price = TARGETS['gel-stand'].levels[2];
   assert.equal(await coins(db), before - price.coins);
   const g = (await db.query(`select carbs, spent_carbs from public.wallet_fold($1)`, [UID])).rows[0];
-  assert.deepEqual([Number(g.carbs), Number(g.spent_carbs)], [10000 - price.coins, price.coins], 'as many carbs as coins');
+  assert.deepEqual([Number(g.carbs), Number(g.spent_carbs)], [20200 - price.coins, price.coins], 'as many carbs as coins');
   const row = (await db.query(`select to_level, cost, extract(epoch from finishes_at - started_at) as secs from public.builder_jobs`)).rows[0];
   assert.equal(row.to_level, 2); assert.equal(row.cost, price.coins); assert.equal(Number(row.secs), price.hours * 3600);
   // the building is busy, and so is the builder

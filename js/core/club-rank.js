@@ -3,13 +3,17 @@
 // to 1. A division is BLUFF.league.div points wide at the bottom and divUp wider each rank up. Pure.
 
 import { BLUFF } from './bluff.js';
+import { t } from './i18n.js';
 
-/** The ranks, bottom to top: id (its emblem: icons/UI/club-ranks/<id>.webp) and the name on it. */
+const rank = (id, key) => Object.defineProperty({ id, key }, 'name', { enumerable: true, get: () => t(`rankName.${key}`) });
+/**
+ * The ranks, bottom to top: id (its emblem: icons/UI/club-ranks/<id>.webp; the numbers in some ids are old distances,
+ * never shown) and `name`, in the language now on (a getter).
+ */
 export const CLUB_RANKS = [
-  { id: 'r01-5k', name: 'Rookie' }, { id: 'r02-10k', name: 'Pacer' }, { id: 'r03-21k', name: 'Strider' },
-  { id: 'r04-sprint', name: 'Racer' }, { id: 'r05-113', name: 'Contender' }, { id: 'r06-42k', name: 'Elite' },
-  { id: 'r07-82k', name: 'Pro' }, { id: 'r08-226', name: 'Titan' }, { id: 'r09-moske', name: 'MOSKE' },
-  { id: 'r10-challenger', name: 'Challenger' },
+  rank('r01-5k', 'rookie'), rank('r02-10k', 'pacer'), rank('r03-21k', 'strider'), rank('r04-sprint', 'racer'),
+  rank('r05-113', 'contender'), rank('r06-42k', 'elite'), rank('r07-82k', 'pro'), rank('r08-226', 'titan'),
+  rank('r09-moske', 'moske'), rank('r10-challenger', 'challenger'),
 ];
 const DIVS = 3;
 const width = (r) => BLUFF.league.div + BLUFF.league.divUp * r;

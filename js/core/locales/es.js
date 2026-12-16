@@ -4183,3 +4183,59 @@ es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, mone
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
 es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
+
+// ---- la carrera de club, versión 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
+es.rc = {
+  day: { thu: 'Jue', fri: 'Vie', sat: 'Sáb', sun: 'Dom' }, week: { call: 'Apuesta', go: 'Salida', race: 'Carrera', finish: 'Meta' },
+  time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
+  sport: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' }, queueName: '{sport} {n}v{n}', oldRace: 'Carrera de club {n}v{n}', vsBosses: 'contra jefes',
+  line: { left: 'Quedan {t}.', count: 'Contando los últimos entrenos.', ready: 'Las apuestas están hechas. La carrera empieza en {t}.',
+    lead: { us: 'Vais ganando por {n}.', them: 'Os ganan por {n}.', tie: 'Empatados.' }, won: { us: '¡Habéis ganado por {n}!', them: 'Os han ganado por {n}.', tie: 'Empate.' },
+    tri: { us: 'Ganáis en deportes, {n} a {m}.', them: 'Os ganan en deportes, {n} a {m}.', tie: 'Empatados.' }, triLevel: { us: '{n} deportes cada uno, pero vuestra ventaja es mayor.', them: '{n} deportes cada uno, pero su ventaja es mayor.', tie: 'Empatados.' },
+    triWon: { us: '¡Habéis ganado {n} deportes a {m}!', them: 'Os han ganado {n} deportes a {m}.', tie: 'Empate.' }, triWonLevel: { us: '{n} deportes cada uno. Vuestra ventaja era mayor: ¡ganáis!', them: '{n} deportes cada uno. Su ventaja era mayor: ganan ellos.', tie: 'Empate.' } },
+  sportsHeld: 'deportes', held: { us: 'Ganáis', them: 'Os ganan', tie: 'Empate' }, calledTogether: 'Apostado entre todos', trained: 'Entrenado {n}', tactics: 'táctica',
+  hidden: { sunday: 'Sus últimas horas están ocultas. Lo último visto: {t}.', fog: 'Se esconden en una bomba de niebla. Lo último visto: {t}.' },
+  part: { title: 'Tu parte', called: 'Apostado', done: 'Hecho', togo: 'Te falta', made: 'Cumplida' }, bonus: '+{n} %',
+  counts: { run: 'Has corrido {did} km: cuentan como {n}.', bike: 'Has rodado {did} km: cuentan como {n}.', swim: 'Has nadado {did} km: cuentan como {n}.', pts: '{did}: {n}' },
+  room: 'Aún te cuentan {n} más ({max} por persona).', full: 'Has llegado al tope: {max} por persona.', extra: 'También suma para tu club: {list}.',
+  doubted: '{name} te ha puesto un plátano delante. Si no cumples, pierdes un {n} %.', gelled: 'Un compañero te ha dado un gel: +{n} % si cumples.', boxHow: 'Tus primeros km abren tu caja.',
+  end: { made: 'Has cumplido tu apuesta: +{n} % de km.', jump: 'Has cumplido saltando un plátano: +{n} % de km.', slip: 'No has cumplido y has resbalado con un plátano: −{n} % de km.', missed: 'No has cumplido tu apuesta. Tus km han contado igual.' },
+  calls: 'Apuesta', ofCall: 'de {n}', calledDone: 'Apostó {called}, lleva {done}', uncalled: 'sin apostar, también suma', poker: 'Cara de póquer: apuesta oculta. Lleva {done}.',
+  nudge: 'Avisar', nudged: 'Avisado', react: 'Reaccionar', recalled: '{name} ha cambiado su apuesta a {n}',
+  happened: 'Qué ha pasado', nothing: 'Todavía no ha entrenado nadie. Los primeros km saldrán aquí.', replay: 'Ver la repetición en 3D', swaps: 'Cambios de líder: {n}', chartAria: 'Tu club {us}, el otro club {them}. Cambios de líder: {n}.',
+  story: { made: '{name} ha cumplido: +{n} %', madeYou: 'Has cumplido: +{n} %', jump: '{name} ha saltado un plátano: +{n} %', jumpYou: 'Has saltado un plátano: +{n} %', slip: '{name} ha resbalado con un plátano: −{n} %', slipYou: 'Has resbalado con un plátano: −{n} %',
+    banana: 'A {name} le espera un plátano: −{n} % si no cumple', bananaYou: 'Te espera un plátano: −{n} % si no cumples', swap: { us: 'Os pusisteis por delante el {day}', them: 'Se pusieron por delante el {day}' } },
+  weekend: 'Este fin de semana', rule: { one: 'Gana quien haga más km.', tri: 'Gana dos de tres: nadar, bici y correr.' }, foeBoss: 'Contra los jefes.', record: 'Balance de tu club', wl: '{w}–{l}', best: 'Especialidad',
+  change: 'Cambiar la carrera', queue: '¿Qué corréis?', foe: { club: 'Otro club', boss: 'Jefes' }, queueWarn: 'Otro deporte: las apuestas que no encajen se borran y avisamos a esos miembros.', keep: 'Cancelar', save: 'Guardar',
+  yourCall: 'Tu apuesta', callOne: { run: '¿Cuánto vas a correr?', bike: '¿Cuánto vas a rodar?', swim: '¿Cuánto vas a nadar?' }, callTri: 'Apuesta tus km', callTriHow: 'Con un deporte basta.', lock: 'De viernes a domingo. Se cierra en {t}.',
+  deal: 'Si cumples, tus km cuentan un {n} % más.', secret: 'Secreta hasta que se cierren las apuestas, en {t}.',
+  whosIn: 'Quién se apunta', few: 'Con menos de 3 corréis contra jefes.', lessThan: 'Tal como estáis, corréis {n}v{n}.', fullTeam: 'Equipo completo. Los demás quedan de reserva.', hasCalled: 'Ha apostado', notYet: 'Aún no',
+  past: 'Últimas carreras', res: { us: 'Ganada', them: 'Perdida', tie: 'Empate' }, boardHow: 'Los clubes que han ganado a los jefes este mes, por ventaja. Los mejores ganan cosméticos especiales. Solo club contra club da puntos de liga.',
+  offline: 'No hemos podido cargar la carrera.', sitOut: 'Tu club no apostó este fin de semana. La próxima apuesta es el jueves.',
+  next: { lock: 'Cerrar las apuestas', go: 'Empezar la carrera', sunday: 'Ir al domingo', yes: 'Sí, todo', no: 'No he llegado' },
+  intro: { ready: 'Las apuestas están hechas', race: '¡Ya!', tap: 'Toca para saltar' },
+  film: { first: { us: 'Os ponéis por delante', them: 'Se ponen por delante' }, lead: { us: '¡Os ponéis líderes!', them: 'Se ponen líderes' }, swap: { us: '{sport}: ¡es vuestro!', them: '{sport}: se lo quedan' }, now: { us: 'Vais por delante', them: 'Van por delante', tie: 'Empatados' } },
+  how: { title: 'La carrera de club', note: 'Tu club contra otro, cada fin de semana. Gana quien haga más km.',
+    steps: [{ t: 'Apuesta', d: 'Jueves: di cuántos km vas a hacer.' }, { t: 'Entrena', d: 'De viernes a domingo: cada km suma para tu club.' }, { t: 'Juega', d: 'Tus primeros km abren una caja. Juega su carta.' }, { t: 'Gana', d: 'Domingo por la noche: ganan más km. En triatlón, dos de tres deportes.' }],
+    made: 'Cumplida', slip: 'Resbalón', lead: 'Vais ganando',
+    fine: ['A cada persona le cuentan hasta 30 km corriendo, 90 km en bici y 10 km nadando.', 'Los km se redondean hacia arriba: enteros, y nadando a medio km. Nadie ve tu tiempo, ritmo, ruta ni pulso.', 'Si cumples tu apuesta: +10 % de tus km. Si no, no pierdes nada, salvo que haya un plátano delante: −20 %.',
+      'Cartas y apuestas juntas mueven a un club un 15 % como mucho, un 30 % contra los jefes.', 'Triatlón con un deporte para cada uno y otro empatado: gana la mayor ventaja en porcentaje.', 'Tu apuesta mínima es más o menos el 90 % de tu ritmo de la última semana en ese deporte.',
+      'Las apuestas se cierran el jueves a las 20:00 UTC. La carrera va del viernes a las 00:00 al domingo a las 20:00 UTC. Desde el domingo a las 12:00 no ves sus km nuevos.', '¿No hay ningún club de vuestro tamaño y nivel? Corréis contra un equipo de jefes.', 'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir tu apuesta son 50 más.'] },
+  tab: { wait: 'Apuesta', called: 'Apostado', ready: 'A punto', up: 'Ganáis', down: 'Por detrás', level: 'Empate', won: 'Ganada', lost: 'Perdida', tie: 'Empate', live: 'En vivo' },
+  boss: { title: 'Corre contra los jefes', what: 'La misma carrera de club, contra un equipo de jefes a la altura de tu club.', when: 'Os tocan cuando ningún club encaja con el vuestro, o cuando el dueño los elige.', cards: 'Contra los jefes la táctica vale el doble: hasta un 30 %.', trophy: 'Ganadles y llevaos trofeos y un puesto en la tabla de jefes.',
+    on: 'Tu club corre contra los jefes este fin de semana.', off: 'Tu club busca a otro club.', pick: 'Correr contra los jefes', unpick: 'Correr contra otro club', owner: 'El rival lo elige el dueño del club.', open: 'Abrir la carrera', now: 'En marcha' },
+};
+es.battle = { duel: '1v1', war: 'Carrera', siege: 'Jefe' };
+Object.assign(es.bl, { title: 'Carrera de club', secret: 'Secreta hasta que se cierren las apuestas.' });
+Object.assign(es.bl.what, { banana: 'Para un rival que crees que no cumplirá: −20 % de sus km. Si cumple, gana un 10 % más.', gel: 'Para un compañero que crees que cumplirá: un 5 % más de km.', fog: 'Los km de tu club desaparecen para el otro club 12 h y luego llegan de golpe.',
+  buddy: 'Tú y un compañero entrenáis con menos de 3 h de diferencia: +5 % de vuestros km a cada uno.', mark: 'Elige un rival. Si al final has entrenado más que él: +10 % de tus km.' });
+Object.assign(es.bl.err, { nudged: 'Ya le han avisado hace un momento.', closed: 'Ya es tarde para eso.', owner: 'Solo el dueño del club puede cambiar la carrera.' });
+es.raceTut = { title: 'Tutorial de la carrera de club', skip: 'Saltar el tutorial', again: 'Ver el tutorial',
+  hello: { t: 'La carrera de club', d: 'Tu club contra otro, cada fin de semana. Gana quien haga más km. Probemos una en un minuto.' }, sport: { t: 'Un deporte por fin de semana', d: 'Tu club corre, rueda, nada o hace triatlón. Todos entrenáis para el mismo marcador.' },
+  call: { t: 'Jueves: apuesta tus km', d: 'Di cuánto harás de viernes a domingo. Elige un número que puedas cumplir de verdad.' }, sealed: { t: 'Apostado', d: 'Si cumples, tus km cuentan un 10 % más. Siguiente cierra las apuestas.' },
+  board: { t: 'El marcador', d: 'Quién va ganando, de un vistazo: más azul en la barra es que vais por delante.' }, part: { t: 'Tu parte', d: 'Lo que apostaste, lo que llevas y lo que falta. Se llena con tus entrenos reales.' },
+  box: { t: 'Abre tu caja', d: 'La abren tus primeros km. Juega una carta: un plátano para un rival, un gel para un compañero.' }, team: { t: 'Tu equipo', d: 'La apuesta y los km de cada uno. Avisa a quien vaya por detrás.' },
+  sunday: { t: 'Domingo', d: 'En las últimas horas no ves sus km nuevos. Siguiente te lleva allí.' }, ask: { t: '¿Has cumplido?', d: 'En una carrera real responden tus entrenos. Aquí eliges tú.' },
+  result: { t: 'El resultado', d: 'Gana quien haga más km. Cartas y apuestas mueven a un club un 15 % como mucho.' }, bye: { t: '¡Todo listo!', d: 'Apuesta el jueves, entrena el fin de semana y cuidado con los plátanos.' } };
+Object.assign(es.rh.beat, { banana: ['Tira un plátano a un rival que crees que no cumplirá.', 'No cumple: resbala, −20 % de km.', 'Cumple: lo salta, +10 % de km.'], buddy: ['Tú y un compañero entrenáis con menos de 3 h de diferencia.', 'Os lleváis los dos un +5 % de vuestros km.'], mark: ['Marca a un rival.', 'Si al final has entrenado más que él: +10 % de tus km.'] });
+Object.assign(es.ranked.st, { upBy: 'Ganas por {n}', downBy: '{name} te gana por {n}', upBit: 'Vas justo por delante', downBit: '{name} va justo por delante' });

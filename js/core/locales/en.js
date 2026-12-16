@@ -4186,3 +4186,59 @@ en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coin
 en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
 en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
+
+// ---- the club race, version 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
+en.rc = {
+  day: { thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }, week: { call: 'Call', go: 'Start', race: 'Race', finish: 'Finish' },
+  time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
+  sport: { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' }, queueName: '{sport} {n}v{n}', oldRace: 'Club race {n}v{n}', vsBosses: 'vs bosses',
+  line: { left: '{t} left.', count: 'Counting the last workouts.', ready: 'The calls are in. The race starts in {t}.',
+    lead: { us: 'You lead by {n}.', them: 'They lead by {n}.', tie: 'All level.' }, won: { us: 'You won by {n}!', them: 'They won by {n}.', tie: 'A tie.' },
+    tri: { us: 'You hold {n} sports to {m}.', them: 'They hold {n} sports to {m}.', tie: 'All level.' }, triLevel: { us: '{n} sports each, but your lead is bigger.', them: '{n} sports each, but their lead is bigger.', tie: 'All level.' },
+    triWon: { us: 'You won {n} sports to {m}!', them: 'They won {n} sports to {m}.', tie: 'A tie.' }, triWonLevel: { us: '{n} sports each. Your lead was bigger: you won!', them: '{n} sports each. Their lead was bigger: they won.', tie: 'A tie.' } },
+  sportsHeld: 'sports', held: { us: 'You lead', them: 'They lead', tie: 'Level' }, calledTogether: 'Called together', trained: 'Trained {n}', tactics: 'tactics',
+  hidden: { sunday: 'Their last hours are hidden. Last seen {t}.', fog: 'They hide in a fog bomb. Last seen {t}.' },
+  part: { title: 'Your part', called: 'Called', done: 'Done', togo: 'To go', made: 'Call made' }, bonus: '+{n}%',
+  counts: { run: 'You ran {did} km: it counts as {n}.', bike: 'You rode {did} km: it counts as {n}.', swim: 'You swam {did} km: it counts as {n}.', pts: '{did}: {n}' },
+  room: '{n} more still count ({max} a person).', full: 'You\'ve reached the cap: {max} a person.', extra: 'Also counts for your club: {list}.',
+  doubted: '{name} put a banana in front of you. Miss your call and you lose {n}%.', gelled: 'A teammate gave you a gel: +{n}% if you make your call.', boxHow: 'Your first km open your box.',
+  end: { made: 'You made your call: +{n}% km.', jump: 'You made your call over a banana: +{n}% km.', slip: 'You missed your call and slipped on a banana: −{n}% km.', missed: 'You missed your call. Your km still counted.' },
+  calls: 'Calls', ofCall: 'of {n}', calledDone: 'Called {called}, done {done}', uncalled: 'not called, still counts', poker: 'Poker face: call hidden. Done {done}.',
+  nudge: 'Nudge', nudged: 'Nudged', react: 'React', recalled: '{name} changed their call to {n}',
+  happened: 'What happened', nothing: 'Nobody has trained yet. The first km show up here.', replay: 'Watch the 3D replay', swaps: 'Lead changes: {n}', chartAria: 'Your club {us}, the other club {them}. Lead changes: {n}.',
+  story: { made: '{name} made their call: +{n}%', madeYou: 'You made your call: +{n}%', jump: '{name} jumped a banana: +{n}%', jumpYou: 'You jumped a banana: +{n}%', slip: '{name} slipped on a banana: −{n}%', slipYou: 'You slipped on a banana: −{n}%',
+    banana: '{name} has a banana waiting: −{n}% if they miss', bananaYou: 'A banana waits for you: −{n}% if you miss', swap: { us: 'You took the lead on {day}', them: 'They took the lead on {day}' } },
+  weekend: 'This weekend', rule: { one: 'More km wins.', tri: 'Win two of three: swim, bike, run.' }, foeBoss: 'Against the bosses.', record: 'Your club\'s record', wl: '{w}–{l}', best: 'Speciality',
+  change: 'Change the race', queue: 'What do you race?', foe: { club: 'Another club', boss: 'Bosses' }, queueWarn: 'Another sport: calls that don\'t fit are dropped, and those members are told.', keep: 'Cancel', save: 'Save',
+  yourCall: 'Your call', callOne: { run: 'How far will you run?', bike: 'How far will you ride?', swim: 'How far will you swim?' }, callTri: 'Call your km', callTriHow: 'One sport is enough.', lock: 'Friday to Sunday. Calls lock in {t}.',
+  deal: 'Make your call and your km count {n}% more.', secret: 'Secret until the calls lock, in {t}.',
+  whosIn: 'Who\'s in', few: 'With fewer than 3 you race bosses.', lessThan: 'As it stands you race {n}v{n}.', fullTeam: 'Full team. Anyone else is a reserve.', hasCalled: 'Called', notYet: 'Not yet',
+  past: 'Last races', res: { us: 'Won', them: 'Lost', tie: 'Tie' }, boardHow: 'This month\'s clubs that beat the bosses, by how far. The top clubs win special cosmetics. Only club against club gives league points.',
+  offline: 'We couldn\'t load the race.', sitOut: 'Your club didn\'t call this weekend. The next call is on Thursday.',
+  next: { lock: 'Lock the calls', go: 'Start the race', sunday: 'On to Sunday', yes: 'Yes, all of it', no: 'No, I missed' },
+  intro: { ready: 'The calls are in', race: 'Go!', tap: 'Tap to skip' },
+  film: { first: { us: 'You go in front', them: 'They go in front' }, lead: { us: 'You take the lead!', them: 'They take the lead' }, swap: { us: '{sport}: you take it!', them: '{sport}: they take it' }, now: { us: 'You\'re in front', them: 'They\'re in front', tie: 'All level' } },
+  how: { title: 'The club race', note: 'Your club against another, every weekend. More km wins.',
+    steps: [{ t: 'Call', d: 'Thursday: say how many km you\'ll do.' }, { t: 'Train', d: 'Friday to Sunday: every km counts for your club.' }, { t: 'Play', d: 'Your first km open a box. Play its card.' }, { t: 'Win', d: 'Sunday night: more km wins. Triathlon: two of three sports.' }],
+    made: 'Call made', slip: 'Slip', lead: 'You lead',
+    fine: ['Each person counts up to 30 km running, 90 km riding and 10 km swimming.', 'Km are rounded up: whole km, swimming to half a km. Nobody sees your time, pace, route or heart rate.', 'Make your call: +10% of your km. Miss it and you lose nothing, unless a banana lies in front of you: −20%.',
+      'Cards and calls together move a club by 15% at most, 30% against the bosses.', 'Triathlon with one sport each and one level: the bigger lead, in percent, wins.', 'Your lowest call is about 90% of last week\'s pace in that sport.',
+      'Calls lock on Thursday at 20:00 UTC. The race runs from Friday 00:00 to Sunday 20:00 UTC. From Sunday 12:00 you don\'t see their new km.', 'No club of your size and level? You race a team of bosses.', 'Win and you get 150 coins if you trained. Making your call is 50 more.'] },
+  tab: { wait: 'Call open', called: 'Called', ready: 'Starts soon', up: 'Leading', down: 'Behind', level: 'Level', won: 'Won', lost: 'Lost', tie: 'Tie', live: 'Live' },
+  boss: { title: 'Race the bosses', what: 'The same club race, against a team of bosses. They\'re set to your club\'s level.', when: 'You get them when no club fits yours, or when your owner picks them.', cards: 'Against bosses, tactics count double: up to 30%.', trophy: 'Beat them for trophies and a place on the boss board.',
+    on: 'Your club races the bosses this weekend.', off: 'Your club looks for another club.', pick: 'Race the bosses', unpick: 'Race another club', owner: 'Your club\'s owner picks the rival.', open: 'Open the race', now: 'On now' },
+};
+en.battle = { duel: '1v1', war: 'Club race', siege: 'Boss' };
+Object.assign(en.bl, { title: 'Club race', secret: 'Secret until the calls lock.' });
+Object.assign(en.bl.what, { banana: 'For a rival you think will miss: −20% of their km. If they make it, they get 10% more.', gel: 'For a teammate you think will make it: 5% more km.', fog: "Your club's km vanish from the other club for 12 h, then land at once.",
+  buddy: 'You and a teammate both train within 3 h of each other: +5% of your km each.', mark: 'Pick a rival. Out-train them by the end: +10% of your km.' });
+Object.assign(en.bl.err, { nudged: 'They were nudged a moment ago.', closed: 'Too late for that now.', owner: 'Only the club owner can change the race.' });
+en.raceTut = { title: 'Club race tutorial', skip: 'Skip tutorial', again: 'Play the tutorial',
+  hello: { t: 'The club race', d: 'Your club against another, every weekend. More km wins. Let\'s run one through in a minute.' }, sport: { t: 'One sport a weekend', d: 'Your club races run, bike, swim or triathlon. Everyone trains for the same score.' },
+  call: { t: 'Thursday: call your km', d: 'Say what you\'ll do from Friday to Sunday. Pick a number you can really make.' }, sealed: { t: 'Called', d: 'Make it and your km count 10% more. Next locks the calls.' },
+  board: { t: 'The scoreboard', d: 'Who\'s winning, in one look: more blue in the bar means you lead.' }, part: { t: 'Your part', d: 'What you called, what you\'ve done and what\'s left. Your real workouts fill it.' },
+  box: { t: 'Open your box', d: 'Your first km open it. Play one card: a banana for a rival, a gel for a teammate.' }, team: { t: 'Your team', d: 'Everyone\'s call and km. Nudge whoever is behind.' },
+  sunday: { t: 'Sunday', d: 'In the last hours you don\'t see their new km. Next takes you there.' }, ask: { t: 'Did you make it?', d: 'In a real race your workouts answer this. Here you choose.' },
+  result: { t: 'The result', d: 'More km wins. Cards and calls move a club by 15% at most.' }, bye: { t: 'You\'re ready!', d: 'Call on Thursday, train at the weekend, and watch for bananas.' } };
+Object.assign(en.rh.beat, { banana: ['Throw a banana under a rival you think will miss.', 'They miss their call: they slip, −20% km.', 'They make it: they jump it, +10% km.'], buddy: ['You and a teammate train within 3 h of each other.', 'You both get +5% of your km.'], mark: ['Mark a rival.', 'Out-train them by the end: +10% of your km.'] });
+Object.assign(en.ranked.st, { upBy: 'You lead by {n}', downBy: '{name} leads by {n}', upBit: 'You\'re just ahead', downBit: '{name} is just ahead' });

@@ -23,7 +23,7 @@ const tag = (name, us) => `<span class="bl-call${us ? ' is-us' : ''}"><i>${esc(S
 
 async function show() {
   const c = cur; if (!c?.road) return;
-  const { bodyOf, charOf } = await import('./bluff-view.js');
+  const { bodyOf, charOf } = await import('./race-cast.js');
   if (cur !== c || !c.road) return;
   const { sport, ahead, me, them } = c.opts;
   const lane = sport === 'swim' ? 'swim' : sport === 'bike' ? 'bike' : 'run';

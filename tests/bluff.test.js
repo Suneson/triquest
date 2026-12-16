@@ -1,7 +1,8 @@
 // bluff.test.js: the club race's rules (js/core/bluff.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bluffScore, inKm, practice, phaseEnd, relay, castOf, gapOf, bonusOf, legsOf, legOf, inPoints, floorFor, amountOf, splitOf, guessOf, rankRacers, topCast } from '../js/core/bluff.js';
+import { bluffScore, inKm, relay, castOf, gapOf, bonusOf, legsOf, legOf, inPoints, floorFor, amountOf, splitOf, guessOf, rankRacers, topCast } from '../js/core/bluff.js';
+import { practiceRace } from '../js/core/race-practice.js';
 
 test('the table the game is sold on: a call of 20', () => {
   assert.equal(bluffScore(22, 20), 24);
@@ -23,20 +24,22 @@ test('the relay: any mix of sports, who is on the course, the gap', () => {
   assert.deepEqual([bonusOf({ end: { made: true, jump: true }, gel: {} }), bonusOf({ end: { slip: true } }), bonusOf({ end: {} })], [0.25, -0.2, 0]);
 });
 
-test('the practice race goes from the call to the line', () => {
-  const p = practice({ crew: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }], bots: ['x', 'y', 'z'], club: { name: 'C' }, look: {}, name: 'Me', rnd: () => 0.5 });
-  p.call(20, 'run');
-  assert.equal(p.next().phase, 'race');
-  assert.ok(p.state.me.box && p.state.race.teams[0].players[0].banana);
-  assert.deepEqual(p.state.race.teams.map((t) => t.on), ['b', 'bot:x']); assert.equal(p.state.race.teams[0].pts - p.state.race.teams[1].pts, p.state.race.gap); assert.ok(p.state.race.teams[0].players[1].points == null && p.state.race.teams[1].players[0].points > 0);
-  p.throw('banana', 'bot:y');
-  assert.equal(p.next().race.teams[1].share, null);
-  const s = p.next(0.8);
-  assert.equal(s.phase, 'done');
-  assert.ok(s.race.teams[0].players[0].end.slip);
-  assert.equal(s.me.final, 12);
-  assert.ok(['us', 'them', 'tie'].includes(s.race.won));
-  assert.equal(phaseEnd('race', 0), 60 * 3600e3);
+test('the practice race goes from the call to the result', () => {
+  for (const queue of ['run', 'tri']) {
+    const p = practiceRace({ crew: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }], bots: ['x', 'y', 'z'], club: { name: 'C' }, look: {}, name: 'Me', queue, rnd: () => 0.5 });
+    assert.deepEqual([p.state.phase, p.state.in.length, p.state.out.length], ['call', 1, 1]);
+    p.nudge('b'); assert.equal(p.state.out[0].nudged, true);
+    p.call(queue === 'tri' ? { bike: 40, run: 10 } : { run: 20 });
+    const r = p.next(); assert.deepEqual([r.phase, r.race.lead, r.race.teams[1].players.length], ['ready', 'tie', 3]);
+    assert.equal(p.next().phase, 'race');
+    const s = p.state; assert.ok(s.me.box && s.me.hand.length === 4 && s.race.teams[0].players[0].banana && s.race.hidden.why === 'fog');
+    assert.deepEqual(Object.keys(s.race.teams[0].sports), queue === 'tri' ? ['swim', 'bike', 'run'] : ['run']);
+    assert.ok(s.race.teams.every((x) => x.players.every((q) => q.total === undefined)), 'no exact km of others on screen');
+    p.throw('flare'); assert.equal(p.state.race.hidden, null);
+    assert.equal(p.next().race.hidden.why, 'sunday');
+    const e = p.next(0.8); const me = e.race.teams[0].players[0];
+    assert.deepEqual([e.phase, me.end.made, me.end.slip, e.race.chart.length, e.race.won], ['done', false, true, 12, e.race.lead]);
+  }
 });
 
 test('multisport calls: sports in race order, points not km, the floor, the split (0079)', () => {
@@ -48,9 +51,6 @@ test('multisport calls: sports in race order, points not km, the floor, the spli
   assert.deepEqual([floorFor(floors, ['run', 'bike']), floorFor(floors, ['swim', 'run']), floorFor({}, ['swim'])], [19, 12, 3]);
   assert.deepEqual(splitOf({ legs: ['bike', 'run'], split: { bike: 3, run: 1 } }), { swim: 0, bike: 0.75, run: 0.25 });
   assert.deepEqual(splitOf({ legs: ['bike', 'run'] }), { swim: 0, bike: 0.5, run: 0.5 });
-  const p = practice({ crew: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }], bots: ['x'], club: {}, look: {}, name: 'Me', rnd: () => 0.5 });
-  const s = p.call(30, ['run', 'swim']);
-  assert.deepEqual([s.me.legs, s.me.leg, s.in[1].legs, Object.keys(s.in[0].split)], [['swim', 'run'], 'swim', ['swim', 'run'], ['swim', 'run']]);
 });
 
 test('a big race: racers best first, the top 3 on the road with you among them', () => {

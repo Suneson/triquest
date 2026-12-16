@@ -4215,3 +4215,6 @@ en.xp.reason.proof = 'Not counted: record it with your watch, phone or Strava to
 en.feat.ui.honest = 'Only recorded workouts count, never typed in or on a machine (lifts: logged in the app, with the gym check-in). Impossible numbers are ignored quietly.';
 en.guide.journal.lines = ['Welcome! This is your Journal: your week, your workouts and what they won.', 'Events, at the top, has races you run where you live.'];
 for (const id of ['base', 'siege', 'shop']) delete en.guide[id];
+en.cp.vpAria = 'The room. Drag to look around, pinch or use the buttons to zoom. Tap something to use it.';
+en.cp.display.about = 'Pick the {n} trophies people see.';
+en.cp.showcase.about = 'Pick the {n} boss trophies people see.';

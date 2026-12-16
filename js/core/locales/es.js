@@ -4212,3 +4212,6 @@ es.xp.reason.proof = 'No cuenta: grábala con tu reloj, tu móvil o Strava para 
 es.feat.ui.honest = 'Solo cuentan los entrenos grabados, nunca metidos a mano ni en máquina (pesas: registradas en la app, con el check-in del gimnasio). Los números imposibles se ignoran sin más.';
 es.guide.journal.lines = ['¡Hola! Este es tu Diario: tu semana, tus entrenos y lo que ganaron.', 'En Eventos, arriba, hay carreras que corres donde vives.'];
 for (const id of ['base', 'siege', 'shop']) delete es.guide[id];
+es.cp.vpAria = 'La sala. Arrastra para moverte, pellizca o usa los botones para hacer zoom. Toca algo para usarlo.';
+es.cp.display.about = 'Elige los {n} trofeos que ve la gente.';
+es.cp.showcase.about = 'Elige los {n} trofeos de jefe que ve la gente.';

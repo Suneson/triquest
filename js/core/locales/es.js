@@ -282,14 +282,14 @@ es.main = {
   "deleteRoutine": "¿Borrar la rutina «{name}»? Las sesiones que ya hiciste se quedan.",
   "nothingToClear": "No hay nada que borrar: no tienes sesiones planificadas por delante.",
   "clearConfirm": {
-    "one": "¿Borrar {n} sesión planificada a partir de hoy?\n\nLas sesiones hechas y verificadas por Strava se mantienen.",
-    "other": "¿Borrar {n} sesiones planificadas a partir de hoy?\n\nLas sesiones hechas y verificadas por Strava se mantienen."
+    "one": "¿Borrar {n} sesión planificada a partir de hoy?\n\nLas sesiones hechas y grabadas se mantienen.",
+    "other": "¿Borrar {n} sesiones planificadas a partir de hoy?\n\nLas sesiones hechas y grabadas se mantienen."
   },
   "futureCleared": "Entrenos futuros borrados",
   "planEmpty": "Tu plan ya está vacío. Crea uno nuevo abajo.",
   "resetConfirm": {
-    "one": "¿Reiniciar tu plan de entreno?\n\nSe borra {n} sesión planificada, pasada o futura. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen.",
-    "other": "¿Reiniciar tu plan de entreno?\n\nSe borran las {n} sesiones planificadas, pasadas y futuras. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen."
+    "one": "¿Reiniciar tu plan de entreno?\n\nSe borra {n} sesión planificada, pasada o futura. Tu historial hecho y grabado, la XP, los niveles y las insignias se mantienen.",
+    "other": "¿Reiniciar tu plan de entreno?\n\nSe borran las {n} sesiones planificadas, pasadas y futuras. Tu historial hecho y grabado, la XP, los niveles y las insignias se mantienen."
   },
   "planReset": "Plan reiniciado",
   "duplicated": "Sesión duplicada",
@@ -322,7 +322,7 @@ es.main = {
   },
   "clearFuture": "Borrar lo futuro",
   "resetPlan": "Reiniciar el plan",
-  "clearNote": "Borrar lo futuro solo quita las sesiones que vienen; reiniciar quita todo el plan, pasado y futuro. Las sesiones hechas y verificadas por Strava se mantienen siempre, así que tu XP, niveles e insignias están a salvo.",
+  "clearNote": "Borrar lo futuro solo quita las sesiones que vienen; reiniciar quita todo el plan, pasado y futuro. Las sesiones hechas y grabadas se mantienen siempre, así que tu XP, niveles e insignias están a salvo.",
   "routines": "Rutinas",
   "noRoutines": "Aún no tienes rutinas. Abre una sesión de gimnasio y toca «Guardar como rutina».",
   "packingPresets": "Bolsa por deporte",
@@ -371,7 +371,7 @@ es.main = {
     "aria": "Bienvenido a Sprint Ville",
     "coachAlt": "Tu entrenador",
     "coachT": "Te presento a tu entrenador",
-    "coachB": "Las sesiones se completan cuando Strava las verifica. Eso es lo que da XP, completa las misiones del día y mantiene viva tu racha.",
+    "coachB": "Tu entreno lucha por ti. Los entrenos grabados dan XP, completan misiones y suman en las batallas.",
     "plusT": "Hazlo a tu manera",
     "plusB": "Toca el botón + para añadir una sesión cualquier día, con series, ejercicios y lista para la bolsa.",
     "installT": "Añádela a la pantalla de inicio",
@@ -522,7 +522,7 @@ es.coach = {
   "moment": {
     "accepted": "Misión aceptada. Nos vemos ahí fuera.",
     "questDone": "Misión completada: {text}.",
-    "sportLevel": "{label}, nivel {level}. Nuevo terreno desbloqueado.",
+    "sportLevel": "{label}, nivel {level}. Cada vez estás más fuerte.",
     "accountLevel": "Nivel de cuenta {level}. Estás construyendo algo.",
     "stravaNudge": "Conecta Strava. Las sesiones verificadas son las que dan XP y completan misiones."
   }
@@ -4214,3 +4214,34 @@ es.health = {
   connect: "Conectar {app}", sync: "Sincronizar", off: "Dejar de leer", on: "Conectado", proof: "Grabado por tu dispositivo", bonus: "Grabado +10%",
   synced: "{n} entrenos nuevos", synced1: "1 entreno nuevo", none: "Nada nuevo en los últimos 7 días", failed: "No se pudo leer {app}. Revisa sus permisos en los ajustes del móvil.", missing: "{app} aún no está en este móvil.",
 };
+// the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
+es.jh = { restOk: 'Según el plan', restTitle: 'Descansa y recupera', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
+  free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
+  loadGone: 'Los detalles de cada entreno se guardan 7 días, así que no podemos comparar semanas anteriores.' };
+es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',
+  race: 'Carrera de clubes contra {name}', raceNone: 'La carrera de tu club', boss: 'Pelea contra el jefe con tu club', counts: 'Este entreno cuenta', ahead: 'Vas por delante', behind: 'Va por delante', none: 'Ninguna batalla en marcha', find: 'Busca un 1v1 para tu próximo entreno' };
+// the first run (js/app/welcome.js)
+es.welcome = { aria: 'Te damos la bienvenida a Sprint Ville', fightT: 'Tu entreno lucha por ti', fight: 'Cada entreno suma en tus batallas. Sin entreno no hay victoria.',
+  sportT: '¿Qué entrenas?', sport: 'Elige uno o varios.', s: { run: 'Correr', bike: 'Bici', pool: 'Nadar', gym: 'Gimnasio' },
+  logT: 'Trae tus entrenos', stravaT: 'Con Strava', strava: 'Tus carreras, salidas en bici y nados llegan solos y cuentan en todas las batallas.', account: 'Crea tu cuenta', accountWhy: 'La necesitas para conectar Strava.',
+  handT: 'A mano', hand: 'Planea tu semana y apunta el gimnasio en el Diario.',
+  goT: 'Elige tu primera pelea', duelT: '1v1', duel: 'Tú contra un atleta de tu rango.', clubT: 'Únete a un club', club: 'Corred contra otros clubes y luchad juntos contra jefes.', journal: 'Abrir mi Diario',
+  start: 'Vamos', next: 'Siguiente', later: 'Más tarde', skip: 'Saltar', back: 'Atrás', step: 'Paso {n} de {of}' };
+// words left over from the old game (own base, workshop, carbs), and workouts that come from any watch or phone
+es.app.description = 'Sprint Ville: tu entreno gana batallas para ti y tu club.';
+Object.assign(es.ui, { unlockRoom: es.ui.unlockMore });
+Object.assign(es.gear, { invNoFuel: 'Aún no tienes nutrición. Los cofres traen botellas.', fuelNote: 'Una activa a la vez. Un gel potencia tu próximo entreno, cuando llegue; la comida potencia cada sesión durante unas horas.' });
+es.gear.res.aria = '{coins} monedas, guardas hasta {cap}';
+Object.assign(es.gear.err, { unknown_item: 'Ese artículo no está en la tienda.' });
+es.boot = { loading: 'Abriendo las puertas…', lite: 'Tu última visita se cerró sola, así que la sala carga en modo ligero unos días.' };
+es.gameSet.musicNote = 'Música de fondo';
+es.baseShop.inStash = 'Está en tu inventario.';
+Object.assign(es.coach, { verified: 'Grabada. Esa cuenta. Recupera bien.', markedDone: 'Marcada como hecha. Graba la próxima con tu reloj o Strava para que cuente.', default: 'Las misiones se completan cuando llega tu entreno grabado.' });
+es.coach.moment.stravaNudge = 'Conecta Strava. Los entrenos grabados dan XP y completan misiones.';
+es.xp.reason.proof = 'No cuenta: grábala con tu reloj, tu móvil o Strava para ganar XP.';
+es.feat.ui.honest = 'Solo cuentan los entrenos grabados, nunca metidos a mano ni en máquina (pesas: registradas en la app, con el check-in del gimnasio). Los números imposibles se ignoran sin más.';
+es.guide.journal.lines = ['¡Hola! Este es tu Diario: tu semana, tus entrenos y lo que ganaron.', 'En Eventos, arriba, hay carreras que corres donde vives.'];
+for (const id of ['base', 'siege', 'shop']) delete es.guide[id];
+es.cp.vpAria = 'La sala. Arrastra para moverte, pellizca o usa los botones para hacer zoom. Toca algo para usarlo.';
+es.cp.display.about = 'Elige los {n} trofeos que ve la gente.';
+es.cp.showcase.about = 'Elige los {n} trofeos de jefe que ve la gente.';

@@ -273,10 +273,9 @@ export function timeOfDay(hour) {
 
 export const COACH = {
   get name() { return t('scene.coach'); },
-  // from icons/trainer/source/coach-greenscreen.webp: green keyed out, box-averaged
-  // to the art's own pixel grid, palette reduced (see ART-BRIEF.md)
-  portrait: 'icons/trainer/portrait.png', // 96×96 head and shoulders
-  full: 'icons/trainer/full.png',          // 109×189 full figure, arms crossed
+  // stills of the 3D coaches (models/coaches, the ones coach3d.js plays), so the face is the same everywhere
+  portrait: 'icons/trainer/coach-face.webp', // 192×192 head and shoulders
+  full: 'icons/trainer/coaches.webp',        // 760×633, both coaches, one waving
   blink: null,    // 'icons/trainer/blink.png'
   talk: null,     // 'icons/trainer/talk.png'
   cheer: null,    // 'icons/trainer/cheer.png'

@@ -36,6 +36,9 @@ export function acwr(workouts, today) {
   const chronicWeekly = chronic28 / 4;
   const ratio = chronicWeekly > 0 ? acute / chronicWeekly : 0;
   let zone = 'ok';
+  // Strava's details go after 7 days (strava-live.js). With some of the month unknown, a ratio would call every week a spike.
+  const gone = workouts.some((w) => w.completed && w.faded && w.date >= chronicStart && w.date <= today);
+  if (gone) return { acute, chronicWeekly: Math.round(chronicWeekly), ratio: 0, zone: 'unknown', gone: true };
   if (chronicWeekly === 0) zone = 'unknown';
   else if (ratio > 1.5) zone = 'danger';
   else if (ratio > 1.3) zone = 'high';
@@ -61,12 +64,14 @@ export function runVolumeJump(workouts, today, weekStart = 1) {
   const lastWeekStart = addDays(thisWeekStart, -7);
   const thisKm = weekKm(workouts, thisWeekStart, 'run');
   const lastKm = weekKm(workouts, lastWeekStart, 'run');
-  const pctChange = lastKm > 0 ? Math.round(((thisKm - lastKm) / lastKm) * 100) : null;
+  const gone = workouts.some((w) => w.completed && w.faded && w.type === 'run' && w.date >= lastWeekStart && w.date <= today);
+  const pctChange = lastKm > 0 && !gone ? Math.round(((thisKm - lastKm) / lastKm) * 100) : null;
   return {
     thisKm: Math.round(thisKm * 10) / 10,
     lastKm: Math.round(lastKm * 10) / 10,
     pctChange,
     warn: pctChange != null && pctChange > 10,
+    ...(gone ? { gone: true } : {}),
   };
 }
 

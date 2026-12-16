@@ -1112,34 +1112,6 @@ function handleRedirectParams() {
 
 // ---- onboarding -------------------------------------------------------------
 
-function maybeOnboard() {
-  if (localStorage.getItem('moske-onboarded')) return;
-  const root = openLayer('welcome', { swipeBack: false, onClose: () => localStorage.setItem('moske-onboarded', '1') });
-  const cards = [
-    { icon: 'coach', img: COACH.full, k: 'coach' },
-    { icon: 'plus', k: 'plus' },
-    { icon: 'install', k: 'install' },
-  ];
-  let i = 0;
-  const draw = () => {
-    const c = cards[i];
-    root.innerHTML = `<div class="modal-backdrop"></div>
-      <div class="modal onboard" role="dialog" aria-modal="true" aria-label="${t('main.welcome.aria')}">
-        <div class="modal-body onboard-body">
-          <div class="onboard-icon">${c.img ? `<img class="onboard-coach" src="${esc(c.img)}" alt="${t('main.welcome.coachAlt')}" width="109" height="189">` : svg(c.icon)}</div>
-          <h2>${t(`main.welcome.${c.k}T`)}</h2><p class="muted">${t(`main.welcome.${c.k}B`)}</p>
-          <div class="onboard-dots">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        </div>
-        <footer class="modal-foot"><button class="btn ghost" data-ob="skip">${t('main.welcome.skip')}</button><span class="spacer"></span>
-          <button class="btn primary" data-ob="next">${i === cards.length - 1 ? t('main.welcome.start') : t('main.welcome.next')}</button></footer>
-      </div>`;
-    const done = () => closeLayer(root);
-    root.querySelector('[data-ob="skip"]').addEventListener('click', done);
-    root.querySelector('[data-ob="next"]').addEventListener('click', () => { if (i === cards.length - 1) done(); else { i++; draw(); } });
-  };
-  draw();
-}
-
 // ---- boot -------------------------------------------------------------------
 
 async function boot() {
@@ -1198,7 +1170,7 @@ async function boot() {
   render();
   appState.booted = true;
 
-  maybeOnboard();
+  import('./welcome.js').then((m) => m.maybeWelcome());
   handleRedirectParams();
   // friends, chat and the bell: live once signed in
   wireSocialUi({ getTab: () => appState.tab });

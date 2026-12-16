@@ -38,9 +38,9 @@ export function syncGuide(ctx) {
     keep(g);
     // after the first workout the coach comes straight in (chests are shown on Home), the rest is a line
     setTimeout(() => {
-      if (fresh.includes('chests')) introFor('chests');
+      const first = fresh.includes('chests') ? quiet().then(() => introFor('chests')) : null;
       // the "it's open" lines wait for the coach to finish, so they don't cover his box
-      wait(900).then(() => showing).then(() => {
+      wait(900).then(() => first).then(() => showing).then(() => {
         for (const id of fresh.filter((x) => x !== 'chests')) {
           haptic('levelUp');
           toast(`<b>${esc(t('guide.unlocked', { name: stepName(id) }))}</b>`, { icon: svg('star'), duration: 4200 });
@@ -103,6 +103,11 @@ export function markSiegePlayed() {
   g.siegePlayed = true; keep(g);
 }
 
+/** The player has been told about `ids` already (welcome.js): no coach's intro for them. */
+export function markSeen(...ids) {
+  const g = state(); ids.forEach((id) => { g.seen[id] = 1; }); keep(g);
+}
+
 /** Settings: every intro again, the next time each part is opened. */
 export function replayIntros() {
   const g = state(); g.seen = {}; keep(g);
@@ -118,6 +123,9 @@ export function nextUpLine() {
   if (b.kind === 'club') return t('guide.next.club', { name });
   return t('guide.next.siege', { name });
 }
+
+/** Once nothing is open over the page: the coach never talks over a level up or a chest. */
+const quiet = () => new Promise((ok) => { const look = () => (document.querySelector('.layer, .cx-banner') ? setTimeout(look, 500) : ok()); look(); });
 
 /** The coach's intro to `id`: his lines one at a time in a dialogue box over the screen. Resolves when done. */
 export function introFor(id) {

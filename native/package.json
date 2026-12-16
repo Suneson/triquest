@@ -5,6 +5,7 @@
   "type": "module",
   "description": "The iPhone and Android apps: the web app in a Capacitor shell, with Apple Health and Health Connect.",
   "scripts": {
+    "postinstall": "node patch-health.mjs",
     "www": "node build-www.mjs",
     "sync": "node build-www.mjs && cap sync"
   },

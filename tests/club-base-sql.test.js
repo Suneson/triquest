@@ -29,5 +29,5 @@ test('the old base is paid back once: builders, jobs, machines, decor and the ca
   const after = await coins(A);
   assert.equal(after.c, before.c + 100 + 50 + 20 + 40 + before.g, 'the shirt is kept, so it is not paid back');
   assert.equal((await coins(B)).c, other.c + other.g, 'someone with no base gets their carbs');
-  assert.equal((await db.query(`select (public.gear_rules() ->> 'storageCap')::int c`)).rows[0].c, 100000);
+  assert.equal((await db.query(`select (public.gear_rules() ->> 'storageCap')::int c`)).rows[0].c, 50000);
 });

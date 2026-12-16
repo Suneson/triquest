@@ -1,0 +1,7 @@
+apply plugin: 'com.android.asset-pack'
+
+// Comes with the app at install. move-bulk.mjs fills src/main/assets from the synced web app.
+assetPack {
+    packName = "bulk"
+    dynamicDelivery { deliveryType = "install-time" }
+}

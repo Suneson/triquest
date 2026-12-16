@@ -279,3 +279,7 @@ body.rm .rr-row.is-reach .rr-claim { animation: none; }
 @media (prefers-reduced-motion: reduce) { .rr-row.is-can .rr-chest { animation: none; } .rr-arena { transform: none; } }
 
 .du .rc-tug { --us: #2F78E0; --them: #D8402F; margin: 4px 6px 2px; }
+/* the road never gets wider than the screen: long perks wrap */
+.rr-scroll { overflow-x: hidden; }
+.rr-block, .rr-head { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.rr-perks { flex-wrap: wrap; justify-content: center; }

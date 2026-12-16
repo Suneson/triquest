@@ -97,3 +97,14 @@ body.club-mode .app { background: #14305E url("../icons/UI/bg/plain-blue.webp") 
 body.club-mode .view { background: transparent; }
 body.club-mode .app-header { background: linear-gradient(rgba(10, 32, 74, .72), rgba(10, 32, 74, .45)); border-bottom: 0; box-shadow: 0 8px 18px rgba(8, 25, 60, .35); }
 body.club-mode .view .muted { color: #E4EEFB; }
+
+/* small phones (320 to 359 px): the top bar and the lobby row tighten instead of pushing the page wider than the screen */
+.app { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 359px) {
+  .app-header { padding-inline: 10px; }
+  .app-header .header-actions { gap: 6px; }
+  .app-header .brand { gap: 6px; }
+  .app-header .brand img { max-width: 108px; height: auto; }
+  .app-header .lvl-chip { padding-inline: 9px; }
+  .bt-root .lobby { gap: 5px; }
+}

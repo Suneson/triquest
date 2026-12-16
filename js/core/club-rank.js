@@ -1,5 +1,5 @@
 // club-rank.js: a club's league rank from its league points (0072, 0073). Only club against club moves the points.
-// Ten ranks, Rookie to Challenger. Each but the last has three divisions, 3 up
+// Ten ranks, Bronze to Challenger. Each but the last has three divisions, 3 up
 // to 1. A division is BLUFF.league.div points wide at the bottom and divUp wider each rank up. Pure.
 
 import { BLUFF } from './bluff.js';
@@ -11,8 +11,8 @@ const rank = (id, key) => Object.defineProperty({ id, key }, 'name', { enumerabl
  * never shown) and `name`, in the language now on (a getter).
  */
 export const CLUB_RANKS = [
-  rank('r01-5k', 'rookie'), rank('r02-10k', 'pacer'), rank('r03-21k', 'strider'), rank('r04-sprint', 'racer'),
-  rank('r05-113', 'contender'), rank('r06-42k', 'elite'), rank('r07-82k', 'pro'), rank('r08-226', 'titan'),
+  rank('r01-5k', 'bronze'), rank('r02-10k', 'silver'), rank('r03-21k', 'gold'), rank('r04-sprint', 'sapphire'),
+  rank('r05-113', 'ruby'), rank('r06-42k', 'elite'), rank('r07-82k', 'pro'), rank('r08-226', 'titan'),
   rank('r09-moske', 'moske'), rank('r10-challenger', 'challenger'),
 ];
 const DIVS = 3;
@@ -37,15 +37,15 @@ export function clubRankOf(points = 0) {
 export const CHALLENGER = clubRankOf(1e9).from;
 /** "Elite 2", "Challenger". */
 export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
-// Rookie to Titan were repainted without their old distances (Art 15 Dec, tools/cut-profile-art.py); MOSKE and Challenger stay
-export const rankArt = (r) => `icons/UI/club-ranks/${r.id}-v3.webp`;
+// each one its material, richer every rank, no people or symbols; only MOSKE and Challenger carry the logo (tools/cut-ranks.py)
+export const rankArt = (r) => `icons/UI/club-ranks/${r.id}-v4.webp`;
 
 // ---- 1v1 ranks ----
 // Duels (ranked.js) climb the same ten ranks on their trophies, a separate rank from the club's. Challenger sits at
 // 2500 trophies (where Champion was), so every division is DUEL_SCALE times as many trophies as a club's points.
 export const DUEL_TOP = 2500;
 export const DUEL_SCALE = DUEL_TOP / CHALLENGER;
-/** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): Rookie with placement: true. */
+/** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): Bronze with placement: true. */
 export function duelRankOf(trophies = 0, placing = false) {
   const r = clubRankOf((Math.max(0, Number(trophies) || 0)) / DUEL_SCALE);
   const sc = (x) => (x == null ? null : Math.round(x * DUEL_SCALE));

@@ -4174,7 +4174,7 @@ es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
 
 // ---- perfiles, clasificaciones, avisos (social) ----
-es.rankName = { rookie: 'Novato', pacer: 'Liebre', strider: 'Zancada', racer: 'Corredor', contender: 'Aspirante', elite: 'Élite', pro: 'Pro', titan: 'Titán', moske: 'MOSKE', challenger: 'Retador' };
+es.rankName = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro', sapphire: 'Zafiro', ruby: 'Rubí', elite: 'Élite', pro: 'Pro', titan: 'Titán', moske: 'MOSKE', challenger: 'Retador' };
 es.prof = {
   title: 'Perfil', bd: { 'club-hall': 'Sede del club', 'track-dawn': 'Pista al amanecer', lockers: 'Vestuario', 'pool-blue': 'Piscina azul', velodrome: 'Velódromo', 'rain-city': 'Ciudad con lluvia', 'mountain-pass': 'Puerto de montaña', 'snow-village': 'Pueblo nevado', 'boss-lair': 'Guarida del jefe', 'titan-arena': 'Arena Titán', 'moske-hall': 'Sala MOSKE', 'challenger-peak': 'Cima del Retador' },
   ribbon: { sky: 'Cielo', pine: 'Pino', coral: 'Coral', plum: 'Ciruela' },

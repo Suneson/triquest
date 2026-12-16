@@ -34,10 +34,10 @@ test('the lobby: every item has a name in both languages, and the ways to get it
 
 test('rank names follow the language', () => {
   setLang('es');
-  assert.deepEqual(CLUB_RANKS.map((r) => r.name), ['Novato', 'Liebre', 'Zancada', 'Corredor', 'Aspirante', 'Élite', 'Pro', 'Titán', 'MOSKE', 'Retador']);
-  assert.equal(rankLabel(duelRankOf(0)), 'Novato III');
+  assert.deepEqual(CLUB_RANKS.map((r) => r.name), ['Bronce', 'Plata', 'Oro', 'Zafiro', 'Rubí', 'Élite', 'Pro', 'Titán', 'MOSKE', 'Retador']);
+  assert.equal(rankLabel(duelRankOf(0)), 'Bronce III');
   setLang('en');
-  assert.equal(rankLabel(duelRankOf(0)), 'Rookie III');
+  assert.equal(rankLabel(duelRankOf(0)), 'Bronze III');
 });
 
 test('countries: named in the language, found without accents', () => {

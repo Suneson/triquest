@@ -1,4 +1,4 @@
-// rank-road-view.js: the Ranks road (the Ranks tab's "all ranks"): one path, Rookie at the bottom, Challenger at the
+// rank-road-view.js: the Ranks road (the Ranks tab's "all ranks"): one path, Bronze at the bottom, Challenger at the
 // top. On the left a bar fills up to your best trophies, each rank's emblem on it. Each rank: its arena (a painted
 // island, icons/UI/ranks/road), its name on a banner in its emblem's colours (icons/UI/ranks/banner-NN) that sticks to
 // the top while you look at the rewards below it (the next rank to reach), and what it unlocks; between the ranks a
@@ -37,7 +37,7 @@ const RELIC = { forest: 'lantern', summit: 'rope', blizzard: 'snow-plough' };
 const cardPic = (k) => `${BL}/cards/${k === 'relic' ? RELIC.forest : k}.webp`;
 
 /** Each rank's emblem colour (the banner and plinth until their pictures are in, and the glow). */
-const RANK_HUE = ['#7d8aa3', '#1fa39a', '#3fae4a', '#2f86d6', '#d23a3a', '#7d4bd1', '#4a4f6e', '#b3182a', '#1c2f6e', '#e0a92a'];
+const RANK_HUE = ['#b0683c', '#8f9bab', '#d39a1c', '#2f86d6', '#d23a3a', '#7d4bd1', '#4a4f6e', '#b3182a', '#1c2f6e', '#e0a92a'];
 const nn = (i) => String(i + 1).padStart(2, '0');
 const SEEN = 'moske-road-seen';
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('rm');
@@ -89,7 +89,7 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
   const draw = () => {
     const at = roadRank(me);
     // top down: Challenger's rewards, then each rank's banner with the rewards of the rank below it (so the banner
-    // that sticks is the next rank up), down to Rookie
+    // that sticks is the next rank up), down to Bronze
     let html = slabsOf(CLUB_RANKS.length - 1);
     for (let i = CLUB_RANKS.length - 1; i >= 0; i--) html += `<section class="rr-block" data-block="${i}">${headOf(i, at)}${slabsOf(i - 1)}</section>`;
     const sc0 = root.querySelector('.rr-scroll'); const keep = sc0?.scrollTop;
@@ -105,7 +105,7 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
     paint(shown); onScroll();
   };
 
-  // ---- the bar: its track from Rookie's 0 up to the top, filled up to `v` trophies ----
+  // ---- the bar: its track from Bronze's 0 up to the top, filled up to `v` trophies ----
   let marks = [];
   const measure = () => {
     const road = root.querySelector('.rr-road'); if (!road) return;

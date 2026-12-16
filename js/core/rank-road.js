@@ -1,4 +1,4 @@
-// rank-road.js: the Ranks road (ranked-view.js openRanks): the ten ranks from Rookie at the bottom to Challenger at
+// rank-road.js: the Ranks road (ranked-view.js openRanks): the ten ranks from Bronze at the bottom to Challenger at
 // the top, by your best ladder's trophies (run, bike, swim or tri, whichever is highest). Along it:
 //   - a reward chest at the start of every division (claimed with rank_road_claim, 0080_rank_road.sql), bigger where a
 //     rank starts;

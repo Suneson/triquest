@@ -4177,7 +4177,7 @@ en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a tea
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
 
 // ---- profiles, boards, reports (social) ----
-en.rankName = { rookie: 'Rookie', pacer: 'Pacer', strider: 'Strider', racer: 'Racer', contender: 'Contender', elite: 'Elite', pro: 'Pro', titan: 'Titan', moske: 'MOSKE', challenger: 'Challenger' };
+en.rankName = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', sapphire: 'Sapphire', ruby: 'Ruby', elite: 'Elite', pro: 'Pro', titan: 'Titan', moske: 'MOSKE', challenger: 'Challenger' };
 en.prof = {
   title: 'Profile', bd: { 'club-hall': 'Club hall', 'track-dawn': 'Track at dawn', lockers: 'Locker room', 'pool-blue': 'Blue pool', velodrome: 'Velodrome', 'rain-city': 'Rainy city', 'mountain-pass': 'Mountain pass', 'snow-village': 'Snow village', 'boss-lair': 'Boss lair', 'titan-arena': 'Titan arena', 'moske-hall': 'MOSKE hall', 'challenger-peak': 'Challenger peak' },
   ribbon: { sky: 'Sky', pine: 'Pine', coral: 'Coral', plum: 'Plum' },

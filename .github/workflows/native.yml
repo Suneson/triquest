@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'native/android/**/*.gradle*' }
       - run: npm ci --no-audit --no-fund && npm run build
       - run: npm ci --no-audit --no-fund && npm run sync && node move-bulk.mjs
         working-directory: native
@@ -41,7 +41,8 @@ jobs:
           SV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleDebug
+          # the library server sometimes answers "too many requests": try again before giving up
+          ./gradlew --no-daemon bundleDebug || (sleep 60; ./gradlew --no-daemon bundleDebug) || (sleep 120; ./gradlew --no-daemon bundleDebug)
           if [ "$HAS_KEY" = true ]; then ./gradlew --no-daemon bundleRelease; fi
       - name: One test app for any phone
         run: |

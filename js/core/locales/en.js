@@ -4255,6 +4255,7 @@ en.rc = {
   end: { made: 'You made your call: +{n}% km.', jump: 'You made your call over a banana: +{n}% km.', slip: 'You missed your call and slipped on a banana: −{n}% km.', missed: 'You missed your call. Your km still counted.' },
   calls: 'Calls', ofCall: 'of {n}', calledDone: 'Called {called}, done {done}', uncalled: 'not called, still counts', poker: 'Poker face: call hidden. Done {done}.',
   nudge: 'Nudge', nudged: 'Nudged', react: 'React', recalled: '{name} changed their call to {n}',
+  watch: 'Spectate the race', watchEnd: 'Watch the race again',
   happened: 'What happened', nothing: 'Nobody has trained yet. The first km show up here.', replay: 'Watch the 3D replay', swaps: 'Lead changes: {n}', chartAria: 'Your club {us}, the other club {them}. Lead changes: {n}.',
   story: { made: '{name} made their call: +{n}%', madeYou: 'You made your call: +{n}%', jump: '{name} jumped a banana: +{n}%', jumpYou: 'You jumped a banana: +{n}%', slip: '{name} slipped on a banana: −{n}%', slipYou: 'You slipped on a banana: −{n}%',
     banana: '{name} has a banana waiting: −{n}% if they miss', bananaYou: 'A banana waits for you: −{n}% if you miss', swap: { us: 'You took the lead on {day}', them: 'They took the lead on {day}' } },

@@ -4252,6 +4252,7 @@ es.rc = {
   end: { made: 'Has cumplido tu apuesta: +{n} % de km.', jump: 'Has cumplido saltando un plátano: +{n} % de km.', slip: 'No has cumplido y has resbalado con un plátano: −{n} % de km.', missed: 'No has cumplido tu apuesta. Tus km han contado igual.' },
   calls: 'Apuesta', ofCall: 'de {n}', calledDone: 'Apostó {called}, lleva {done}', uncalled: 'sin apostar, también suma', poker: 'Cara de póquer: apuesta oculta. Lleva {done}.',
   nudge: 'Avisar', nudged: 'Avisado', react: 'Reaccionar', recalled: '{name} ha cambiado su apuesta a {n}',
+  watch: 'Ver la carrera', watchEnd: 'Ver la carrera otra vez',
   happened: 'Qué ha pasado', nothing: 'Todavía no ha entrenado nadie. Los primeros km saldrán aquí.', replay: 'Ver la repetición en 3D', swaps: 'Cambios de líder: {n}', chartAria: 'Tu club {us}, el otro club {them}. Cambios de líder: {n}.',
   story: { made: '{name} ha cumplido: +{n} %', madeYou: 'Has cumplido: +{n} %', jump: '{name} ha saltado un plátano: +{n} %', jumpYou: 'Has saltado un plátano: +{n} %', slip: '{name} ha resbalado con un plátano: −{n} %', slipYou: 'Has resbalado con un plátano: −{n} %',
     banana: 'A {name} le espera un plátano: −{n} % si no cumple', bananaYou: 'Te espera un plátano: −{n} % si no cumples', swap: { us: 'Os pusisteis por delante el {day}', them: 'Se pusieron por delante el {day}' } },

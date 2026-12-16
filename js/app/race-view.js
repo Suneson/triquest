@@ -113,6 +113,19 @@ export function mountRace(host, src) {
       ${ready || race.v < 3 || tri ? '' : `<p class="rc-cut">${cut(a, 'us')}${cut(b, 'them')}</p>`}</section>`;
   };
 
+  // ---- spectate: the racers as tokens down two lanes, always on the move; a tap opens the full-screen race ----
+  const watch = (s) => {
+    const { race } = s; if (!race || s.phase === 'ready') return '';
+    const kmOf = (p) => Object.values(p.km || {}).reduce((n, x) => n + (Number(x) || 0), 0);
+    const ins = race.teams.map((q) => q.players.filter((p) => p.spot === 'in'));
+    const top = Math.max(1, ...ins.flat().map(kmOf));
+    const lane = (list, i) => `<span class="rc-watch-lane is-${i ? 'them' : 'us'}">${list.map((p, j) => {
+      const me = p.key === s.me?.key; const n = short(nameOf(p, s.me?.key));
+      return `<i class="${me ? 'is-me' : ''}" style="--x:${(kmOf(p) / top).toFixed(3)};--d:${(j * 0.17).toFixed(2)}s"><b>${esc(me ? n : n.slice(0, 1))}</b></i>`;
+    }).join('')}</span>`;
+    return `<button type="button" class="rc-watch" data-rc-replay>${ins.map(lane).join('')}<span class="rc-watch-go">${svg('play')}<b>${esc(t(race.won ? 'rc.watchEnd' : 'rc.watch'))}</b></span></button>`;
+  };
+
   // ---- your part ----
   const line = (art, text, cls = '') => `<p class="rc-note ${cls}">${pic(art)}<span>${esc(text)}</span></p>`;
   const part = (s) => {
@@ -211,7 +224,7 @@ export function mountRace(host, src) {
   const happened = (s) => {
     const c = chart(s); const st = story(s, c);
     if (!c.html && !st && !s.race.won) return card(`${title(t('rc.happened'))}<p>${esc(t('rc.nothing'))}</p>`, 'is-note');
-    return card(`${title(t('rc.happened'))}${c.html}${st ? `<ul class="rc-story">${st}</ul>` : ''}<button type="button" class="b2 bl-wide" data-rc-replay>${svg('play')}${esc(t('rc.replay'))}</button>`, 'rc-hap');
+    return card(`${title(t('rc.happened'))}${c.html}${st ? `<ul class="rc-story">${st}</ul>` : ''}`, 'rc-hap');
   };
 
   // ---- Thursday ----
@@ -284,7 +297,7 @@ export function mountRace(host, src) {
     if (s.phase === 'call') return `${week(s)}${queue(s)}${caller(s)}${roster(s)}${pastCard()}${bossCard()}${practiceBtn()}`;
     if (!s.race) return `${week(s)}${only(s.phase === 'done' ? 'bl.next' : 'rc.sitOut')}${pastCard()}${bossCard()}${practiceBtn()}`;
     const go = onward(s);
-    return `${s.past ? '' : week(s)}${score(s)}${s.phase === 'fog' ? go : ''}${part(s)}${s.phase === 'fog' ? '' : go}${teams(s)}${s.phase === 'ready' ? '' : happened(s)}${pastCard()}${s.race.teams[1].bots ? bossCard() : ''}${practiceBtn()}`;
+    return `${s.past ? '' : week(s)}${score(s)}${watch(s)}${s.phase === 'fog' ? go : ''}${part(s)}${s.phase === 'fog' ? '' : go}${teams(s)}${s.phase === 'ready' ? '' : happened(s)}${pastCard()}${s.race.teams[1].bots ? bossCard() : ''}${practiceBtn()}`;
   };
   const draw = () => {
     if (gone) return;

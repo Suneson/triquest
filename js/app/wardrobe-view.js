@@ -43,7 +43,9 @@ export const ownedIds = () => {
 export function loadLook() {
   try { return normaliseLook(JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'), ownedIds()); } catch { return normaliseLook(null); }
 }
-const saveLook = (look) => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch { /* private mode */ } };
+const saveLook = (look) => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch { /* private mode */ }
+  document.dispatchEvent(new CustomEvent('moske:look', { detail: look }));   // the profile and what others see (profile-game.js)
+};
 
 // ---- the little drawings on the cards (no outfit or accessory art yet) ----------------------
 

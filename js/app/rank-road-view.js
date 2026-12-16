@@ -74,7 +74,7 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
       </ul></div>` : '';
     return `<div class="rr-head${i === at ? ' is-me' : ''}${i > at ? ' is-ahead' : ''}" data-rank="${i}" data-tr="${from}" style="--rk:${RANK_HUE[i]}">
         ${arenaNew ? `<div class="rr-arena"><img src="${diorama(tier, lane)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${backdrop(tier, lane)}';this.classList.add('is-flat')"></div>` : ''}
-        <span class="rr-bar-em" aria-hidden="true"><img src="${rankArt(rk)}" alt="" width="52" height="52"><b class="data-num">${fmtNum(from)}</b></span>
+        <span class="rr-bar-em" aria-hidden="true"><img src="${rankArt(rk)}" alt="" width="52" height="52"></span>
         <div class="rr-banner" role="heading" aria-level="3">
           <img class="rr-ban-art" src="icons/UI/ranks/banner-${nn(i)}.webp" alt="" onerror="this.remove()">
           <img class="rr-emblem" src="${rankArt(rk)}" alt="" width="84" height="84">

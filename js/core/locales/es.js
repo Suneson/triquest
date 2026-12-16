@@ -4190,3 +4190,21 @@ es.prof = {
   title: 'Perfil', bd: { 'club-hall': 'Sede del club', 'track-dawn': 'Pista al amanecer', lockers: 'Vestuario', 'pool-blue': 'Piscina azul', velodrome: 'Velódromo', 'rain-city': 'Ciudad con lluvia', 'mountain-pass': 'Puerto de montaña', 'snow-village': 'Pueblo nevado', 'boss-lair': 'Guarida del jefe', 'titan-arena': 'Arena Titán', 'moske-hall': 'Sala MOSKE', 'challenger-peak': 'Cima del Retador' },
   ribbon: { sky: 'Cielo', pine: 'Pino', coral: 'Coral', plum: 'Ciruela' },
 };
+Object.assign(es.prof, {
+  edit: 'Cambia tu escenario', stageAria: '{name}, nivel {n}', lvl: 'Nivel {n}', unranked: 'Aún sin rango', addCountry: 'Añade tu país', prizeAlt: 'Estandarte de la tabla de jefes, puesto {n}',
+  levels: 'Niveles', toNext: '{n} XP para el siguiente nivel', wins: 'Victorias', races: 'Carreras de club ganadas', bosses: 'Jefes vencidos', medals: 'Medallas', cups: 'Trofeos de jefes', noCups: 'Gana a un jefe con tu club para llevarte su trofeo.',
+  onlyYou: 'Solo lo ves tú', week: 'Tus últimos 7 días', sessions: 'Entrenos', time: 'Tiempo',
+  tab: { backdrop: 'Fondo', platform: 'Plataforma', banner: 'Estandarte', prizes: 'Premios del club' },
+  howCoins: '{n} monedas', howRank: 'Llega a {rank} en 1v1 para desbloquearlo.', howBoss: 'Gana a un jefe con tu club para desbloquearlo.', poor: 'Aún no tienes monedas suficientes. Se ganan entrenando.', buyAria: 'Comprar {name} por {n} monedas', bought: 'Ya es tuyo: {name}',
+  country: 'Tu país', countryNote: 'Lo eliges tú. Se ve en tu perfil y te pone en la tabla de tu país.', countrySearch: 'Busca un país', countryNone: 'No mostrar país', noMatch: 'No hay ningún país con ese nombre.',
+});
+es.board = { players: 'Jugadores', clubs: 'Clubes', club: 'Club', rank: 'Rango', points: 'Puntos', trophies: 'Trofeos', whoAria: 'Quién', whatAria: 'Qué', spanAria: 'Desde cuándo',
+  who: { friends: 'Amigos', club: 'Club', country: 'País', global: 'Mundo' }, what: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Tri' }, span: { week: 'Esta semana', season: 'Temporada', all: 'Siempre' },
+  change: 'Cambiar', clubsTitle: 'Los mejores clubes', clubsHow: 'Los puntos se ganan en las carreras de fin de semana contra otros clubes.', note: 'El nivel cuenta la XP de tus entrenos. Los deportes cuentan los trofeos de 1v1.',
+  signIn: 'Inicia sesión para ver tu puesto.', needCountry: 'Elige tu país para ver su tabla. Puedes cambiarlo cuando quieras.', pickCountry: 'Elige tu país', needClub: 'Únete a un club para ver quién va primero.', findClub: 'Buscar un club',
+  more: 'Ver más', noClubs: 'Aún no hay clubes. ¡Crea el primero!', alone: 'Añade amigos y compite con ellos en esta tabla.', emptySpan: 'Aún no ha entrenado nadie. ¡Sé el primero!', emptyDuels: 'Aún no ha competido nadie aquí. ¡Empieza un 1v1!',
+  notOn: 'Aún no estás en esta tabla. Con un entreno entras.', notOnDuels: 'Aún no estás en esta tabla. Termina un 1v1 en este deporte.', members: { one: '{n} miembro', other: '{n} miembros' } };
+es.safety = { report: 'Denunciar', block: 'Bloquear', unblock: 'Desbloquear', reportName: 'Denunciar a {name}', why: '¿Qué pasa?', note: 'Cuéntanos más (si quieres)', send: 'Enviar', reportNote: 'Leemos todas las denuncias. No sabrá que has sido tú.',
+  reason: { messages: 'Mensajes groseros o no deseados', name: 'Nombre ofensivo', photo: 'Foto ofensiva', cheating: 'Hace trampas', other: 'Otra cosa' }, reported: 'Gracias, lo miraremos', tooMany: 'Son muchas denuncias para un día. Prueba mañana.', failed: 'No ha funcionado. Inténtalo otra vez.',
+  blockSure: '¿Bloquear a {name}? No verás sus mensajes, no podrá escribirte y dejaréis de ser amigos.', blocked: 'Has bloqueado a {name}', unblocked: 'Has desbloqueado a {name}', isBlocked: 'Has bloqueado a {name}.', pickMessage: 'Denunciar su último mensaje' };
+es.gear.err.lobby_locked = 'Ese aún no lo has desbloqueado.';

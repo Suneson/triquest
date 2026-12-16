@@ -5,7 +5,13 @@
 // in core/scenes.js. The avatar opens the full-screen Fitness hub (activity
 // calendar, trend, strain, cardio drill-down).
 
-import { flairCard, wireFlair, flairHead, profileFlair } from './flair-view.js';
+import { profileFlair } from './flair-view.js';
+import { stageHtml, mountStage, guestLook, bestRank, levelsCard, ranksBlock, winsCard, openLobbyPicker, openCountryPicker } from './lobby-view.js';
+import { myLobby, refreshMyLobby, playerCard, shareLook } from './lobby-state.js';
+import { playerMenu, wirePlayerMenu, isBlocked } from './safety.js';
+import { loadLook, ownedIds } from './wardrobe-view.js';
+import { trophiesWon } from './showcase-state.js';
+import { featAwards } from './feats-state.js';
 import { sportProgress, levelFromTotalXp } from '../core/scoring.js';
 import { computeStreaks } from '../core/streaks.js';
 import { BADGES, evaluateBadges } from '../core/badges.js';
@@ -36,8 +42,6 @@ import { trophyBoard } from './feats-view.js';
 import { ownsFeatItem } from './feats-state.js';
 import { myRanked } from './challenges-state.js';
 import { clubState, clubsEnabled, refreshClub } from './clubs-state.js';
-import { clubRankOf, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
-import { tierOf } from '../core/ranked.js';
 
 // Circular avatar slot: uploaded photo if set, otherwise the initial letter.
 function avatarInner(ctx, initial) {
@@ -486,18 +490,8 @@ function cardioCard(ctx) {
 }
 
 // Account & sync controls (mirrors the top of Settings) + the settings entry.
-/** Your two ranks, in the same ten ranks (club-rank.js): 1v1 on your duel trophies, and your club's on its league points. */
-function ranksCard() {
-  const r = myRanked(); const trophies = Number(r?.trophies) || 0;
-  const duel = duelRankOf(trophies, (r?.tier || tierOf(trophies, r?.duels)) === 'placement');
-  const b = clubState()?.board; const club = b?.league != null ? clubRankOf(b.league) : null;
-  const tile = (label, rk, name, sub) => `<div class="pf-rank${rk ? '' : ' is-none'}"><small>${esc(label)}</small>
-    ${rk ? `<img src="${rankArt(rk)}" width="72" height="72" alt="">` : '<span class="pf-rank-empty" aria-hidden="true"></span>'}<b>${esc(name)}</b><span>${sub}</span></div>`;
-  return `<section class="pf-ranks" aria-label="${esc(t('pg.ranks'))}"><h4>${esc(t('pg.ranks'))}</h4><div class="pf-ranks-row">
-    ${tile(t('pg.rank1v1'), duel, duel.placement ? t('ranked.tier.placement') : rankLabel(duel), `${svg('trophy')}${fmtNum(trophies)}`)}
-    ${tile(t('pg.rankClub'), club, club ? rankLabel(club) : t('pg.noClub'), club ? esc(t('bl.rank.pts', { n: fmtNum(Number(b.league) || 0) })) : '')}
-  </div></section>`;
-}
+const myClub = () => { const b = clubState()?.board; return b ? { name: b.name, crest: b.crest, league: b.league } : null; };
+const myLadders = () => myRanked()?.ladders || {};
 
 function accountBlock() {
   const u = currentUser?.();
@@ -550,13 +544,16 @@ export function openActivityDetail(ctx) {
   root.querySelector('[data-fh-activity]')?.removeAttribute('data-fh-activity');
 }
 
-function statRow(ctx) {
-  const stat = (value, label, cls = '') => `<div class="pc-stat ${cls}"><b>${esc(String(value))}</b><small>${esc(label)}</small></div>`;
-  const acct = ctx.acct;
-  return `<div class="pc-stats fh-stats">
-    ${stat(acct ? `LVL ${acct.level}` : `LVL ${ctx.stats?.level ?? 1}`, acct ? t('pg.questXp', { xp: fmtNum(acct.questXp) }) : t('pg.level'), 'acct')}
-    ${stat(accountAge(ctx), t('pg.accountAge'))}
-  </div>`;
+/** Your last seven days, for you alone: time, sessions, and the km of each sport you did. */
+function weekCard(ctx) {
+  const from = addDays(ctx.today, -6);
+  const done = ctx.workouts.filter((w) => w.completed && w.date >= from && w.date <= ctx.today);
+  const min = done.reduce((a, w) => a + (Number(w.durationMin) || 0), 0);
+  const km = (s) => done.filter((w) => w.type === s).reduce((a, w) => a + (Number(w.metrics?.distanceKm) || Number(w.actual?.distanceKm) || 0), 0);
+  const cells = [[fmtNum(done.length), t('prof.sessions')], [`${Math.floor(min / 60)} h ${Math.round(min % 60)} min`, t('prof.time')],
+    ...['run', 'bike', 'swim'].map((s) => [km(s), t(`sport.${s}`)]).filter(([n]) => n > 0).map(([n, l]) => [`${fmtNum(n, { maximumFractionDigits: 1 })} km`, l])];
+  return `<section class="pr-card"><h4>${esc(t('prof.week'))}</h4><div class="pr-tiles is-3">${cells.map(([v, l]) => `<div class="pr-tile"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
+    <p class="pr-note">${esc(t('pg.accountAge'))}: ${esc(accountAge(ctx))}</p></section>`;
 }
 
 // Your training numbers live on Strava: a link there, not a copy of them here (docs/STRAVA-AUDIT.md)
@@ -596,88 +593,123 @@ function wireAvatarUpload(root) {
   });
 }
 
-/** Layer A — the full-bleed Fitness Hub (replaces the old profile modal). */
+let myStage = null;   // the character on your own profile, while it's open
+
+/** Your profile: your lobby, your game numbers, then what only you see (training, badges, records) and your account. */
 export function openFitnessHub(ctx) {
-  const root = openLayer('fitness', { sheet: true });
+  const root = openLayer('fitness', { sheet: true, onClose: () => { myStage?.dispose(); myStage = null; } });
   const name = athleteName();
+  const initial = esc((name || 'A').charAt(0).toUpperCase());
+  const level = ctx.acct?.level ?? ctx.stats?.level ?? 1;
+  const look = loadLook();
+  const sport = ctx.boost?.sportXp || Object.fromEntries(SPORT_ORDER.map((s) => [s, sportProgress(ctx.workouts, s).totalXp]));
+  let card = null;   // races won: from the server, like others see them
+  let flair = null;
+  const signedIn = !!currentUser?.();
+  const stage = () => { const l = myLobby(); return stageHtml({ name, level, lobby: l, rank: bestRank(myLadders()), country: l.country, club: myClub(), flair, mine: true, avatarHtml: avatarInner(ctx, initial) }); };
+  const wins = () => winsCard({ races: card?.races_won ?? null, bosses: trophiesWon(), medals: new Set(featAwards().map((a) => a.featId)).size });
 
   root.innerHTML = `
-  <div class="fh-screen" role="dialog" aria-modal="true" aria-label="${t('pg.fitnessDash')}">
-    ${sheetHead({ lead: 'back', title: t('pg.fitness'), closeAttr: 'data-fh-close',
-    action: `<button class="fh-avatar" data-pc-photo aria-label="${t('pg.changePhoto')}">${avatarInner(ctx, esc((name || 'A').charAt(0).toUpperCase()))}</button>
+  <div class="fh-screen pr-screen" role="dialog" aria-modal="true" aria-label="${esc(t('prof.title'))}">
+    ${sheetHead({ lead: 'back', title: esc(t('prof.title')), closeAttr: 'data-fh-close',
+    action: `<button class="fh-avatar" data-pc-photo aria-label="${t('pg.changePhoto')}">${avatarInner(ctx, initial)}</button>
       <input type="file" accept="image/*" data-pc-file hidden>` })}
-    ${accountBlock()}
-    ${flairCard()}
-    ${ranksCard()}
-    ${statRow(ctx)}
-    ${stravaCard()}
+    ${stage()}
+    ${signedIn ? '' : accountBlock()}
+    ${levelsCard({ acct: ctx.acct, level, sport })}
+    ${ranksBlock({ ladders: myLadders(), club: myClub() })}
+    <div data-pr-wins>${wins()}</div>
+    <h3 class="pr-only">${svg('lock')}${esc(t('prof.onlyYou'))}</h3>
+    ${weekCard(ctx)}
     ${gymCardHtml(ctx)}
     ${trophyCabinet(ctx)}
+    ${stravaCard()}
+    ${signedIn ? accountBlock() : ''}
   </div>`;
 
-  root.querySelector('[data-fh-close]').addEventListener('click', () => closeLayer(root));
+  const put = () => { myStage?.dispose(); myStage = mountStage(root, loadLook(), ownedIds()); };
+  // the stage again (a country, the club or your prizes came in): the character stays where it stands
+  const redraw = () => {
+    const old = root.querySelector('[data-plo]'); if (!old) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = stage();
+    const next = tmp.firstElementChild;
+    next.querySelector('[data-plo-char]').replaceWith(old.querySelector('[data-plo-char]'));
+    old.replaceWith(next);
+  };
+  put();
+  shareLook(look);
+  root.onclick = (e) => {
+    if (e.target.closest('[data-plo-edit]')) openLobbyPicker(root, { name, avatarHtml: avatarInner(ctx, initial), done: () => profileFlair(currentUser()?.id).then((f) => { flair = f; redraw(); }).catch(() => {}) });
+    else if (e.target.closest('[data-plo-country]')) openCountryPicker(redraw);
+  };
   wireTrophies(root, ctx);
-  wireFlair(root, name || t('pg.athlete'), avatarInner(ctx, esc((name || 'A').charAt(0).toUpperCase())));
   wireRecords(root);
   wireGymCard(root, ctx);
-  root.querySelector('[data-fh-cardio]')?.addEventListener('click', () => openCardioDetail(ctx));
-  root.querySelector('[data-fh-activity]')?.addEventListener('click', () => openActivityDetail(ctx));
   wireAvatarUpload(root);
-  // the club's rank needs the club; it may not have loaded yet
-  if (!clubState()?.board && clubsEnabled()) refreshClub().then(() => { const el = root.querySelector('.pf-ranks'); if (el) el.outerHTML = ranksCard(); }).catch(() => {});
+  // what the server knows: your lobby, prizes, wins, and the club if it hasn't loaded yet
+  const uid = currentUser?.()?.id || (isDemo() ? DEMO_ME : null);
+  if (!uid) return;
+  const ok = (p) => p.catch(() => null);
+  const club = !clubState()?.board && clubsEnabled() ? ok(refreshClub()) : null;
+  Promise.all([ok(refreshMyLobby()), ok(profileFlair(uid)), ok(playerCard(uid)), club]).then(([, f, c]) => {
+    if (!root.isConnected) return;
+    flair = f; card = c; redraw();
+    root.querySelector('[data-pr-wins]').innerHTML = wins();
+    const r = root.querySelector('[data-pr-ranks]'); if (r) r.outerHTML = ranksBlock({ ladders: myLadders(), club: myClub() });
+  });
 }
 
-/** Public athlete dashboard: the same full-bleed fitness view, rendered from a
- *  leaderboard athlete's aggregated public data (per-day counts + minutes).
- *  The back arrow returns to the leaderboard underneath. */
+// changed in the wardrobe: the character on the open profile dresses with it, and others see it
+document.addEventListener('moske:look', (e) => { myStage?.dress(e.detail); shareLook(e.detail); });
+
+/** Another player's profile: their lobby and their game numbers. Never their training (docs/STRAVA-AUDIT.md). */
 export async function openPublicFitness({ uid, name, avatar, xp }) {
-  const root = openLayer('athlete', { reuse: false });
+  let stage = null; let shut = false;
+  const root = openLayer('athlete', { reuse: false, onClose: () => { shut = true; stage?.dispose(); } });
   const avatarHtml = avatar
     ? `<img src="${esc(avatar)}" alt="">`
     : esc((name || 'A').trim().charAt(0).toUpperCase());
+  let blocked = isBlocked(uid);
   const shell = (body) => `
-  <div class="fh-screen" role="dialog" aria-modal="true" aria-label="${t('pg.athleteProfile')}">
+  <div class="fh-screen pr-screen" role="dialog" aria-modal="true" aria-label="${t('pg.athleteProfile')}">
     ${sheetHead({ lead: 'back', title: esc(name || t('pg.athlete')), closeAttr: 'data-fh-close',
     before: `<span class="sh-avatar" data-vt="athlete-avatar" aria-hidden="true">${avatarHtml}</span>`,
-    after: xp == null ? '' : `<span class="lvl-chip sh-lvl" data-vt="athlete-level">LVL ${levelFromTotalXp(Number(xp) || 0).level}</span>`,
-    action: friendButton(uid, { icon: true }) })}
+    action: `${blocked ? '' : friendButton(uid, { icon: true })}${playerMenu(uid, name || t('pg.athlete'), { blocked, cls: 'pr-more' })}` })}
     ${body}
   </div>`;
-  const wireBack = () => {
-    root.querySelector('[data-fh-close]').addEventListener('click', () => closeLayer(root));
-    wireFriendButton(root);
-  };
-  // loading tiles in the shape of the stats, calendar and charts below
-  const skStat = (i) => `<div class="pc-stat is-sk" style="--sk-i:${i}"><b><i class="sk-line" style="width:3ch"></i></b><small><i class="sk-line" style="width:60%"></i></small></div>`;
+  wirePlayerMenu(root, { onBlock: (_, now) => { blocked = now; draw(); } });
+  const skStat = (i) => `<div class="pr-tile is-sk" style="--sk-i:${i}"><b><i class="sk-line" style="width:3ch"></i></b><small><i class="sk-line" style="width:60%"></i></small></div>`;
   root.innerHTML = shell(`<span class="sr">${t('pg.loadingAthlete')}</span>
-    <div class="pc-stats fh-stats" aria-hidden="true">${[0, 1].map(skStat).join('')}</div>
-    <div class="fh-sk-block sk-tile" aria-hidden="true" style="--sk-i:4"></div>
-    <div class="fh-sk-block short sk-tile" aria-hidden="true" style="--sk-i:5"></div>`);
-  wireBack();
+    <div class="plo is-sk" aria-hidden="true"></div><section class="pr-card" aria-hidden="true"><div class="pr-tiles is-4">${[0, 1, 2, 3].map(skStat).join('')}</div></section>`);
+  wireFriendButton(root);
 
+  let p = null;
+  function draw() {
+    if (shut || !p) return;
+    stage?.dispose();
+    const total = xp != null ? Number(xp) || 0 : (Number(p.quest_xp) || 0) + Object.values(p.sport_xp || {}).reduce((a, n) => a + (Number(n) || 0), 0);
+    const level = levelFromTotalXp(total).level;
+    const { look, owned } = guestLook(p.look);
+    root.innerHTML = shell(`${stageHtml({ name: name || t('pg.athlete'), level, lobby: p.lobby, rank: bestRank(p.ladders), country: p.country, club: p.club, flair: p.flair, avatarHtml })}
+      ${blocked ? `<p class="pr-blocked">${svg('lock')}${esc(t('safety.isBlocked', { name }))}</p>` : ''}
+      ${levelsCard({ level, sport: p.sport_xp || {} })}
+      ${p.ladders ? ranksBlock({ ladders: p.ladders, club: p.club }) : ''}
+      ${p.ladders ? winsCard({ races: p.races_won, bosses: p.bosses || [], medals: p.medals }) : ''}`);
+    wireFriendButton(root);
+    stage = mountStage(root, look, owned);
+  }
   // the screen slides in first; the heavy render waits until it has landed,
   // so a fast answer (demo, cache) can't stall the slide halfway
   const landed = new Promise((r) => setTimeout(r, 260));
   try {
-    const { fetchPublicUserProfile } = await import('./profile.js');
-    const [p, fl] = await Promise.all([fetchPublicUserProfile(uid), profileFlair(uid).catch(() => null)]);
+    p = await playerCard(uid);
+    name = name || p.display_name; blocked = blocked || !!p.blocked;
     await landed;
-    if (!root.isConnected) return; // closed while loading
-    const level = levelFromTotalXp(Number(xp) || 0).level;
-    const stat = (v, l) => `<div class="pc-stat"><b>${esc(String(v))}</b><small>${esc(l)}</small></div>`;
-    // their levels and numbers; the base itself is not drawn here (it opens with Visit, once visiting is built)
-    const sx = p.sport_xp || {};
-    root.innerHTML = shell(`
-      ${flairHead(fl, name || t('pg.athlete'), avatarHtml)}
-      <div class="pc-stats fh-stats">
-        ${stat(xp == null ? '–' : level, t('pg.overallLevel'))}
-        ${stat(fmtNum(Number(p.quest_xp) || 0), t('pg.questXpShort'))}
-        ${SPORT_ORDER.map((sp) => stat(levelFromTotalXp(Number(sx[sp]) || 0).level, t(`sport.${sp}`))).join('')}
-      </div>`);
-    wireBack();
-  } catch (e) {
-    root.innerHTML = shell(`<p class="fh-foot">${t('pg.athleteFailed')}</p>`);
-    wireBack();
+    draw();
+  } catch {
+    if (shut) return;
+    root.innerHTML = shell(`<p class="pr-blocked">${t('pg.athleteFailed')}</p>`);
+    wireFriendButton(root);
   }
 }
 

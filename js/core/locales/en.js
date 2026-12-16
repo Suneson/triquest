@@ -4193,3 +4193,21 @@ en.prof = {
   title: 'Profile', bd: { 'club-hall': 'Club hall', 'track-dawn': 'Track at dawn', lockers: 'Locker room', 'pool-blue': 'Blue pool', velodrome: 'Velodrome', 'rain-city': 'Rainy city', 'mountain-pass': 'Mountain pass', 'snow-village': 'Snow village', 'boss-lair': 'Boss lair', 'titan-arena': 'Titan arena', 'moske-hall': 'MOSKE hall', 'challenger-peak': 'Challenger peak' },
   ribbon: { sky: 'Sky', pine: 'Pine', coral: 'Coral', plum: 'Plum' },
 };
+Object.assign(en.prof, {
+  edit: 'Change your lobby', stageAria: '{name}, level {n}', lvl: 'Level {n}', unranked: 'Not ranked yet', addCountry: 'Add your country', prizeAlt: 'Boss board banner, place {n}',
+  levels: 'Levels', toNext: '{n} XP to the next level', wins: 'Wins', races: 'Club races won', bosses: 'Bosses beaten', medals: 'Medals', cups: 'Boss trophies', noCups: 'Beat a boss with your club to win its trophy.',
+  onlyYou: 'Only you see this', week: 'Your last 7 days', sessions: 'Workouts', time: 'Time',
+  tab: { backdrop: 'Backdrop', platform: 'Platform', banner: 'Banner', prizes: 'Club prizes' },
+  howCoins: '{n} coins', howRank: 'Reach {rank} in 1v1 to unlock it.', howBoss: 'Beat a boss with your club to unlock it.', poor: 'Not enough coins yet. Training earns them.', buyAria: 'Buy {name} for {n} coins', bought: '{name} is yours',
+  country: 'Your country', countryNote: 'You choose it. It shows on your profile and puts you on your country’s board.', countrySearch: 'Search a country', countryNone: 'Show no country', noMatch: 'No country with that name.',
+});
+en.board = { players: 'Players', clubs: 'Clubs', club: 'Club', rank: 'Rank', points: 'Points', trophies: 'Trophies', whoAria: 'Who', whatAria: 'What', spanAria: 'Since when',
+  who: { friends: 'Friends', club: 'Club', country: 'Country', global: 'World' }, what: { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Tri' }, span: { week: 'This week', season: 'Season', all: 'All time' },
+  change: 'Change', clubsTitle: 'The best clubs', clubsHow: 'Points come from weekend races against other clubs.', note: 'Levels count XP from training. The sports count 1v1 trophies.',
+  signIn: 'Sign in to see where you stand.', needCountry: 'Pick your country to see its board. You can change it any time.', pickCountry: 'Pick your country', needClub: 'Join a club to see who leads it.', findClub: 'Find a club',
+  more: 'Show more', noClubs: 'No clubs yet. Start the first one!', alone: 'Add friends to race them up this board.', emptySpan: 'Nobody has trained yet. Be the first!', emptyDuels: 'Nobody has raced here yet. Start a 1v1!',
+  notOn: 'You’re not on this board yet. One workout puts you on it.', notOnDuels: 'You’re not on this board yet. Finish a 1v1 in this sport.', members: { one: '{n} member', other: '{n} members' } };
+en.safety = { report: 'Report', block: 'Block', unblock: 'Unblock', reportName: 'Report {name}', why: 'What’s wrong?', note: 'Tell us more (if you want)', send: 'Send report', reportNote: 'We read every report. They won’t know it was you.',
+  reason: { messages: 'Rude or unwanted messages', name: 'Offensive name', photo: 'Offensive photo', cheating: 'Cheating', other: 'Something else' }, reported: 'Thanks, we’ll look at it', tooMany: 'That’s a lot of reports for one day. Try again tomorrow.', failed: 'That didn’t work. Try again.',
+  blockSure: 'Block {name}? You won’t see their messages, they can’t write to you, and you stop being friends.', blocked: '{name} is blocked', unblocked: '{name} is unblocked', isBlocked: 'You blocked {name}.', pickMessage: 'Report their last message' };
+en.gear.err.lobby_locked = 'You haven’t unlocked that one yet.';

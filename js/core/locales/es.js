@@ -3369,6 +3369,17 @@ es.wardrobe.skinSpecial = "Especial";
 es.bp = {"bannerOpen": "Ver los aspectos del mes: {name}", "viewTitle": "Este mes: {name}", "viewNote": "Compra el pase y elige uno.", "title": "Pase de batalla", "free": "Gratis", "pass": "Pase", "ok": "OK", "preview": "Ver el pase", "previewOff": "Ruta gratis", "level": "Nivel {n}", "bannerAlt": "Los skins del mes: {name}", "reward": {"coins": "Monedas", "carbs": "Carbos", "medals": "Medallas", "pb-token": "Ficha de récord", "chest": "Cofre", "bottle": "Botella", "xp-boost": "XP doble, 24 horas", "builder-rush": "Prisa de constructor", "coffee-voucher": "Café gratis", "gel-pack": "Pack de geles", "kit-token": "Descuento en la tienda", "frame": "Marco de perfil", "emote": "Gesto", "banner": "Estandarte del club", "decor": "Decoración del club"}};
 es.skin = Object.assign(es.skin || {}, {"frostbite": "Frostbite", "heartbreaker": "Heartbreaker", "clover": "Clover", "sprout": "Sprout", "ronin": "Ronin", "surf-patrol": "Surf Patrol", "tiki": "Tiki", "solar-flare": "Solar Flare", "varsity": "Varsity", "pumpkin-pacer": "Pumpkin Pacer", "storm-chaser": "Storm Chaser", "gingerbread": "Gingerbread", "aurora": "Aurora", "masquerade": "Masquerade", "neon-ninja": "Neon Ninja", "bunny-bolt": "Bunny Bolt", "desert-wanderer": "Desert Wanderer", "shark-bait": "Shark Bait", "sunset-cruiser": "Sunset Cruiser", "reef-guardian": "Reef Guardian", "rock-golem": "Rock Golem", "bone-sprinter": "Bone Sprinter", "space-cadet": "Space Cadet", "nutcracker": "Nutcracker", "dragon-knight": "Dragon Knight", "mech-pilot": "Mech Pilot", "magma": "Magma", "galaxy": "Galaxy", "jackal": "Jackal", "wolf": "Wolf", "corsair": "Corsair", "street-racer": "Street Racer", "jungle": "Jungle", "yeti": "Yeti", "android": "Android", "phantom": "Phantom", "gladiator": "Gladiator", "streetwear": "Streetwear", "valkyrie": "Valkyrie", "mermaid": "Mermaid", "kunoichi": "Kunoichi", "star-idol": "Star Idol", "moon": "Moon", "lava-empress": "Lava Empress", "panther": "Panther", "kitsune": "Kitsune", "biker-punk": "Biker Punk", "neon-racer": "Neon Racer"});
 
+// días del jefe (boss-days-view.js)
+es.bd = {
+  live: 'Días del jefe · lun a mié', over: 'Se acabaron los días del jefe', raceNow: 'Carrera de clubes desde el jueves',
+  leftD: 'Quedan {d}d {h}h', leftH: 'Quedan {h}h {m}m', hits: 'golpes', hpAria: '{n} de {of} golpes al jefe',
+  how: 'Cada km que entrenas le golpea: correr 1, bici 1 cada 3 km, nadar 3. Derrótalo y cada uno gana un cofre; más estrellas, mejor cofre.',
+  claim: 'Recoge tu cofre', claimed: 'Cofre recogido. Nos vemos el lunes.', lost: 'Esta semana se escapó. El lunes vuelve.', noHits: 'Tu club lo derrotó, pero esta vez no le golpeaste.',
+  lastWon: 'El jefe de la semana pasada cayó ({n}★). Tu cofre te espera.',
+  month: 'El mes de {name}', monthHow: 'Todos los golpes de los días del jefe de este mes, de todos los clubes. Al acabar el mes, los mejores ganan cofres.',
+  top: 'Top {n}', yourPlace: 'Vas {n} de {of}', empty: 'Aún no hay golpes este mes. Sé el primero.', monthClaim: 'El mes pasado fuiste {n}: recoge tu cofre',
+};
+
 export default es;
 
 Object.assign(es.jobs, {"hallLow": "Primero mejora el vestuario a nivel {n}.", "hallGives": "Permite a tus otros edificios llegar a nivel {n}"});
@@ -3830,7 +3841,7 @@ es.cp.display.about = 'Elige los {n} trofeos que ve la gente.';
 es.cp.showcase.about = 'Elige los {n} trofeos de jefe que ve la gente.';
 // ---- la carrera de club, versión 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
 es.rc = {
-  day: { thu: 'Jue', fri: 'Vie', sat: 'Sáb', sun: 'Dom' }, week: { call: 'Apuesta', go: 'Salida', race: 'Carrera', finish: 'Meta' },
+  day: { mon: 'Lun', tue: 'Mar', wed: 'Mié', thu: 'Jue', fri: 'Vie', sat: 'Sáb', sun: 'Dom' }, week: { boss: 'Jefe', call: 'Apuesta', go: 'Salida', race: 'Carrera', finish: 'Meta' },
   time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
   sport: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' }, queueName: '{sport} {n}v{n}', oldRace: 'Carrera de club {n}v{n}', line: { left: 'Quedan {t}.', count: 'Contando los últimos entrenos.', ready: 'Las apuestas están hechas. La carrera empieza en {t}.',
     lead: { us: 'Vais ganando por {n}.', them: 'Os ganan por {n}.', tie: 'Empatados.' }, won: { us: '¡Habéis ganado por {n}!', them: 'Os han ganado por {n}.', tie: 'Empate.' },

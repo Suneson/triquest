@@ -175,17 +175,17 @@ test('missions pay coins, from launch on', () => {
 });
 
 test('storage: each currency holds at most the cap; a full store loses what comes in, a spend makes room', () => {
-  const days = Array.from({ length: 420 }, (_, i) => ride({ id: `d${i}`, date: new Date(Date.parse('2026-11-03') + i * 864e5).toISOString().slice(0, 10), durationMin: 300, metrics: { distanceKm: 150 } }));
+  const days = Array.from({ length: 840 }, (_, i) => ride({ id: `d${i}`, date: new Date(Date.parse('2026-11-03') + i * 864e5).toISOString().slice(0, 10), durationMin: 300, metrics: { distanceKm: 150 } }));
   const full = walletFold({ workouts: days });
   assert.equal(full.coins, GEAR_RULES.storageCap);
   assert.equal(full.earned.coins - full.lost.coins, GEAR_RULES.storageCap);
   assert.ok(full.lost.coins > 0);
   // spending in the middle makes room, so less is lost
-  const mid = walletFold({ workouts: days, spends: [{ item_id: 'bike-frame-t1', coins: 850, currency: 'coins', created_at: '2027-12-20T12:00:00Z' }] });
+  const mid = walletFold({ workouts: days, spends: [{ item_id: 'bike-frame-t1', coins: 850, currency: 'coins', created_at: '2029-01-20T12:00:00Z' }] });
   assert.equal(mid.coins, GEAR_RULES.storageCap);
   assert.equal(mid.lost.coins, full.lost.coins - 850);
   // a spend after the last earning stays spent
-  const late = walletFold({ workouts: days, spends: [{ item_id: 'gel', coins: 120, currency: 'carbs', created_at: '2028-12-01T00:00:00Z' }] });
+  const late = walletFold({ workouts: days, spends: [{ item_id: 'gel', coins: 120, currency: 'carbs', created_at: '2029-12-01T00:00:00Z' }] });
   assert.equal(late.carbs, GEAR_RULES.storageCap - 120);
 });
 

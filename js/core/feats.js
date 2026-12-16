@@ -16,7 +16,7 @@
 // is a *rejection*: never awarded, and logged with the reason.
 
 import { t } from './i18n.js';
-import { earnsXp, hasStravaProof, contestXp, MANUAL_SINCE } from './xp-rules.js';
+import { earnsXp, recorded, contestXp, MANUAL_SINCE } from './xp-rules.js';
 import { plannedDaySet, isRestDay } from './rest.js';
 import { startOfWeek, addDays } from './dates.js';
 
@@ -164,7 +164,7 @@ export function onRestDay(w, planned) {
 export function baseReason(w, sport, planned) {
   if (!w || String(w.date) < FEATS_SINCE) return 'since';
   if (A(w).manual === true) return 'manual';
-  if (!earnsXp(w) || !hasStravaProof(w)) return 'proof';
+  if (!earnsXp(w) || !recorded(w)) return 'proof';
   const types = FEAT_RULES.sportTypes[sport];
   if (types && (A(w).trainer === true || w.kept?.mach || !types.includes(sportTypeOf(w)))) return 'machine';
   if (onRestDay(w, planned)) return 'restDay';

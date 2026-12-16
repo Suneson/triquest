@@ -7,6 +7,8 @@
 // iPhone every pattern is that one tap, from a hidden switch. Older iOS: no buzz,
 // the sound and the visual cue carry the moment.
 
+import { isNative, native } from '../core/native.js';
+
 const PATTERNS = {
   tick: [12],                 // a set ticked
   restOver: [120, 80, 120],   // the rest timer hit zero
@@ -18,6 +20,14 @@ const PATTERNS = {
   place: [18, 30, 36],        // an item set down on a free tile
   refuse: [40, 40, 40],       // an item dropped where it can't stand
 };
+
+// in the apps: the phone's own taps, by how much the moment weighs
+const IMPACT = { tick: 'LIGHT', select: 'LIGHT', message: 'LIGHT', place: 'MEDIUM', request: 'MEDIUM' };
+function buzz(name) {
+  const call = IMPACT[name] ? ['impact', { style: IMPACT[name] }] : ['notification', { type: name === 'refuse' ? 'ERROR' : 'SUCCESS' }];
+  native('Haptics', ...call).catch(() => {});
+  return true;
+}
 
 const off = () => { try { return localStorage.getItem('moske-haptics') === 'off'; } catch { return false; } };
 
@@ -42,12 +52,13 @@ function iosTap() {
 export function haptic(name) {
   try {
     if (off()) return false;
+    if (isNative()) return buzz(name);
     if (typeof navigator.vibrate === 'function') return navigator.vibrate(PATTERNS[name] || PATTERNS.tick);
     return ios() ? iosTap() : false;
   } catch { return false; }
 }
 
-export const hapticsSupported = () => typeof navigator !== 'undefined' && (typeof navigator.vibrate === 'function' || ios());
+export const hapticsSupported = () => isNative() || typeof navigator !== 'undefined' && (typeof navigator.vibrate === 'function' || ios());
 
 export const hapticsOn = () => !off();
 /** Vibration on or off, on this phone. */

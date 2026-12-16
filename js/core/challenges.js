@@ -15,7 +15,7 @@
 //   - a window is 1 to 28 days, and every volume kind has a ceiling.
 
 import { t, fmtNum } from './i18n.js';
-import { earnsXp, hasStravaProof, contestXp } from './xp-rules.js';
+import { earnsXp, recorded, contestXp } from './xp-rules.js';
 import { FEAT_RULES } from './feats.js';
 import { plannedDaySet, isRestDay } from './rest.js';
 import { addDays } from './dates.js';
@@ -112,7 +112,7 @@ function bound(w) {
 }
 
 /** A session real enough to count for anything raced: Strava-proven, not typed in, inside the feat bounds. */
-export const provable = (w) => !!w && w.type !== 'gym' && earnsXp(w) && hasStravaProof(w) && A(w).manual !== true && !bound(w);
+export const provable = (w) => !!w && w.type !== 'gym' && earnsXp(w) && recorded(w) && A(w).manual !== true && !bound(w);
 
 /**
  * The time a session puts on a fastest distance (CHALLENGE_RULES.fastest[sport][dist]): Strava's own best effort for
@@ -129,7 +129,7 @@ export function effortSec(w, sport, dist) {
 
 /** Does a session count toward challenge `c` at all? */
 export function qualifies(c, w, planned) {
-  if (!w || w.type === 'gym' || !earnsXp(w) || !hasStravaProof(w) || A(w).manual === true) return false;
+  if (!w || w.type === 'gym' || !earnsXp(w) || !recorded(w) || A(w).manual === true) return false;
   if (String(w.date) < c.starts_on || String(w.date) > c.ends_on) return false;
   if (c.sport === 'tri' ? !['run', 'bike', 'swim'].includes(w.type) : c.sport === 'any' ? !SPORTS_ANY.includes(w.type) : w.type !== c.sport) return false;
   if (restOf(w, planned)) return false;
@@ -146,7 +146,7 @@ export function qualifies(c, w, planned) {
 function weekCeiling(c, workouts, metric, floor) {
   const from = addDays(c.starts_on, -28);
   const before = (workouts || []).filter((w) => w && w.type === c.sport && String(w.date) >= from && String(w.date) < c.starts_on
-    && earnsXp(w) && hasStravaProof(w) && A(w).manual !== true);
+    && earnsXp(w) && recorded(w) && A(w).manual !== true);
   const total = before.reduce((n, w) => n + metric(w), 0);
   return Math.max(floor, Math.floor(total * CHALLENGE_RULES.weekGrowthBp / 40000));
 }

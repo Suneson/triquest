@@ -98,7 +98,7 @@ test('the wallet pays a chest only once it is opened, from when it was', () => {
   const open = walletFold({ chests: [{ id: 1, coins: 60, carbs: 90, opened_at: '2026-11-02T10:00:00Z' }] });
   assert.deepEqual([open.coins - base.coins, open.carbs - base.carbs], [60, 90]);
   // a chest is an earning like any other: a full store loses what doesn't fit
-  const full = walletFold({ chests: [{ id: 1, coins: 90000, carbs: 0, opened_at: '2026-11-02T10:00:00Z' }] });
+  const full = walletFold({ chests: [{ id: 1, coins: 190000, carbs: 0, opened_at: '2026-11-02T10:00:00Z' }] });
   assert.equal(full.coins, GEAR_RULES.storageCap);
 });
 

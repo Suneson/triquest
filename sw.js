@@ -39,6 +39,7 @@ const ASSETS = [
   './css/art.css',
   './css/notify.css',
   './css/dock.css',
+  './css/profile.css',
   './icons/Pixelart/NEW/UI/clock-plate.webp',
   './icons/Pixelart/NEW/UI/talk-plate.webp',
   './icons/Pixelart/NEW/UI/talk-plate-down.webp',

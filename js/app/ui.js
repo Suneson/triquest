@@ -1,7 +1,7 @@
 // ui.js — pure-ish HTML rendering. Functions return HTML strings that main.js
 // injects; all interactivity is wired via delegated data-action attributes.
 
-import { formatDuration, sportProgress, earnsXp, xpStatus, proofOf } from '../core/scoring.js';
+import { formatDuration, sportProgress, earnsXp, xpStatus, proofOf, recorded } from '../core/scoring.js';
 import { BADGES } from '../core/badges.js';
 import { PLAN_PRINCIPLES, PACE_REFERENCE, RACES } from '../core/plan.js';
 import { shortLabel, weekdayName, addDays, diffDays, parseISO } from '../core/dates.js';
@@ -121,7 +121,7 @@ function rewardPanel(w, workouts) {
     <div class="wd-xp-top">
       <span class="wd-xp-ico"><img class="ui3" src="icons/UI/journal/xp.webp" width="190" height="220" alt="" draggable="false"></span>
       <b class="data-num">+${fmtNum(b.total)} XP</b>
-      ${proofOf(w) === 'strava' ? `<span class="wd-ok">${svg('check')} ${t('ui.wd.stravaBonus')}</span>` : ''}
+      ${recorded(w) ? `<span class="wd-ok">${svg('check')} ${t(proofOf(w) === 'health' ? 'health.bonus' : 'ui.wd.stravaBonus')}</span>` : ''}
     </div>
     ${parts.length > 1 ? `<ul class="wd-xp-split">${parts.map(([n, label]) => `<li><b class="data-num">${fmtNum(n)}</b><small>${esc(label)}</small></li>`).join('<li class="wd-plus" aria-hidden="true">+</li>')}</ul>` : ''}
     ${why}
@@ -299,6 +299,7 @@ function powerChart(w, ftp) {
  *  and "Not counted" when a finished session earned nothing (the detail says why). */
 export function proofBadges(w, workouts) {
   const out = [];
+  if (w.completed && proofOf(w) === 'health') out.push(`<span class="proof-badge is-app" title="${t('health.proof')}" aria-label="${t('health.proof')}">${svg('check')}</span>`);
   if (w.completed && proofOf(w) === 'strava') out.push(`<span class="proof-badge is-strava" title="${t('xp.verified')}" aria-label="${t('xp.verified')}">${svg('check')}</span>`);
   if (w.gymCheckin) out.push(`<span class="proof-badge is-checkin" title="${t('xp.checkin')}" aria-label="${t('xp.checkin')}">${svg('pin')}</span>`);
   if (w.completed && workouts) {
@@ -509,7 +510,7 @@ export function questsPanel(ctx) {
   const qs = ctx.quests || [];
   const done = qs.filter((q) => q.done).length;
   const verifiedToday = ctx.workouts.filter((w) => w.date === ctx.today && earnsXp(w)).length;
-  const planned = ctx.workouts.filter((w) => w.date === ctx.today && w.source !== 'strava').length;
+  const planned = ctx.workouts.filter((w) => w.date === ctx.today && w.source !== 'strava' && w.source !== 'health').length;
   const events = ctx.settings?.events || [];
   const line = dayLine({
     planned, verified: verifiedToday, questsDone: done, questsTotal: qs.length, streak: ctx.streaks?.current || 0,

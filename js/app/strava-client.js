@@ -4,6 +4,7 @@
 
 import { client } from './auth.js';
 import { CONFIG, functionsBaseUrl } from './config.js';
+import { openOutside } from '../core/native.js';
 import { t } from '../core/i18n.js';
 
 async function session() {
@@ -34,7 +35,7 @@ export async function connectStrava() {
   url.searchParams.set('approval_prompt', 'auto');
   url.searchParams.set('scope', 'activity:read_all');
   url.searchParams.set('state', code);
-  location.href = url.toString();
+  await openOutside(url.toString());
 }
 
 /** Pull recent activities through the polling Edge Function. */

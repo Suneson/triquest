@@ -61,6 +61,7 @@ export function rowToWorkout(r) {
     actual: r.actual ?? null,
     strava_activity_id: r.strava_activity_id ?? null,
     source: r.source ?? 'custom',
+    ...(r.health_id ? { healthId: r.health_id } : {}), // recorded by the phone's health app (0085); server only
     boost: r.boost ?? null, // GEAR stamp, written by the server only (0014); never sent back
     // planned rest day when it first earned (0018); server only, never sent back
     ...(typeof r.on_rest_day === 'boolean' ? { onRestDay: r.on_rest_day } : {}),

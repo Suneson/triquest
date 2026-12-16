@@ -42,10 +42,16 @@ export const INTENSITY_FACTOR = { easy: 1.0, steady: 1.1, moderate: 1.15, thresh
 /** Strava proof: an activity id, or a session imported from Strava. */
 export const hasStravaProof = (w) => !!(w && (w.strava_activity_id || w.source === 'strava' || w.kept));
 
-/** Which path a session is on: 'strava', 'app' (a gym log) or null. */
+/** Recorded by the phone's own health app (0085_health.sql). */
+export const hasHealthProof = (w) => !!(w && w.healthId);
+/** Measured by a device: Strava or the phone's health app. Both count the same. */
+export const recorded = (w) => hasStravaProof(w) || hasHealthProof(w);
+
+/** Which path a session is on: 'strava', 'health', 'app' (a gym log) or null. */
 export function proofOf(w) {
   if (!w) return null;
   if (hasStravaProof(w)) return 'strava';
+  if (hasHealthProof(w)) return 'health';
   if (w.type === 'gym' && w.gymLoggedAt) return 'app';
   return null;
 }
@@ -92,7 +98,7 @@ export function xpForWorkout(w) {
   // a small distance bonus so long endurance days feel rewarding
   const km = Math.max(0, Number(w?.metrics?.distanceKm) || 0);
   const base = dur * tf * inf + km * 1.5;
-  return Math.round(base * (hasStravaProof(w) ? PROOF_BONUS : 1));
+  return Math.round(base * (recorded(w) ? PROOF_BONUS : 1));
 }
 
 /** XP in a contest: every workout at the same intensity, so the label you pick never wins a duel. */

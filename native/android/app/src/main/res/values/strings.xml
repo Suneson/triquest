@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sprint Ville</string>
+    <string name="title_activity_main">Sprint Ville</string>
+    <string name="package_name">com.moskesport.sprintville</string>
+    <string name="custom_url_scheme">com.moskesport.sprintville</string>
+    <string name="health_connect_privacy_policy_url">https://suneson.github.io/triquest/privacy.html</string>
+</resources>

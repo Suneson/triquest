@@ -4211,3 +4211,9 @@ en.safety = { report: 'Report', block: 'Block', unblock: 'Unblock', reportName: 
   reason: { messages: 'Rude or unwanted messages', name: 'Offensive name', photo: 'Offensive photo', cheating: 'Cheating', other: 'Something else' }, reported: 'Thanks, we’ll look at it', tooMany: 'That’s a lot of reports for one day. Try again tomorrow.', failed: 'That didn’t work. Try again.',
   blockSure: 'Block {name}? You won’t see their messages, they can’t write to you, and you stop being friends.', blocked: '{name} is blocked', unblocked: '{name} is unblocked', isBlocked: 'You blocked {name}.', pickMessage: 'Report their last message' };
 en.gear.err.lobby_locked = 'You haven’t unlocked that one yet.';
+// the phone apps: Apple Health and Health Connect (js/app/health.js)
+en.health = {
+  ios: "Apple Health", android: "Health Connect", why: "Workouts your watch or phone recorded come in on their own when you open the game: type, time, distance and calories. Only for your journal and the game, never for ads.",
+  connect: "Connect {app}", sync: "Sync now", off: "Stop reading", on: "Connected", proof: "Recorded by your device", bonus: "Recorded +10%",
+  synced: "{n} new workouts", synced1: "1 new workout", none: "Nothing new in the last 7 days", failed: "Couldn't read {app}. Check its permissions in your phone's settings.", missing: "{app} isn't on this phone yet.",
+};

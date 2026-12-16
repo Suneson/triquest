@@ -4208,3 +4208,9 @@ es.safety = { report: 'Denunciar', block: 'Bloquear', unblock: 'Desbloquear', re
   reason: { messages: 'Mensajes groseros o no deseados', name: 'Nombre ofensivo', photo: 'Foto ofensiva', cheating: 'Hace trampas', other: 'Otra cosa' }, reported: 'Gracias, lo miraremos', tooMany: 'Son muchas denuncias para un día. Prueba mañana.', failed: 'No ha funcionado. Inténtalo otra vez.',
   blockSure: '¿Bloquear a {name}? No verás sus mensajes, no podrá escribirte y dejaréis de ser amigos.', blocked: 'Has bloqueado a {name}', unblocked: 'Has desbloqueado a {name}', isBlocked: 'Has bloqueado a {name}.', pickMessage: 'Denunciar su último mensaje' };
 es.gear.err.lobby_locked = 'Ese aún no lo has desbloqueado.';
+// las apps del móvil: Apple Health y Health Connect (js/app/health.js)
+es.health = {
+  ios: "Apple Health", android: "Health Connect", why: "Los entrenos que grabó tu reloj o tu móvil entran solos al abrir el juego: tipo, tiempo, distancia y calorías. Solo para tu diario y el juego, nunca para anuncios.",
+  connect: "Conectar {app}", sync: "Sincronizar", off: "Dejar de leer", on: "Conectado", proof: "Grabado por tu dispositivo", bonus: "Grabado +10%",
+  synced: "{n} entrenos nuevos", synced1: "1 entreno nuevo", none: "Nada nuevo en los últimos 7 días", failed: "No se pudo leer {app}. Revisa sus permisos en los ajustes del móvil.", missing: "{app} aún no está en este móvil.",
+};

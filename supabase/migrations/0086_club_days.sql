@@ -9,3 +9,20 @@ create or replace function public.club_my_days() returns json language sql stabl
     group by 1) q $$;
 revoke all on function public.club_my_days() from public, anon;
 grant execute on function public.club_my_days() to authenticated;
+
+-- A gel or a coffee from the club's counter counts in the race: each km done while it works weighs its share more.
+-- It's part of a racer's tactics, so the club's limit (15% against a club, 30% against bosses) holds it too.
+do $$
+declare d text := replace(pg_get_functiondef('public.race_tally(public.bluff_races,text,timestamptz,boolean)'::regprocedure), E'\r', ''); p text[]; i int := 1;
+begin
+  if position('race_buff_bp' in d) > 0 then return; end if;
+  p := array[
+    'select w.key, x.sport, sum(x.km) as km from r', 'select w.key, x.sport, sum(x.km) as km, coalesce(round(sum(x.km * public.race_buff_bp(w.key::uuid, x.at)) / nullif(sum(x.km), 0) / 10000, 4), 0) as buff from r',
+    '/ (68 * 3600))) from r', '/ (68 * 3600))), 0::numeric from r',
+    'case when p_end then public.race_extra(p_race, w.key, p_at) else 0 end as extra', 'coalesce(d.buff, 0) + case when p_end then public.race_extra(p_race, w.key, p_at) else 0 end as extra'];
+  while i < array_length(p, 1) loop
+    if position(p[i] in d) = 0 then raise exception 'race_tally: not found: %', p[i]; end if;
+    d := replace(d, p[i], p[i + 1]); i := i + 2;
+  end loop;
+  execute d;
+end $$;

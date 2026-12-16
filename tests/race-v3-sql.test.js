@@ -183,6 +183,9 @@ test('no fair rival, or the club asks for them: the bosses, in the same queue', 
   const rid = (await state(A[0])).race.id;
   for (const u of A.slice(0, 3)) for (const k of ['banana', 'gel']) await db.query(`insert into public.bluff_items (race_id, by_key, kind, target, at, n) values ($1, $2, $3, $4, '2026-12-18T10:00Z', 1)`, [rid, `bot:${u.slice(-2)}${k}`, k, u]);
   assert.deepEqual((await state(A[0])).race.teams[0].sports.bike, { train: 120, tactic: 30, km: 150 });   // 25% each, under the 30
+  // a gel from the club's counter: 8% of the 40 km done while it worked (3.2), and nothing for km done before it
+  await db.query(`insert into public.race_buffs (user_id, item_id, kind, bp, from_at, until_at) values ($1, 'gel-race', 'gel', 800, '2026-12-18T07:00Z', '2026-12-19T07:00Z'), ($2, 'gel-race', 'gel', 800, '2026-12-18T09:00Z', '2026-12-19T09:00Z')`, [A[0], A[1]]);
+  assert.deepEqual((await state(A[0])).race.teams[0].sports.bike, { train: 120, tactic: 33, km: 153 });
   await at(db, '2026-12-20T21:30:00Z'); const e = await state(A[0]);
   assert.equal(e.race.won, 'us'); assert.equal(e.club.record.bike.boss, 1); assert.equal(e.club.record.best, 'bike');
   assert.ok(Number((await db.query(`select result ->> 'gap' g from public.bluff_races where id = $1`, [rid])).rows[0].g) > 0);

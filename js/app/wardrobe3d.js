@@ -46,7 +46,7 @@ export async function mountWardrobe(host, { editor = false } = {}) {
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 50);
   const uniforms = { uSkin: { value: new THREE.Vector3(1, 1, 1) }, uEye: { value: new THREE.Vector3(0.3, 0.2, 0.1) } };
   const turn = new THREE.Group(); scene.add(turn);
-  let figure = null, url = null, width = 1.2, yaw = 0, drag = null, t0 = performance.now(), gone = false;
+  let figure = null, hips = null, url = null, width = 1.2, yaw = 0, drag = null, t0 = performance.now(), gone = false;
   let flourishAt = 0, backAt = 0, nth = 0;
   let focus = 'body', moving = !editor;
   const wait = () => WAIT[0] + Math.random() * (WAIT[1] - WAIT[0]);
@@ -79,11 +79,22 @@ export async function mountWardrobe(host, { editor = false } = {}) {
     camera.lookAt(0, 0.92, 0);
     camera.updateProjectionMatrix();
   };
+  // some moves step sideways: past a small sway the figure is brought back, so it never walks off what it stands on
+  const at = new THREE.Vector3(); const SWAY = 0.1;
+  const keepOn = () => {
+    if (!hips) return;
+    figure.root.position.x = figure.root.position.z = 0;
+    turn.updateMatrixWorld(true); turn.worldToLocal(hips.getWorldPosition(at));
+    const c = (v) => Math.max(-SWAY, Math.min(SWAY, v));
+    figure.root.position.x = c(at.x) - at.x; figure.root.position.z = c(at.z) - at.z;
+    shadow.position.x = c(at.x);
+  };
   // drawn while it moves (its clips, or a finger turning it), else only when something changes
   const tick = (dt, now) => {
     const s = (now - t0) / 1000;
     if (figure && moving) {
       figure.update(dt);
+      if (!editor) keepOn();
       // now and then a flourish, then back to the idle
       if (flourishAt && s > flourishAt && !editor) {
         const name = FLOURISH[nth++ % FLOURISH.length];
@@ -127,7 +138,7 @@ export async function mountWardrobe(host, { editor = false } = {}) {
     const next = await spawnChar(L, { model, clips, uniforms, gear, hair: hairOf(look) });
     if (gone || url !== key) { next.dispose(); letGo(next.urls); return; }
     if (figure) { turn.remove(figure.root); figure.dispose(); letGo(figure.urls); }
-    figure = next;
+    figure = next; hips = null; figure.root.traverse((o) => { if (!hips && o.isBone && /Hips$/i.test(o.name)) hips = o; });
     figure.play('idle', { fade: 0 });
     figure.update(0);
     const box = new THREE.Box3().setFromObject(figure.root);

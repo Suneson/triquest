@@ -48,8 +48,8 @@ function starBp(inventory, sport, at) {
   return n * PRESTIGE.bonusBp;
 }
 
-// fuel, and the bottles that boost like it (Electrolyte Surge: a timed boost, js/core/bottles.js)
-const FUEL = { ...GEAR_RULES.fuel.items, 'electro-surge': BOTTLE_RULES.bottles['electro-surge'] };
+// fuel, and the bottles that boost like it (timed boosts, js/core/bottles.js)
+const FUEL = { ...GEAR_RULES.fuel.items, ...Object.fromEntries(Object.entries(BOTTLE_RULES.bottles).filter(([, b]) => b.boostBp)) };
 const isFuel = (b) => !!(b && FUEL[b.kind]);
 /** A gel waiting for your next workout (taken, not yet used up by a session). */
 export const isWaiting = (b) => !!(isFuel(b) && b.until_next && !b.workout_id);

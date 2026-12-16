@@ -6,18 +6,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { generatedBlock, BEGIN, END, MIGRATION } from '../tools/bottles-sql.mjs';
 import {
-  BOTTLE_RULES, BOTTLE_IDS, rollBottles, bottleWeight, bottleOdds, tierUp, bottlesHeld, canDrink, brewedFinish,
+  BOTTLE_RULES, BOTTLE_IDS, rollBottles, bottleWeight, bottleOdds, tierUp, bottlesHeld, canDrink,
 } from '../js/core/bottles.js';
 import { TIERS, CHEST_RULES } from '../js/core/rewards.js';
 
 const seq = (xs) => { let i = 0; return () => xs[i++ % xs.length]; };
-
-test('the generated block in 0042_bottles.sql matches js/core', () => {
-  const sql = readFileSync(MIGRATION, 'utf8');
-  assert.equal(sql.slice(sql.indexOf(BEGIN), sql.indexOf(END) + END.length), generatedBlock(), 'run: node tools/bottles-sql.mjs');
-});
 
 test('stronger bottles are rarer, and rarer chests lean to them', () => {
   for (const tier of TIERS) {
@@ -33,17 +27,17 @@ test('stronger bottles are rarer, and rarer chests lean to them', () => {
     assert.ok(bottleOdds(order[i]).expected > bottleOdds(order[i - 1]).expected, order[i]);
   }
   assert.equal(bottleWeight('common', 'chest-charge'), 0);
-  for (const tier of TIERS) assert.equal(bottleWeight(tier, 'vo2-max'), 0, 'VO2 Max does not drop yet');
+  for (const tier of TIERS) for (const id of ['vo2-max', 'build-brew']) assert.equal(bottleWeight(tier, id), 0, `${id} does not drop`);
 });
 
 test('rollBottles: slots, then a pick by weight', () => {
   // common: one slot at 12%
   assert.deepEqual(rollBottles('common', seq([0.5])), []);
   assert.deepEqual(rollBottles('common', seq([0.05, 0])), ['recovery-mix']);
-  assert.deepEqual(rollBottles('common', seq([0.05, 0.999])), ['build-brew']);
-  // mythic: two sure slots and a 50% one; 15/25/32/28 of 100
-  assert.deepEqual(rollBottles('mythic', seq([0.9, 0.1, 0.9, 0.2, 0.6])), ['recovery-mix', 'electro-surge']);
-  assert.deepEqual(rollBottles('mythic', seq([0, 0.99, 0, 0.5, 0.4, 0.45])), ['chest-charge', 'build-brew', 'build-brew']);
+  assert.deepEqual(rollBottles('common', seq([0.05, 0.999])), ['electro-surge']);
+  // mythic: two sure slots and a 50% one; 15/25/28 of 68 (the brew doesn't drop)
+  assert.deepEqual(rollBottles('mythic', seq([0.9, 0.1, 0.9, 0.3, 0.6])), ['recovery-mix', 'electro-surge']);
+  assert.deepEqual(rollBottles('mythic', seq([0, 0.99, 0, 0.5, 0.4, 0.1])), ['chest-charge', 'electro-surge', 'recovery-mix']);
   // the counts over many rolls follow the odds
   let n = 0; for (let i = 0; i < 4000; i++) n += rollBottles('legendary').length;
   assert.ok(Math.abs(n / 4000 - bottleOdds('legendary').expected) < 0.06, String(n / 4000));
@@ -63,20 +57,12 @@ test('held, and whether one can be drunk', () => {
   assert.equal(held['build-brew'], 1);
   assert.equal(held['recovery-mix'], 1);
   assert.equal(held['chest-charge'], 0, 'a shut chest holds its bottles back');
-  assert.deepEqual(canDrink('build-brew', { held: 1, jobsRunning: 0 }), { ok: false, reason: 'idle' });
-  assert.deepEqual(canDrink('build-brew', { held: 1, jobsRunning: 2 }), { ok: true });
+  assert.deepEqual(canDrink('build-brew', { held: 1 }), { ok: true }, 'held from before: an XP boost');
+  assert.deepEqual(canDrink('recovery-mix', { held: 1, fuelOn: true }), { ok: false, reason: 'fuel' });
   assert.deepEqual(canDrink('electro-surge', { held: 1, fuelOn: true }), { ok: false, reason: 'fuel' });
   assert.deepEqual(canDrink('chest-charge', { held: 2, active: { 'chest-charge': true } }), { ok: false, reason: 'active' });
   assert.deepEqual(canDrink('recovery-mix', { held: 0 }), { ok: false, reason: 'none' });
   assert.deepEqual(canDrink('vo2-max', { held: 3 }), { ok: false, reason: 'soon' });
-});
-
-test('Build Brew: 10x for an hour', () => {
-  const H = 3600e3;
-  assert.equal(brewedFinish(5 * H, 0), 0.5 * H);   // 5 h left: done in 30 min
-  assert.equal(brewedFinish(10 * H, 0), H);         // 10 h: in the hour
-  assert.equal(brewedFinish(24 * H, 0), 15 * H);    // 24 h: 9 h off
-  assert.equal(brewedFinish(-5, 0), -5);
 });
 
 // ---- the server -------------------------------------------------------------------------------------------
@@ -139,8 +125,10 @@ test('server: you hold a chest\'s bottles once it is opened, and drink them', { 
   assert.equal(st.bottles.held['recovery-mix'], 2);
   st = await one(db, `select public.drink_bottle('recovery-mix') as r`);
   assert.equal(st.held['recovery-mix'], 1);
-  await db.query(`select public.drink_bottle('recovery-mix')`);
-  assert.equal(await code(db.query(`select public.drink_bottle('recovery-mix')`)), 'bottle_none');
+  assert.equal(await code(db.query(`select public.drink_bottle('recovery-mix')`)), 'bottle_active');
+  const b = (await db.query(`select multiplier::float8 as m from public.user_boosts where kind = 'recovery-mix'`)).rows[0];
+  assert.equal(b.m, 1.2, 'a fifth more XP for the day');
+  assert.equal(await code(db.query(`select public.drink_bottle('build-brew')`)), 'bottle_none');
   assert.equal(await code(db.query(`select public.drink_bottle('vo2-max')`)), 'unknown_item');
 });
 
@@ -157,16 +145,13 @@ test('server: Electrolyte Surge is a 24 h fuel boost, one fuel at a time', { ski
   assert.equal(await code(db.query(`select public.use_gel('gel')`)), 'fuel_active');
 });
 
-test('server: Build Brew runs the builders 10x for an hour', { skip }, async () => {
+test('server: a Build Brew from before is an XP boost, and the rules match js/core', { skip }, async () => {
   const db = await freshDb();
-  await give(db, ['build-brew', 'build-brew']);
-  assert.equal(await code(db.query(`select public.drink_bottle('build-brew')`)), 'idle', 'no job, no brew');
-  await db.query(`insert into public.builder_jobs (user_id, builder, target, to_level, cost, finishes_at) values
-    ($1, 'blue', 'gel-stand', 2, 0, now() + interval '5 hours'), ($1, 'red', 'coffee-shop', 2, 0, now() + interval '24 hours')`, [UID]);
-  await db.query(`select public.drink_bottle('build-brew')`);
-  const left = (await db.query(`select target, round(extract(epoch from finishes_at - now()) / 60) as m from public.builder_jobs order by target`)).rows;
-  assert.deepEqual(left.map((r) => [r.target, Number(r.m)]), [['coffee-shop', 900], ['gel-stand', 30]]);
-  assert.equal(await code(db.query(`select public.drink_bottle('build-brew')`)), 'bottle_active', 'one brew an hour');
+  assert.deepEqual(await one(db, 'select public.bottle_rules()'), JSON.parse(JSON.stringify({ ...BOTTLE_RULES, order: BOTTLE_IDS })));
+  await give(db, ['build-brew', 'recovery-mix']);
+  const st = await one(db, `select public.drink_bottle('build-brew') as r`);
+  assert.ok(st.active['build-brew']);
+  assert.equal(await code(db.query(`select public.drink_bottle('recovery-mix')`)), 'fuel_active');
 });
 
 test('server: a Chest Charger raises the next workout chest and is used up', { skip }, async () => {

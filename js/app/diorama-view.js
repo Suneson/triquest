@@ -2,7 +2,7 @@
 // on the generated terrain, under a bubbly game HUD (docs/COMPOUND.md).
 //
 //   top left      your badge: avatar, name, account level
-//   top right     coins, carbs and stamina, as glossy capsule gauges
+//   top right     your coins
 //   the stage     the room and the terrain in one world you pan and pinch;
 //                 it never zooms out past the terrain (js/core/diorama.js)
 //   bottom        a square button per sport and a wide Locker Room button
@@ -22,25 +22,33 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum } from '../core/i18n.js';
 import {
   roomArt, ROOM_SIZE, SPORT_OF, tileToPct, liftPctAt, pctToTile, boxCorners, footprint, canPlace, placeablesFor, placeableById, orient, turned,
-  resolvePlacements, ROOM_GEOMETRY, firstFree, displaySlots, PLACEABLES, applySizes, townFit, TOWN_PEOPLE, fitShowcase,
+  resolvePlacements, ROOM_GEOMETRY, firstFree, setClubSize, displaySlots, PLACEABLES, applySizes, townFit, TOWN_PEOPLE, fitShowcase,
 } from '../core/placement.js';
 import { ITEM_SIZES, localSizes, saveLocalSizes } from '../core/item-sizes.js';
-import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode } from '../core/diorama.js';
+import { STAGE_ROOMS, stageGeom, roomPlacement, roomPctToWorld, worldToRoomPct, clampView, homeView, minZoom, maxZoom, envFor, setPlotMode, plotMode, setClubOpen } from '../core/diorama.js';
 import { expandedSize, EXPANDED_ART, bigArt, midArt, needsFull, tapedRoom } from '../core/expansions.js';
 import { ROOM32 } from '../core/room32-art.js';
-import { STAMINA } from '../core/stamina.js';
 import { drillOfItem, recoveryOfItem, drillNow, recoveryNow } from '../core/drills.js';
-import { openDrill, openRecovery, staminaNow, settleDrills, tellResult, runnerClip, drillsSaved } from './drill-view.js';
+import { openDrill, openRecovery, settleDrills, tellResult, runnerClip, drillsSaved } from './drill-view.js';
 import { openGelStand, standLevel } from './gel-stand-view.js';
 import { openCoffeeShop, shopLevel } from './coffee-view.js';
 import { openUpgrade, buildingJob, buildingLevel, buildsChanged, timeLeft, face } from './upgrade-sheet.js';
 import { isTarget, HALL, ITEM_UNLOCKS } from '../core/jobs.js';
 import { loadLook, ownedIds } from './wardrobe-view.js';
 import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../core/wardrobe.js';
-import { tierFor, TREADMILL_BANDS } from '../core/placement.js';
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
-import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom } from './club-room-state.js';
+import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom, roomFailure } from './club-room-state.js';
+import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs } from './club-base-state.js';
+import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
+import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfile } from './club-base-view.js';
+import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
+import { openChess } from './chess-view.js';
+import { talkOf, startTalk, onTalk } from './club-talk.js';
+import { sizeOf, machineLevel, counterTier } from '../core/club-base.js';
+import { CLUB_WALLS } from '../core/club-walls.js';
+import { crestArt } from '../core/clubs.js';
+import { SPRING, springAt, springSettle } from '../core/spring.js';
 import { clubState } from './clubs-state.js';
 import { SEATS, canSit, seatAt } from '../core/seats.js';
 import { normaliseLook, ALL_OUTFITS } from '../core/wardrobe.js';
@@ -148,6 +156,7 @@ function warmScenery(id) {
 }
 let lastScenery = null;
 
+const COIN = 'icons/Pixelart/GEAR/coin.png';
 const ROOM_KEY = 'moske-room';
 const roomName = (room) => t(`cp.room.${room}`);
 const itemName = (id) => t(`cp.item.${id}`);
@@ -175,10 +184,8 @@ export function setActiveRoom(room) {
   view.v = null; // a new room opens at its home view
 }
 
-// the club room's level goes with the club house's (level 4 now, the repaint; its upgrades come later)
-const CLUB_LEVEL = 4;
 function levelOf(room, ctx) {
-  if (room === 'club') return CLUB_LEVEL;
+  if (room === 'club') return clubLevel();
   if (room === 'locker') return Math.max(1, Math.min(10, ctx.acct?.level || 1));
   const sport = SPORT_OF[room];
   return Math.min(10, sportLevelOf(sport, ctx.boost?.sportXp?.[sport] || 0).artLevel);
@@ -210,31 +217,22 @@ const geomOf = (room) => (room === 'club' ? 'club-48' : plotMode() && room === '
 // every room, for working out where items stand
 const stageLayout = () => ({ rows: [ALL_ROOMS.map((room, i) => ({ room, geom: geomOf(room), col: i, span: 1, landscape: false }))] });
 
-// stamina lives in drill-view.js: it refills on its own, drills spend it, recovery gives it back
-
 // ---- the HUD -----------------------------------------------------------------------------
-
-// what each gauge showed last time: coins and carbs that went up since then pop once (polish.css);
-// stamina refills by itself every few minutes, so it never pops
-const lastShown = {};
-
-function gauge(kind, value, max, icon, label) {
-  const f = Math.max(0, Math.min(1, value / max));
-  const up = kind !== 'stamina' && lastShown[kind] != null && value > lastShown[kind];
-  lastShown[kind] = value;
-  return `<div class="dg-gauge is-${kind}${up ? ' is-up' : ''}" role="img" aria-label="${esc(label)}" style="--f:${f.toFixed(4)}">
-    <span class="dg-track"><i class="dg-fill"></i><b class="dg-num" data-dg-${kind}>${fmtNum(value)}</b></span>
-    <img class="dg-ico" src="${icon}" width="64" height="64" alt="">
-  </div>`;
-}
 
 function hud(ctx, avatarBtn) {
   const g = visiting();
   if (g) {
-    // someone else's base: whose it is, and the way home (their coins and stamina are theirs)
+    // someone else's base: whose it is, and the way home (their coins are theirs)
     return `<header class="dg-hud is-visit">
     <div class="dg-badge"><span class="dg-who"><b>${esc(g.name || t('pg.athlete'))}</b><i>${esc(t('visit.visiting'))}</i></span></div>
     <button type="button" class="dg-visit-home" data-action="end-visit">${svg('home')}<span>${esc(t('visit.home'))}</span></button>
+  </header>`;
+  }
+  const cv = clubVisit();
+  if (cv) {
+    return `<header class="dg-hud is-visit">
+    <button type="button" class="dg-badge cb-visit" data-club-go="profile" aria-label="${esc(t('clubBase.visit.about', { name: cv.name }))}"><img src="${crestArt(cv.crest)}" width="44" height="44" alt=""><span class="dg-who"><b>${esc(cv.name)}</b><i>${esc(t('visit.visiting'))}</i></span></button>
+    <button type="button" class="dg-visit-home" data-club-go="home">${svg('home')}<span>${esc(t('clubBase.visit.home'))}</span></button>
   </header>`;
   }
   const u = currentUser?.();
@@ -253,7 +251,9 @@ function roomPill(room, ctx) {
   if (room === 'locker') return '';   // its level and upgrade are on the statue (placement.js hall-statue)
   if (room === 'club') {
     const name = clubState().board?.name || roomName('club');
-    return `<div class="dg-pill"><button type="button" class="dg-pill-name" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i></button></div>`;
+    const b = clubBase();
+    return `<div class="dg-pill cb-pill"><button type="button" class="dg-pill-name" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i></button>
+      ${bankOpen() && !b.waiting ? `<button type="button" class="dg-pill-chip cb-bank" data-club-go="bank" aria-label="${esc(t('clubBase.bank.aria', { n: fmtNum(b.coins) }))}"><img src="${COIN}" width="64" height="64" alt="" draggable="false"><b class="data-num">${fmtNum(b.coins)}</b>${svg('plus')}</button>` : ''}</div>`;
   }
   const s = gearState();
   const sport = SPORT_OF[room];
@@ -295,7 +295,8 @@ export function renderDiorama(ctx, avatarBtn = '') {
   const ready = unseenFinished().length;
   const club = room === 'club';
   const paintOn = painting(geomOf(room));
-  return `<section class="dg-screen${guest ? ' is-visit' : ''}${club ? ' is-club' : ''}${plotMode() && !club ? ' is-plot' : ''}${paintOn ? ' is-painting' : ''}" data-dg>
+  if (club && !paintOn) view.sel = null;   // things are only picked up while the layout is being edited
+  return `<section class="dg-screen${guest || (club && clubVisit()) ? ' is-visit' : ''}${club ? ' is-club' : ''}${plotMode() && !club ? ' is-plot' : ''}${paintOn ? ' is-painting' : ''}" data-dg>
     <div class="dg-viewport" data-dg-vp tabindex="0" role="application" aria-roledescription="${esc(t('cp.roledesc'))}" aria-label="${esc(t('cp.vpAria'))}">
       <div class="dg-world" data-dg-world style="width:${envFor(room).w}px;height:${envFor(room).h}px"></div>
     </div>
@@ -325,16 +326,19 @@ export function renderDiorama(ctx, avatarBtn = '') {
       ${orb('navy', 'icons/UI/side/side-settings.svg', `data-action="open-game-settings" aria-label="${esc(t('gameSet.title'))}"`, '', ' is-cog')}
       <button type="button" class="dg-friends" data-action="open-friends" aria-label="${esc(t('friends.title'))}">${svg('friend')}</button>
     </div>
-    <div class="dg-side is-left">
+    ${club ? `<div class="dg-side is-left">
+      ${bankOpen() ? orb('gold', 'icons/Pixelart/GEAR/btn-shop.png', `data-club-go="shop" aria-label="${esc(t('clubBase.shop.title'))}"`) : ''}
+      ${orb('gold', 'icons/Pixelart/GEAR/btn-wardrobe.webp', `data-club-go="bag" aria-label="${esc(t('clubBase.bag.title'))}"`)}
+    </div>` : `<div class="dg-side is-left">
       ${orb('gold', 'icons/Pixelart/GEAR/btn-shop.png', `data-action="open-gear" aria-label="${esc(t('gear.shop'))}"`, ready ? `<i class="pg-dot" aria-label="${esc(t('loop.ws.readyN', { n: ready }))}">${ready}</i>` : '')}
       ${orb('gold', 'icons/Pixelart/GEAR/btn-wardrobe.webp', `data-action="open-wardrobe" aria-label="${esc(t('wardrobe.title'))}"`)}
-      ${club && !canEditClub() ? '' : club ? orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-club-inventory" aria-label="${esc(t('gear.clubInventory'))}"`)
-    : orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-inventory" aria-label="${esc(t('gear.inventory'))}"`)}
-    </div>
+      ${orb('gold', 'icons/Pixelart/GEAR/btn-inventory.png', `data-action="open-inventory" aria-label="${esc(t('gear.inventory'))}"`)}
+    </div>`}
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
     <div class="dg-side is-right">
       ${club ? '' : orb('gold', 'icons/UI/base/battle-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
-      ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t('walls.editOpen'))}"`)}
+      ${club && clubState().board ? `<button type="button" class="cb-say" data-club-go="say" aria-label="${esc(t('clubBase.say.title'))}">${svg('chat')}</button>` : ''}
+      ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t(club ? 'clubBase.edit' : 'walls.editOpen'))}"`)}
       ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
     </div>
     <div class="dg-menu" data-dg-tmenu hidden></div>
@@ -377,10 +381,6 @@ function machineSpot(it, p) {
     ...(s.bike ? { bike: s.bike, hide: it.id } : {}) };
 }
 
-/** A treadmill's tier, 1 to 4: the gift one grows with the run room, the others say it in their id. */
-const machineTier = (it) => Number(/-t(\d)$/.exec(it.id)?.[1])
-  || (drillOfItem(it.id) === 'run' ? tierFor(lastLevels.run, TREADMILL_BANDS) : tierFor(lastLevels.items?.[it.id] || 1, TREADMILL_BANDS));
-
 /** What's running on an item, for its tag: { left, share } or null. */
 function busyOn(it, now = Date.now()) {
   const d = drillsSaved();
@@ -411,6 +411,11 @@ function placeRunner(el, it, p, geom, src, still) {
     spot: it.runner?.[it.face] || null, foot: { w: it.w, h: it.h }, char: athlete(), clip: runnerClip() });
   el._r3dFace = it.face;
 }
+
+/** The club screen's own buttons. */
+const CLUB_GO = { shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
+/** What the club's own things open. */
+const CLUB_OPENS = { level: () => openLevel(), whiteboard: () => openWhiteboard(), chess: () => openChess(), falsestart: () => openFalseStart(), gels: () => openCounter('gel-stand'), coffee: () => openCounter('coffee-shop') };
 
 // ---- the stage ---------------------------------------------------------------------------
 
@@ -444,17 +449,25 @@ const EVERYTHING = [...ALL_OUTFITS, ...SKINS.map((k) => k.id)];
 // the club room changed, or someone in it moved
 let roomTimer = 0;
 onClubRoom((why) => {
-  if (why === 'failed') toast(esc(t('clubRoom.failed')));
+  if (why === 'failed') toast(esc(/club:/.test(String(roomFailure()?.message)) ? baseError(roomFailure()) : t('clubRoom.failed')));
   else if (why === 'people') { if (inClub) walk.redraw?.(); }
-  else { clearTimeout(roomTimer); roomTimer = setTimeout(() => { if (inClub) goRoom(); }, 0); }
+  else { clearTimeout(roomTimer); roomTimer = setTimeout(redrawClub, 0); }
 });
+const goRoom = () => document.dispatchEvent(new CustomEvent('dg-room', { bubbles: true }));
+// its level, its things or its bank; a visit begun or over
+const redrawClub = () => { if (view.held) { view.late = true; return; } if (inClub) goRoom(); };
+onClubBase(() => { clearTimeout(roomTimer); roomTimer = setTimeout(redrawClub, 0); });
+onClubVisit(() => { view.v = null; view.sel = null; walk.club = null; walk.w?.dispose(); walk.w = null; closePaint(); coverLoading(); });
+onTalk(() => { if (inClub) walk.redraw?.(); });
 
 // the walker on screen, and what the stage it's on looks like now (kept fresh on every render)
 const walk = { w: null, room: null, going: null, grid: null, redraw: null };
 // the room's level per room, as the stage last worked it out (the stash's pictures use it)
 let lastLevels = {};
 export const itemLevels = () => lastLevels;
-const itemsOwned = () => placeablesFor([...(visiting() ? visiting().gear || [] : gearState().inventory), ...baseItemRows()], ALL_ROOMS, { plot: plotMode() });
+const itemsOwned = () => (inClub ? clubItems() : placeablesFor([...(visiting() ? visiting().gear || [] : gearState().inventory), ...baseItemRows()], ALL_ROOMS, { plot: plotMode() }));
+/** The levels everything of the club is drawn at: they all go up with the club. */
+const clubArtLevels = (n = clubLevel()) => ({ locker: n, run: n, bike: n, gels: counterTier('gel-stand', n), coffee: counterTier('coffee-shop', n), hall: n, items: new Proxy({}, { get: (_, id) => machineLevel(String(id), n), has: () => true }) });
 
 /** Is there a wall on this tile of a floor? (u, v) → bool */
 function wallBusy(geom) {
@@ -485,10 +498,8 @@ const OWN_ROOM = new Set(['run']);
  */
 export function takeFromStash(id) {
   let here = activeRoom();
-  const base = placeableById(id);
-  // a club item goes to the club room (its screen opens); anything else back to the tower
-  const club = base?.home === 'club';
-  if (!club) return false;   // an item of the old base has nowhere to stand
+  const base = itemsOwned().find((x) => x.id === id);
+  if (!base || !canEditClub()) return false;   // nothing of the old base has anywhere to stand
   // on the single-plot base there are no other rooms: what lived in one (the treadmill) goes on the plot
   const room = base && !plotMode() && OWN_ROOM.has(base.home) && geomOf(base.home) ? base.home : here;
   const geom = geomOf(room);
@@ -616,14 +627,20 @@ export function wireDiorama(root, ctx) {
   // the size editor's sizes on this device (testers), or the ones in item-sizes.js
   applySizes(isTester() ? localSizes() : {});
   fitShowcase({ ...machineLevels(), ...testItemLevels() }[SHOWCASE]);   // its footprint grows with its level
+  const inTheClub = room === 'club';
+  if (inTheClub) { setClubSize(sizeOf(clubLevel())); setClubOpen(sizeOf(clubLevel())); startTalk(); }
   const items = itemsOwned();
   const artOpts = { inventory: inv, rider: sceneFor('bike', levelOf('bike', ctx))?.entry?.char || '',
     levels: { locker: levelOf('locker', ctx), run: levelOf('run', ctx), bike: levelOf('bike', ctx), gels: standLevel(), coffee: shopLevel(), hall: testBaseLevel() || buildingLevel(HALL), items: { ...machineLevels(), ...testItemLevels() } } };
+  if (inTheClub) artOpts.levels = clubArtLevels();
   lastLevels = artOpts.levels;
   // an item as it stands now: in its facing (placement.js orient), its footprint turned with it
-  const itemAt = (id) => orient(placeableById(id), placements[id]?.face);
+  const itemAt = (id) => orient(items.find((x) => x.id === id) || placeableById(id), placements[id]?.face);
+  // a builder can take it up a level (the old base; the club's things go up with the club)
+  const upTarget = (it) => !inTheClub && isTarget(jobTarget(it));
+  const editing = () => !inTheClub || painting(geom);
   // a building a builder's on shows its construction picture (placement.js `build`), once it's painted
-  const artOf = (it) => (it.build && buildingJob(it.id) ? it.build(it.face) : it.art({ ...artOpts, face: it.face }));
+  const artOf = (it) => (!inTheClub && it.build && buildingJob(it.id) ? it.build(it.face) : it.art({ ...artOpts, face: it.face }));
   let placements = resolvePlacements(stageLayout(), items, savedPlacements());
   if (view.sel && placements[view.sel]?.room !== room) view.sel = null;
   const [rw, rh] = ROOM_SIZE[geom];
@@ -669,14 +686,17 @@ export function wireDiorama(root, ctx) {
   const envImg = worldEl.querySelector('.dg-env');
   // the picture of the world: the city in tiles, or the terrain in one
   const parts = env.tiles || [{ src: env.src, x: 0, y: 0, w: env.w, h: env.h }];
-  const envKey = parts.map((p) => p.src).join('|');
+  // the club's walls at its level, and the floor it hasn't opened yet, over the painted floor (club-walls.js)
+  const wallSet = inTheClub ? CLUB_WALLS[clubLevel()]?.tiles || [] : [];
+  const envKey = [...parts, ...wallSet].map((p) => p.src).join('|');
   if (envImg.dataset.key !== envKey) {
     envImg.dataset.key = envKey;
     // each tile starts as its small copy; cull() swaps in the full one once zoomed in on it
     // with three.js on, the page's copy never loads: three.js loads the picture itself (base-gl.js srcOf)
     const glSrc = stage.gl ? 'class="gl-on" data-gl-src' : 'src';
     envImg.innerHTML = parts.map((p) => `<img ${glSrc}="${p.small || p.src}" data-full="${p.src}" data-small="${p.small || p.src}" alt="" draggable="false" decoding="async"
-      style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">`).join('');
+      style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">`).join('')
+      + wallSet.map((p) => `<img ${stage.gl ? 'class="gl-on dg-wallset" data-gl-src' : 'class="dg-wallset" src'}="${p.src}" alt="" draggable="false" decoding="async" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">`).join('');
   }
   // the tower's storeys and its roof slab, stacked on the street floor for this room's floor
   let towerEl = worldEl.querySelector('.dg-tower');
@@ -728,13 +748,15 @@ export function wireDiorama(root, ctx) {
     return { slots, n: Math.min(trophiesShown().length, slots) };
   };
   const openItem = (it) => {
+    if (inTheClub && clubVisit()) { if (it?.opens === 'level') openClubProfile(clubVisit()); return; }
+    if (inTheClub && CLUB_OPENS[it?.opens]) { CLUB_OPENS[it.opens](); return; }
     if (it?.opens === 'missions') openMissionBoard(ctx);
     else if (it?.opens === 'trophies') openTrophyDisplay();
     else if (it?.opens === 'showcase') openShowcase(artOpts.levels.items[SHOWCASE]);
     else if (it?.opens === 'gels') openGelStand();   // each says so and stays shut while it's being upgraded
     else if (it?.opens === 'coffee') openCoffeeShop();
     if (it?.opens === 'drill' || it?.opens === 'recovery') athSave({ ...athSaved(), use: it.id });
-    if (it?.opens === 'drill') openDrill(drillOfItem(it.id), machineTier(it));
+    if (it?.opens === 'drill') openDrill(drillOfItem(it.id));
     else if (it?.opens === 'recovery') openRecovery(recoveryOfItem(it.id));
   };
   // the item the athlete is using: the treadmill during a drill, the ice bath while recovering
@@ -748,7 +770,7 @@ export function wireDiorama(root, ctx) {
     const id = ok(use) ? use : Object.keys(placements).find(ok);
     return id ? { id, kind, p: placements[id] } : null;
   };
-  const hideAthlete = () => { walk.w?.dispose(); walk.w = null; walk.going = null; };
+  const hideAthlete = () => { walk.w?.dispose(); walk.w = null; walk.going = null; worldEl.querySelector('.dg-name.is-me')?.remove(); };
   /** The note while your athlete is out training: 'Your athlete is swimming on your base'. */
   const awayNote = (kind) => {
     let el = root.querySelector('.dg-away');
@@ -777,6 +799,31 @@ export function wireDiorama(root, ctx) {
   const seatOf = (key) => { const [id, n] = String(key || '').split(':'); return placements[id]?.room === room ? seatAt(itemAt(id), placements[id], Number(n) || 0) : null; };
   const tell = () => { const [u, v] = walk.w.tile(); clubHere({ u, v, sit: walk.sit || null, look: lookNow() }); };
   const lookNow = () => { const { cls, ...l } = loadLook(); return l; };
+  const namesLayer = () => {
+    let layer = worldEl.querySelector('.dg-names');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'dg-names'; worldEl.querySelector('.dg-items').after(layer); }
+    return layer;
+  };
+  /** A figure's body with its tag going along over its head. */
+  const tagged = (body, tag) => {
+    const { ux } = tileVec();
+    const over = (u, v, up) => { const [x, y] = toWorld_(geom, ...Object.values(tileToPct(geom, u, v))); tag.style.transform = `translate(${x.toFixed(1)}px, ${(y - up * ux * 1.225).toFixed(1)}px) translate(-50%, -100%) scale(var(--job-inv, 1))`; };
+    return { ...body, at: (u, v) => { body.at(u, v); over(u, v, 2.3); }, sit: (s) => { body.sit(s); if (s) over(s.u, s.v, s.y + 2.45); } };
+  };
+  const myTag = () => { worldEl.querySelector('.dg-name.is-me')?.remove(); const tag = document.createElement('i'); tag.className = 'dg-name is-me'; namesLayer().append(tag); return tag; };
+  /** What each one just said in the club chat, over their head (club-talk.js). */
+  const syncTalk = () => {
+    if (!inTheClub) return;
+    const say = (tag, id) => {
+      if (!tag) return;
+      const text = clubVisit() ? '' : talkOf(id); let b = tag.querySelector('.cb-bubble');
+      if (!text) { if (b && !b.classList.contains('is-out')) { b.classList.add('is-out'); setTimeout(() => b.remove(), 160); } return; }
+      if (b && !b.classList.contains('is-out') && b.textContent === text) return;
+      b?.remove(); b = document.createElement('em'); b.className = 'cb-bubble'; b.textContent = text; tag.prepend(b);
+    };
+    say(worldEl.querySelector('.dg-name.is-me'), 'me');
+    for (const [id, m] of mates) say(m.tag, id);
+  };
   /** You in the club room: where you last were, walked by your taps. */
   const syncMe = (shown) => {
     if (!shown || !webglOk()) return;
@@ -793,7 +840,7 @@ export function wireDiorama(root, ctx) {
         at: start, tile: tileVec(), char, still: reduced(),
         toPx: (u, v) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))),
         grid: () => walk.grid(),
-        body: glOn() ? stage.gl.body(char) : null,
+        body: glOn() ? tagged(stage.gl.body(char), myTag()) : null,
       });
       if (was?.sit && seatOf(was.sit)) { walk.sit = was.sit; walk.w.sit(seatOf(was.sit)); }
     } else if (glOn()) stage.gl.tint(char);
@@ -807,9 +854,7 @@ export function wireDiorama(root, ctx) {
   /** The clubmates in the room: each walks to where they are now, or sits there, with their name over them. */
   const syncPeople = (shown) => {
     const want = new Map(shown && glOn() && room === 'club' ? clubPeople().slice(0, bootTier >= 1 ? 2 : 99).map((p) => [p.id, p]) : []);
-    let layer = worldEl.querySelector('.dg-names');
-    if (!layer && want.size) { layer = document.createElement('div'); layer.className = 'dg-names'; worldEl.querySelector('.dg-items').after(layer); }
-    const { ux } = tileVec();
+    const layer = want.size ? namesLayer() : null;
     for (const [id, m] of mates) if (!want.has(id) || m.gl !== stage.gl) { m.w.dispose(); m.tag.remove(); mates.delete(id); }
     for (const [id, p] of want) {
       const look = normaliseLook(p.look, EVERYTHING);
@@ -822,9 +867,7 @@ export function wireDiorama(root, ctx) {
       if (!m) {
         const body = stage.gl.worker(char); if (!body) continue;
         const tag = document.createElement('i'); tag.className = 'dg-name'; layer.append(tag);
-        // the name goes where the figure goes
-        const over = (u, v, up) => { const [x, y] = toWorld_(geom, ...Object.values(tileToPct(geom, u, v))); tag.style.transform = `translate(${x.toFixed(1)}px, ${(y - up * ux * 1.225).toFixed(1)}px) translate(-50%, -100%) scale(var(--job-inv, 1))`; };
-        const named = { ...body, at: (u, v) => { body.at(u, v); over(u, v, 2.3); }, sit: (s) => { body.sit(s); if (s) over(s.u, s.v, s.y + 2.45); } };
+        const named = tagged(body, tag);   // the name goes where the figure goes
         const start = g.free(p.u, p.v) ? [p.u, p.v] : freeByDistance(g, p.u, p.v)[0];
         if (!start) { body.dispose(); tag.remove(); continue; }
         m = { key, tag, gl: stage.gl, at: null, w: mountWalker(worldEl.querySelector('.dg-items'), { at: start, tile: tileVec(), char, still: reduced(), body: named,
@@ -838,8 +881,11 @@ export function wireDiorama(root, ctx) {
         if (go) m.w.goTo(go.tile, there, go.way); else { m.w.jump(g.free(p.u, p.v) ? [p.u, p.v] : m.w.tile()); there(); }
       }
       m.at = at;
-      m.tag.textContent = p.name; m.tag.classList.toggle('is-away', !p.live);
+      const nm = m.tag.querySelector('span') || m.tag.appendChild(document.createElement('span'));
+      if (nm.textContent !== p.name) nm.textContent = p.name;
+      m.tag.classList.toggle('is-away', !p.live);
     }
+    syncTalk();
   };
   // a soft ring where you sent them
   const ping = (u, v) => {
@@ -1045,12 +1091,23 @@ export function wireDiorama(root, ctx) {
     const shown = [src, full].includes(roomImg.getAttribute('src'));
     // visiting: your athlete walks round only a friend's base that lets you in
     const guest = visiting();
-    const use = guest && !guest.can_walk ? null : inUse();
-    // out training (a drill on your own base): not in the club room or on a friend's base meanwhile, a note says where
-    const d0 = drillsSaved().active; const away = d0 && d0.endAt > Date.now() && (room === 'club' || guest) ? d0.kind : null;
+    const cv = inTheClub && !!clubVisit();
+    const use = cv || (guest && !guest.can_walk) ? null : inUse();
+    // training where you can't be seen (another club, a machine the room hasn't got): not here meanwhile, a note says where
+    const d0 = drillsSaved().active; const away = d0 && d0.endAt > Date.now() && (cv || guest || (inTheClub && !use)) ? d0.kind : null;
     awayNote(away);
-    const ath = room === 'club' ? (away ? (hideAthlete(), clubGone(), athSaved()) : (syncMe(shown), athSaved())) : guest && (!guest.can_walk || away) ? (hideAthlete(), null) : syncAthlete(shown, use);
-    if (room !== 'club') clubGone();
+    let ath;
+    if (inTheClub) {
+      walk.redraw = draw;
+      ath = athSaved();
+      if (away) { hideAthlete(); clubGone(); } else if (use && itemAt(use.id).runner3d) {
+        // on the club's machine: the others see you beside it
+        hideAthlete(); ath = { ...ath, at: use.id };
+        const spot = besideItem(gridFor(room), itemAt(use.id), use.p, null, getOnSide(itemAt(use.id)));
+        if (spot) clubHere({ u: spot[0], v: spot[1], sit: null, look: lookNow() });
+      } else syncMe(shown);
+    } else ath = guest && (!guest.can_walk || away) ? (hideAthlete(), null) : syncAthlete(shown, use);
+    if (!inTheClub) clubGone();
     syncBuilders(shown);
     syncPeople(shown);
     const here = shown ? items.filter((it) => placements[it.id]?.room === room) : [];
@@ -1061,6 +1118,7 @@ export function wireDiorama(root, ctx) {
     ar.innerHTML = chosen ? arrows(geom, chosen, placements[view.sel]) : '';
     ar.style.display = '';
     drawWallSel();
+    root.querySelector('[data-dg]')?.classList.toggle('has-sel', !!chosen || WE.wallSel(geom).length > 0);
     // items: keep each one's node (and its decoded picture), update it in place
     const layer = worldEl.querySelector('.dg-items');
     const keep = new Set(here.map((it) => it.id));
@@ -1084,7 +1142,7 @@ export function wireDiorama(root, ctx) {
       }
       const p = placements[it.id]; const sel = view.sel === it.id;
       el.className = `dg-item${sel ? ' is-sel' : ''}`;
-      moveEl(el, it, p.u, p.v);
+      { const q = view.settle?.id === it.id ? view.settle : p; moveEl(el, it, q.u, q.v); }   // (on its way to its tile: where it is now)
       el.setAttribute('aria-pressed', String(sel));
       el.setAttribute('aria-label', t(sel ? 'cp.itemSelAria' : 'cp.itemAria', { name: itemName(it.id), room: roomName(p.room) }));
       // drawn from its room copy (tools/make-room-items.py): a fifth of the original's memory, and
@@ -1118,13 +1176,19 @@ export function wireDiorama(root, ctx) {
         if (busy && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock'; tag.dataset.dgBusy = it.id; el.append(tag); }
         if (!busy) tag?.remove(); else tag.textContent = mmss(busy.left);
       }
-      if (isTarget(jobTarget(it))) {
+      if (upTarget(it)) {
         // a builder on it: their face and the time left
         const b = buildingJob(jobTarget(it));
         let tag = el.querySelector('.dg-tag.is-job');
         if (b && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-clock is-job'; tag.dataset.dgBuild = jobTarget(it); tag.innerHTML = '<img alt=""><span></span>'; el.append(tag); }
         if (!b) tag?.remove();
         else { tag.querySelector('img').src = `icons/Builders/face-${b.who}.webp`; tag.querySelector('span').textContent = timeLeft(b.left); }
+      }
+      if (it.opens === 'chess') {
+        // a game waits for your move
+        let tag = el.querySelector('.dg-tag'); const n = clubBase().chess;
+        if (n && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-turn'; el.append(tag); }
+        if (n) tag.textContent = t('clubBase.chess.turnTag'); else tag?.remove();
       }
       if (it.opens === 'showcase') {
         let tag = el.querySelector('.dg-tag');
@@ -1151,8 +1215,8 @@ export function wireDiorama(root, ctx) {
       if (chosen) {
         menu.querySelector('[data-dg-menu-name]').textContent = chosen.core ? `${itemName(chosen.id)} · ${t('loop.quad.lv', { n: buildingLevel(HALL) })}` : itemName(chosen.id);
         menu.querySelector('[data-dg-rot]').hidden = !chosen.faces;
-        menu.querySelector('[data-dg-scene]').hidden = chosen.id !== 'hall-statue';
-        menu.querySelector('[data-dg-sit]').hidden = room !== 'club' || !canSit(chosen.id) || !walk.w;
+        menu.querySelector('[data-dg-scene]').hidden = inTheClub || chosen.id !== 'hall-statue';
+        menu.querySelector('[data-dg-sit]').hidden = true;   // in the club you sit by tapping a seat
         const sizeBox = menu.querySelector('[data-dg-sizebox]');
         if (sizeBox) {
           sizeBox.hidden = !view.sizing;
@@ -1160,15 +1224,15 @@ export function wireDiorama(root, ctx) {
           sizeBox.querySelectorAll('[data-dg-szv]').forEach((b) => { b.textContent = [base.w, base.h][+b.dataset.dgSzv]; });
         }
         const upBtn = menu.querySelector('[data-dg-up]');
-        upBtn.hidden = !isTarget(jobTarget(chosen));
-        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core || !!visiting();
-        if (isTarget(jobTarget(chosen))) {
+        upBtn.hidden = !upTarget(chosen);
+        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core || !!chosen.fixed || !!visiting();
+        if (upTarget(chosen)) {
           const job = buildingJob(jobTarget(chosen));
           upBtn.querySelector('img').src = `icons/Builders/face-${job?.who || 'blue'}.webp`;
           upBtn.querySelector('b').textContent = job ? timeLeft(job.left) : '';
         }
         const open = menu.querySelector('[data-dg-open]');
-        open.hidden = !chosen.opens;
+        open.hidden = !chosen.opens || inTheClub;
         if (visiting()) {
           // a visitor only looks; a friend let in may recover in the host's machines
           for (const k of ['rot', 'scene', 'sit', 'up']) menu.querySelector(`[data-dg-${k}]`).hidden = true;
@@ -1177,7 +1241,7 @@ export function wireDiorama(root, ctx) {
           open.hidden = !((chosen.opens === 'recovery' && visiting().can_use) || chosen.opens === 'showcase');
         }
         // being upgraded: its Open button is greyed (a tap still says why)
-        open.classList.toggle('is-off', !!(isTarget(chosen.id) && chosen.id !== HALL && buildingJob(chosen.id)));
+        open.classList.toggle('is-off', !!(upTarget(chosen) && chosen.id !== HALL && buildingJob(chosen.id)));
         if (chosen.opens === 'drill' || chosen.opens === 'recovery') {
           const label = t(chosen.opens === 'drill' ? 'drill.menu' : 'drill.menuRec');
           open.querySelector('img').src = chosen.opens === 'drill' ? `icons/UI/sports/sport-${{ swim: 'swim', bike: 'bike' }[drillOfItem(chosen.id)] || 'run'}.webp` : 'icons/UI/sports/sport-locker.webp';
@@ -1305,7 +1369,7 @@ export function wireDiorama(root, ctx) {
   };
   const apply = () => {
     const r = box();
-    const tray = painting(geom) && document.querySelector('.fp-tray'); env.padB = tray ? Math.max(0, r.bottom - tray.getBoundingClientRect().top) : 0;
+    const tray = painting(geom) && document.querySelector('.fp-tray'); env.padB = tray?.offsetParent ? Math.max(0, r.bottom - tray.getBoundingClientRect().top) : 0;
     view.v = clampView(view.v || homeView(r.width, r.height, env), r.width, r.height, env);
     if (!frameAsked) frameAsked = requestAnimationFrame(paint);
   };
@@ -1337,7 +1401,7 @@ export function wireDiorama(root, ctx) {
     artEl.className = `dg-room-art is-${room}`;
     artEl.style.width = `${rw}px`; artEl.style.height = `${rh}px`;
     artEl.style.transform = `matrix(${M.map((n) => +n.toFixed(5)).join(',')})`;
-    drawTape(artEl, geom, rw, rh);
+    if (!inTheClub) drawTape(artEl, geom, rw, rh);   // the club's closed floor is painted (club-walls.js)
     WE.setWallLevel(geom, levelOf(room, ctx));
     drawPaint(artEl, geom, rw, rh);
     roomImg.alt = t('cp.roomAlt', { room: roomName(room), n: levelOf(room, ctx) });
@@ -1348,14 +1412,19 @@ export function wireDiorama(root, ctx) {
     (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
     if (!roomImg.getAttribute('src')) swap();
   } else showRoom();
-  root.querySelector('[data-dg-edit]')?.addEventListener('click', () => { view.sel = null; WE.clearWall(); WE.setWallLevel(geom, levelOf(room, ctx)); haptic('tick'); openPaint(geom, 'walls'); });
+  root.querySelector('[data-dg-edit]')?.addEventListener('click', () => { view.sel = null; WE.clearWall(); WE.setWallLevel(geom, levelOf(room, ctx)); haptic('tick'); openPaint(geom, inTheClub ? 'items' : 'walls'); });
+  root.querySelectorAll('[data-club-go]').forEach((b) => b.addEventListener('click', () => { haptic('tick'); CLUB_GO[b.dataset.clubGo]?.(); }));
   root.querySelector('[data-dg-levels]')?.addEventListener('click', () => { view.sel = null; openTestLevels(); });
   // a new wall: in the middle of the screen, picked up
-  wireTray(root, { onWall: (style) => {
+  wireTray(root, { onItem: (id) => {
+    if (!takeFromStash(id)) { haptic('refuse'); toast(esc(t('gear.noRoomForIt'))); return; }
+    haptic('select'); goRoom();
+  }, onWall: (style) => {
     const r = box(); const at = paintTile({ clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.45 }) || { u: 0, v: 0 };
     view.wallNew = true;
     if (!WE.addWall(geom, style, at.u, at.v)) { view.wallNew = false; haptic('refuse'); toast(esc(t('walls.noRoom'))); return; }
     haptic('place'); baseSfx.play('item-drop-small', {}, playPlace);
+    if (inTheClub) { view.wallNew = false; draw(); focusWall(); return; }
     view.wallNew = true; closePaint();
   } });
 
@@ -1402,33 +1471,41 @@ export function wireDiorama(root, ctx) {
     // (walls stand on the platform too: it's where the base is)
     return f.raised && !walls ? null : { u: Math.floor(f.u), v: Math.floor(f.v) };
   };
-  const tileAt = (cx, cy, it) => {
-    const p = toWorld(cx, cy);
-    const q = worldToRoomPct(geom, p.x, p.y, env);
-    const f = pctToTile(geom, q.x, q.y);
-    const at = { u: Math.round(f.u - it.w / 2), v: Math.round(f.v - it.h / 2) };
-    // a finger on the platform (its rim and walls too) keeps the item on its floor, pushed in from the edge
-    const floor = f.raised && ROOM_GEOMETRY[geom].raised?.box;
-    if (floor) {
-      at.u = Math.min(floor[2] - it.w, Math.max(floor[0], at.u));
-      at.v = Math.min(floor[3] - it.h, Math.max(floor[1], at.v));
-    }
-    return at;
-  };
+  // the point of the floor under a finger, in tiles and parts of a tile
+  const floorAt = (cx, cy) => { const p = toWorld(cx, cy); const q = worldToRoomPct(geom, p.x, p.y, env); return pctToTile(geom, q.x, q.y); };
   const showCells = (it, u, v, ok) => {
     const g = worldEl.querySelector('.dg-cells');
     if (g) g.innerHTML = it ? footprint(it, u, v).map(([a, b]) => poly(boxCorners(geom, a, b), `dg-cell ${ok ? 'is-ok' : 'is-bad'}`)).join('') : '';
   };
-  const place = (id, to0, turn = false) => {
+  // ---- an item on its way to its tile: a spring that starts at the speed it was let go with, and that can be caught ----
+  const stopSettle = () => { const q = view.settle; if (q) cancelAnimationFrame(q.raf); view.settle = null; return q; };
+  const settleTo = (id, from, v0, to, landed) => {
+    stopSettle();
+    const it = itemAt(id);
+    if (reduced() || document.hidden || (from.u === to.u && from.v === to.v)) { landed?.(); return; }
+    const t0 = performance.now(); const axis = (k) => ({ ...SPRING.sheetBack, from: from[k], to: to[k], v0: v0?.[k] || 0 });
+    const ax = { u: axis('u'), v: axis('v') }; const ms = Math.max(springSettle(ax.u, 0.02), springSettle(ax.v, 0.02));
+    const q = view.settle = { id, u: from.u, v: from.v, raf: 0 };
+    const step = (now) => {
+      if (view.settle !== q) return;
+      const el = worldEl.querySelector(`[data-item="${id}"]`); const dt = now - t0;
+      if (dt >= ms || !el) { view.settle = null; if (el) moveEl(el, it, to.u, to.v); landed?.(); return; }
+      q.u = springAt(dt, ax.u).x; q.v = springAt(dt, ax.v).x;
+      moveEl(el, it, q.u, q.v);
+      q.raf = requestAnimationFrame(step);
+    };
+    q.raf = requestAnimationFrame(step);
+  };
+  // `from`, `v0`: where it's let go from (in tiles) and how fast (tiles a ms)
+  const place = (id, to0, turn = false, from = null, v0 = null) => {
     const face = to0.face || placements[id]?.face;
     const to = face ? { ...to0, face } : to0;
     placements = { ...placements, [id]: to };
     savePlacement(id, to);
     haptic('place');
-    if (turn) baseSfx.play('item-turn', {}, playPlace); else dropSound(itemAt(id));
+    if (turn) baseSfx.play('item-turn', {}, playPlace);
+    if (from) settleTo(id, from, v0, to, () => { dropSound(itemAt(id)); const el = worldEl.querySelector(`[data-item="${id}"]`); if (el && !reduced()) { el.classList.remove('landed'); el.classList.add('landed'); } });
     draw();
-    const el = worldEl.querySelector(`[data-item="${id}"]`);
-    if (el && !reduced()) el.classList.add('landed');
     say(t('cp.placed', { name: itemName(id), room: roomName(room) }));
   };
   const refuse = (reason) => { haptic('refuse'); baseSfx.play('item-refuse'); say(t(`cp.why.${reason || 'bounds'}`)); };
@@ -1444,7 +1521,7 @@ export function wireDiorama(root, ctx) {
     const it = itemAt(id); const p = placements[id];
     const to = { room, u: p.u + (dir === '+u' ? 1 : dir === '-u' ? -1 : 0), v: p.v + (dir === '+v' ? 1 : dir === '-v' ? -1 : 0) };
     const c = fits(it, to.u, to.v);
-    if (c.ok) place(id, to); else refuse(c.reason);
+    if (c.ok) place(id, to, false, stopSettle() || p); else refuse(c.reason);
   };
 
   // ---- gestures ----
@@ -1557,7 +1634,10 @@ export function wireDiorama(root, ctx) {
     // a tap on a building has to reach its button, so the viewport takes the finger only once it moves
     if (!e.target.closest(TAP_TARGETS)) vp.setPointerCapture?.(e.pointerId);
     if (itemEl && itemEl.dataset.item === view.sel && !visiting()) {
-      g = { mode: 'drag', id: view.sel, it: itemAt(view.sel), el: itemEl, from: placements[view.sel], at: placements[view.sel], ok: true, x0: e.clientX, y0: e.clientY, moved: false };
+      // caught where it is, even on its way to its tile; the finger keeps the point it took it by
+      const pos = stopSettle() || placements[view.sel]; const f = floorAt(e.clientX, e.clientY);
+      g = { mode: 'drag', id: view.sel, it: itemAt(view.sel), el: itemEl, from: placements[view.sel], at: placements[view.sel], pos: { u: pos.u, v: pos.v }, off: { u: pos.u - f.u, v: pos.v - f.v }, trail: [], ok: true, x0: e.clientX, y0: e.clientY, moved: false };
+      view.held = true;
       itemEl.classList.add('is-lift');
       return;
     }
@@ -1604,24 +1684,36 @@ export function wireDiorama(root, ctx) {
     if (dx || dy) { view.v = { ...view.v, tx: view.v.tx + dx, ty: view.v.ty + dy }; apply(); (g.mode === 'wall' ? trackWall : track)(g); }
     g.edgeLoop = requestAnimationFrame(edgePan);
   };
-  // the carried item snaps from tile to tile under the finger; off the floor it
-  // holds at the nearest edge tile, red
+  // the carried item is under the finger, point for point; the blue tiles show where it would land (red: it can't).
+  // Past the edge of the floor it gives less and less, like an elastic.
+  const GIVE = 4;   // tiles: the most it gives
+  const give = (x, max) => { const in_ = Math.max(0, Math.min(max, x)); const over = x - in_; return in_ + Math.sign(over) * GIVE * (1 - 1 / ((Math.abs(over) * 0.55) / GIVE + 1)); };
   const track = (d) => {
-    const hit = tileAt(d.cx, d.cy, d.it);
-    const gm = ROOM_GEOMETRY[geom];
-    const c = fits(d.it, hit.u, hit.v);
-    const u = Math.max(0, Math.min(hit.u, (gm.limit ?? gm.cols) - d.it.w));
-    const v = Math.max(0, Math.min(hit.v, (gm.limit ?? gm.rows) - d.it.h));
-    const was = d.at;
-    d.at = { room, u: c.ok ? hit.u : u, v: c.ok ? hit.v : v };
-    // a soft tick each time it snaps to a new tile
-    if (was && (was.u !== d.at.u || was.v !== d.at.v)) stepSound();
+    const gm = ROOM_GEOMETRY[geom]; const f = floorAt(d.cx, d.cy);
+    const maxU = (gm.limit ?? gm.cols) - d.it.w; const maxV = (gm.limit ?? gm.rows) - d.it.h;
+    const raw = { u: f.u + d.off.u, v: f.v + d.off.v };
+    d.pos = { u: give(raw.u, maxU), v: give(raw.v, maxV) };
+    // its last 80 ms, for the speed it's let go with
+    const now = performance.now(); d.trail.push({ t: now, ...d.pos }); while (d.trail.length > 2 && now - d.trail[0].t > 80) d.trail.shift();
+    const u = Math.max(0, Math.min(maxU, Math.round(raw.u))); const v = Math.max(0, Math.min(maxV, Math.round(raw.v)));
+    const c = fits(d.it, u, v); const was = d.at;
+    d.at = { room, u, v };
+    // a soft tick each time it comes over a new tile
+    if (was.u !== u || was.v !== v) { stepSound(); haptic('tick'); }
     d.ok = c.ok; d.why = c.reason;
     d.el.classList.toggle('is-bad', !c.ok);
-    moveEl(d.el, d.it, d.at.u, d.at.v);
-    showCells(d.it, d.at.u, d.at.v, c.ok);
+    moveEl(d.el, d.it, d.pos.u, d.pos.v);
+    showCells(d.it, u, v, c.ok);
     const ar = worldEl.querySelector('.dg-arrows'); if (ar) ar.style.display = 'none';
   };
+  /** How fast it was going when the finger left it, in tiles a ms (held still first: not at all). */
+  const speedOf = (d) => {
+    const a = d.trail[0]; const b = d.trail[d.trail.length - 1];
+    if (!a || b.t - a.t < 8 || performance.now() - b.t > 60) return { u: 0, v: 0 };
+    const cap = (x) => Math.max(-0.04, Math.min(0.04, x));
+    return { u: cap((b.u - a.u) / (b.t - a.t)), v: cap((b.v - a.v) / (b.t - a.t)) };
+  };
+  const letGo = () => { view.held = false; if (view.late) { view.late = false; setTimeout(redrawClub, 320); } };
   const end = (e) => {
     pts.delete(e.pointerId);
     if (!g) return;
@@ -1638,28 +1730,27 @@ export function wireDiorama(root, ctx) {
     }
     if (done.mode === 'nudge') { nudge(done.dir); return; }
     if (done.mode === 'drag') {
-      done.el.classList.remove('is-lift', 'is-bad');
+      done.el.classList.remove('is-lift', 'is-bad'); letGo();
       // a second tap on a picked-up board opens it
-      if (!done.moved) { draw(); openItem(done.it); return; }
-      const same = done.at.u === done.from.u && done.at.v === done.from.v;
-      if (done.ok && !same) { place(done.id, done.at); return; }
-      // back to where it was, with an elastic spring
-      if (!reduced()) done.el.classList.add('spring');
-      moveEl(done.el, done.it, done.from.u, done.from.v);
+      if (!done.moved) { if (done.pos.u !== done.from.u || done.pos.v !== done.from.v) settleTo(done.id, done.pos, null, done.from); draw(); if (!inTheClub) openItem(done.it); return; }
+      const same = done.at.u === done.from.u && done.at.v === done.from.v; const v0 = speedOf(done);
+      if (done.ok && !same) { place(done.id, done.at, false, done.pos, v0); return; }
+      // back to where it was, on the same spring
+      settleTo(done.id, done.pos, v0, done.from);
       showCells(done.it, done.from.u, done.from.v, true);
       if (!done.ok) refuse(done.why);
-      setTimeout(draw, reduced() ? 0 : 460);
+      draw();
       return;
     }
     if (done.mode === 'pan' && !done.moved) {
-      const locked = room === 'club' && !canEditClub();
-      if (locked && (done.wall || done.item)) {
-        // the club's room, and you're not one of its leaders: you use things, you don't move them
-        if (done.item && canSit(done.item)) sitOn(done.item);
+      if (!editing() && (done.wall || done.item)) {
+        // the club's room: you use things; moving them is the leaders' Edit layout
+        const it = done.item && itemAt(done.item);
+        if (it?.opens) { haptic('tick'); openItem(it); } else if (it && canSit(it.id)) sitOn(it.id);
         else { const at = paintTile(e); walkTo(at.u, at.v); }
       } else if (done.wall) {
         view.sel = null; WE.selectWall(geom, done.wall); haptic('select'); baseSfx.warm(); baseSfx.play('item-select');
-        if (painting(geom)) { view.wallNew = true; closePaint(); } else { draw(); focusWall(); }
+        if (painting(geom) && !inTheClub) { view.wallNew = true; closePaint(); } else { draw(); focusWall(); }
       } else if (done.item) { WE.clearWall(); select(done.item); } else if (view.sel || WE.wallSel(geom).length || done.tap || painting(geom)) deselect();
       else { const at = paintTile(e); walkTo(at.u, at.v); }
     }
@@ -1672,18 +1763,18 @@ export function wireDiorama(root, ctx) {
   };
   vp.onpointerup = end;
   vp.onpointercancel = (e) => { if (g?.mode === 'drag') cancelDrag(); if (g?.mode === 'wall') { WE.wallCancel(); draw(); } pts.delete(e.pointerId); g = null; };
-  const cancelDrag = () => { const d = g; g = null; if (!d) return; if (d.edgeLoop) cancelAnimationFrame(d.edgeLoop); d.el.classList.remove('is-lift'); draw(); };
+  const cancelDrag = () => { const d = g; g = null; if (!d) return; if (d.edgeLoop) cancelAnimationFrame(d.edgeLoop); d.el.classList.remove('is-lift', 'is-bad'); letGo(); settleTo(d.id, d.pos, null, d.from); draw(); };
   vp.onwheel = (e) => { e.preventDefault(); zoomAt(view.v.s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); };
   vp.onkeydown = (e) => {
     const itemEl = e.target.closest?.('[data-item]');
-    if ((e.key === 'Enter' || e.key === ' ') && itemEl) { e.preventDefault(); select(itemEl.dataset.item); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && itemEl) { e.preventDefault(); if (editing()) select(itemEl.dataset.item); else openItem(itemAt(itemEl.dataset.item)); return; }
     if (e.key === 'Escape' && dropWall()) { e.preventDefault(); e.stopPropagation(); return; }
     if (!view.sel) return;
     const dir = { ArrowRight: '+u', ArrowLeft: '-u', ArrowDown: '+v', ArrowUp: '-v' }[e.key];
     if (dir) { e.preventDefault(); nudge(dir); worldEl.querySelector(`[data-item="${view.sel}"]`)?.focus({ preventScroll: true }); }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); deselect(); }
   };
-  worldEl.onclick = (e) => { const it = e.target.closest('[data-item]'); if (it && e.detail === 0) select(it.dataset.item); };
+  worldEl.onclick = (e) => { const it = e.target.closest('[data-item]'); if (it && e.detail === 0) { if (editing()) select(it.dataset.item); else openItem(itemAt(it.dataset.item)); } };
 
   root.querySelector('[data-dg-open]').onclick = (e) => { e.stopPropagation(); haptic('tick'); openItem(view.sel && itemAt(view.sel)); };
   root.querySelector('[data-dg-wmenu]').onclick = (e) => {
@@ -1700,7 +1791,7 @@ export function wireDiorama(root, ctx) {
   // a building's next level: the builders' upgrade sheet
   root.querySelector('[data-dg-up]').onclick = (e) => {
     e.stopPropagation(); haptic('tick');
-    const it = view.sel && itemAt(view.sel); if (!it || !isTarget(jobTarget(it))) return;
+    const it = view.sel && itemAt(view.sel); if (!it || !upTarget(it)) return;
     openUpgrade({ target: jobTarget(it), name: itemName(it.id), art: (n) => it.art({ ...artOpts, levels: { ...artOpts.levels, gels: n, coffee: n, hall: n, items: { ...artOpts.levels.items, [it.id]: n } }, face: 'a' }) });
   };
   // put the picked-up item away in the inventory's Stash tab
@@ -1812,7 +1903,7 @@ export function wireDiorama(root, ctx) {
   }
 
 
-  // stamina fills and the workshop counts down by the second
+  // the clocks count down by the second
   clearInterval(view.tick);
   tellResult();
   const onDrills = () => {
@@ -1821,10 +1912,11 @@ export function wireDiorama(root, ctx) {
     const r = tellResult();
     draw();   // the athlete walks to the machine, or steps off it
     // a level done: the race's win, once they're off the machine
-    if (r?.ok) setTimeout(() => walk.w?.cheer?.('win', 3.4), 1200);
+    if (r?.kind) setTimeout(() => walk.w?.cheer?.('win', 3.4), 1200);
   };
   // the gel stand went up a level: its new picture
   const onGels = () => {
+    if (inTheClub) return;
     artOpts.levels.gels = standLevel(); artOpts.levels.coffee = shopLevel();
     artOpts.levels.hall = testBaseLevel() || buildingLevel(HALL);
     artOpts.levels.items = { ...machineLevels(), ...testItemLevels() };
@@ -1857,19 +1949,17 @@ export function wireDiorama(root, ctx) {
       const b = buildingJob(tag.dataset.dgBuild);
       if (b) tag.querySelector('span').textContent = timeLeft(b.left); else tag.remove();
     });
+    syncTalk();
     const lv = levelsNow();
-    if (lv !== jobLevels) { jobLevels = lv; haptic('levelUp'); buildsChanged(); }
+    if (!inTheClub && lv !== jobLevels) { jobLevels = lv; haptic('levelUp'); buildsChanged(); }
     // and on the picked-up machine's Train / Recover button
     const sel = view.sel && itemAt(view.sel);
-    const upB = sel && isTarget(jobTarget(sel)) && root.querySelector('[data-dg-up] b');
+    const upB = sel && upTarget(sel) && root.querySelector('[data-dg-up] b');
     if (upB) { const j = buildingJob(jobTarget(sel)); upB.textContent = j ? timeLeft(j.left) : ''; }
     if (sel && (sel.opens === 'drill' || sel.opens === 'recovery')) {
       const b = root.querySelector('[data-dg-open] b'); const busy = busyOn(sel);
       if (b) b.textContent = busy ? mmss(busy.left) : '';
     }
-    const st = staminaNow();
-    const sg = root.querySelector('.dg-gauge.is-stamina');
-    if (sg) { sg.style.setProperty('--f', (st / STAMINA.max).toFixed(4)); sg.querySelector('[data-dg-stamina]').textContent = fmtNum(st); sg.setAttribute('aria-label', t('cp.staminaAria', { n: st, max: STAMINA.max })); }
     const now = serverNow();
     let fin = false;
     root.querySelectorAll('[data-ws-left]').forEach((el) => { const left = Number(el.dataset.wsLeft) - now; if (left <= 0) fin = true; el.textContent = clockLeft(left); });

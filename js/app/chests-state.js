@@ -10,7 +10,7 @@ import { SYNC_ENABLED } from './config.js';
 import { isDemo } from './demo.js';
 import { refreshGear, demoCredit } from './gear-state.js';
 import { chestBonus, rollChestTier, CHEST_RULES } from '../core/rewards.js';
-import { rollBottles, bottlesHeld, BOTTLE_IDS } from '../core/bottles.js';
+import { rollBottles, bottlesHeld, BOTTLE_IDS, BOTTLE_RULES } from '../core/bottles.js';
 import { todayISO } from '../core/dates.js';
 
 const KEY = 'moske-chests';
@@ -140,20 +140,18 @@ export function previewChest(tier, { difficulty = 'hard', xp = 120 } = {}) {
 export const bottlesState = () => raw().bottles || NO_BOTTLES;
 
 /**
- * Drink a bottle. The server checks you hold it and that it isn't already working, then does it (the Surge's
- * boost, the brew on your builders, the charge waiting for a chest). Recovery Mix's stamina is the device's:
- * the caller fills it. Resolves to the new bottles state.
+ * Drink a bottle. The server checks you hold it and that it isn't already working, then does it (an XP boost, or
+ * the charge waiting for a chest). Resolves to the new bottles state.
  */
 export async function drinkBottle(id) {
   if (isDemo()) {
     const b = raw().bottles;
     if (!(b.held[id] > 0)) throw new Error('gear:bottle_none');
     if (b.active[id]) throw new Error('gear:bottle_active');
-    if (id === 'build-brew' && !b.jobs_running) throw new Error('gear:idle');
+    if (BOTTLE_RULES.bottles[id].boostBp && b.fuel_on) throw new Error('gear:fuel_active');
     b.held[id] -= 1;
     if (id === 'chest-charge') b.active[id] = true;
-    if (id === 'electro-surge') b.active[id] = new Date(Date.now() + 24 * 3600e3).toISOString();
-    if (id === 'build-brew') b.active[id] = new Date(Date.now() + 3600e3).toISOString();
+    else { b.active[id] = new Date(Date.now() + BOTTLE_RULES.bottles[id].hours * 3600e3).toISOString(); b.fuel_on = true; }
     emit();
     return b;
   }
@@ -162,7 +160,7 @@ export async function drinkBottle(id) {
   if (error) throw error;
   if (state.uid === currentUser()?.id) { state = { ...state, bottles: data }; write(KEY, state); }
   emit();
-  if (id === 'electro-surge' || id === 'build-brew') refreshGear(); // the Surge is a fuel (the chips), the brew moved the jobs
+  if (BOTTLE_RULES.bottles[id]?.boostBp) refreshGear(); // a fuel (the chips)
   return data;
 }
 

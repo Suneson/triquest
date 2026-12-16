@@ -34,14 +34,16 @@ test('you only wear what you have, for your class, with a model for your body', 
   assert.equal(outfitState('aero-suit', look()), 'locked');
   assert.equal(outfitState('aero-suit', look(), ['aero-suit']), 'owned', 'owned and its models are in');
   assert.equal(normaliseLook({ cls: 'endurance', outfit: 'tracksuit' }).outfit, 'tracksuit');
-  assert.equal(normaliseLook({ body: 'female', outfit: 'heavy-day' }).outfit, 'base', 'no model for her: the plain body');
+  assert.equal(normaliseLook({ body: 'female', outfit: 'heavy-day' }).outfit, 'tracksuit', 'no model for her: the free tracksuit');
 });
 
-test('the 3D view loads the outfit when it can be worn, the plain body otherwise', () => {
+test('the 3D view loads the outfit when it can be worn, the free tracksuit otherwise: never an undressed body', () => {
   // one male body, whatever the class
   assert.equal(modelFor(look({ cls: 'endurance', outfit: 'tracksuit' })), 'models/chars/tracksuit-male.glb');
-  assert.equal(modelFor(look({ body: 'female', outfit: 'heavy-day' })), 'models/chars/female.glb', 'not made for her yet');
-  assert.equal(modelFor(look({ body: 'female' })), 'models/chars/female.glb');
+  assert.equal(modelFor(look({ body: 'female', outfit: 'heavy-day' })), 'models/chars/tracksuit-female.glb', 'not made for her yet');
+  assert.equal(modelFor(look({ body: 'female' })), 'models/chars/tracksuit-female.glb');
+  assert.equal(modelFor(normaliseLook({ outfit: 'base' })), 'models/chars/tracksuit-male.glb', 'a look saved as the plain body');
+  for (const o of OUTFITS) for (const body of ['male', 'female']) assert.ok(!Object.values(BODY_MODELS).includes(modelFor(look({ body, outfit: o.id }), [o.id])), o.id);
 });
 
 test('accessories: you wear what you have and what has a model; hair is free', () => {

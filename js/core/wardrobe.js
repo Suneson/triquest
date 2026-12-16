@@ -260,7 +260,7 @@ export const fitsBody = (item, body) => !hairBody(item) || hairBody(item) === bo
 export const STARTER = ['base', 'tracksuit', 'shoe-starter'];
 
 export const DEFAULT_LOOK = Object.freeze({
-  cls: 'endurance', body: 'male', skin: 'fair', eyes: 'brown', hairColour: 'dark', outfit: 'base', premium: null,
+  cls: 'endurance', body: 'male', skin: 'fair', eyes: 'brown', hairColour: 'dark', outfit: 'tracksuit', premium: null,
   gear: Object.freeze({ hair: null, helmet: null, shoes: null, hat: null, glasses: null, watch: null }),
 });
 
@@ -274,7 +274,7 @@ export const ownsItem = (id, owned = []) => STARTER.includes(id) || owned.includ
 export function outfitModel(outfitId, look) {
   const o = outfitById(outfitId);
   if (!o) return null;
-  if (o.id === 'base') return BODY_MODELS[look.body];
+  if (o.id === 'base') return outfitModel('tracksuit', look);   // the plain body is never shown undressed: the free tracksuit goes on it
   return o.models[look.body] || null;
 }
 
@@ -305,9 +305,10 @@ export function accessoryState(item, owned = []) {
   return 'owned';
 }
 
-/** What the 3D view loads: the outfit's model if it can be worn, else the plain body. */
+/** What the 3D view loads: the outfit's model if it can be worn, else the free tracksuit: nobody is ever
+ *  seen undressed. */
 export const modelFor = (look, owned = []) => (look.premium ? skinModel(look.premium)
-  : outfitState(look.outfit, look, owned) === 'owned' ? outfitModel(look.outfit, look) : BODY_MODELS[look.body]);
+  : outfitState(look.outfit, look, owned) === 'owned' ? outfitModel(look.outfit, look) : outfitModel('tracksuit', look));
 
 /** The body a premium skin is built on (js/core/skins.js): its gender's skeleton and clips. */
 const premiumBody = (id) => (skinById(id)?.gender === 'f' ? 'female' : 'male');
@@ -362,12 +363,12 @@ export function normaliseLook(raw, owned = []) {
     skin: pick(r.skin, SKIN_TONES.map((s) => s.id), DEFAULT_LOOK.skin),
     eyes: pick(r.eyes, EYE_COLOURS.map((e) => e.id), DEFAULT_LOOK.eyes),
     hairColour: pick(r.hairColour, HAIR_COLOURS.map((h) => h.id), DEFAULT_LOOK.hairColour),
-    outfit: 'base',
+    outfit: DEFAULT_LOOK.outfit,
     gear: { ...DEFAULT_LOOK.gear },
     premium: null,   // a premium skin's id (js/core/skins.js): worn over everything else while it's on
   };
   if (skinById(r.premium) && owned.includes(r.premium)) look.premium = r.premium;
-  if (outfitState(r.outfit, look, owned) === 'owned') look.outfit = r.outfit;
+  if (r.outfit !== 'base' && outfitState(r.outfit, look, owned) === 'owned') look.outfit = r.outfit;
   for (const slot of SLOTS) {
     const item = r.gear?.[slot.id];
     if (slot.items.includes(item) && accessoryState(item, owned) === 'owned' && fitsBody(item, look.body)) look.gear[slot.id] = item;

@@ -452,7 +452,7 @@ export const placeablesFor = (inventory, rooms = null, { plot = false } = {}) =>
 /** Is this item in the stash? Saved there, or never set down and made to start there. An item moved onto the
  *  plot whose saved spot is still in an old room is in the stash too. */
 export const isStashed = (item, saved) => {
-  if (item.core) return false;   // the statue always stands
+  if (item.core || item.fixed) return false;   // the statue, and what every club has, always stand
   const s = saved?.[item.id];
   if (item.onPlot && s && s.room !== 'locker') return true;
   return s ? !!s.stashed : !!item.stashFirst;
@@ -469,6 +469,9 @@ export function toggleDisplay(list, id, slots) {
   if (shown.length >= slots) return { list: shown, full: true };
   return { list: [...shown, id], full: false };
 }
+
+/** How many tiles of the club room's floor are open, each way from the top corner (club-base.js sizeOf). */
+export const setClubSize = (n) => { ROOM_GEOMETRY['club-48'].limit = n; };
 
 /** The tiles an item covers with its back corner at (u, v). */
 export function footprint(item, u, v) {

@@ -2,6 +2,7 @@
 // Runs every migration in PGlite.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+// Version 2 (points), as it was before 0082_race_v3.sql; version 3 is in race-v3-sql.test.js.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BLUFF } from '../js/core/bluff.js';
@@ -24,7 +25,7 @@ async function freshDb() {
     create publication supabase_realtime;
   `);
   const dir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) await db.exec(readFileSync(dir + f, 'utf8'));
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql') && x < '0082').sort()) await db.exec(readFileSync(dir + f, 'utf8'));
   for (const [club, us] of [['Alpha', A], ['Bravo', B], ['Solo', [C]]]) {
     const cid = (await db.query(`insert into public.clubs (name, crest) values ($1, 'wave') returning id`, [club])).rows[0].id;
     for (const u of us) { await db.query(`insert into auth.users (id, email) values ($1, $2)`, [u, `${u.slice(-2)}@test`]); await db.query(`insert into public.club_members (club_id, user_id) values ($1, $2)`, [cid, u]); }

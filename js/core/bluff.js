@@ -120,6 +120,70 @@ export const TIMES = { fog: 60, line: 68, result: 69, next: 6 * 24 };
 /** When the phase ends: what the clock on the screen counts down to. */
 export const phaseEnd = (phase, go) => go + { call: 0, race: TIMES.fog, fog: TIMES.line, count: TIMES.result, done: TIMES.next }[phase] * H;
 
+// ---- version 3 (0082_race_v3.sql): km, not points -----------------------------------------------------------------
+//
+// A club queues for Run, Bike, Swim or Triathlon, 3, 6 or 9 a side. One sport: more km wins. Triathlon: three battles,
+// win two of three. What counts is each racer's km of the weekend, rounded up (whole km, swim to 0.5), up to a cap.
+// Calls, bananas, gels and cards are a percentage of those km, and together move a club by 15% at most (30% against
+// bosses). Everything above is version 2, in points: the races before 17 December 2026 still open with it.
+
+export const RACE = {
+  queues: ['run', 'bike', 'swim', 'tri'], sizes: [3, 6, 9], cap: { swim: 10, bike: 90, run: 30 }, step: { swim: 0.5, bike: 1, run: 1 },
+  min: { swim: 1, bike: 5, run: 3 }, maxFloor: { swim: 6, bike: 60, run: 20 }, floor: 0.9, made: 0.1, jump: 0.1, slip: 0.2, gel: 0.05, buddy: 0.05, mark: 0.1,
+  tactics: { club: 0.15, boss: 0.3 }, lock: 4, slice: 6, win: 150, kept: 50, nudge: { hours: 12, perDay: 3 },
+};
+/** The sports of a queue, in race order. */
+export const raceSports = (queue) => (queue === 'tri' ? SPORTS : [RACE.queues.includes(queue) ? queue : 'run']);
+/** Km as they count and as they're shown: up to the next whole km, or half a km in the water. */
+export const upKm = (km, sport) => { const st = RACE.step[sport] || 1; return Math.ceil(Math.round(Math.max(0, Number(km) || 0) * 100) / 100 / st) * st; };
+/** Whether a racer has made every call they made: `calls` { run: 45 }, `km` { run: 45 }. */
+export const madeCall = (calls, km) => { const k = Object.entries(calls || {}).filter(([, n]) => Number(n) > 0); return k.length > 0 && k.every(([s, n]) => Number(km?.[s] || 0) >= Number(n)); };
+/** A racer's percentage in a sport (0.1 = 10% more km). `end`: the weekend is over, so a banana slips and `extra` (buddy, mark) counts. */
+export function raceShare(call, km, { banana = false, gel = false, extra = 0, end = false } = {}) {
+  const x = end ? extra : 0;
+  if (!(call > 0)) return x;
+  if (km >= call) return x + RACE.made + (banana ? RACE.jump : 0) + (gel ? RACE.gel : 0);
+  return banana && end ? x - RACE.slip : x;
+}
+/** A club's km in a sport. `racers`: [{ km, call, banana, gel, extra }]. { train, tactic, km }: km = train + tactic. */
+export function raceSide(racers, sport, { boss = false, end = false } = {}) {
+  const st = RACE.step[sport] || 1; let train = 0; let raw = 0;
+  for (const p of racers) { const km = Math.min(RACE.cap[sport], upKm(p.km, sport)); train += km; raw += km * raceShare(p.call, km, { ...p, end }); }
+  const n = Math.floor(Math.round(Math.min(Math.abs(raw), RACE.tactics[boss ? 'boss' : 'club'] * train) / st * 1e6) / 1e6) * st;
+  const tactic = raw < 0 ? -n : n;
+  return { train, tactic: tactic || 0, km: train + (tactic || 0) };
+}
+/**
+ * Who's winning, from the sports of two clubs ({ run: { km } } each): { lead: 'us' | 'them' | 'tie', held: { run: 'us' }, us: 2, them: 1 }.
+ * Each sport is a battle; as many each: the bigger lead, as a share of the leader's km.
+ */
+export function raceVerdict(a = {}, b = {}) {
+  const held = {}; let us = 0; let them = 0; let d = 0;
+  for (const s of Object.keys(a)) {
+    const x = Number(a[s]?.km ?? a[s]) || 0; const y = Number(b?.[s]?.km ?? b?.[s]) || 0;
+    held[s] = x > y ? 'us' : y > x ? 'them' : 'tie'; if (x > y) us += 1; else if (y > x) them += 1;
+    if (x !== y) d += (x - y) / Math.max(x, y);
+  }
+  const lead = us !== them ? (us > them ? 'us' : 'them') : Math.abs(d) < 1e-6 ? 'tie' : d > 0 ? 'us' : 'them';
+  return { lead, held, us, them };
+}
+/**
+ * Where the lead changed hands along the chart, in one sport: [{ h, to: 'us' | 'them', at: km }]. `chart`: [{ h, us: { run }, them: { run } | null }].
+ */
+export function leadChanges(chart = [], sport) {
+  const out = []; let was = null; let p = { h: 0, x: 0, y: 0 };
+  for (const c of chart) {
+    if (!c.them) break;
+    const q = { h: c.h, x: Number(c.us?.[sport]) || 0, y: Number(c.them[sport]) || 0 }; const now = q.x > q.y ? 'us' : q.y > q.x ? 'them' : null;
+    if (now && was && now !== was) { const a = p.x - p.y; const b = q.x - q.y; const k = a === b ? 1 : a / (a - b); out.push({ h: p.h + (q.h - p.h) * k, to: now, at: p.x + (q.x - p.x) * k }); }
+    if (now) was = now;
+    p = q;
+  }
+  return out;
+}
+/** When a phase of version 3 ends. Calls lock 4 h before Friday. */
+export const raceEnds = (phase, go) => go + { call: -RACE.lock, ready: 0, race: TIMES.fog, fog: TIMES.line, count: TIMES.result, done: TIMES.next }[phase] * H;
+
 /**
  * The practice race: you, two teammates and three bosses, the whole weekend in a few taps. Same shape as the server's
  * bluff_state(). `crew`: your teammates [{ key, name, look }], `bots`: boss ids. `rnd`: a random source.

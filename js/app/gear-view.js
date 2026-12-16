@@ -64,8 +64,8 @@ export function resourceBars(workouts, { cls = '' } = {}) {
       <img class="res-ico" src="${CUR_ICON[cur]}" width="32" height="32" alt="">
     </div>`;
   };
-  return `<div class="res-bars ${cls}" role="group" aria-label="${esc(t('gear.res.aria', { coins: fmtNum(w.coins), carbs: fmtNum(w.carbs), cap: fmtNum(w.cap) }))}">
-    ${bar('coins', w.coins)}${bar('carbs', w.carbs)}</div>`;
+  return `<div class="res-bars ${cls}" role="group" aria-label="${esc(t('gear.res.aria', { coins: fmtNum(w.coins), cap: fmtNum(w.cap) }))}">
+    ${bar('coins', w.coins)}</div>`;
 }
 
 // ---- shop pieces -------------------------------------------------------------------
@@ -342,7 +342,9 @@ async function handleCommon(e, draw, onBought) {
 // ---- the shop --------------------------------------------------------------------------
 
 // (the old per-sport gear upgrades and their pixel props left the shop on 1 Dec 2026: nothing on the base uses them)
-const SHOP_TABS = [['stall', 'stall'], ['base', 'flag'], ['clothes', 'user'], ['fuel', 'gel'], ['moske', 'shop']];
+// Nor the own base's things (stall and base) and the fuel for carbs (15 Dec 2026): nothing can be done with them any
+// more. Fuel you hold is in the inventory.
+const SHOP_TABS = [['clothes', 'user'], ['moske', 'shop']];
 // each tab's picture (tools/gen-shop-ui.mjs) and the currency it spends
 const TAB_ART = (v) => `icons/UI/tabs/tab-${v}.webp`;
 const TAB_CUR = { stall: 'coins', gear: 'coins', base: 'coins', clothes: 'coins', fuel: 'carbs' };
@@ -683,7 +685,7 @@ export const openGear = (ctx, sport) => openShop(ctx, { tab: 'gear', sport });
 
 // ---- the inventory ------------------------------------------------------------------------
 
-const INV_TABS = ['fuel', 'clothes', 'gear', 'stash'];
+const INV_TABS = ['fuel', 'clothes', 'gear'];   // ('stash' is the club room's own inventory)
 
 /** A fitted gear slot in the inventory: its tier and picture, and that it's on. */
 function gearInvCard(sport, slot, tier) {
@@ -720,8 +722,8 @@ export function openInventory({ tab = 'fuel', club = false } = {}) {
     if (!gearEnabled()) { shell(root, { title, icon: 'backpack', id: 'inv-title', body: signInBody(), workouts }); return; }
     const s = gearState();
     const w = walletNow(workouts);
-    const empty = (txt, to) => `<div class="sc-empty"><p>${txt}</p>${tapButton(actionButton(t('gear.toShop'), `data-inv-shop="${to}"`, { icon: 'stall', variant: 'gold' }))}</div>`;
-    const tabs = club ? '' : `<div class="gw-tabs sh-tabs is-four" role="tablist" aria-label="${t('gear.inventory')}">${INV_TABS.map((v) =>
+    const empty = (txt, to) => `<div class="sc-empty"><p>${txt}</p>${to !== 'clothes' ? '' : tapButton(actionButton(t('gear.toShop'), `data-inv-shop="${to}"`, { icon: 'stall', variant: 'gold' }))}</div>`;
+    const tabs = club ? '' : `<div class="gw-tabs sh-tabs" role="tablist" aria-label="${t('gear.inventory')}">${INV_TABS.map((v) =>
       `<button class="gw-tab sh-tab game-tab${v === view ? ' active' : ''}" role="tab" id="inv-tab-${v}" aria-selected="${v === view}" aria-controls="inv-panel" data-inv-tab="${v}"${v === view ? '' : ' tabindex="-1"'}>
         <img src="${TAB_ART(v)}" width="128" height="128" alt="" draggable="false"><span>${t(`gear.tab.${v}`)}</span></button>`).join('')}</div>`;
     let panel;

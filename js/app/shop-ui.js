@@ -136,15 +136,15 @@ export function walletBar(cur, amount, cap) {
   </div>`;
 }
 
-/** Every currency at once, across the top of the shop (a base-building game's resource bar): coins and carbs. */
+/** Your coins, across the top of the shop. (Carbs left the game on 15 Dec 2026: nothing earns or costs them.) */
 export function walletBars(w) {
   const one = (cur, amount) => `<span class="sc-wallet-one is-${cur}">
       <img src="${CUR_ART[cur]}" width="64" height="64" alt="">
       <span class="sc-wallet-track" style="--f:${Math.max(0, Math.min(1, amount / w.cap)).toFixed(4)}"><i></i>
         <b class="data-num">${fmtNum(amount)}${cur === 'carbs' ? ' g' : ''}</b></span>
     </span>`;
-  return `<div class="sc-wallet is-dual" role="status" aria-label="${esc(`${t('shop.walletCoins', { n: fmtNum(w.coins), cap: fmtNum(w.cap) })} · ${t('shop.walletCarbs', { n: fmtNum(w.carbs), cap: fmtNum(w.cap) })}`)}">
-    ${one('coins', w.coins)}${one('carbs', w.carbs)}</div>`;
+  return `<div class="sc-wallet is-dual" role="status" aria-label="${esc(t('shop.walletCoins', { n: fmtNum(w.coins), cap: fmtNum(w.cap) }))}">
+    ${one('coins', w.coins)}</div>`;
 }
 
 /**

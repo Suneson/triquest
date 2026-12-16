@@ -11,8 +11,8 @@ test('sessionLine prefers the main set, then the zone, then intensity', () => {
   assert.match(sessionLine({ type: 'bike', notes: '[Main Set] 3x10min @ 240W.', hr_zone: 4 }), /Main set: 3x10min @ 240W\.$/);
   assert.match(sessionLine({ type: 'run', hr_zone: 2 }), /Zone 2/);
   assert.match(sessionLine({ type: 'swim', intensity: 'vo2' }), /full recoveries/i);
-  assert.match(sessionLine({ type: 'run', completed: true, strava_activity_id: 1 }), /Verified/);
-  assert.match(sessionLine({ type: 'run', completed: true }), /Link it on Strava/);
+  assert.match(sessionLine({ type: 'run', completed: true, strava_activity_id: 1 }), /That one counts/);
+  assert.match(sessionLine({ type: 'run', completed: true }), /Record the next one/);
   assert.equal(sessionLine(null), '');
 });
 
@@ -26,7 +26,7 @@ test('dayLine covers the day states', () => {
   assert.match(dayLine({ planned: 1, verified: 1, questsDone: 1, questsTotal: 3, streak: 4 }), /4 days in a row/);
   assert.match(dayLine({ planned: 0, verified: 0, questsDone: 0, questsTotal: 1, streak: 0 }), /Rest day/);
   assert.match(dayLine({ planned: 1, verified: 0, questsDone: 0, questsTotal: 3, streak: 2 }), /Streak on 2/);
-  assert.match(dayLine({ planned: 1, verified: 0, questsDone: 0, questsTotal: 3, streak: 0 }), /Strava verifies/);
+  assert.match(dayLine({ planned: 1, verified: 0, questsDone: 0, questsTotal: 3, streak: 0 }), /recorded workout comes in/);
 });
 
 test('moment lines fill in their values', () => {

@@ -282,14 +282,14 @@ en.main = {
   "deleteRoutine": "Delete the routine “{name}”? Sessions you already did stay.",
   "nothingToClear": "Nothing to clear. There are no upcoming planned sessions.",
   "clearConfirm": {
-    "one": "Clear {n} upcoming planned session from today onward?\n\nCompleted and Strava-verified sessions are kept.",
-    "other": "Clear {n} upcoming planned sessions from today onward?\n\nCompleted and Strava-verified sessions are kept."
+    "one": "Clear {n} upcoming planned session from today onward?\n\nCompleted and recorded sessions are kept.",
+    "other": "Clear {n} upcoming planned sessions from today onward?\n\nCompleted and recorded sessions are kept."
   },
   "futureCleared": "Future workouts cleared",
   "planEmpty": "Your plan is already empty. Generate a new one below.",
   "resetConfirm": {
-    "one": "Reset your training plan?\n\nThis removes {n} planned session, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept.",
-    "other": "Reset your training plan?\n\nThis removes all {n} planned sessions, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept."
+    "one": "Reset your training plan?\n\nThis removes {n} planned session, past and upcoming. Your completed and recorded history, XP, levels and badges are kept.",
+    "other": "Reset your training plan?\n\nThis removes all {n} planned sessions, past and upcoming. Your completed and recorded history, XP, levels and badges are kept."
   },
   "planReset": "Training plan reset",
   "duplicated": "Session duplicated",
@@ -322,7 +322,7 @@ en.main = {
   },
   "clearFuture": "Clear future",
   "resetPlan": "Reset training plan",
-  "clearNote": "Clearing wipes upcoming sessions only; resetting wipes the whole plan, past and upcoming. Completed and Strava-verified sessions are always kept, so your XP, levels and badges are safe.",
+  "clearNote": "Clearing wipes upcoming sessions only; resetting wipes the whole plan, past and upcoming. Completed and recorded sessions are always kept, so your XP, levels and badges are safe.",
   "routines": "Routines",
   "noRoutines": "No routines yet. Open a gym session and tap “Save as routine”.",
   "packingPresets": "Packing presets",
@@ -371,7 +371,7 @@ en.main = {
     "aria": "Welcome to Sprint Ville",
     "coachAlt": "Your coach",
     "coachT": "Meet your coach",
-    "coachB": "Sessions complete when Strava verifies them. That is what earns XP, clears daily quests and keeps your streak alive.",
+    "coachB": "Your training fights for you. Recorded workouts earn XP, clear quests and score in battles.",
     "plusT": "Make it yours",
     "plusB": "Tap the + button to add a session on any day, with intervals, exercises and a packing list.",
     "installT": "Add to Home Screen",
@@ -4200,3 +4200,18 @@ en.welcome = { aria: 'Welcome to Sprint Ville', fightT: 'Your training fights fo
   handT: 'By hand', hand: 'Plan your week and log gym sessions in the Journal.',
   goT: 'Pick your first fight', duelT: '1v1', duel: 'You against one athlete of your rank.', clubT: 'Join a club', club: 'Race other clubs and fight bosses together.', journal: 'Open my Journal',
   start: 'Let’s go', next: 'Next', later: 'Later', skip: 'Skip', back: 'Back', step: 'Step {n} of {of}' };
+// words left over from the old game (own base, workshop, carbs), and workouts that come from any watch or phone
+en.app.description = 'Sprint Ville: your training wins battles for you and your club.';
+Object.assign(en.ui, { unlockRoom: en.ui.unlockMore });
+Object.assign(en.gear, { invNoFuel: 'No fuel yet. Reward chests hold bottles.', fuelNote: 'One on at a time. A gel boosts your next workout, whenever it comes in; food boosts every session for a few hours.' });
+en.gear.res.aria = '{coins} coins, stores up to {cap}';
+Object.assign(en.gear.err, { unknown_item: 'That item isn’t in the shop.' });
+en.boot = { loading: 'Opening the doors…', lite: 'Your last visit closed itself, so the room loads in light mode for a few days.' };
+en.gameSet.musicNote = 'Background music';
+en.baseShop.inStash = 'It’s in your inventory.';
+Object.assign(en.coach, { verified: 'Recorded. That one counts. Recover well.', markedDone: 'Marked done. Record the next one with your watch or Strava to make it count.', default: 'Quests complete when your recorded workout comes in.' });
+en.coach.moment.stravaNudge = 'Connect Strava. Recorded workouts earn XP and clear quests.';
+en.xp.reason.proof = 'Not counted: record it with your watch, phone or Strava to earn XP.';
+en.feat.ui.honest = 'Only recorded workouts count, never typed in or on a machine (lifts: logged in the app, with the gym check-in). Impossible numbers are ignored quietly.';
+en.guide.journal.lines = ['Welcome! This is your Journal: your week, your workouts and what they won.', 'Events, at the top, has races you run where you live.'];
+for (const id of ['base', 'siege', 'shop']) delete en.guide[id];

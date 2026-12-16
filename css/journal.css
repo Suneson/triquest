@@ -295,3 +295,8 @@ body:has(.wl) :is(.cx-banner, .toast-wrap, #toasts, .toast) { display: none; }
 /* the battle a workout counted in, at the end of its chest */
 .cx-loot .cx-row.is-battle { grid-template-columns: 56px minmax(0, 1fr) 20px; width: 100%; border: 0; text-align: left; cursor: pointer; pointer-events: auto; }
 .cx-row.is-battle .cx-amt b { grid-column: 1 / -1; font: 18px/1.2 var(--font-header); font-variation-settings: 'wght' 840; color: #F2F5FC; } .cx-row.is-battle small { font-size: 14px; } .cx-row.is-battle > .ic { width: 20px; height: 20px; }
+
+/* ---- the shop and the inventory after the own base and the carbs left the game: fewer tabs, one wallet bar ---- */
+.gw-screen.is-shop.is-shop:not(.is-inv) > .sh-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gw-screen.is-shop.is-inv > .sh-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gw-screen.is-shop > .sc-wallet.is-dual { grid-template-columns: minmax(0, 220px); justify-content: center; }

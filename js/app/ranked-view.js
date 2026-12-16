@@ -34,6 +34,9 @@ import { openChallenge, duelBlock, kindName, scoreText } from './challenges-view
 import { walletNow } from './gear-state.js';
 import * as store from './store.js';
 import { newArenas, revealArenas } from './arena-reveal.js';
+import { mountStage } from './lobby-view.js';
+import { loadLook, ownedIds } from './wardrobe-view.js';
+import { prefersReducedMotion } from './effects.js';
 
 const fmtDay = (iso) => fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 const KIND_ART = { best: 'kind-km', distance: 'kind-km', fastest: 'clock-48' };
@@ -74,22 +77,28 @@ const rankOfMe = (s) => duelRankOf(s.trophies, s.tier === 'placement');
 const boardName = (id) => CLUB_RANKS.at(DUEL_STARTS.findLastIndex((x) => x <= (RANKED_RULES.tiers.find(([k]) => k === id)?.[1] ?? 0))).name;
 const rankName = (r) => (r.placement ? t('ranked.tier.placement') : rankLabel(r));
 
-function rankCard(s) {
-  const r = rankOfMe(s);
-  const of = RANKED_RULES.placementDuels;
-  const placing = r.placement;
+/** Each ladder's ground: the athlete stands on it (icons/UI/ranked/stage-*.webp, painted 16 Dec). */
+const stageArt = (sp) => `icons/UI/ranked/stage-${sp}.webp`;
+
+/** Your rank in a ladder, over your athlete's head: emblem, name, the bar to the next. A tap opens every rank. */
+function crown(s) {
+  const r = rankOfMe(s); const of = RANKED_RULES.placementDuels; const placing = r.placement;
   const bar = placing ? s.duels / of : r.to ? (s.trophies - r.from) / (r.to - r.from) : 1;
   const line = placing ? `${fmtNum(s.duels)} / ${fmtNum(of)}` : r.to ? `${fmtNum(s.trophies)} / ${fmtNum(r.to)}` : fmtNum(s.trophies);
-  return `<button type="button" class="rk-hero" data-rk-ranks aria-haspopup="dialog" aria-label="${esc(rankName(r))}, ${line}. ${esc(t('ranked.ranks'))}">
-    <img class="rk-badge" src="${rankArt(r)}" alt="" width="132" height="132" decoding="async">
-    <b class="rk-tier">${esc(rankName(r))}</b>
-    <span class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar * 100)}" aria-label="${esc(placing ? t('ranked.placementLeft', { n: fmtNum(Math.min(of, s.duels + 1)), of: fmtNum(of) }) : t('ranked.v.trophies'))}">
-      <i style="width:${Math.max(0, Math.min(1, bar)) * 100}%"></i><span class="data-num">${svg(placing ? 'flag' : 'trophy')} ${line}</span></span>
-  </button>`;
+  return `<button type="button" class="rk-crown" data-rk-ranks aria-haspopup="dialog" aria-label="${esc(rankName(r))}, ${line}. ${esc(t('ranked.ranks'))}">
+    <img src="${rankArt(r)}" alt="" width="88" height="88" decoding="async"><b>${esc(rankName(r))}</b>
+    <span class="rk-crown-bar"><i style="transform:scaleX(${Math.max(0, Math.min(1, bar))})"></i></span><small class="data-num">${svg(placing ? 'flag' : 'trophy')}${line}</small></button>`;
 }
 
-const tabs = (counts) => `<div class="rk-tabs" role="tablist" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map((sp) => `<button type="button" role="tab" id="rk-tab-${sp}" aria-controls="rk-panel" data-rk-sport="${sp}" aria-selected="${sp === sport}" tabindex="${sp === sport ? 0 : -1}">
-    ${ui3(`sport-${sp}`)}<span>${esc(t(`ranked.ladderName.${sp}`))}</span>${counts[sp] ? `<i class="rk-n" aria-label="${esc(t('ranked.v.openN', { n: counts[sp] }))}">${fmtNum(counts[sp])}</i>` : ''}</button>`).join('')}</div>`;
+/** The sport you're on, as a pill; open, the four ladders to choose from, each with your rank in it. */
+function picker(counts, open) {
+  const tile = (sp) => { const r = rankOfMe(standing(sp)); return `<button type="button" role="menuitemradio" aria-checked="${sp === sport}" data-rk-sport="${sp}" style="background-image:linear-gradient(180deg, rgba(10, 24, 56, 0) 30%, rgba(10, 24, 56, .7)),url(${stageArt(sp)})">
+      <span class="rk-pick-sp">${ui3(`sport-${sp}`)}<b>${esc(t(`ranked.ladderName.${sp}`))}</b></span>
+      <span class="rk-pick-rank"><img src="${rankArt(r)}" alt="" width="30" height="30" loading="lazy">${esc(rankName(r))}</span>
+      ${counts[sp] ? `<i class="rk-n" aria-label="${esc(t('ranked.v.openN', { n: counts[sp] }))}">${fmtNum(counts[sp])}</i>` : ''}</button>`; };
+  return `<button type="button" class="rk-pill" data-rk-pick aria-haspopup="menu" aria-expanded="${open}">${ui3(`sport-${sport}`)}<b>${esc(t(`ranked.ladderName.${sport}`))}</b><span class="rk-pill-chev">${svg('chevron')}</span></button>
+    ${open ? `<div class="rk-pick" role="menu" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map(tile).join('')}</div>` : ''}`;
+}
 
 /** The ladder's rule in a line: one best workout in 48 h, or everything in 72 h. */
 const ladderRule = (sp) => `<p class="rk-rule">${svg('clock')}<span>${esc(t(sp === 'tri' ? 'ranked.ladder.tri' : 'ranked.ladder.best', { h: daysOf(sp) * 24 }))}</span></p>`;
@@ -171,12 +180,12 @@ export function openRanked() {
 
 /** Ranked inside `root`: the stadium's layer, or the Battle tab's 1v1 page (`page`: no title bar). Returns its stop. */
 export function mountRanked(root, { page = false } = {}) {
-  let off = null; let poll = null;
+  let off = null; let poll = null; let figure = null; let picking = false; let shownBg = '';
   const draw = () => {
     const st = challengesState();
     const today = todayISO();
-    const s = standing(sport || 'run');
-    let body;
+    let s = standing(sport || 'run');
+    let body; let counts = {};
     if (!challengesEnabled()) {
       body = dialogue({ who: t('ranked.title'), icon: 'trophy', text: t('chx.signIn'), cls: 'empty-dlg' });
     } else if (!st.ready) {
@@ -188,23 +197,43 @@ export function mountRanked(root, { page = false } = {}) {
       const all = Object.fromEntries(SPORTS.map((sp) => [sp, duelsIn(sp, s.board, today)]));
       // opens on the sport with something in it
       sport ||= mySearches()[0]?.sport || SPORTS.find((sp) => all[sp].on.length) || SPORTS.find((sp) => all[sp].open.length) || 'run';
+      s = standing(sport);
       const { on, open, past } = all[sport];
       const some = open.filter((c) => stakes === 'all' || stakesName(c.stake, s.board) === stakes);
       const filter = open.length ? `<div class="rk-filter" role="group" aria-label="${esc(t('ranked.f.stake'))}">${STAKES.map((k) => `<button type="button" data-rk-stakes="${k}" aria-pressed="${k === stakes}">${esc(t(`ranked.stakes.${k}`))}</button>`).join('')}</div>` : '';
       const list = (cs) => cs.map((c) => duelCard(c, today)).join('');
-      body = `${tabs(Object.fromEntries(SPORTS.map((sp) => [sp, all[sp].on.length + all[sp].open.length])))}
-        <div id="rk-panel" class="rk-panel" role="tabpanel" aria-labelledby="rk-tab-${sport}">${ladderRule(sport)}${matchBar()}
+      counts = Object.fromEntries(SPORTS.map((sp) => [sp, all[sp].on.length + all[sp].open.length]));
+      body = `
+        <div id="rk-panel" class="rk-panel" role="tabpanel" aria-labelledby="rk-tab-${sport}">${matchBar()}${ladderRule(sport)}
           ${on.length || open.length ? `${on.length ? `<div class="rk-duels">${list(on)}</div>` : ''}${filter}${some.length ? `<div class="rk-duels">${list(some)}</div>` : open.length ? `<p class="rk-none">${esc(t('ranked.noneHere'))}</p>` : ''}` : `<button type="button" class="rk-empty" data-rk-post>${ui3('empty')}<b>${t('ranked.v.first')}</b></button>`}
           ${past.length ? `<div class="rk-duels is-past">${list(past)}</div>` : ''}</div>`;
     }
-    const top = root.querySelector('.fh-screen')?.scrollTop || 0;
-    root.innerHTML = `<div class="${page ? 'rk-screen is-page' : 'fh-screen gw-screen rk-screen'}" data-tier="${esc(s.board)}" ${page ? '' : 'role="dialog" aria-modal="true" aria-labelledby="rk-title"'}>
-      ${page ? '' : sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.v.title'), id: 'rk-title', action: '' })}
-      ${rankCard(s)}
-      ${body}
-      <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-haspopup="dialog" aria-label="${esc(t('ranked.how'))}">i</button></div>
-    </div>`;
-    if (top) root.querySelector('.fh-screen').scrollTop = top;
+    const sp = sport || 'run';
+    let shell = root.querySelector('[data-rk-shell]');
+    if (!shell) {
+      root.innerHTML = `<div class="${page ? 'rk-screen is-page' : 'fh-screen gw-screen rk-screen'}" data-rk-shell ${page ? '' : 'role="dialog" aria-modal="true" aria-labelledby="rk-title"'}>
+        ${page ? '' : sheetHead({ lead: 'back', icon: 'trophy', title: t('ranked.v.title'), id: 'rk-title', action: '' })}
+        <section class="rk-stage" data-rk-stage><div class="rk-bg" data-rk-bg></div>
+          <div class="plo-char rk-char" data-plo-char><span class="plo-wait" data-plo-wait>${esc(t('wardrobe.loading'))}</span></div>
+          <div class="rk-stage-top" data-rk-top></div><div class="rk-stage-crown" data-rk-crown></div></section>
+        <div data-rk-body></div>
+        <div class="rk-info"><button type="button" class="rk-i" data-rk-info aria-haspopup="dialog" aria-label="${esc(t('ranked.how'))}">i</button></div>
+      </div>`;
+      shell = root.querySelector('[data-rk-shell]');
+      figure = mountStage(root.querySelector('[data-rk-stage]'), loadLook(), ownedIds());
+    }
+    shell.dataset.tier = s.board; shell.dataset.sport = sp;
+    // the ground changes with the sport: the new one fades in over the old
+    if (shownBg !== sp) {
+      const bg = root.querySelector('[data-rk-bg]'); const img = document.createElement('img');
+      img.src = stageArt(sp); img.alt = ''; img.decoding = 'async'; img.className = shownBg ? 'is-new' : '';
+      bg.append(img); shownBg = sp;
+      const old = [...bg.children].slice(0, -1);
+      if (!old.length || prefersReducedMotion()) old.forEach((x) => x.remove()); else img.addEventListener('animationend', () => old.forEach((x) => x.remove()), { once: true });
+    }
+    root.querySelector('[data-rk-top]').innerHTML = st.ready && challengesEnabled() ? picker(counts, picking) : '';
+    root.querySelector('[data-rk-crown]').innerHTML = crown(s);
+    root.querySelector('[data-rk-body]').innerHTML = body;
   };
   off = onChallenges(() => { if (root.isConnected) draw(); });
   const found = () => {
@@ -220,8 +249,10 @@ export function mountRanked(root, { page = false } = {}) {
     try { if (await lookMatch()) found(); } catch { /* the next look */ } finally { looking = false; }
   }, 6000);
   root.onclick = async (e) => {
+    if (e.target.closest('[data-rk-pick]')) { haptic('tick'); picking = !picking; draw(); if (picking) root.querySelector('.rk-pick [aria-checked="true"]')?.focus({ preventScroll: true }); return; }
     const sp = e.target.closest('[data-rk-sport]');
-    if (sp) { haptic('tick'); sport = sp.dataset.rkSport; draw(); root.querySelector(`[data-rk-sport="${sport}"]`)?.focus({ preventScroll: true }); return; }
+    if (sp) { haptic('select'); sport = sp.dataset.rkSport; picking = false; draw(); root.querySelector('[data-rk-pick]')?.focus({ preventScroll: true }); return; }
+    if (picking && !e.target.closest('.rk-pick')) { picking = false; draw(); }
     if (e.target.closest('[data-rk-ranks]')) { haptic('tick'); openRanks(); return; }
     const info = e.target.closest('[data-rk-info]');
     if (info) { haptic('tick'); rules(info); return; }
@@ -241,12 +272,13 @@ export function mountRanked(root, { page = false } = {}) {
   };
   root.onkeydown = (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.rk-duel[data-ch-open]')) { e.preventDefault(); openChallenge(e.target.dataset.chOpen); }
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (step && e.target.matches('[data-rk-sport]')) root.querySelector(`[data-rk-sport="${SPORTS[(SPORTS.indexOf(sport) + step + SPORTS.length) % SPORTS.length]}"]`)?.click();
+    if (e.key === 'Escape' && picking) { picking = false; draw(); root.querySelector('[data-rk-pick]')?.focus({ preventScroll: true }); return; }
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step && e.target.matches('.rk-pick [data-rk-sport]')) { e.preventDefault(); const all = [...root.querySelectorAll('.rk-pick [data-rk-sport]')]; all[(all.indexOf(e.target) + step + all.length) % all.length].focus(); }
   };
   draw();
   refreshChallenges();
-  return () => { off?.(); clearInterval(poll); };
+  return () => { off?.(); clearInterval(poll); figure?.dispose(); };
 }
 
 // ---- posting a duel --------------------------------------------------------------------------

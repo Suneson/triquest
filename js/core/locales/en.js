@@ -3375,6 +3375,17 @@ en.visit = { visiting: 'Visiting', home: 'Home', failed: "Couldn't open that bas
 
 en.race = { bigNotif: '{name} just put in a big {sport} for {club}. Your move?', bigSee: 'Go to the race' };
 
+// boss days (boss-days-view.js): Monday to Wednesday the whole club fights that week's boss
+en.bd = {
+  live: 'Boss days', over: 'Boss days are over', raceNow: 'Club race from Thursday',
+  leftD: '{d}d {h}h left', leftH: '{h}h {m}m left', hits: 'hits', hpAria: '{n} of {of} hits on the boss',
+  how: 'Every km you train hits him: run 1, bike 1 per 3 km, swim 3. Beat him to win a chest each, more stars, a better chest.',
+  claim: 'Claim your chest', claimed: 'Chest claimed. See you on Monday.', lost: 'He got away this week. Monday he\'s back.', noHits: 'Your club beat him, but you didn\'t hit him this time.',
+  lastWon: 'Last week\'s boss is down ({n}★). Your chest waits.',
+  month: '{name}\'s month', monthHow: 'Every hit on boss days this month, from every club. When the month ends the best win chests.',
+  top: 'Top {n}', yourPlace: 'You\'re {n} of {of}', empty: 'No hits yet this month. Be the first.', monthClaim: 'You were {n} last month: claim your chest',
+};
+
 export default en;
 
 Object.assign(en.jobs, {"hallLow": "Upgrade the locker room to level {n} first.", "hallGives": "Lets your other buildings reach level {n}"});
@@ -3833,7 +3844,7 @@ en.cp.display.about = 'Pick the {n} trophies people see.';
 en.cp.showcase.about = 'Pick the {n} boss trophies people see.';
 // ---- the club race, version 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
 en.rc = {
-  day: { thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }, week: { call: 'Call', go: 'Start', race: 'Race', finish: 'Finish' },
+  day: { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }, week: { boss: 'Boss', call: 'Call', go: 'Start', race: 'Race', finish: 'Finish' },
   time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
   sport: { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' }, queueName: '{sport} {n}v{n}', oldRace: 'Club race {n}v{n}', line: { left: '{t} left.', count: 'Counting the last workouts.', ready: 'The calls are in. The race starts in {t}.',
     lead: { us: 'You lead by {n}.', them: 'They lead by {n}.', tie: 'All level.' }, won: { us: 'You won by {n}!', them: 'They won by {n}.', tie: 'A tie.' },

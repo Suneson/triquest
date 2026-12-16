@@ -21,6 +21,7 @@ import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { BLUFF, RACE, raceSports, raceVerdict, madeCall, leadChanges, raceEnds } from '../core/bluff.js';
 import { getWorkouts } from './store.js';
 import { addDays, todayISO, parseISO } from '../core/dates.js';
+import { bossDaysTop, bossDaysBottom } from './boss-days-view.js';
 import { ART, COIN, cardArt, markArt, sportArt, pic, short, nameOf, teamName, teamArt, amt, sportsOf } from './race-cast.js';
 
 const still = () => prefersReducedMotion() || document.body.classList.contains('rm');
@@ -68,7 +69,7 @@ export const tugBar = (a, b, key, cls = '') => {
 
 /** Into `host`. Returns { stop, again }. */
 export function mountRace(host, src) {
-  let gone = false; let failed = false; let busy = false; let editing = false; let picks = null; let draft = null; let tab = 0; let tray = false; let chartOf = null; let past = null; let board = null; let poll = 0;
+  let gone = false; let failed = false; let busy = false; let editing = false; let picks = null; let draft = null; let tab = 0; let tray = false; let chartOf = null; let past = null; let board = null; let poll = 0; let bd = null;
   const tugs = new Map();   // how far each bar stood when last drawn
   host.innerHTML = `<div class="bl rc${src.practice ? ' is-practice' : ''}"></div>`;
   const root = host.firstElementChild; const $ = (n) => root.querySelector(`[data-rc-${n}]`);
@@ -84,9 +85,10 @@ export function mountRace(host, src) {
   // ---- the week ----
   const week = (s) => {
     const h = (nowMs() - new Date(s.go).getTime()) / H;
-    const at = s.phase === 'done' ? 4 : ['call', 'ready'].includes(s.phase) ? 0 : ['fog', 'count'].includes(s.phase) ? 3 : 1 + Math.min(2, Math.floor(h / 24));
-    const days = [['thu', 'call'], ['fri', 'go'], ['sat', 'race'], ['sun', 'finish']];
-    return `<div class="rc-week"><ol>${days.map(([d, k], i) => `<li class="${i < at ? 'is-past' : i === at ? 'is-now' : ''}"${i === at ? ' aria-current="date"' : ''}><b>${esc(t(`rc.day.${d}`))}</b><span>${i < at ? svg('check') : ''}${esc(t(`rc.week.${k}`))}</span></li>`).join('')}</ol>${info()}</div>`;
+    const dow = (new Date(nowMs()).getUTCDay() + 6) % 7;   // Monday 0
+    const at = s.phase === 'done' ? 7 : ['call', 'ready'].includes(s.phase) ? (src.practice ? 3 : Math.min(3, dow)) : ['fog', 'count'].includes(s.phase) ? 6 : 4 + Math.min(2, Math.floor(h / 24));
+    const days = [['mon', 'boss'], ['tue', 'boss'], ['wed', 'boss'], ['thu', 'call'], ['fri', 'go'], ['sat', 'race'], ['sun', 'finish']];
+    return `<div class="rc-week"><ol>${days.map(([d, k], i) => `<li class="${i < at ? 'is-past' : i === at ? 'is-now' : ''}"${i === at ? ' aria-current="date"' : ''}><b>${esc(t(`rc.day.${d}`))}</b><span>${i < at ? svg('check') : ''}${esc(t(`rc.week.${k}`))}</span></li>`).join('')}</ol>${info()}</div><!--wk-->`;
   };
 
   // ---- the scoreboard ----
@@ -238,7 +240,7 @@ export function mountRace(host, src) {
     }
     const opt = (k, v, inner) => `<button type="button" data-rc-q="${k}:${v}" aria-pressed="${q[k] === v}">${inner}</button>`;
     return card(`${title(t('rc.queue'))}<div class="bl-legs is-4">${RACE.queues.map((x) => opt('sport', x, `${pic(sportArt(x))}<b>${esc(t(`rc.sport.${x}`))}</b>`)).join('')}</div>
-      ${src.practice ? '' : `<div class="bl-legs is-text">${RACE.sizes.map((n) => opt('size', n, `<b>${n}v${n}</b>`)).join('')}</div><div class="bl-legs is-2">${['club', 'boss'].map((f) => opt('foe', f, `${pic(`icons/UI/battle/tab-${f === 'club' ? 'pvp' : 'pve'}.webp`)}<b>${esc(t(`rc.foe.${f}`))}</b>`)).join('')}</div>`}
+      ${src.practice ? '' : `<div class="bl-legs is-text">${RACE.sizes.map((n) => opt('size', n, `<b>${n}v${n}</b>`)).join('')}</div>`}
       ${q.sport !== c.sport && !src.practice ? `<p class="rc-small">${esc(t('rc.queueWarn'))}</p>` : ''}
       <div class="bl-two"><button type="button" class="b2 is-cream" data-rc-qoff>${esc(t('rc.keep'))}</button><button type="button" class="b2 is-confirm" data-rc-qsave>${esc(t('rc.save'))}</button></div>`, 'rc-queue');
   };
@@ -276,7 +278,7 @@ export function mountRace(host, src) {
     return card(`${title(t('rc.past'))}<ul class="rc-past">${past.map(row).join('')}</ul>`, 'rc-pastcard');
   };
   const bossCard = () => {
-    if (!board) return '';
+    if (!board || bd) return '';   // the boss days' month board replaces it
     const rows = (board.top || []).map((x) => `<li class="${x.mine ? 'is-me' : ''}"><b class="bl-n">${x.place}</b>${pic(crestArt(x.crest))}<span>${esc(x.name)}</span><small>${x.size}v${x.size}</small><strong>+${num(x.margin)}%</strong></li>`).join('');
     const mine = board.mine && !board.top?.some((x) => x.mine) ? `<p>${esc(t('bl.board.mine', { n: board.mine.place, of: board.clubs }))}</p>` : '';
     return `<div class="bl-card bl-board"><h3>${pic('icons/UI/battle/tab-pve.webp')}${esc(t('bl.board.title'))}</h3><p>${esc(t('rc.boardHow'))}</p>${rows ? `<ol>${rows}</ol>${mine}` : `<p>${esc(t('bl.board.none'))}</p>`}</div>`;
@@ -291,6 +293,13 @@ export function mountRace(host, src) {
   };
 
   const page = () => {
+    const m = pageMain(); const s = src.state;
+    if (!bd || !s?.club || src.past || src.practice && !src.demo) return m;
+    const now = Date.now(); const top = bossDaysTop(bd, now); const bottom = bossDaysBottom(bd, now);
+    const k = m.indexOf('<!--wk-->');
+    return (k < 0 ? top + m : m.slice(0, k) + top + m.slice(k)) + bottom;
+  };
+  const pageMain = () => {
     const s = src.state; const only = (k) => card(`<p>${esc(t(k))}</p>`, 'is-note');
     if (failed && !s) return card(`<p>${esc(t('rc.offline'))}</p><button type="button" class="b2 bl-wide" data-rc-retry>${esc(t('bl.retry'))}</button>`, 'is-note') + practiceBtn();
     if (!s) return !currentUser() && !src.practice ? only('bl.signIn') + practiceBtn() : '<div class="bl-card is-wait"></div>';
@@ -352,11 +361,17 @@ export function mountRace(host, src) {
     edit: () => { haptic('tick'); editing = true; picks = null; draw(); },
     qedit: () => { haptic('tick'); const c = src.state.club; draft = { sport: c.sport, size: c.size, foe: c.foe }; draw(); }, qoff: () => { haptic('tick'); draft = null; draw(); },
     q: (d) => { haptic('select'); const [k, v] = d.rcQ.split(':'); draft[k] = k === 'size' ? +v : v; draw(); },
-    qsave: async () => { const q = draft; if (await act(() => src.queue(q.sport, q.size, q.foe))) { draft = null; picks = null; editing = false; haptic('win'); draw(); } },
+    qsave: async () => { const q = draft; if (await act(() => src.queue(q.sport, q.size, 'club'))) { draft = null; picks = null; editing = false; haptic('win'); draw(); } },
     box: (d, b) => { haptic('select'); import('./race-box.js').then((m) => { if (!gone) m.openRaceBox(src.state, b, (...x) => act(() => src.throw(...x))); }); },
     team: (d) => { haptic('select'); tab = +d.rcTeam; draw(); }, chart: (d) => { haptic('select'); chartOf = d.rcChart; draw(); },
     tray: () => { haptic('tick'); tray = !tray; draw(); }, emote: (d) => { haptic('select'); tray = false; act(() => src.emote(d.rcEmote)); },
     nudge: async (d) => { if (await act(() => src.nudge(d.rcNudge))) haptic('win'); },
+    bclaim: async (d) => {
+      const [kind, key] = d.rcBclaim.split(':'); haptic('select');
+      if (await act(async () => { await src.bossClaim(kind, key); bd = await src.bossDays(); })) {
+        haptic('win'); import('./chests-state.js').then((m) => m.refreshChests()).then(() => import('./chest-view.js')).then((m) => m.openChestQueue()).catch(() => {});
+      }
+    },
     replay: () => { haptic('select'); import('./race-replay.js').then((m) => { if (!gone) m.openReplay(src.state); }); },
     past: async (d) => { haptic('select'); try { openPast(await src.open(+d.rcPast), src.tutorial); } catch { toast(esc(t('bl.err.generic')), { icon: svg('warn') }); } },
     next: (d) => { haptic('select'); src.next(+d.rcNext || 1); tab = 0; host.closest('.fh-screen, .view')?.scrollTo({ top: 0 }); draw(); }, again: () => { haptic('tick'); api.again?.(); },
@@ -372,7 +387,8 @@ export function mountRace(host, src) {
   const load = async () => {
     if (!src.practice && !src.past && !currentUser()) { draw(); return; }
     try { await src.load(); failed = false; } catch { failed = true; }
-    if (!gone && !busy && !choosing()) draw();
+    const fresh = !bd; if (src.bossDays && !src.past) bd = await src.bossDays().catch(() => bd);
+    if (!gone && !busy && (!choosing() || (fresh && bd && !draft))) draw();
     if (extras || src.practice || src.past || !src.state?.club) return;
     extras = true; [past, board] = await Promise.all([src.history().catch(() => null), src.board().catch(() => null)]);
     if (!gone && !busy && !draft && !root.querySelector('[data-rc-range]:active')) draw();

@@ -283,3 +283,60 @@ body.rm .rr-row.is-reach .rr-claim { animation: none; }
 .rr-scroll { overflow-x: hidden; }
 .rr-block, .rr-head { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .rr-perks { flex-wrap: wrap; justify-content: center; }
+
+/* ---- the stage (16 Dec): the sport's ground, your athlete standing on it, your rank over the head ------------ */
+.rk-stage { position: relative; height: clamp(400px, 60vh, 480px); margin: 0 0 14px; border-radius: 28px; overflow: hidden; isolation: isolate;
+  background: #14305E; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 10px 18px -6px rgba(6, 16, 40, .6); }
+.rk-bg, .rk-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rk-bg { z-index: -1; }
+.rk-bg img { object-fit: cover; object-position: 50% 62%; }
+.rk-bg img.is-new { animation: rk-bg-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes rk-bg-in { from { opacity: 0; scale: 1.04; } }
+.rk-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 24, 56, .55) 0, transparent 30%, transparent 78%, rgba(10, 24, 56, .35) 100%); }
+.rk-stage .rk-char { inset: 168px 0 18px; }
+.rk-stage .rk-char::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 46%; height: 22px; translate: -50% 0; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(5, 12, 30, .5), transparent); }
+.rk-stage .plo-wait { position: absolute; inset: auto 0 40%; text-align: center; color: #fff; font: 700 13px/1 var(--font-body, inherit); }
+
+.rk-stage-crown { position: absolute; top: 58px; left: 50%; translate: -50% 0; z-index: 2; }
+.rk-crown { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.rk-crown:active { transform: translateY(2px) scale(.98); }
+.rk-crown img { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .4)); }
+.rk-crown b { font: 900 20px/1 var(--font-header); -webkit-text-stroke: 5px #16264D; paint-order: stroke fill; }
+.rk-crown-bar { position: relative; width: 112px; height: 8px; margin-top: 3px; border-radius: 4px; overflow: hidden; background: rgba(10, 24, 56, .7); box-shadow: 0 0 0 2px #16264D; }
+.rk-crown-bar i { position: absolute; inset: 0; transform-origin: 0 50%; border-radius: 4px; background: linear-gradient(180deg, #FFE08A, #F2B632); }
+.rk-crown small { display: inline-flex; align-items: center; gap: 3px; font: 900 12px/1 var(--font-header); -webkit-text-stroke: 3px #16264D; paint-order: stroke fill; }
+.rk-crown small .ic { width: 12px; height: 12px; }
+.rk-crown:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 16px; }
+
+.rk-stage-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; }
+.rk-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 6px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #FFFDF8, #F1ECE1); color: #16264D; box-shadow: 0 3px 0 #B9A684, 0 6px 10px -4px rgba(6, 16, 40, .5); font: 900 16px/1 var(--font-header);
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 140ms cubic-bezier(0.23, 1, 0.32, 1); -webkit-tap-highlight-color: transparent; }
+.rk-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #B9A684, 0 3px 6px -4px rgba(6, 16, 40, .5); }
+.rk-pill .ui3 { width: 34px; height: 34px; object-fit: contain; }
+.rk-pill-chev { display: inline-grid; width: 16px; height: 16px; rotate: 90deg; transition: rotate 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.rk-pill-chev .ic { width: 16px; height: 16px; }
+.rk-pill[aria-expanded="true"] .rk-pill-chev { rotate: -90deg; }
+.rk-pill .rk-n, .rk-pick .rk-n { position: absolute; top: -6px; right: -6px; }
+.rk-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; padding: 8px; border-radius: 22px; background: rgba(10, 24, 56, .82); box-shadow: 0 12px 24px -8px rgba(0, 0, 0, .6);
+  transform-origin: 24px 0; animation: rk-pick-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes rk-pick-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.rk-pick button { position: relative; display: grid; align-content: space-between; min-height: 116px; padding: 8px; border: 0; border-radius: 16px; cursor: pointer; text-align: left; color: #fff;
+  background-position: center 70%; background-size: cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+.rk-pick button[aria-checked="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(255, 255, 255, .25); }
+.rk-pick button:focus-visible { outline: 3px solid #FFE08A; outline-offset: 2px; }
+.rk-pick-sp { display: inline-flex; align-items: center; gap: 4px; font: 900 16px/1 var(--font-header); -webkit-text-stroke: 4px #16264D; paint-order: stroke fill; }
+.rk-pick-sp .ui3 { width: 36px; height: 36px; object-fit: contain; }
+.rk-pick-rank { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 3px 9px 3px 3px; border-radius: 999px; background: rgba(10, 24, 56, .7); font: 800 12px/1 var(--font-header); }
+.rk-pick-rank img { width: 26px; height: 26px; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .rk-bg img.is-new, .rk-pick { animation: none; } }
+body.rm :is(.rk-bg img.is-new, .rk-pick) { animation: none; }
+
+/* under the stage: no box around it all; Find match docks on the stage's floor, the rule is a line under it */
+[data-rk-body] .rk-panel { position: relative; z-index: 4; margin: -40px 10px 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rk-stage .rk-char { bottom: 44px; }
+[data-rk-body] .rk-go .pop-btn { box-shadow: 0 5px 0 rgba(6, 16, 40, .55), 0 12px 18px -8px rgba(6, 16, 40, .7); }
+[data-rk-body] .rk-rule { justify-content: center; margin: -4px 0 0; padding: 7px 12px; border-radius: 999px; background: rgba(10, 24, 56, .55); text-align: left; }
+[data-rk-body] .rk-filter { border-radius: 999px; background: rgba(10, 24, 56, .55); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+[data-rk-body] .rk-filter button { border-radius: 999px; min-height: 40px; }
+[data-rk-body] .rk-filter button[aria-pressed="true"] { box-shadow: 0 2px 0 #B9A684; }

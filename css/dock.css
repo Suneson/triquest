@@ -62,7 +62,7 @@ body.chat-mode:has(.ch-compose) .app::after { content: ''; grid-row: 6; grid-col
 
 /* ---- what's behind each tab (painted, 15 Dec): a wall for the Journal, track lanes for Battle, plain for the rest ---- */
 body.jh-mode, body.chat-mode, body.battle-mode, body.lb-mode { --bg: #14305E; background: #10264F; }
-body.jh-mode .app { background: #14305E url("../icons/UI/bg/journal-wall.webp") center top / cover no-repeat; }
+body.jh-mode .app { background: #14305E url("../icons/UI/bg/plain-blue.webp") center top / cover no-repeat; }   /* calm blue like Chat: the brick wall fought the cards */
 body.battle-mode .app { background: #14305E url("../icons/UI/bg/battle-lanes.webp") center top / cover no-repeat; }
 body.battle-mode .app { background-image: url("../icons/UI/bg/battle-duel.webp"); }   /* two lanes, 1v1 and club race alike: you blue on the left, them red on the right */
 body.lb-mode .app { background: #14305E url("../icons/UI/bg/ranks-band.webp") center top / cover no-repeat; }

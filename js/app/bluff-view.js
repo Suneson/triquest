@@ -42,6 +42,7 @@ function live() {
     throw: (kind, target, value) => send('race_throw', { p_kind: kind, p_target: target ?? null, p_value: value ?? null }),
     nudge: (user) => send('race_nudge', { p_user: user }),
     async emote(e) { await rpc('bluff_emote', { p_emote: e }); await src.load(); },
+    bossDays: () => rpc('boss_days_state'), bossClaim: (kind, key) => rpc('boss_days_claim', { p_kind: kind, p_key: key }),
     board: bossBoard, history: () => rpc('race_past'), open: (id) => rpc('race_open', { p_id: id }),
   };
   return src;
@@ -62,7 +63,12 @@ function made() {
 /** The club race's page in the Battle tab. Returns its clean-up. */
 export function mountBluff(host) {
   let r = null;
-  const start = () => { r?.stop(); r = mountRace(host, isDemo() ? made() : live()); r.again = start; };
+  const start = () => {
+    r?.stop();
+    let src = live();
+    if (isDemo()) { src = made(); src.demo = true; src.bossDays = async () => (await import('./boss-days-view.js')).demoBossDays(); src.bossClaim = async () => {}; }
+    r = mountRace(host, src); r.again = start;
+  };
   start();
   // the first time here: the tutorial, once the coach's own lines (guide-view.js) are done
   import('./race-tutorial.js').then(({ raceTutSeen }) => {

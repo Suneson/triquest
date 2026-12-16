@@ -7,26 +7,17 @@ const es = {};
 es.app = {
   "storageBlocked": "El almacenamiento está bloqueado (¿modo privado?). Tus datos solo se guardan en memoria y se perderán al cerrar esta pestaña.",
   "title": "Sprint Ville",
-  "description": "Sprint Ville: un pueblo que crece cada vez que entrenas.",
-  "noscript": "Sprint Ville necesita JavaScript activado."
+  "description": "Sprint Ville: un pueblo que crece cada vez que entrenas."
 };
 
 es.nav = {
-  "home": "Inicio",
-  "shop": "Tienda",
   "ranks": "Ranking",
   "chat": "Chat",
   "journal": "Diario",
-  "profile": "Perfil",
   "views": "Secciones",
   "notifications": "Notificaciones",
   "accountLevel": "Nivel de la cuenta",
   "openProfile": "Abrir perfil",
-  "addSession": "Añadir una sesión",
-  "chatUnread": {
-    "one": "Chat, {n} sin leer",
-    "other": "Chat, {n} sin leer"
-  },
   "accountLevelFull": "Nivel de cuenta {level}, te faltan {toNext} XP para el siguiente"
 };
 
@@ -99,7 +90,6 @@ es.date = {
   "shortLabel": "{day} {date} {month}",
   "today": "Hoy",
   "yesterday": "Ayer",
-  "tomorrow": "Mañana",
   "now": "ahora",
   "minAgo": "{n} min",
   "hourAgo": "{n} h"
@@ -118,7 +108,6 @@ es.ui = {
   "add": "Añadir",
   "fuelTitle": "Recordatorio de avituallamiento",
   "fuelText": "Practica 60–90 g de hidratos/h",
-  "vsPlan": "/ {planned} previsto",
   "actual": {
     "distance": "Distancia",
     "time": "Tiempo",
@@ -149,8 +138,6 @@ es.ui = {
   "tagRace": "Carrera",
   "tagTaper": "Tapering",
   "tagDeload": "Descarga",
-  "completed": "Hecha",
-  "planned": "Prevista",
   "next": "Siguiente",
   "shareCard": "Compartir tarjeta",
   "edit": "Editar",
@@ -158,8 +145,6 @@ es.ui = {
   "delete": "Borrar",
   "raceDayBanner": "Día de carrera: {title}. A por ello.",
   "nextEvent": "Próxima carrera: {title} · {date}",
-  "aiOffer": "¿Quieres un plan hecho para tus carreras y tu semana?",
-  "buildPlan": "Crear mi plan",
   "questsCleared": "Misiones completadas",
   "questsClearedSub": "+{xp} XP hoy · nuevas en {time}",
   "questDone": " (hecha)",
@@ -171,20 +156,9 @@ es.ui = {
   "openCalendar": "Abrir tu calendario",
   "calendar": "Calendario",
   "tomorrowLine": "{sport}: {title}",
-  "restRecovery": "Día de descanso y recuperación",
   "tomorrow": "Mañana",
-  "niceWork": "Buen trabajo, hoy ya has entrenado.",
-  "freshDay": "Día nuevo, piernas frescas.",
   "thisWeek": "Esta semana",
-  "plan": "Plan",
-  "vol": "Vol",
-  "int": "Int",
-  "volume": "Volumen",
-  "intensity": "Intensidad",
-  "xBase": "{ratio}× tu base",
-  "calibrating": "calibrando",
   "editGoals": "Editar objetivos",
-  "hoursUnit": "h",
   "insightPerfect": "Todos los objetivos de la semana cumplidos. Semana perfecta.",
   "insightKm": "Te faltan {n} km para tu objetivo de distancia semanal.",
   "insightHours": "Te quedan {n} horas de entreno para tu objetivo semanal.",
@@ -193,13 +167,8 @@ es.ui = {
     "other": "Te faltan {n} sesiones esta semana para tu objetivo."
   },
   "today": "Hoy",
-  "rest": "Descanso",
-  "nextUp": "Lo siguiente",
   "nextUpLine": "Lo siguiente: {title} · {date}",
-  "nothingScheduled": "Nada planificado. Toca para añadir una sesión.",
   "done": "Hecha",
-  "structuredHint": " · sesión estructurada, toca para ver la serie completa",
-  "detailsHint": " · toca para ver detalles",
   "moreToday": {
     "one": "+ {n} sesión más hoy. Míralo en el calendario.",
     "other": "+ {n} sesiones más hoy. Míralo en el calendario."
@@ -267,7 +236,6 @@ es.main = {
   "levelUp": "Subes de nivel",
   "levelAlt": "{sport}, nivel {n}",
   "levelAria": "Nivel {n}",
-  "newScenery": " Pronto llega un escenario nuevo.",
   "continue": "Seguir",
   "removed": {
     "one": "{message} · {n} sesión eliminada",
@@ -277,7 +245,6 @@ es.main = {
   "stravaConnectFailed": "No se pudo conectar Strava",
   "stravaSync": "Strava: {link} vinculadas, {insert} añadidas",
   "syncFailed": "No se pudo sincronizar",
-  "stravaDisconnected": "Strava desconectado",
   "disconnectFailed": "No se pudo desconectar",
   "deleteRoutine": "¿Borrar la rutina «{name}»? Las sesiones que ya hiciste se quedan.",
   "nothingToClear": "No hay nada que borrar: no tienes sesiones planificadas por delante.",
@@ -298,15 +265,12 @@ es.main = {
   "metricsLogged": "Datos de hoy apuntados",
   "noTomorrow": "Mañana no hay ninguna sesión a la que añadirlo.",
   "settings": "Ajustes",
-  "sound": "Efectos de sonido",
-  "reduceMotion": "Reducir movimiento",
   "units": "Unidades",
   "metric": "Métrico (km)",
   "imperial": "Imperial (mi)",
   "weekStarts": "La semana empieza el",
   "monday": "Lunes",
   "sunday": "Domingo",
-  "language": "Idioma",
   "backup": "Copia de seguridad",
   "backupSignedIn": "Sesión iniciada. Tus datos se sincronizan solos entre dispositivos. Puedes exportar e importar igualmente para tener una copia sin conexión.",
   "backupLocal": "Los datos se guardan <b>en este navegador, en este dispositivo</b> (localStorage). <b>No</b> se sincronizan entre el móvil y el portátil. Inicia sesión arriba, o exporta e importa para pasarlos.",
@@ -356,7 +320,6 @@ es.main = {
   "connectStrava": "Conectar Strava",
   "syncNow": "Sincronizar ya",
   "disconnect": "Desconectar",
-  "poweredByStrava": "Powered by Strava",
   "account": "Cuenta",
   "syncPrompt": "Inicia sesión para sincronizar el móvil y el portátil.",
   "signIn": "Iniciar sesión",
@@ -367,19 +330,7 @@ es.main = {
     "error": "No se pudo conectar con Strava",
     "auth_failed": "No se pudo conectar. Inicia sesión primero."
   },
-  "welcome": {
-    "aria": "Bienvenido a Sprint Ville",
-    "coachAlt": "Tu entrenador",
-    "coachT": "Te presento a tu entrenador",
-    "coachB": "Tu entreno lucha por ti. Los entrenos grabados dan XP, completan misiones y suman en las batallas.",
-    "plusT": "Hazlo a tu manera",
-    "plusB": "Toca el botón + para añadir una sesión cualquier día, con series, ejercicios y lista para la bolsa.",
-    "installT": "Añádela a la pantalla de inicio",
-    "installB": "Instala Sprint Ville y tendrás una app a pantalla completa que funciona sin conexión en el gimnasio. Inicia sesión para sincronizar tus dispositivos.",
-    "skip": "Saltar",
-    "next": "Siguiente",
-    "start": "A entrenar"
-  }
+  "welcome": {}
 };
 
 es.lang = {
@@ -442,19 +393,10 @@ es.pg = {
   "backToFitness": "Volver a forma física",
   "activity": "Actividad",
   "history": "Historial",
-  "questXp": "{xp} XP de misiones",
-  "level": "Nivel",
-  "workouts": "Entrenos",
-  "streak": "Racha",
   "accountAge": "Antigüedad",
-  "hours": "Horas",
-  "overallLevel": "Nivel general",
-  "fitnessDash": "Panel de forma física",
-  "fitness": "Mi forma",
   "changePhoto": "Cambiar foto de perfil",
   "athleteProfile": "Perfil del atleta",
   "loadingAthlete": "Cargando datos del atleta…",
-  "theirLevels": "Sus niveles por deporte",
   "athleteFailed": "No se pudo cargar este atleta. Revisa tu conexión.",
   "swipeHint": "Desliza o usa las flechas para ver sus otros deportes",
   "cardioFoot": "{from} – {to} · franja = tu zona de carga segura",
@@ -1579,8 +1521,6 @@ es.chat = {
   "general": "General",
   "direct": "Privados",
   "more": "Más",
-  "yourUsername": "Tu nombre de usuario: {name}. Editar",
-  "notSet": "sin definir",
   "setUsername": "Elige tu nombre de usuario",
   "addFriend": "Añadir amigo",
   "request": "Solicitud",
@@ -1590,7 +1530,6 @@ es.chat = {
   "declineRequest": "Rechazar solicitud",
   "you": "Tú: ",
   "sayHello": "Saluda",
-  "threadAria": "{name}",
   "threadAriaUnread": {
     "one": "{name}, {n} sin leer",
     "other": "{name}, {n} sin leer"
@@ -1669,7 +1608,6 @@ es.room = {
   "tryAgain": "Reintentar",
   "aria": "Chat General",
   "offline": "Estás sin conexión. Puedes leer; los envíos esperan a que vuelvas.",
-  "ph": "Escribe a todos",
   "phAria": "Escribe a todos en General",
   "send": "Enviar",
   "whatsWrong": "¿Qué pasa? (opcional)",
@@ -1757,41 +1695,18 @@ es.lb = {
 };
 
 es.pp = {
-  "ms": {
-    "first": "Primeros pasos",
-    "tenK": "Primeros 10K",
-    "centurion": "Centurión",
-    "half": "Medio centenar",
-    "king": "Rey de la constancia",
-    "beast": "Bestia de quincena"
-  },
+  "ms": {},
   "profile": "Perfil",
   "athlete": "Atleta",
   "rank": "Puesto #{rank} en la temporada · ",
   "level": "Nivel {n}",
-  "workouts": "Entrenos",
-  "distance": "Distancia",
-  "streak": "Racha",
-  "hours": "Horas",
   "achievements": "Logros",
   "failed": "No se pudo cargar este perfil.",
   "loading": "Cargando perfil…"
 };
 
 es.misc = {
-  "week": "Camino de la semana",
-  "stopLabel": "{day}: {what}",
-  "restLow": "descanso",
-  "nothing": "nada planificado",
-  "and": " y ",
-  "verified": ", verificado",
-  "today": ", hoy",
-  "gateAria": "{title} en {n} días",
-  "daysShort": "{n}d",
-  "todayLow": "hoy",
   "dShort": "{n} d",
-  "weekAria": "Camino de la semana: {flags} de {planned} días verificados{ev}. Abrir el camino de la temporada",
-  "weekAriaEv": ", {title} en {n} días",
   "weekN": "Semana {n}",
   "now": "Ahora",
   "sessionsVerified": "{done} de {planned} sesiones verificadas",
@@ -1892,19 +1807,16 @@ es.xp = {
     "cap": "Tope diario de gimnasio: el gimnasio apuntado en la app da como mucho 150 XP al día."
   },
   "verified": "Verificada por Strava: +10% de XP",
-  "verifiedShort": "Verificada",
   "checkin": "Check-in en tu gimnasio",
   "notCounted": "No cuenta",
   "savedNot": "Guardado. Esta sesión no ha dado XP:",
-  "lbBase": "La clasificación cuenta la XP base: el material y los geles nunca cuentan aquí.",
   "baseN": "{n} base",
   "gearN": "{n} material",
   "gelN": "{n} nutrición",
   "coinsN": {
     "one": "+{n} moneda",
     "other": "+{n} monedas"
-  },
-  "carbsN": "+{n} g de carbohidratos"
+  }
 };
 
 es.checkin = {
@@ -2609,7 +2521,6 @@ es.loop = {
     "startsAt": "Empieza a las {time} · puesto {bay}",
     "fittedAt": "Montado a las {time}",
     "rules": "Quitar un trabajo que no ha empezado es gratis. Cancelar a medio montar te lo devuelve todo la primera vez; después, el {pct} %.",
-    "fitsIn": "Se monta en {time}",
     "h": "{h} h",
     "min": "{m} min",
     "hMin": "{h} h {m} min",
@@ -2641,10 +2552,6 @@ es.loop = {
   },
   "prop": {
     "built": "Construido",
-    "points": {
-      "one": "+{n} punto de obra",
-      "other": "+{n} puntos de obra"
-    },
     "buyAria": "Construir {name} por {cost} monedas",
     "glows": "Se enciende al anochecer"
   }
@@ -2709,12 +2616,7 @@ es.gear.err["fragments_short"] = "Aún no tienes fragmentos suficientes para esa
 es.gear.err["prestige_level"] = "Esa disciplina aún no tiene el nivel para una estrella.";
 es.gear.err["prestige_max"] = "Esa disciplina ya tiene todas las estrellas.";
 es.loop.base = {
-  "title": "Tu base",
-  "islandAria": "Tus cuatro zonas",
-  "quadAria": "{sport}: {quad} nivel {q}, nivel de deporte {n}, {won} de {total} logros. Entrar",
   "buildingAria": "Construyendo {name}",
-  "lvl": "NV {n}",
-  "hint": "Toca una zona para entrar.",
   "back": "Volver a tu base",
   "next": "Lo siguiente",
   "building": "En el taller",
@@ -2749,10 +2651,6 @@ es.loop.bp = {
   "title": "Planos",
   "note": "Cada misión que completas vale {n} fragmento. Elige una pieza rara como objetivo; cuando tengas suficientes, constrúyela. Nada es al azar.",
   "have": "Fragmentos: {n}",
-  "price": {
-    "one": "{n} fragmento",
-    "other": "{n} fragmentos"
-  },
   "aim": "Ir a por esta",
   "aiming": "tu objetivo",
   "progress": "{n} de {of} fragmentos",
@@ -2785,9 +2683,7 @@ es.prop["gym-cabinet"] = { "name": "Vitrina de trofeos", "blurb": "Puertas de cr
 es.cp = {
   "lvl": "Nivel {n}",
   "coinsAria": "{n} monedas",
-  "carbsAria": "{n} g de carbohidratos",
-  "roomsAria": "Salas",
-  "nav": { "bike": "Ciclismo", "pool": "Natación", "run": "Carrera", "gym": "Gimnasio", "locker": "Vestuario y recuperación" },
+  "nav": {},
   "room": { "gym": "Gimnasio", "pool": "Piscina", "bike": "Sala de bici", "run": "Sala de carrera", "locker": "Vestuario", "club": "Sala del club" },
   "item": { "coffee-machine": "Cafetera", "gel-stand": "Puesto de geles", "coffee-shop": "Cafetería", "smart-bike": "Tu bici", "smart-trainer": "Rodillo inteligente", "treadmill": "Cinta de correr", "road-bike-stand": "Bici en su pedestal", "trophy-gold-mountain": "Trofeo de la montaña de oro" },
   "rotate": "Gíralo para que mire al otro lado",
@@ -2795,7 +2691,6 @@ es.cp = {
   "vpAria": "Tu base. Arrastra para moverte, pellizca o usa los botones para hacer zoom. Toca un objeto para cogerlo.",
   "roomAlt": "{room}, nivel {n}",
   "roomAria": "{room}, nivel {n}, nivel de obra {q}. Abrir sus niveles",
-  "lockerAria": "Vestuario, nivel {n}. Abrir tu inventario",
   "itemAria": "{name} en {room}. Tócalo para cogerlo",
   "itemSelAria": "{name}, cogido. Arrástralo, usa las flechas o las teclas de flecha; Escape para soltarlo",
   "selHint": "{name}: arrástralo o toca una flecha",
@@ -2805,8 +2700,7 @@ es.cp = {
     "blocked": "Ahí no: ahí no se puede poner nada.",
     "occupied": "Ya hay algo ahí."
   },
-  "nudge": { "+u": "Mover una casilla a la derecha", "-u": "Mover una casilla a la izquierda", "+v": "Mover una casilla hacia delante", "-v": "Mover una casilla hacia atrás" },
-  "needOne": "Deja al menos una sala."
+  "nudge": { "+u": "Mover una casilla a la derecha", "-u": "Mover una casilla a la izquierda", "+v": "Mover una casilla hacia delante", "-v": "Mover una casilla hacia atrás" }
 };
 
 // ---- misiones semanales, temporadas y el puesto (docs/LOOP.md §5) ----
@@ -2871,25 +2765,8 @@ es.season = {
   "recapKeep": "Todo lo que hay aquí sigue siendo tuyo."
 };
 es.stall = {
-  "today": "El puesto de hoy",
-  "turns": "el siguiente en {time}",
-  "soon": "El puesto abre pronto.",
-  "owned": "Tuyo. Está en {room}.",
   "buyAria": "Comprar {name} por {cost} monedas",
-  "size": "Ocupa {w} × {h} baldosas",
-  "fair": "Un artículo al día, el mismo para todo el mundo, solo con monedas. La lista va en orden, así que puedes ver lo que viene.",
-  "next": "Próximamente",
-  "boughtToast": "Ya está en tus salas. Tócalo para moverlo.",
-  "blurb": {
-    "decor-plant": "Una costilla de Adán frondosa en una maceta azul marino. Todo vestuario necesita una.",
-    "decor-cooler": "Agua fría junto a la pista, con vasos apilados.",
-    "decor-bench": "Un banco largo de madera para atarse las zapatillas.",
-    "decor-roller": "Tres rulos de espuma y una esterilla, para las zonas cargadas.",
-    "decor-punchbag": "Un saco pesado en su soporte, con los guantes en la base.",
-    "decor-shelf": "Sitio para tres copas y una medalla.",
-    "decor-towels": "Toallas de piscina a rayas y unas gafas de repuesto.",
-    "decor-rug": "Una alfombra azul marino con un rayo dorado. Se pueden poner cosas a su alrededor."
-  }
+  "blurb": {}
 };
 
 // ---- clubes (docs/LOOP.md §6) ----
@@ -2898,7 +2775,6 @@ es.club = {
   "roomStart": "Aquí empieza la sala de tu club. Solo la leen sus miembros.",
   "title": "Clubes",
   "pitch": "Un club es un equipo pequeño, de hasta {n} personas, con su propia sala y su chat. Los trofeos de Ranked de todos suman los del club, y los clubes compiten en una clasificación. Nadie ve los días de los demás, y salir no cuesta nada.",
-  "signIn": "Inicia sesión para crear un club o unirte a uno.",
   "loading": "Cargando tu club…",
   "invites": "Invitaciones",
   "invitedBy": "Te invita {name} · {n} en el club",
@@ -2912,38 +2788,17 @@ es.club = {
   "create": "Crear el club",
   "created": "Tu club está creado. Invita a gente desde su tablón.",
   "find": "Buscar un club",
-  "findPh": "Buscar por nombre",
-  "membersN": "{n} de {max} miembros",
-  "inviteOnly": "Solo se entra por invitación: pide a alguien del club que invite a {me}.",
-  "yourUsername": "tu usuario",
   "noneFound": "Aún no hay ningún club con ese nombre. Podrías crearlo tú.",
   "joined": "Ya estás dentro. Saluda en la sala del club.",
   "board": "Tablón",
   "boardAria": "Abrir el tablón de {name}",
-  "week": "Esta semana, juntos",
-  "hoursOf": "{n} de {of} h",
-  "weekAria": "{n} de {of} horas esta semana",
-  "weekDone": "Objetivo cumplido",
-  "targetLabel": "Objetivo semanal (horas, todo el club)",
-  "targetSave": "Fijar",
-  "targetSet": "Objetivo fijado para esta semana.",
-  "targetNote": "Cualquiera del club puede fijarlo. Si no, son {n} h por miembro. Solo cuentan las sesiones verificadas.",
-  "relay": "Relevo",
-  "relaysDone": { "one": "{n} ruta terminada", "other": "{n} rutas terminadas" },
-  "route": { "gc-cumbre": "Por la cumbre", "gc-vuelta": "Vuelta a la isla", "gc-grande": "La gran vuelta" },
-  "kmOf": "{n} de {of} km",
-  "relayAria": "{n} de {of} km recorridos",
-  "mapAlt": "Mapa de Gran Canaria con la ruta del relevo del club",
-  "nextRoute": "Empezar la siguiente ruta: {name}",
-  "relayNote": "La XP que cada uno gana corriendo, en bici o nadando hace avanzar al club. Sin apuestas ni plazos.",
-  "members": "Quién está",
+  "route": {},
   "owner": "lo creó",
   "privacy": "El club ve los totales y tu nombre, nunca tus días.",
   "inviteLabel": "Invitar por usuario",
   "invite": "Invitar",
   "invited": "Invitación enviada a {name}.",
   "full": "El club está completo ({n}).",
-  "leave": "Salir del club",
   "leaveConfirm": "¿Salir del club? No cuesta nada y no se avisa a nadie.",
   "left": "Has salido del club.",
   "see": "Ver",
@@ -2974,7 +2829,6 @@ es.shop = {
   "points": "Puntos de obra",
   "fragments": "Fragmentos",
   "locked": "BLOQUEADO",
-  "size": "Tamaño",
   "max": "ALMACÉN LLENO",
   "maxShort": "MÁX",
   "owned": "Tuyo",
@@ -3073,19 +2927,19 @@ es.chest = {
   }
 };
 
-es.cp.r3d = { "aria": "Girar al corredor", "left": "Girar a la izquierda", "right": "Girar a la derecha" };
+es.cp.r3d = {};
 
-es.city = {"sign": {"title": "ENTREGA", "aria": "Entregas en camino"}, "delivery": {"title": "Entregas", "tag": "En camino", "arrives": "Llega a las {time}", "none": "No hay nada en camino. Lo que compres en la tienda se entrega aquí."}};
+es.city = {"sign": {}, "delivery": {}};
 
-es.city.parcel = {"title": "Entrega", "from": "Tu paquete ha llegado", "hint": "Toca para abrir", "inside": "Dentro", "collect": "Recoger", "next": "Siguiente paquete (quedan {n})", "aria": {"one": "Un paquete en la puerta. Tócalo para abrirlo.", "other": "{n} paquetes en la puerta. Tócalos para abrirlos."}};
+es.city.parcel = {};
 
-es.city.market = {"upgrade": "Mejorar", "upgraded": "Mercado mejorado al nivel {n}.", "nextLevel": "Nivel {n}: {rate} por hora, guarda {cap}", "name": "Mercado", "title": "Mercado (Nivel {n})", "level": "Nivel {n}", "aria": "Mercado {n}", "collectAria": "Recoger {n} monedas", "collect": "Recoger", "buy": "Comprar", "info": "Info", "bought": "Mercado comprado. Desde ahora genera monedas.", "close": "Cerrar", "forSale": "En venta", "rate": "Producción", "perHour": "{n} por hora", "capacity": "Capacidad", "fullIn": "Lleno en", "full": "Lleno: recógelo", "price": "Precio", "about": "Tu mercado genera monedas por sí solo. Recógelas antes de que se llene: un mercado lleno deja de generar.", "aboutBuy": "Compra este mercado por {cost} monedas y generará monedas por ti, incluso en días de descanso.", "maxLevel": "Nivel máximo", "hm": "{h} h {m} min", "m": "{m} min"};
-es.island = {"name": {"club": "Sede del club", "pool": "Piscina", "market": "Mercado", "mall": "Centro MOSKE", "stadium": "Clasificatoria", "fort": "Asedio y Guerra de clubes"}, "ruined": "{name}: en ruinas", "rebuild": "Reconstruir", "takes": "El mecánico tarda {h} horas", "soon": "Próximamente", "started": "El mecánico ya está en ello. Listo en {h} horas.", "building": "{name}: al mecánico le quedan {left}.", "buildingAria": "{name}: quedan {left}", "stall": "Puesto", "move": "Mover", "placeHint": "Toca un sitio para tu puesto", "cancel": "Cancelar", "bought": "Puesto colocado.", "moved": "Puesto movido.", "spotAria": "Sitio {n}"};
+es.city.market = {"close": "Cerrar"};
+es.island = {"name": {}};
 es.gear.err["unknown_piece"] = "Ese edificio no está en la isla.";
 es.gear.err["unknown_spot"] = "Ese sitio no está en el mercado.";
 es.gear.err["not_built"] = "Primero reconstruye el mercado.";
 
-es.cp.expand = {"aria": "Amplía tus salas", "title": "Amplía tus salas", "about": "Lleva una sala de 8 × 8 a 16 × 16 y luego a 32 × 32: al final ocupa toda su planta, hasta la barandilla. Cada paso da sitio para cuatro veces más.", "size": "{from} × {from} → {to} × {to}", "sizeDone": "32 × 32", "buy": "Ampliar", "owned": "Ampliada", "soon": "Próximamente", "done": "{room} ampliada a {size} × {size}."};
+es.cp.expand = {};
 
 // ---- base items, the stash and the trophy cabinet (docs/ITEMS-3D.md) ----
 Object.assign(es.cp.item, {"lockers-t1": "Taquillas", "lockers-t2": "Taquillas T2", "drinks-fridge": "Nevera de bebidas", "massage-table": "Camilla de masaje", "ice-bath": "Baño de hielo", "trophy-cabinet-t1": "Vitrina de trofeos", "trophy-cabinet-t2": "Vitrina de trofeos T2", "dumbbell-rack": "Soporte de mancuernas", "kettlebell-set": "Juego de pesas rusas", "punching-bag": "Saco de boxeo", "rowing-machine": "Máquina de remo", "race-podium": "Podio de carrera", "shoe-rack": "Zapatero", "bike-workstand": "Soporte de taller", "start-block": "Poyete de salida", "treadmill-t1": "Cinta de correr T1", "treadmill-t2": "Cinta de correr T2", "treadmill-t3": "Cinta de correr T3", "treadmill-t4": "Cinta de correr T4", "coffee-machine-t1": "Cafetera T1", "coffee-machine-t2": "Cafetera T2", "coffee-machine-t3": "Cafetera T3"});
@@ -3094,7 +2948,7 @@ es.cp.menu = {"rotate": "Girar", "stash": "Guardar", "stashAria": "Guárdalo en 
 es.cp.size = {"btn": "Tamaño", "title": "Cambiar su tamaño", "w": "Ancho", "h": "Fondo", "reset": "Por defecto", "copy": "Copiar tamaños", "copied": "Tamaños copiados", "copyFail": "No se pudieron copiar"};
 es.cp.stashed = "{name} está en tu almacén";
 es.cp.display = {"title": "Vitrina de trofeos", "about": "Elige los {n} trofeos que verá la gente cuando visite tu base.", "shelfAria": "{n} de {slots} trofeos expuestos", "yours": "Tus trofeos", "none": "Primero gana un trofeo: te esperará aquí.", "full": "La vitrina está llena: caben {n}. Quita uno primero.", "remove": "Quita {name} de la vitrina"};
-Object.assign(es.cp.expand, {"tapeOn": "Admin: ver el 8 × 8 con cinta", "tapeOff": "Admin: quitar la vista con cinta"});
+Object.assign(es.cp.expand, {});
 es.gear.tab["stash"] = "Almacén";
 Object.assign(es.gear, {"place": "Colocar", "placeAria": "Coloca {name} en esta sala", "invNoStash": "No hay nada guardado. Toca un objeto de tu base y pulsa Guardar.", "noRoomForIt": "Aquí no cabe. Prueba otra sala o guarda algo.", "clubInventory": "Objetos del club", "invNoClubStash": "Todos tus objetos del club están en la sala del club. Toca uno y pulsa Guardar para traerlo aquí."});
 
@@ -3138,15 +2992,9 @@ es.wardrobe = {
     "outfits": "Equipaciones",
     "gear": "Extras"
   },
-  "class": "Clase",
-  "classNote": "Tu clase define tus estadísticas. Algunas equipaciones son solo para una clase.",
   "body": "Cuerpo",
   "skin": "Piel",
-  "eyes": "Ojos",
-  "cls": {
-    "endurance": "Resistencia",
-    "hybrid": "Híbrido"
-  },
+  "cls": {},
   "bodies": {
     "male": "Hombre",
     "female": "Mujer"
@@ -3169,14 +3017,7 @@ es.wardrobe = {
     "blonde": "Rubio",
     "platinum": "Platino"
   },
-  "eyeColours": {
-    "brown": "Marrones",
-    "hazel": "Avellana",
-    "amber": "Ámbar",
-    "green": "Verdes",
-    "blue": "Azules",
-    "grey": "Grises"
-  },
+  "eyeColours": {},
   "outfitsNote": "Primero tus equipaciones. Las bloqueadas te dicen cómo conseguirlas.",
   "kind": {
     "starter": "Inicial",
@@ -3192,8 +3033,7 @@ es.wardrobe = {
   },
   "state": {
     "wearing": "Puesta",
-    "soon": "Pronto para este cuerpo",
-    "class": "Solo {cls}"
+    "soon": "Pronto para este cuerpo"
   },
   "none": "Ninguno",
   "buff": "Mejora",
@@ -3441,7 +3281,6 @@ es.drill = {
   "getOut": "Salir",
   "recIn": "Recuperando: {tool}",
   "recLeft": "Quedan {t}.",
-  "soon": "Próximamente",
   "tool": {
     "massage-gun": "Pistola de masaje",
     "ice-bath": "Baño de hielo",
@@ -3471,36 +3310,12 @@ es.drill = {
 es.ranked = {
   "title": "Clasificatoria",
   "tier": {
-    "placement": "Colocación",
-    "bronze": "Bronce",
-    "silver": "Plata",
-    "gold": "Oro",
-    "platinum": "Platino",
-    "diamond": "Diamante",
-    "champion": "Campeón"
+    "placement": "Colocación"
   },
-  "trophies": {
-    "one": "{n} trofeo",
-    "other": "{n} trofeos"
-  },
-  "toNext": "Faltan {n} para {tier}",
-  "top": "El rango más alto",
   "placementLeft": "Colocación: duelo {n} de {of}",
-  "placementNote": "Tus primeros {of} duelos te colocan. Hasta entonces juegas en el tablón de Bronce.",
   "post": "Publicar un duelo",
-  "yours": "Tus duelos",
-  "board": "Tablón {tier}",
-  "boardEmpty": "Nadie de tu rango ha publicado un duelo todavía. ¡Publica el primero!",
-  "boardNote": "Solo ves duelos de deportistas de tu rango.",
-  "honest": "Solo cuentan entrenos de Strava: la XP que ganan, o los días que entrenas. Cada entreno cuenta con la misma intensidad. Sin potenciadores, sin equipo, sin bonus.",
   "how": "Cómo funciona la Clasificatoria",
-  "term": {
-    "trophies": "Ganar da +{win} trofeos, perder −{loss}. Un empate no cambia nada. No presentarse es perder.",
-    "placement": "Tus primeros {n} duelos son de colocación, en el tablón de Bronce.",
-    "pot": "Los dos ponen las mismas monedas. El ganador se lo lleva todo, menos un {fee}%.",
-    "cap": "En el tablón {tier} un duelo lleva hasta {n} monedas por cabeza.",
-    "limits": "Hasta {max} duelos a la vez, y los mismos dos deportistas una vez por semana."
-  },
+  "term": {},
   "new": "Nuevo duelo",
   "f": {
     "kind": "Qué",
@@ -3514,141 +3329,14 @@ es.ranked = {
     "one": "{n} día",
     "other": "{n} días"
   },
-  "when": "Empieza mañana y dura {days}.",
-  "postFree": "Publicar",
-  "postStake": "Publicar por {n} monedas",
-  "posted": "Duelo publicado en el tablón {tier}.",
-  "stakeNote": "{n} monedas salen de tu cartera ahora. Si nadie lo acepta antes de que empiece, te las devolvemos."
+  "posted": "Duelo publicado en el tablón {tier}."
 };
 
 es.mkt = {
-  "title": "Mercados",
-  "market": "Mercado {n}",
-  "locked": "Nivel {n}",
-  "empty": "Vacío",
-  "buildLead": "Construye un mercado en este sitio. Vende lo que pongas mientras entrenas.",
-  "buildMarket": "Construir mercado {n}",
-  "levelInfo": "Nivel {l} · {open} huecos · {cap} por hueco",
-  "upgrade": "Mejorar",
-  "top": "Nivel máximo",
-  "traffic": {
-    "quiet": "Tranquilo",
-    "busy": "Concurrido",
-    "bustling": "Animado",
-    "festival": "Festival"
-  },
-  "trafficNext": "{min} de {next} min esta semana",
-  "trafficTop": "{min} min esta semana",
-  "demand": "+30 % demanda",
-  "specialty": "Especialidad +10 %",
-  "collect": "Cobrar",
-  "restock": "Reponer todo",
-  "vip": "¡Día de brick! Un VIP comprará todo tu mejor mercado.",
-  "vipGo": "Vender ×1,5",
-  "buy": "Comprar",
-  "sell": "Reponer",
-  "shelfFull": "La estantería ya está llena",
-  "onShelf": "Ya está en una estantería: tócala para rellenarla",
-  "needsRestock": "El mercado {n} necesita reponer",
-  "outOfStock": "El mercado {n} se ha quedado sin existencias",
-  "collectAll": "Recoger de todos los mercados",
-  "pick": "Elige una estantería",
-  "cancel": "Cancelar",
-  "soon": "Los mercados abren tras la próxima actualización. Desliza para actualizar.",
-  "shops": {
-    "gym": "Tienda de gimnasio",
-    "bike": "Tienda de bici",
-    "run": "Tienda de carrera",
-    "swim": "Tienda de natación"
-  },
-  "sports": {
-    "gym": "Gym",
-    "bike": "Bici",
-    "run": "Correr",
-    "swim": "Nadar"
-  },
-  "put": "{n} × {item} en la estantería",
-  "tapSpot": "Construye antes un mercado.",
-  "lockedToast": "Se desbloquea con el mercado a nivel {n}.",
-  "noneHeld": "No tienes ninguno. Compra antes.",
-  "buyTitle": "Comprar {item}",
-  "each": "{price} cada uno · se vende a {sell}",
-  "heldNow": "Tienes {n}",
-  "howMany": "Cuántos",
-  "buyGo": "Comprar {n}",
-  "storeFull": "Tu almacén guarda 1000 de cada artículo.",
-  "bought": "Has comprado {n} × {item}",
-  "emptyHint": "Elige un artículo abajo y pulsa Reponer.",
-  "built": "¡El mercado {n} está abierto!",
-  "upgraded": "El mercado {n} ya es nivel {l}",
-  "collected": "+{n} monedas",
-  "nothing": "Aún no se ha vendido nada.",
-  "restocked": "Estanterías repuestas",
-  "crateUsed": "Caja usada: estanterías llenas gratis",
-  "vipDone": "¡El VIP ha pagado {n} monedas!",
-  "crate": "Caja",
-  "items": {
-    "run-socks": "Calcetines de correr",
-    "run-headband": "Cinta para el pelo",
-    "run-cap": "Gorra de correr",
-    "run-flask": "Botellín blando",
-    "run-gels": "Geles energéticos",
-    "run-trainers": "Zapatillas",
-    "run-shorts": "Pantalón corto",
-    "run-singlet": "Camiseta de tirantes",
-    "run-belt": "Cinturón de carrera",
-    "run-vest": "Chaleco de hidratación",
-    "run-shades": "Gafas de sol",
-    "run-hrstrap": "Banda de pulso",
-    "run-watch": "Reloj deportivo",
-    "run-racers": "Zapatillas de carbono",
-    "run-gold-watch": "Reloj de oro",
-    "bike-bottle": "Bidón",
-    "bike-gloves": "Guantes de ciclismo",
-    "bike-pump": "Bomba",
-    "bike-repair": "Kit de reparación",
-    "bike-cap": "Gorra de ciclismo",
-    "bike-lights": "Luces",
-    "bike-bars": "Barritas energéticas",
-    "bike-jersey": "Maillot",
-    "bike-shoes": "Zapatillas de ciclismo",
-    "bike-helmet": "Casco",
-    "bike-computer": "Ciclocomputador",
-    "bike-pedals": "Pedales automáticos",
-    "bike-aero": "Acoples",
-    "bike-wheel": "Rueda de perfil",
-    "bike-gold-frame": "Cuadro de oro",
-    "swim-cap": "Gorro de natación",
-    "swim-goggles": "Gafas de natación",
-    "swim-plugs": "Tapones",
-    "swim-towel": "Toalla",
-    "swim-kickboard": "Tabla",
-    "swim-buoy": "Pull buoy",
-    "swim-paddles": "Palas",
-    "swim-fins": "Aletas",
-    "swim-snorkel": "Tubo frontal",
-    "swim-mirror": "Gafas espejo",
-    "swim-bag": "Bolsa de natación",
-    "swim-robe": "Albornoz",
-    "swim-trisuit": "Mono de triatlón",
-    "swim-wetsuit": "Neopreno",
-    "swim-gold-goggles": "Gafas de oro",
-    "gym-rope": "Comba",
-    "gym-bands": "Gomas elásticas",
-    "gym-shaker": "Batidora",
-    "gym-towel": "Toalla de gimnasio",
-    "gym-mat": "Esterilla",
-    "gym-gloves": "Guantes de pesas",
-    "gym-roller": "Rodillo",
-    "gym-dumbbells": "Mancuernas",
-    "gym-kettlebell": "Pesa rusa",
-    "gym-protein": "Proteína",
-    "gym-medball": "Balón medicinal",
-    "gym-belt": "Cinturón lumbar",
-    "gym-massager": "Pistola de masaje",
-    "gym-boots": "Botas de recuperación",
-    "gym-gold-kettlebell": "Pesa rusa de oro"
-  }
+  "traffic": {},
+  "shops": {},
+  "sports": {},
+  "items": {}
 };
 es.gear.err["locked"] = "Eso está bloqueado en este nivel de mercado.";
 es.gear.err["too_many"] = "En tu almacén no caben tantos.";
@@ -3660,13 +3348,13 @@ es.gear.err["no_brick"] = "El VIP solo viene en un día de brick.";
 
 // los constructores de la base de una parcela (builders.js)
 Object.assign(es.cp.item, { "builder-blue": "Caseta del constructor azul", "builder-red": "Caseta del constructor rojo", "builder-green": "Caseta del constructor verde", "builder-gold": "Caseta del constructor dorado" });
-es.builder = {"title": "Constructores", "about": "Tus constructores hacen las obras de tu base. Empiezas con uno: contrata más aquí y pon sus casetas donde quieras en el césped, giradas como quieras.", "name": {"blue": "Constructor azul", "red": "Constructor rojo", "green": "Constructor verde", "gold": "Constructor dorado"}, "hired": "Contratado", "soon": "Pronto", "buyAria": "Contratar al {name} por {cost} monedas", "hiredToast": "ya trabaja para ti. Su caseta está en el césped: tócala para moverla o girarla."};
+es.builder = {"name": {"blue": "Constructor azul", "red": "Constructor rojo", "green": "Constructor verde", "gold": "Constructor dorado"}, "hired": "Contratado", "soon": "Pronto", "buyAria": "Contratar al {name} por {cost} monedas", "hiredToast": "ya trabaja para ti. Su caseta está en el césped: tócala para moverla o girarla."};
 
 // the gel stand (gel-stand-view.js)
-es.gels = {"title": "Puesto de geles", "level": "Nivel {n}", "close": "Cerrar", "music": "Música", "toMenu": "Volver a los geles", "about": "Elige un gel para preparar. Aumenta la XP de tu próximo entreno.", "preview": "Vista previa: los carbos y el stock de aquí se guardan en este dispositivo por ahora.", "boost": "+{n}% XP", "sportBoost": "+{n}% en {sport}", "cost": "{n} g de carbos", "locked": "Se abre en el nivel {n}", "free": "gratis", "buyAria": "Comprar un {ing} por {n} g de carbos", "start": "Empezar", "made": "{name} hecho", "bagged": "Está en tu bolsa. Actívalo antes de tu próximo entreno.", "again": "Hacer otro", "starsAria": "{n} de 3 estrellas", "sport": {"run": "carrera", "bike": "salida en bici"}, "name": {"classic": "Gel clásico", "honey": "Gel de miel", "caffeine": "Gel con cafeína", "maple": "Gel de arce", "beet": "Gel de remolacha", "hydro": "Gel hidro", "race": "Gel de carrera"}, "ing": {"malto": "Maltodextrina", "fructose": "Fructosa", "honey": "Miel", "maple": "Sirope de arce", "beet": "Zumo de remolacha", "salt": "Sal", "caffeine": "Cafeína", "water": "Agua"}, "step": {"pour": "Mide {ing}", "shake": "Echa {ing} con el cacillo", "salt": "Echa la sal con el cacillo", "drops": "{n} gotas de cafeína", "stir": "Remueve {n} veces", "fill": "Llena un sobre", "seal": "Ciérralo"}, "hint": {"pour": "Llena el vaso bajo su grifo y viértelo poco a poco en la jarra hasta la línea verde del medidor. Suelta para terminar.", "shake": "Arrastra un cacillo de su bandeja sobre la jarra y agítalo. Suelta en el verde.", "drops": "Coge el gotero de la barra y ponlo sobre la jarra. Suelta tras {n} gotas.", "stir": "Coge las varillas y remueve en círculos por la jarra.", "pouch": "Coge un sobre vacío de la caja y ponlo en la encimera.", "fill": "Arrastra la jarra sobre el sobre y mantén. Suelta en la línea roja.", "seal": "Coge la selladora y deslízala por la parte de arriba del sobre.", "snip": "Coge las tijeras y corta la bolsa por su línea de puntos. Se vierte sola."}, "judge": {"exact": "¡Exacto!", "good": "Bien", "over": "¡Te pasaste!", "under": "Te quedaste corto", "binned": "A la papelera"}, "unknown": "Un gel nuevo", "nextLevel": "El nivel {n} abre un gel nuevo y más fuerte.", "stepOf": "Paso {i} de {n}: {step}", "ready": "{n} pasos para hacerlo.", "menu": "Hacer geles", "upgrade": "Mejorar al nivel {n}", "buildHours": "{h} h de obra", "coinsHave": "Tienes {n} monedas", "upgradeGo": "Mejorar", "building": "Construyendo el nivel {n}", "buildKeeps": "el puesto sigue funcionando mientras", "finishNow": "Terminar ya", "hm": "{h} h {m} min", "ms": "{m} min {s} s", "topLevel": "Nivel máximo: todos los geles abiertos.", "readyGo": "Toca Empezar. ¿Se derramó? Arrastra la jarra a la papelera.", "restock": "Toca un tarro atenuado, o una bandeja con +, para reponerlo con carbos.", "dumped": "A la papelera. Repón y empieza de nuevo.", "making": "Haciendo un {name}…", "jugAria": "Jarra medidora. Arrástrala a la papelera para tirarla.", "slotAria": "{ing}, quedan {n}", "glassAria": "Vaso medidor, lleno al {n}%", "boxAria": "Caja de sobres vacíos", "sachetAria": "Una bolsa de {ing}. Córtala por su línea de puntos con las tijeras."};
+es.gels = {"title": "Puesto de geles", "level": "Nivel {n}", "close": "Cerrar", "music": "Música", "toMenu": "Volver a los geles", "about": "Elige un gel para preparar. Aumenta la XP de tu próximo entreno.", "preview": "Vista previa: los carbos y el stock de aquí se guardan en este dispositivo por ahora.", "boost": "+{n}% XP", "sportBoost": "+{n}% en {sport}", "locked": "Se abre en el nivel {n}", "buyAria": "Comprar un {ing} por {n} g de carbos", "start": "Empezar", "made": "{name} hecho", "bagged": "Está en tu bolsa. Actívalo antes de tu próximo entreno.", "again": "Hacer otro", "starsAria": "{n} de 3 estrellas", "sport": {"run": "carrera", "bike": "salida en bici"}, "name": {"classic": "Gel clásico", "honey": "Gel de miel", "caffeine": "Gel con cafeína", "maple": "Gel de arce", "beet": "Gel de remolacha", "hydro": "Gel hidro", "race": "Gel de carrera"}, "ing": {"malto": "Maltodextrina", "fructose": "Fructosa", "honey": "Miel", "maple": "Sirope de arce", "beet": "Zumo de remolacha", "salt": "Sal", "caffeine": "Cafeína", "water": "Agua"}, "step": {"pour": "Mide {ing}", "shake": "Echa {ing} con el cacillo", "salt": "Echa la sal con el cacillo", "drops": "{n} gotas de cafeína", "stir": "Remueve {n} veces", "fill": "Llena un sobre", "seal": "Ciérralo"}, "hint": {"pour": "Llena el vaso bajo su grifo y viértelo poco a poco en la jarra hasta la línea verde del medidor. Suelta para terminar.", "shake": "Arrastra un cacillo de su bandeja sobre la jarra y agítalo. Suelta en el verde.", "drops": "Coge el gotero de la barra y ponlo sobre la jarra. Suelta tras {n} gotas.", "stir": "Coge las varillas y remueve en círculos por la jarra.", "pouch": "Coge un sobre vacío de la caja y ponlo en la encimera.", "fill": "Arrastra la jarra sobre el sobre y mantén. Suelta en la línea roja.", "seal": "Coge la selladora y deslízala por la parte de arriba del sobre.", "snip": "Coge las tijeras y corta la bolsa por su línea de puntos. Se vierte sola."}, "judge": {"exact": "¡Exacto!", "good": "Bien", "over": "¡Te pasaste!", "under": "Te quedaste corto", "binned": "A la papelera"}, "unknown": "Un gel nuevo", "nextLevel": "El nivel {n} abre un gel nuevo y más fuerte.", "stepOf": "Paso {i} de {n}: {step}", "ready": "{n} pasos para hacerlo.", "menu": "Hacer geles", "upgrade": "Mejorar al nivel {n}", "buildHours": "{h} h de obra", "coinsHave": "Tienes {n} monedas", "upgradeGo": "Mejorar", "building": "Construyendo el nivel {n}", "buildKeeps": "el puesto sigue funcionando mientras", "hm": "{h} h {m} min", "ms": "{m} min {s} s", "topLevel": "Nivel máximo: todos los geles abiertos.", "readyGo": "Toca Empezar. ¿Se derramó? Arrastra la jarra a la papelera.", "restock": "Toca un tarro atenuado, o una bandeja con +, para reponerlo con carbos.", "dumped": "A la papelera. Repón y empieza de nuevo.", "jugAria": "Jarra medidora. Arrástrala a la papelera para tirarla.", "slotAria": "{ing}, quedan {n}", "glassAria": "Vaso medidor, lleno al {n}%", "boxAria": "Caja de sobres vacíos", "sachetAria": "Una bolsa de {ing}. Córtala por su línea de puntos con las tijeras."};
 es.floorPaint = {"locked": "Compra este suelo en la tienda: cada día sale uno.", "move": "Mover", "title": "Pintar el suelo", "open": "Pintar el suelo", "short": "Suelo", "brush": "Pintar", "rect": "Cuadro", "erase": "Borrar", "undo": "Deshacer", "done": "Listo", "mat": {"grass-lush": "Césped frondoso", "turf-stripes": "Césped a rayas", "gravel": "Grava", "stone-paving": "Losas de piedra", "cobble": "Adoquines", "slate": "Pizarra", "pebbles": "Guijarros", "composite-deck": "Tarima", "pool-deck": "Baldosa de piscina", "sand": "Arena", "clay-court": "Tierra batida", "rubber-track": "Pista roja", "blue-track": "Pista azul", "flowerbed": "Parterre", "club-parquet": "Parqué", "club-carpet": "Moqueta azul", "club-green-carpet": "Moqueta escocesa", "club-terrazzo": "Terrazo", "gym-mat": "Esterillas de gimnasio", "hall-wood": "Madera de pabellón", "polished-concrete": "Hormigón pulido", "locker-tiles": "Azulejos de vestuario", "spa-mosaic": "Mosaico de spa", "carpet-runner": "Moqueta estampada"}};
 es.floorPaint.layer = {"floor": "Suelo", "walls": "Muros"};
-es.walls = {"open": "Construir muros", "lay": "Muro", "left": "Quedan {n}", "full": "+5 al siguiente nivel", "style": {"brick": "Ladrillo", "glass": "Cristal", "hedge": "Seto", "panel": "Panel del club"}};
+es.walls = {"left": "Quedan {n}", "full": "+5 al siguiente nivel", "style": {"brick": "Ladrillo", "glass": "Cristal", "hedge": "Seto", "panel": "Panel del club"}};
 es.coffee = {"adminReset": "Reiniciar el café de los constructores y los clientes de hoy", "adminResetNote": "Admin, para pruebas: todos los constructores pueden tomar café otra vez y el recuento de clientes de hoy empieza de cero.", "adminResetDone": "Cafetería reiniciada", "title": "Cafetería", "level": "Nivel {n}", "close": "Cerrar", "preview": "Vista previa: las monedas de aquí se guardan en este dispositivo por ahora.", "menu": "Carta", "open": "Abierto", "closed": "Cerrado", "signOpen": "La cafetería está abierta. Toca para cerrarla.", "signClosed": "La cafetería está cerrada. Toca para abrirla.", "make": "Preparar café", "nextIn": "Siguiente cliente", "today": "{n} de {cap} servidos hoy", "allServed": "Ya están los {cap} de hoy. ¡Vuelve mañana!", "closedNote": "Cerrado: llama a un constructor para su café.", "builderAria": "Preparar un café para el constructor {who}", "back": "vuelve en {h} h", "builder": {"blue": "Azul", "red": "Rojo", "green": "Verde", "gold": "Dorado"}, "wants": "¡Un {drink}, por favor!", "starsAria": "{n} de 3 estrellas", "paid": "+{n} monedas", "cut": "Su próxima obra, {n} min más rápida", "next": "Siguiente", "swipeUp": "Desliza la taza hacia arriba para servirla", "hold": "Mantén", "brewStart": "Sacar el café", "brewStop": "Parar el café", "milk": "leche", "oat": "leche de avena", "drink": {"espresso": "espresso", "americano": "americano", "latte": "latte", "cappuccino": "capuchino", "iced-latte": "latte con hielo", "mocha": "moca", "flat-white": "flat white", "caramel-macchiato": "macchiato de caramelo", "affogato": "affogato", "cold-brew": "cold brew", "protein-mocha": "moca proteico", "honey-oat-latte": "latte de avena y miel"}, "syrup": {"vanilla": "vainilla", "caramel": "caramelo", "hazelnut": "avellana", "chocolate": "chocolate", "berry": "frutos rojos", "maple": "arce"}, "top": {"cream": "nata", "cocoa": "cacao", "cinnamon": "canela", "icecream": "helado"}, "hint": {"grind": "Mantén el botón para moler. Suelta cuando el café llegue a la línea discontinua.", "tamp": "Arrastra el portafiltro a la alfombrilla, coge el prensador y mantenlo sobre el café un segundo.", "lock": "Arrastra el portafiltro hasta la máquina.", "brew": "Toca el botón verde para sacar el café y tócalo otra vez para parar en el verde.", "water": "Mantén el grifo de agua caliente para completarlo. Suelta en el verde.", "carton": "Abre la nevera y echa la {milk} en la jarra.", "steam": "Mantén la jarra bajo el vaporizador. Suelta en el verde.", "pour": "Vierte la leche en la taza.", "ice": "Toca el cubo de hielo {n} veces.", "syrup": "{n} pulsaciones de {syrup}.", "top": "Añade {top}.", "serve": "Desliza la taza hacia arriba hasta la ventanilla."}, "judge": {"exact": "¡Perfecto!", "good": "Bien", "over": "¡Demasiado!", "under": "Muy poco", "wrongMilk": "¡Esa leche no!"}};
 es.jobs = {"of": "Nivel {n} de {max}", "level": "Nivel {n}", "building": "Mejorando a nivel {n}", "top": "Nivel {n}: el máximo", "onIt": "{who} está en ello", "takes": "Tarda {t}", "hours": "{n} h", "days": "{n} días", "hm": "{h} h {m} min", "ms": "{m} min {s} s", "dh": "{d} d {h} h", "pick": "¿Quién lo construye?", "free": "Libre", "notHired": "Contrátalo en la tienda", "pickAria": "Constructor {who}: {note}", "closed": "Los constructores aún no pueden trabajar aquí: inicia sesión o vuelve a intentarlo pronto.", "nobody": "Todos tus constructores están ocupados.", "go": "Mejorar a nivel {n}", "started": "{who} ha empezado con {name}.", "upgrade": "Mejorar", "who": {"blue": "Azul", "red": "Rojo", "green": "Verde", "gold": "Dorado"}};
 Object.assign(es.gear.err, {"unknown_target": "Eso no se puede mejorar.", "top": "Ya está al máximo.", "busy_target": "Ya hay un constructor en ello.", "not_hired": "Ese constructor aún no está contratado.", "builder_busy": "Ese constructor está ocupado."});
@@ -3683,11 +3371,11 @@ es.skin = Object.assign(es.skin || {}, {"frostbite": "Frostbite", "heartbreaker"
 
 export default es;
 
-Object.assign(es.jobs, {"hallLow": "Primero mejora el vestuario a nivel {n}.", "hallGives": "Permite a tus otros edificios llegar a nivel {n}", "hallUpAria": "Vestuario, nivel {n}. Mejorarlo", "hallBusyAria": "Un constructor está llevando el vestuario a nivel {n}"});
+Object.assign(es.jobs, {"hallLow": "Primero mejora el vestuario a nivel {n}.", "hallGives": "Permite a tus otros edificios llegar a nivel {n}"});
 Object.assign(es.gear.err, {"hall_low": "Primero mejora el vestuario."});
-Object.assign(es.jobs, {"inUse": "El constructor está mejorando {name}: listo en {t}.", "busyOpen": "Mejorando"});
+Object.assign(es.jobs, {"inUse": "El constructor está mejorando {name}: listo en {t}."});
 Object.assign(es.gear.err, {"idle": "Ese constructor no tiene trabajo.", "cooldown": "Esa habilidad aún está descansando."});
-es.crewInfo = {"info": "Info", "infoAria": "Sobre el constructor {who}", "level": "Constructor", "role": {"blue": "Jefe de mecánicos", "red": "Especialista en velocidad", "green": "Compañero de equipo", "gold": "Maestro constructor"}, "about": {"blue": "Lleva el taller. Firme, cuidadoso, nunca deja un tornillo suelto.", "red": "Manos rápidas, pies más rápidos. Le encanta trabajar contra el reloj.", "green": "Ayuda a quien lo necesite y hace que todos terminen antes.", "gold": "Ha construido todo tipo de pistas. Los grandes trabajos son lo suyo."}, "ability": {"blue": "Trabajo urgente", "red": "Turbo", "green": "Trabajo en equipo", "gold": "Toque maestro"}, "does": {"blue": "Quita 1 hora a su trabajo.", "red": "Quita una cuarta parte del tiempo que le queda a su trabajo.", "green": "Quita 30 minutos a cada trabajo en marcha.", "gold": "Quita 3 horas a su trabajo."}, "rest": "Descansa {t} tras usarla", "job": "Trabajando en", "noJob": "Sin trabajo ahora", "noJobNote": "Las habilidades funcionan mientras tiene un trabajo.", "use": "Usar", "ready": "Lista", "again": "Lista en {t}", "used": "¡{who} usó {name}!", "soon": "Las habilidades llegan pronto.", "notHired": "Contrátalo en la tienda", "abilityHead": "Habilidad activa", "jobHead": "Trabajo", "stat": {"ability": "Habilidad", "effect": "Efecto", "rest": "Descanso", "status": "Estado"}, "effect": {"blue": "−1 h", "red": "−25%", "green": "−30 min cada", "gold": "−3 h"}, "status": {"busy": "Trabajando", "free": "Libre", "off": "Sin contratar"}, "useName": "Usar {name}"};
+es.crewInfo = {"role": {"blue": "Jefe de mecánicos", "red": "Especialista en velocidad", "green": "Compañero de equipo", "gold": "Maestro constructor"}, "about": {"blue": "Lleva el taller. Firme, cuidadoso, nunca deja un tornillo suelto.", "red": "Manos rápidas, pies más rápidos. Le encanta trabajar contra el reloj.", "green": "Ayuda a quien lo necesite y hace que todos terminen antes.", "gold": "Ha construido todo tipo de pistas. Los grandes trabajos son lo suyo."}, "ability": {"blue": "Trabajo urgente", "red": "Turbo", "green": "Trabajo en equipo", "gold": "Toque maestro"}, "does": {"blue": "Quita 1 hora a su trabajo.", "red": "Quita una cuarta parte del tiempo que le queda a su trabajo.", "green": "Quita 30 minutos a cada trabajo en marcha.", "gold": "Quita 3 horas a su trabajo."}, "rest": "Descansa {t} tras usarla", "noJob": "Sin trabajo ahora", "noJobNote": "Las habilidades funcionan mientras tiene un trabajo.", "again": "Lista en {t}", "used": "¡{who} usó {name}!", "soon": "Las habilidades llegan pronto.", "notHired": "Contrátalo en la tienda", "jobHead": "Trabajo", "stat": {"ability": "Habilidad", "effect": "Efecto", "rest": "Descanso", "status": "Estado"}, "effect": {"blue": "−1 h", "red": "−25%", "green": "−30 min cada", "gold": "−3 h"}, "status": {"busy": "Trabajando", "free": "Libre", "off": "Sin contratar"}, "useName": "Usar {name}"};
 es.bottle = {"title": "Botellas", "note": "Las botellas salen de los cofres de entrenamiento: cuanto más raro el cofre, más y más fuertes. Solo funciona una de cada tipo a la vez.", "drink": "Beber", "drinkAria": "Beber {name}", "held": "Tienes", "effect": "Efecto", "strength": "Fuerza", "working": "Activa", "until": "Activa · quedan {t}", "charging": "Esperando tu próximo cofre", "none": "Aún no tienes botellas. Abre cofres de entrenamiento para encontrarlas.", "why": {"none": "Ninguna", "active": "Activa", "fuel": "Combustible activo", "idle": "Ningún constructor trabajando", "soon": "Muy pronto"}, "whyLong": {"none": "No tienes ninguna.", "active": "Todavía hay una activa.", "fuel": "Ya tienes otro combustible activo. Solo funciona uno a la vez.", "idle": "Ningún constructor está trabajando, así que se desperdiciaría.", "soon": "Esta aún no ha salido."}, "recovery-mix": {"name": "Mezcla de recuperación", "does": "Llena tu energía al máximo.", "effect": "Energía llena", "blurb": "Corta, aislada y helada. De vuelta en pie de un trago.", "drunk": "¡Energía llena!"}, "electro-surge": {"name": "Subidón de electrolitos", "does": "+50% de XP en cada entrenamiento durante las próximas 24 horas.", "effect": "+50% XP · 24 h", "blurb": "Azul eléctrico y burbujeante. Cada sesión de hoy cuenta más.", "drunk": "¡+50% de XP durante 24 horas!"}, "build-brew": {"name": "Brebaje de obra", "does": "Tus constructores trabajan 10 veces más rápido durante una hora: hasta 9 horas menos en cada trabajo en marcha.", "effect": "Constructores ×10 · 1 h", "blurb": "El secreto de los constructores. Un sorbo y los martillos vuelan.", "drunk": "¡Tus constructores vuelan!"}, "chest-charge": {"name": "Cargador de cofres", "does": "Tu próximo cofre de entrenamiento sale una rareza más alta.", "effect": "Próximo cofre +1 rareza", "blurb": "Violeta, tallada como una gema, vibrando. Lo próximo que ganes será mejor.", "drunk": "¡Tu próximo cofre está cargado!"}, "vo2-max": {"name": "VO2 Max", "does": "Tu próxima carrera en el estadio: tu equipo cuenta como su nivel máximo.", "effect": "Equipo máximo · 1 carrera", "blurb": "Carmesí y veloz. Llega con las carreras del estadio.", "drunk": "¡Listo para correr!"}};
 Object.assign(es.chest, {"charged": "Cargado", "bottle": "Botella", "bottles": "Botellas", "bottlesWhere": "en tu inventario"});
 Object.assign(es.gear.err, {"bottle_none": "No tienes esa botella.", "bottle_active": "Esa botella todavía está activa."});
@@ -3695,32 +3383,15 @@ es.gear.fuel['electro-surge'] = {"name": "Subidón de electrolitos", "blurb": "A
 es.wardrobe.bikeFit = {"open": "Ajustar la bici", "title": "Ajuste de la bici", "bike": "Bici", "level": "Nivel {n}", "play": "Pedalear", "view": {"side": "Lado", "front": "Frente", "back": "Detrás", "game": "Juego", "hands": "Manos"}, "group": {"seat": "Asiento", "back": "Espalda y cabeza", "shoulders": "Hombros", "hands": "Manos", "wrists": "Muñecas", "grip": "Agarre", "feet": "Pies", "speed": "Velocidad", "bike": "Esta bici (nivel {n})"}, "key": {"seatF": "Adelante", "seatU": "Arriba", "lean": "Inclinación", "headUp": "Cabeza arriba", "shDown": "Abajo", "shFwd": "Adelante", "handF": "Adelante", "handU": "Arriba", "handW": "Más abiertas", "elbowOut": "Codos fuera", "elbowDown": "Codos abajo", "wristB": "Doblar", "wristT": "Girar", "wristS": "Lado", "grip": "Dedos", "thumb": "Pulgares", "footF": "Adelante", "footU": "Arriba", "toeU": "Puntas abajo", "kneeOut": "Rodillas fuera", "rpm": "Pedaleo", "x": "Derecha", "y": "Arriba", "z": "Adelante", "s": "Tamaño"}, "bikeNote": "Solo si esta bici queda un poco desplazada. La postura de arriba vale para todas las bicis.", "reset": "Restablecer este cuerpo y bici", "copy": "Copiar ajuste", "copied": "Ajuste copiado: pégaselo a Claude", "note": "El ajuste se guarda en este teléfono. Cópialo y pégaselo a Claude para que sea igual para todos."};
 Object.assign(es.cp.item, {"pool": "Piscina", "hot-tub": "Jacuzzi", "massage-gun": "Estación de pistola de masaje", "boots": "Botas de compresión", "sauna": "Sauna de infrarrojos", "float-pod": "Cápsula de flotación", "contrast-plunge": "Baño frío y caliente", "hydro-treadmill": "Cinta subacuática", "cryo": "Cámara de crioterapia", "hyperbaric": "Cámara hiperbárica", "antigrav-treadmill": "Cinta antigravedad", "cone-stack": "Pila de conos", "agility-ladder": "Escalera de agilidad", "kickboards": "Tablas de natación", "hydration-table": "Mesa de hidratación", "hurdles": "Vallas", "start-blocks": "Tacos de salida", "pool-start-block": "Poyete de salida", "buoy-bin": "Cubo de pull buoys", "shoe-wall": "Muro de zapatillas", "towel-cart": "Carrito de toallas", "pool-bench": "Banco de piscina", "fins-rack": "Estante de aletas", "pool-shower": "Ducha de piscina", "diving-board": "Trampolín", "pool-pace-clock": "Reloj de ritmo de piscina", "watch-dock": "Base de relojes", "run-pace-clock": "Reloj de ritmo de carrera", "finish-arch": "Arco de meta", "water-fountain": "Fuente de agua", "podium": "Podio de ganadores", "legend-statue": "Estatua del corredor"});
 Object.assign(es.cp.item, {"club-half-wall": "Media pared", "club-half-wall-corner": "Esquina de media pared", "club-arch-wall": "Pared con arco", "club-doorway-wall": "Pared con puerta", "club-pillar": "Columna", "club-bookcase-divider": "Estantería divisoria", "club-planter-divider": "Jardinera divisoria", "club-folding-screen": "Biombo", "club-rope-posts": "Postes con cordón", "club-dais": "Tarima"});
-es.testLevels = {"badge": "Nv", "title": "Probar niveles", "short": "Niveles", "note": "Solo en este teléfono, para probar: elige el nivel de la base y el de cada objeto. Todos los objetos con niveles están en tu almacén para colocarlos.", "base": "Base", "platform": "Tema de la plataforma", "group": {"core": "Básicos", "machine": "Máquinas de recuperación", "decor": "Decoración (una versión)"}, "unlocks": "se desbloquea en {n}", "up": "Subir nivel", "down": "Bajar nivel", "reset": "Volver a los niveles reales"};
+es.testLevels = {"title": "Probar niveles", "note": "Solo en este teléfono, para probar: elige el nivel de la base y el de cada objeto. Todos los objetos con niveles están en tu almacén para colocarlos.", "base": "Base", "platform": "Tema de la plataforma", "group": {"core": "Básicos", "machine": "Máquinas de recuperación", "decor": "Decoración (una versión)"}, "unlocks": "se desbloquea en {n}", "up": "Subir nivel", "down": "Bajar nivel", "reset": "Volver a los niveles reales"};
 es.kit = {"title": "Tienda de equipación", "turns": "Nueva equipación en", "section": {"cycling": "Ciclismo", "running": "Carrera", "gym": "Gimnasio", "swimming": "Natación", "casual": "Casual"}, "sectionLabel": "Sección", "buyAria": "Comprar {name} por {n} monedas", "bought": "{name} es tuyo. Póntelo en el vestuario.", "wear": "Ponértelo", "note": "Solo estética: la equipación nunca cambia una puntuación ni tu XP.", "ownedNote": "Es tuyo: póntelo en el vestuario.", "classic": "Equipación clásica", "tryAria": "Probarte {name}"};
 es.gear.err["not_today"] = "Esa equipación ya no está en la estantería: cambió a medianoche (UTC).";
 es.gear.err["shop_only"] = "Ese conjunto solo se vende en la tienda de equipación.";
-es.siege = {"title": "Asedio del fin de semana", "warTitle": "Guerra de clubes", "modes": "Tablero", "modeSiege": "Asedio", "modeWar": "Guerra de clubes", "you": "Tú", "yourTurn": "Tu turno", "movesLeft": "Te quedan {n} movimientos", "moves": "Movimientos", "access": "Terreno que puedes pisar", "terrainOf": {"swim": "Agua: has nadado en las últimas 48 h", "bike": "Colinas: has rodado en las últimas 48 h", "run": "Carreteras: has corrido en las últimas 48 h"}, "move": "Mover", "hit": "Golpear al jefe", "hitFort": "Golpear su fuerte", "practice": "Tablero de práctica: se queda en este móvil y no da nada. El tablero real del club llegará con el servidor.", "real": "Tus movimientos y terreno salen de tus {n} entrenos de Strava de este fin de semana. El tablero es de práctica por ahora.", "how": "Cómo funciona el tablero", "rule1": "Cada 20 minutos en movimiento te dan un movimiento, hasta 6 al día. Cada casilla cuesta uno.", "rule2": "El agua, las colinas y las carreteras solo se abren si nadaste, rodaste o corriste en las últimas 48 horas.", "rule3": "Los km ponderados de tu entreno son tu golpe: 1 km nadando = 3 km corriendo = 9 km en bici.", "rule4": "Las bonificaciones (estar cerca, el deporte débil del jefe, rebufos, triángulos de relevo, avituallamientos, hora del club) suman como mucho +60%.", "rule5": "Cada noche el jefe golpea las casillas rojas: quien esté allí cuenta la mitad en su próximo entreno.", "rule6": "A media vida el jefe levanta un escudo; su deporte débil lo rompe. El último 10% solo cae desde el anillo de la arena.", "war1": "De lunes a jueves, tu club contra otro del mismo tamaño y ritmo.", "war2": "Mantén banderas en la fila central: +8% cada una a cada golpe.", "war3": "No puedes atravesar a sus atletas. Solo puedes empujar a uno si tus últimas 24 horas pesaron más.", "war4": "Los atletas en tus dos filas de casa defienden tu fuerte: 5% cada uno, 30% como mucho.", "war5": "Solo ves dos casillas alrededor de tus atletas.", "weakTo": "Débil a {sport}", "noWeak": "Sin deporte débil", "sport": {"swim": "natación", "bike": "ciclismo", "run": "carrera"}, "stance": "Hoy le gusta {terrain}", "terrain": {"grass": "Césped", "road": "Carretera", "hill": "Colina", "water": "Agua", "aid": "Avituallamiento", "arena": "Arena", "camp": "Campamento", "flag": "Bandera", "fort": "Fuerte"}, "needs": {"swim": "necesita nadar", "bike": "necesita rodar", "run": "necesita correr"}, "strikes": "El jefe golpea {n} casillas en", "theirFort": "Su fuerte", "ourFort": "Nuestro fuerte", "flagsHeld": "Banderas: {n}", "defence": "su defensa {n}%", "bonus": {"depth": "Cerca", "weakness": "Punto débil", "stance": "Postura", "draft": "Rebufo", "relay": "Relevo", "aid": "Avituallamiento", "clubHour": "Hora del club", "breakaway": "Escapada", "flag": "Banderas"}, "noBonus": "Sin bonificación aquí. Acércate al jefe o ponte junto a un compañero.", "capAria": "Bonificación {n}% del 60% máximo", "capped": "al máximo", "yourHit": "Tu último entreno de {sport}, {km} km, golpea por {dmg}", "onAid": "en el avituallamiento: la mitad", "noMoves": "No te quedan movimientos. Entrena para ganar más: uno cada 20 minutos.", "reachSay": "{n} casillas a tu alcance. Toca una para ir.", "cantPush": "Las últimas 24 horas de {name} pesaron más: no puedes empujarle.", "movedSay": "Ahora en {terrain}. Te quedan {n} movimientos.", "onStrike": "Cuidado: el jefe golpea esta casilla esta noche.", "fortDown": "¡Su fuerte ha caído!", "bossDown": "¡El jefe ha caído!", "live": "El tablero real de tu club: {n} entrenos nuevos para golpear.", "off": {"signedOut": "Inicia sesión y únete a un club para jugar de verdad.", "noClub": "Únete a un club para jugar de verdad.", "closed": "El tablero real abre en su ventana (Asedio vie-dom, Guerra de clubes lun-jue, UTC).", "waiting": "Esperando a otro club para esta semana.", "server": "No se pudo conectar con el tablero del club."}, "err": {"no_moves": "Sin movimientos: entrena para ganar más (uno cada 20 minutos).", "unreachable": "No puedes llegar ahí: revisa tus movimientos y el terreno.", "cant_push": "Las últimas 24 horas de {name} pesan más que las tuyas: no puedes empujarle.", "push_blocked": "No hay dónde empujarle.", "not_next": "Solo puedes empujar a quien está justo a tu lado.", "no_foe": "Aún no hay otro club en el tablero.", "used": "Ese entreno ya ha golpeado.", "no_workout": "No hay entreno nuevo: tu próximo entreno de Strava es tu próximo golpe.", "down": "Ya ha caído.", "closed": "El tablero está cerrado hasta su próxima ventana.", "no_piece": "Abre el tablero otra vez para colocar a tu atleta.", "auth": "Inicia sesión para jugar.", "server": "No se pudo conectar con el tablero del club. Inténtalo de nuevo."}, "mvpYou": "MVP: tú, el último golpe", "reset": "Reiniciar tablero de práctica (testers)", "hitSay": "Golpe de {dmg}. Quedan {hp} de {max}.", "ringOnly": "El último 10% solo cae desde el anillo de la arena, junto al jefe.", "shieldUp": "Escudo arriba: ahora solo el deporte débil del jefe golpea entero.", "mateInfo": "{name}: {km} km de {sport}, hace {h} h", "foeInfo": "{name} (rival): {km} km de {sport}, hace {h} h", "enter": "Asedio del fin de semana", "enterWar": "Guerra de clubes", "enterNote": "El tablero de casillas de tu club: venced al jefe juntos o enfrentaos a otro club."};
-es.siege.multAria = "Cada km golpea ×{x}";
-es.siege.noBonusWar = "Sin bonificación aquí. Ocupa una bandera de la fila central o ponte detrás de un compañero.";
+es.siege = {"terrainOf": {}, "sport": {"swim": "natación", "bike": "ciclismo", "run": "carrera"}, "terrain": {}, "needs": {}, "bonus": {}, "off": {}, "err": {}};
 // el lobby del Asedio y la charla del jefe la primera vez
-es.siege.off.notStarted = "El líder del club o un colíder empieza esta pelea.";
-es.siege.err.not_leader = "Solo el líder del club o un colíder puede empezar una pelea.";
-es.siege.lobby = {
-  title: "Peleas de club", pve: "Asedio del fin de semana", pvp: "Guerra de clubes", pveTag: "PvE · vie–dom", pvpTag: "PvP · lun–jue",
-  pveNote: "Todo el club contra {name}. Cada entreno es un golpe.", pvpNote: "Tu club contra otro: toma su fuerte, aguanta las banderas.",
-  live: "En juego · acaba en {t}", opens: "Abre en {t}", foe: "Contra {club}",
-  enter: "Entrar", start: "Empezar la pelea", find: "Buscar un club", practice: "Tablero de práctica", starting: "Empezando…",
-  leaderOnly: "Solo tu líder o un colíder puede empezarla.", waitLeader: "Esperando a que tu líder la empiece.",
-  noClub: "Únete a un club para pelear de verdad. Puedes probar el tablero de práctica.", signedOut: "Inicia sesión y únete a un club para pelear de verdad. Puedes probar el tablero de práctica.",
-  demo: "Esto es la demo: solo el tablero de práctica.", server: "No se pudo contactar con tu club. El tablero de práctica sí funciona.",
-  waitingFoe: "Buscando un club al que enfrentarse…",
-  info: "¿Qué es esto?",
-};
+es.siege.lobby = {};
 es.siege.intro = {
-  replay: "Escuchar al jefe otra vez", next: "Siguiente", go: "¡Vamos!", skip: "Saltar",
   sport: { triathlon: "triatleta", running: "corredor", cycling: "ciclista", swimming: "nadador", hybrid: "atleta híbrido" },
-  l1: "Soy {name}. {Sport}, y lo mejor contra lo que correrá tu club.",
-  l2: "Este fin de semana todo tu club va a por mí. Acércate, si te atreves.",
 };
 
 // the base's loading screen (diorama-view.js) and the note after a start that crashed (boot-guard.js)
@@ -3733,116 +3404,56 @@ es.boot = {
 Object.assign(es.cp.item, {"base-wall": "Muro de bloques", "base-wall-corner": "Esquina de muro", "base-pillar": "Poste de muro", "base-gate": "Portal", "base-fence": "Valla metálica", "base-hedge": "Seto de neumáticos", "base-low-kerb": "Bordillo de pista", "base-banner-wall": "Muro con pancarta"});
 es.testLevels.group.wall = "Muros";
 // 5 dic: la ficha de golpes, corta para ir junto a la de terreno; la ventana de la i del lobby, una ficha por regla
-es.siege.strikesShort = "{n} golpes en";
 es.siege.tiles = {
-  moves: { t: "Movimientos", d: "Cada 20 minutos en movimiento es un movimiento, hasta 6 al día." },
-  terrain: { t: "Terreno", d: "Agua, colinas y carreteras se abren si nadaste, rodaste o corriste en las últimas 48 h." },
-  hit: { t: "Tu golpe", d: "Cada km que entrenas golpea:" },
-  bonus: { t: "Bonus", d: "Ponte cerca, usa su deporte débil, rebufo o relevo: hasta +60%." },
-  strike: { t: "Golpes de noche", d: "Las casillas rojas reciben un golpe cada noche. Una pieza allí cuenta la mitad." },
-  shield: { t: "Escudo", d: "A media vida levanta un escudo. Solo su deporte débil lo rompe." },
-  when: { t: "Lun–Jue", d: "Tu club contra otro del mismo tamaño y ritmo." },
-  flags: { t: "Banderas", d: "Controla banderas en la fila central: +8% a cada golpe, por bandera." },
-  push: { t: "Empujar", d: "Empuja a un atleta solo si tus últimas 24 h pesaron más." },
-  defend: { t: "Defender", d: "Tus dos filas de casa protegen el fuerte: 5% cada una, 30% como mucho." },
-  fog: { t: "Niebla", d: "Solo ves dos casillas alrededor de tus atletas." },
+  moves: {},
+  terrain: {},
+  hit: {},
+  bonus: {},
+  strike: {},
+  shield: {},
+  when: {},
+  flags: {},
+  push: {},
+  defend: {},
+  fog: {},
 };
 // the drops economy (siege-cards.js, docs/SIEGE-DROPS.md)
-es.siege.rule1 = "Cada 20 minutos en movimiento ganas una gota, 6 como mucho por entreno, y se acumulan. Un hexágono cuesta una; las cartas y los especiales de la tienda, más.";
-es.siege.war3 = "No puedes atravesar a sus atletas. Para empujar a uno, apuesta gotas: tiene 8 horas para apostar las suyas y gana la apuesta más alta.";
-es.siege.noMoves = "No te quedan gotas. Entrena para ganar más: una cada 20 minutos.";
-es.siege.mateInfo = "{name}: {sport}, hace {h} h";
-es.siege.foeInfo = "{name} (rival): {sport}, hace {h} h";
-es.siege.movedSay = "Ahora en {terrain}. Te quedan {n} gotas.";
-es.siege.hitShort = "Golpe";
-es.siege.dropsLeft = "{n} gotas";
-es.siege.tiles.moves = { t: "Gotas", d: "Cada 20 minutos en movimiento es una gota, 6 como mucho por entreno. Pagan hexágonos y cartas." };
-es.siege.tiles.push = { t: "Apuesta", d: "Apuesta gotas para empujar a un rival. Tiene 8 h para apostar las suyas." };
-Object.assign(es.siege.err, {
-  no_card: "Esa carta no está en esta batalla.",
-  not_in_hand: "Esa carta ya no está en tu mano.",
-  no_drops: "No tienes gotas suficientes: entrena para ganar más (una cada 20 minutos).",
-  no_target: "Ahí no se puede jugar.",
-  once_a_day: "Una vez al día: vuelve mañana.",
-  shielded: "{name} tiene escudo.",
-  wager_open: "Ya hay una apuesta abierta.",
-  no_wager: "Esa apuesta ya terminó.",
-  too_late: "Demasiado tarde: pasaron las 8 horas.",
-  wager: "Ahora empujar es apostar: toca al rival para apostar gotas.",
-});
+es.siege.tiles.moves = {};
+es.siege.tiles.push = {};
+Object.assign(es.siege.err, {});
 es.siege.cards = {
-  hand: "Tus cartas", next: "Siguiente carta: {name}", nextShort: "Sig.", aria: "{name}, {n} gotas",
-  tapAgain: "Tócala otra vez para jugarla.", short: "Te faltan {n} gotas.", noTarget: "Ahora no hay dónde jugarla.",
-  pick: { mate: "Toca a un compañero.", hex: "Toca un hexágono iluminado.", foe: "Toca a un rival a tu lado." },
-  free: "{n} hexágonos gratis", banked: "+{n} guardado", atGuard: "apuntando a un guardia",
-  bankedSay: "{n} guardado para tu próximo golpe: su último 10% solo cae desde el anillo.",
-  targetBoss: "Apuntando al jefe.", targetGuard: "Apuntando a un guardia ({n} PV). Lo que no necesite pasa al jefe.",
-  guardDown: "¡Guardia roto!",
-  sprint: { t: "Sprint", d: "Tu próximo movimiento avanza 2 hexágonos por 1 gota.", done: "Sprint listo: tu próximo movimiento es más barato." },
-  shield: { t: "Escudo", d: "Asedio: el golpe de esta noche no le da. Guerra de clubes: nadie puede empujarle en 24 h.", done: "{name} tiene escudo." },
-  rally: { t: "Arenga", d: "Los compañeros a 2 hexágonos golpean un 10% más la próxima vez.", done: "¡Arenga! Tus compañeros cercanos golpean más fuerte." },
-  baton: { t: "Relevo", d: "Da 2 de tus gotas a un compañero.", done: "Relevo pasado a {name}." },
-  "aid-drop": { t: "Avituallamiento", d: "Un avituallamiento en un hexágono vacío hasta medianoche.", done: "Avituallamiento colocado." },
-  "weak-spot": { t: "Punto débil", d: "Tu próximo golpe cuenta como el deporte débil del jefe.", done: "Punto débil: tu próximo golpe cuenta como su deporte débil." },
-  "draft-line": { t: "Fila a rueda", d: "Hoy el bonus de rueda es doble para la fila detrás de ti.", done: "Fila a rueda lista para hoy." },
-  "second-wind": { t: "Segundo aire", d: "Recupera 2 gotas, una vez al día. Gratis.", done: "Segundo aire: 2 gotas de vuelta." },
-  "ring-entry": { t: "Al anillo", d: "A un hexágono libre de la arena a 2 o menos, por cualquier terreno.", done: "¡Al anillo!" },
-  "fort-wall": { t: "Muralla", d: "Tu fuerte recibe un 20% menos de sus próximos 3 golpes.", done: "Muralla arriba: sus próximos 3 golpes serán más flojos." },
-  scout: { t: "Explorar", d: "Ves 3 hexágonos a tu alrededor hasta medianoche.", done: "Explorando hasta medianoche." },
-  shove: { t: "Empujón", d: "Empuja a un rival a tu lado, sin apuesta.", done: "¡Has empujado a {name}!" },
-  "flag-grab": { t: "Robar bandera", d: "A una bandera a tu lado por cualquier terreno. Quien la tenga, atrás.", done: "¡Bandera robada!" },
+  pick: {},
+  sprint: {},
+  shield: {},
+  rally: {},
+  baton: {},
+  "aid-drop": {},
+  "weak-spot": {},
+  "draft-line": {},
+  "second-wind": {},
+  "ring-entry": {},
+  "fort-wall": {},
+  scout: {},
+  shove: {},
+  "flag-grab": {},
 };
-es.siege.cards.demo = {
-  sprint: ["Juega Sprint sobre ti.", "Tu próximo movimiento cubre 2 casillas por 1 gota."],
-  shield: ["Arrastra Escudo a un compañero.", "El golpe de esta noche rebota en él."],
-  rally: ["Juega Arenga: se iluminan los compañeros a 2 casillas.", "Su próximo golpe es un 10% más fuerte."],
-  baton: ["Arrastra Relevo a un compañero.", "2 de tus gotas pasan a él."],
-  "aid-drop": ["Pon un avituallamiento en una casilla libre.", "Está ahí para tu club hasta medianoche."],
-  "weak-spot": ["Juega Punto débil sobre ti.", "Tu próximo golpe cuenta como el deporte débil del jefe."],
-  "draft-line": ["Juega Línea de rebufo delante.", "La fila detrás de ti golpea con rebufo doble hoy."],
-  "second-wind": ["Juega Segundo aire (gratis, una vez al día).", "Recuperas 2 gotas."],
-  "ring-entry": ["Juega Entrada al ring: se ilumina una casilla libre del ring a 2.", "Salta directo, sobre agua y colinas."],
-  "fort-wall": ["Pon un muro en tu fuerte.", "Sus próximos 3 golpes quitan un 20% menos."],
-  scout: ["Juega Explorar sobre ti.", "La niebla se levanta 3 casillas a tu alrededor hasta medianoche."],
-  shove: ["Arrastra Empujón a un rival a tu lado.", "Retrocede una casilla, sin apuesta."],
-  "flag-grab": ["Arrastra Tomar bandera a una bandera a tu lado.", "Es tuya; quien la tenía retrocede."],
-};
+es.siege.cards.demo = {};
 es.siege.cards.view = {
-  cost: "Coste", drops: "{n} gotas", on: "Se juega en", game: "Modo", play: "Jugar",
-  target: { none: "Tú", mate: "Un compañero", hex: "Una casilla", foe: "Un rival a tu lado" },
-  siege: "Asedio", war: "Guerra de clubes", both: "Asedio y Guerra de clubes",
-  dragBoard: "Arrástrala al tablero para jugarla.", dragHex: "Arrástrala a una casilla iluminada para jugarla.",
-  dropBoard: "Suéltala sobre el tablero.", dropHex: "Suéltala sobre una casilla iluminada.",
+  target: {},
 };
 es.siege.specials = {
-  overdrive: { t: "Turbo", d: "Tu próximo golpe ×1,5, por encima del tope del +60%.", done: "Turbo: tu próximo golpe ×1,5." },
-  "guard-breaker": { t: "Rompeguardias", d: "Rompe al guardia con menos PV.", done: "¡Un guardia cae!" },
-  "storm-call": { t: "Tormenta", d: "Esta noche los golpes del jefe no dan a nadie del club.", done: "Tormenta: esta noche sus golpes fallan." },
-  "siege-tower": { t: "Torre de asedio", d: "Tu próximo golpe ignora su defensa y su muralla.", done: "Torre de asedio lista." },
-  "double-time": { t: "Paso doble", d: "Tus próximos 3 hexágonos no cuestan nada.", done: "Paso doble: 3 hexágonos gratis." },
+  overdrive: {},
+  "guard-breaker": {},
+  "storm-call": {},
+  "siege-tower": {},
+  "double-time": {},
 };
-es.siege.shop = { title: "Tienda de batalla", note: "Dos especiales solo para esta batalla. Cuestan más y pegan más fuerte.", buy: "Comprar {name} por {n} gotas" };
-es.siege.wager = {
-  title: "¿Empujar a {name}?", note: "Apuesta gotas. {name} tiene {h} horas para apostar las suyas: la apuesta más alta pasa, el empate se queda y los dos pagan lo apostado.",
-  lock: "Apostar", less: "Menos", more: "Más", sent: "Sellada. {name} tiene {h} horas para responder.",
-  through: "Apostaste {a}, apostó {b}: ¡has empujado a {name}!", held: "Apostaste {a}, apostó {b}: {name} aguantó.",
-  inTitle: "{name} quiere empujarte", inNote: "Apuesta gotas para mantener tu hexágono: más que las suyas y te quedas. Quedan {h}. Con 0 le dejas pasar.",
-  inPill: "{name} quiere empujarte · {h}", answer: "Responder", youHeld: "¡Has aguantado a {name}!", youLost: "{name} te ha empujado.", someone: "Un rival",
-};
-es.siege.replay = {
-  pill: "{n} jugadas nuevas en el tablero", play: "Ver", theirs: "rival",
-  move: "{name} se movió", card: "{name} jugó {card}", buy: "{name} compró {card}", hit: "{name} golpeó por {dmg}",
-  wager: "{name} hizo una apuesta", through: "La apuesta de {name} pasó", held: "La apuesta de {name} fue frenada",
-};
+es.siege.shop = {};
+es.siege.wager = {};
+es.siege.replay = {};
 // Strava: no km, no other player's sport or time (docs/STRAVA-AUDIT.md)
-es.siege.yourHitNoKm = "Tu último {sport} golpea por {dmg}";
-es.siege.mateTap = "{name}, de tu club";
-es.siege.foeTap = "{name}, del club rival";
-es.club.pctOf = "{n}% de {of} h";
-es.club.relayPct = "{n}% de {of} km";
 es.pg.onStrava = "Tus entrenamientos, distancias y tiempos están en Strava. Aquí se convierten en XP, gotas y monedas.";
 es.pg.viewOnStrava = "Ver en Strava";
-es.pg.questXpShort = "XP de misiones";
 es.pp.sportLv = { swim: "Nivel natación", bike: "Nivel bici", run: "Nivel carrera", gym: "Nivel gym" };
 es.ui.wd = { kcal: "Energía", base: "Base", gear: "Material", fuel: "Nutrición", plan: "previsto {v}", stravaBonus: "Strava +10%" };
 es.club.cr = {
@@ -3857,9 +3468,9 @@ es.club.cr = {
 es.guide = {
   skip: "Saltar", gotIt: "Entendido", unlocked: "Nuevo: ¡{name} ya está abierto!",
   next: { btn: "Siguiente", level: "Lo próximo: {name} al nivel {n}", workouts: "Lo próximo: {name} tras tu primer entreno",
-    club: "Lo próximo: {name} cuando estés en un club", siege: "Lo próximo: {name} tras tu primer tablero de Asedio" },
+    club: "Lo próximo: {name} cuando estés en un club" },
   locked: { level: "{name} se abre al nivel {n}. Estás en el nivel {level}: ¡sigue entrenando!", workouts: "{name} se abre tras tu primer entreno.",
-    club: "{name} se abre cuando estés en un club. Busca uno en el Chat.", siege: "{name} se abre tras tu primer tablero de Asedio." },
+    club: "{name} se abre cuando estés en un club. Busca uno en el Chat." },
   settings: { title: "Consejos del entrenador", replay: "Ver otra vez los consejos del entrenador", done: "El entrenador te explicará cada parte otra vez la próxima vez que la abras." },
   journal: { name: "Tu Diario", lines: [
     "¡Bienvenido! Soy tu entrenador. Este es tu Diario: arriba está la sesión de hoy.",
@@ -3899,9 +3510,9 @@ es.guide = {
     "Tus trofeos también cuentan para tu club, en el tablón del club.",
   ] },
 };
-es.siege.hitSport = { swim: 'Nadar', bike: 'Bici', run: 'Correr' };
+es.siege.hitSport = {};
 // walls edited where they stand (wall-edit.js), and the statue that is the base's hall
-Object.assign(es.walls, {"addAria": "Muro nuevo: {style}", "how": "Elige un estilo para añadir un muro y tira de sus flechas para construir.", "name": "Muro", "nameN": "{n} muros", "hint": "Arrastra una flecha para construir, o el muro para moverlo", "hintRow": "Arrastra la fila para moverla", "hintFull": "Ya tienes todos tus muros. Arrastra este para moverlo", "row": "Elegir fila", "style1": "Estilo", "remove": "Quitar", "noRow": "Aún no hay muros al lado de este", "noRoom": "No hay sitio libre para un muro aquí", "editOpen": "Editar tu base", "edit": "Editar"});
+Object.assign(es.walls, {"addAria": "Muro nuevo: {style}", "how": "Elige un estilo para añadir un muro y tira de sus flechas para construir.", "name": "Muro", "nameN": "{n} muros", "hint": "Arrastra una flecha para construir, o el muro para moverlo", "hintRow": "Arrastra la fila para moverla", "hintFull": "Ya tienes todos tus muros. Arrastra este para moverlo", "row": "Elegir fila", "style1": "Estilo", "remove": "Quitar", "noRow": "Aún no hay muros al lado de este", "noRoom": "No hay sitio libre para un muro aquí", "editOpen": "Editar tu base"});
 es.cp.item['hall-statue'] = 'Estatua del campeón';
 // buscar club, quién puede entrar, solicitudes, ascender y expulsar (0056_club_door.sql)
 Object.assign(es.club, {
@@ -3923,11 +3534,8 @@ Object.assign(es.club.err, { gone: "Ese club ha cerrado.", private: "Ese club es
   not_leader: "Solo los líderes del club pueden hacerlo.", bad_role: "Eso no se puede cambiar.", not_in_club: "Ya no está en el club.", privacy: "Elige quién puede entrar." });
 // Buscar rival (0057_ranked_match.sql)
 es.ranked.m = {
-  title: "Buscar rival", sub: "Alguien de tu nivel, un duelo sorpresa, 48 horas.", search: "Buscar", stop: "Dejar de buscar",
-  looking: { run: "Buscando un corredor de tu nivel…", bike: "Buscando un ciclista de tu nivel…", swim: "Buscando un nadador de tu nivel…" },
-  lookingNote: "Puedes salir de esta pantalla. La búsqueda sigue 24 horas desde la última vez que abriste la app.",
+  looking: {},
   found: "¡Duelo encontrado!", notif: "Duelo encontrado: tú contra {name}", locked: "Sorteado por Buscar rival: no se puede dejar.",
-  how: "Buscar rival te busca un rival de tu deporte. Gana quien haga más XP. Empieza a medianoche UTC y dura 48 horas. Sin monedas y sin echarse atrás.",
 };
 es.chx.err.matched = "Este duelo lo sorteó Buscar rival. No se puede dejar.";
 // el marcador de Ranks
@@ -3942,16 +3550,8 @@ es.gameSet = { username: "Nombre de usuario",
 };
 
 // cómo se juega al tablero: los cuatro pasos de la peliculita (card-demo.js PLAY) y las pistas del primer turno
-es.siege.play = {
-  siegeSteps: ["Entrena", "Gasta", "Acércate", "Golpea"],
-  siege: ["Entrena. Cada 20 minutos ganas una gota.", "Las gotas compran pasos y cartas.", "Cuanto más cerca estés, más fuerte golpeas.", "Y golpea: tu entreno es el daño. Venced juntos al jefe."],
-  warSteps: ["Entrena", "Acércate", "Banderas", "Golpea"],
-  war: ["Entrena. Cada 20 minutos ganas una gota.", "Gasta gotas para acercarte: la niebla se va y golpeas más fuerte.", "Ponte en una bandera: todo tu club golpea un 8% más.", "Y golpea: tu entreno es el daño. Derribad su fuerte."],
-  more: "Trucos y detalles", go: "¡A jugar!",
-};
-es.siege.coach = { move: "Toca Mover para acercarte.", hex: "Toca un hexágono. Su número son las gotas.", hit: "Ahora toca Golpe: lanza tu entreno.", train: "Ve a entrenar: tu próximo entreno te da gotas y un golpe." };
-es.siege.war2 = "Cada fila más cerca de su fuerte suma un 5% a tu golpe. Cada bandera de la fila central suma un 8% a los golpes de todo el club.";
-
+es.siege.play = {};
+es.siege.coach = {};
 // privacy, consent, support (js/app/privacy-view.js)
 es.privacy = {
   "title": "Privacidad y ayuda",
@@ -4010,13 +3610,12 @@ es.chx.tpl['xp-run'] = "Semana de carrera";
 es.chx.tpl['xp-bike'] = "Finde en bici";
 es.ranked.v = { title: "1v1", trophies: "Trofeos", openN: "{n} duelos", find: "Buscar rival", looking: "Buscando rival…", stop: "Parar", first: "Publica el primer duelo",
   waiting: "Esperando rival", tomorrow: "Empieza mañana", fight: "Pelear", live: "En juego", won: "Ganado", lost: "Perdido" };
-Object.assign(es.ranked, { fastest: "{dist} más rápidos", wins: "El ganador se lleva", winsFree: "El ganador gana +{n} trofeos", half: "Puedes apostar hasta la mitad de tus monedas.", noneHere: "No hay duelos con esta apuesta.",
+Object.assign(es.ranked, { fastest: "{dist} más rápidos", wins: "El ganador se lleva", half: "Puedes apostar hasta la mitad de tus monedas.", noneHere: "No hay duelos con esta apuesta.",
   stakes: { all: "Todas", free: "Gratis", low: "Apuesta baja", high: "Apuesta alta" },
   rule: { match: { t: "Buscar rival", d: "Un rival cerca de tu rango. 2 días." }, coins: { t: "O publica un duelo", d: "Los dos apuestan lo mismo. El ganador se lo lleva todo, menos un {fee}%." },
     trophies: { t: "Trofeos", d: "Ganar +{win}, perder −{loss}. No presentarse es perder." }, strava: { t: "Más km o 5 km más rápidos", d: "Con tus entrenos de Strava." } },
   fine: { board: "Solo ves duelos de tu rango. Tus primeros {n} duelos son en el tablón de Bronce.", limits: "{max} duelos a la vez, y el mismo rival una vez por semana.", caps: "Como mucho 25 km corriendo, 150 km en bici o 5 km nadando al día. Al aire libre o en piscina, sin cinta ni rodillo.", seen: "Tu rival ve tus km y tu tiempo redondeados." } });
-es.ranked.f.stake = "Tu apuesta"; es.chx.kind.distance = "Más km"; es.ranked.m.how = "Un rival cerca de tu rango. 2 días.";
-es.baseShop = { floor: "Suelo {name}", floorHow: "Es tuyo. Píntalo en Editar, luego Suelo.", build: "Listo para montar", decor: "Decoración de hoy", train: "Entrenar", recover: "Recuperar", stands: "Puestos", builders: "Obreros", locked: "Base Nv {n}", level: "Nivel",
+es.ranked.f.stake = "Tu apuesta"; es.chx.kind.distance = "Más km"; es.baseShop = { floor: "Suelo {name}", floorHow: "Es tuyo. Píntalo en Editar, luego Suelo.", build: "Listo para montar", decor: "Decoración de hoy", train: "Entrenar", recover: "Recuperar", stands: "Puestos", builders: "Obreros", locked: "Base Nv {n}", level: "Nivel",
   upgrade: "Mejorar", upgradeAria: "Mejorar {name}", inStash: "Está en tu inventario. Haz sitio en tu base para colocarlo." };
 Object.assign(es.gear.err, { hall_low: "Mejora tu base primero.", not_owned: "Móntalo primero.", not_today: "Hoy no está en la tienda.", shop_only: "Eso solo se vende en su propia tienda." });
 Object.assign(es.gear.tab, { base: "Esencial" });
@@ -4095,7 +3694,7 @@ Object.assign(es.bl, {
   fx: { fogUs: 'Tu bomba de niebla oculta a tu club hasta las {t}', fogThem: 'Su club está en una bomba de niebla hasta las {t}', horn: '¡Cuerno! Entrena antes de las {t} para otra caja', relic: 'Tu {name} está activo hasta las {t}',
     poker: 'Cara de póquer', envelope: 'Sellado hasta las {t}', mark: 'Marcado', buddy: 'Compi de entreno', recall: 'Cambió su reto' },
 });
-Object.assign(es.pg, { ranks: 'Rangos', rank1v1: '1v1', rankClub: 'Club', noClub: 'Aún sin club' });
+Object.assign(es.pg, { ranks: 'Rangos', rankClub: 'Club', noClub: 'Aún sin club' });
 Object.assign(es.bl.fx, { fogUs: 'Tu bomba de niebla: ven los km de tu club hasta las {at}. El resto sale a las {t}.', fogThem: 'Bomba de niebla en su club: ves sus km hasta las {at}. El resto sale a las {t}, o ya con una Bengala.' });
 Object.assign(es.bl, { seen: 'Últimos km vistos: {t}', seenWhy: { fog: 'Niebla', storm: 'Tormenta' } });
 Object.assign(es.bl, { whyUs: 'Por qué ganasteis', whyThem: 'Por qué ganaron', kmIn: '({km} km)', worth: '{km} km = {n} puntos', ptsShort: 'pts',
@@ -4124,29 +3723,24 @@ es.rh = {"tabs": {"rules": "Reglas", "cards": "Cartas"}, "note": "Tu club contra
 es.road = {"claim": "Reclamar", "unlocks": "Desbloquea", "soon": "Próximamente", "best": "Tu mejor escalera: {n} trofeos", "chestFrom": "Del camino de rangos", "chestAria": "Cofre {tier} a {n} trofeos", "map": {"forest": "Bosque Oscuro", "summit": "Paso de la Cumbre", "blizzard": "Cresta Ventisca", "canyon": "Cañón Rojo", "volcano": "Borde del Volcán", "night-city": "Ciudad Nocturna"}, "err": {"generic": "No se pudo reclamar. Inténtalo otra vez.", "road_claimed": "Ya reclamado.", "road_not_yet": "Aún no: gana más duelos."}};
 es.van = {"boxes": "{n} por abrir", "rank": "Premios de rango: {n}"};
 es.guide.war = { name: 'Carrera de clubes', lines: ['La carrera de clubes: tu club contra otro, cada fin de semana.', 'Dilo. Hazlo. Pilla su farol.'] };
-es.siege.cards.shield.d = "El golpe de esta noche no le da.";
-es.siege.lobby.title = 'El Asedio';
-es.island.name.fort = 'El Asedio';
-
 // 1v1: cualquier distancia, la apuesta, los rangos (js/app/duel-view.js, ranked-view.js)
 Object.assign(es.ranked, { post: 'Publicar duelo', kind: { distance: 'Más km', fastest: 'Mejor tiempo' }, bonus: 'extra de rango', bet: 'Apostar', leave: 'Cancelar duelo', have: 'Tienes', less: 'Apostar menos', more: 'Apostar más',
   dist: { '400m': '400 m', '1k': '1 km', '5k': '5 km', '10k': '10 km', '15k': '15 km', half: '21 km', marathon: '42 km' },
   no: { age: 'Podrás apostar cuando tu cuenta tenga 14 días. Buscar rival ya está abierto.', verified: 'Podrás apostar tras 6 entrenos de Strava en 30 días. Buscar rival ya está abierto.' },
   st: { up: 'Vas por delante', down: '{name} va por delante', none: 'Nadie ha entrenado aún', tie: 'Empate', won: '¡Has ganado!', lost: 'Has perdido', void: 'Nadie entrenó. Monedas devueltas.', few: 'Nadie lo aceptó. Monedas devueltas.', off: 'Cancelado. Monedas devueltas.',
     tomorrow: 'Prepárate', take: '¿Lo aceptas?', starts: 'Empieza el {date}', last: 'Último día', left: { one: 'Queda {n} día', other: 'Quedan {n} días' }, result: 'Resultado el {date}', got: 'Te llevas' },
-  ranks: 'Rangos', startHere: 'Empiezas aquí', youHere: 'Tú', winBonus: 'Cada victoria', weekMax: 'Máximo semanal', topBet: 'Apuesta máxima', bonusLeft: { one: 'Tu próxima victoria da el extra.', other: 'Tus próximas {n} victorias dan el extra.' } });
+  ranks: 'Rangos', startHere: 'Empiezas aquí', youHere: 'Tú', winBonus: 'Cada victoria', topBet: 'Apuesta máxima' });
 es.ranked.f.dist = 'Distancia'; es.ch.dist['15k'] = '15 km'; es.chx.err.ranked_min = 'Pon primero unas monedas.';
 es.ranked.rule.strava.t = 'Más km o mejor tiempo';
 es.ranked.rule.trophies = { t: 'Trofeos y un extra', d: 'Ganar +{win}, perder −{loss}. Tus primeras {n} victorias en 7 días también dan monedas: más cuanto mayor es tu rango.' };
 es.ranked.fine.times = 'Cuenta el tramo más rápido de una carrera en esa distancia, según Strava. El extra necesita un rival que también entrenara.';
-es.ranked.bonusDone = 'Ya tienes los extras de esta semana.';
 // an upgrade costs carbs too (js/core/jobs.js)
 es.gear.err.insufficient_carbs = 'Aún no tienes suficientes carbohidratos. Se ganan entrenando.'; Object.assign(es.jobs, { coins: 'monedas', carbs: 'carbohidratos' });
 // the town round the gym (town-view.js)
 es.scenery = { btn: 'Cambiar paisaje', title: 'Cambiar paisaje', ville: 'La Ville', greek: 'Puerto griego', 'ville-evening': 'La Ville al atardecer', 'greek-evening': 'Puerto griego al atardecer', 'ville-snow': 'La Ville nevada', 'greek-snow': 'Puerto griego nevado' };
 es.town = { club: 'Casa del club', gear: 'Tienda', store: 'Tienda MOSKE', van: 'Furgoneta de reparto', build: 'Construir', rebuild: 'Reconstruir', takes: 'Tarda {n} minutos', done: '{name}: todo listo', coins: 'monedas' };
-es.visit = { btn: 'Visitar base', visiting: 'De visita', home: 'Casa', failed: 'No se pudo abrir esa base. Inténtalo en un momento.' };
-es.friends = { title: 'Amigos', open: 'Amigos ({n})', note: 'Cualquiera puede ver tu base. Tus amigos además pueden pasear por ella y recuperarse en tus máquinas: desactívalo para quien quieras.', walk: 'Puede pasear por mi base', machines: 'Puede usar mis máquinas de recuperación', none: 'Aún no tienes amigos. Añade uno en el Chat.', failed: 'No se pudo guardar. Inténtalo de nuevo.' };
+es.visit = { visiting: 'De visita', home: 'Casa', failed: 'No se pudo abrir esa base. Inténtalo en un momento.' };
+es.friends = { title: 'Amigos', open: 'Amigos ({n})', none: 'Aún no tienes amigos. Añade uno en el Chat.', failed: 'No se pudo guardar. Inténtalo de nuevo.' };
 es.race = { bigNotif: '{name} acaba de meter un buen {sport} para {club}. ¿Tu turno?', bigSee: 'Ir a la carrera' };
 es.bl.queue = { title: 'Cola del club', auto: 'Auto', size: '{n}v{n}', how: 'Auto corre con todos los que digan, hasta 9. Los clubes se emparejan por cómo entrenan sus corredores, no por rango.' };
 es.bl.err.owner = 'Solo el dueño del club puede cambiar la cola.';
@@ -4165,8 +3759,8 @@ es.ranked.kind.best = 'Entreno más largo';
 es.ranked.ladderName = { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' };
 // el cambio del 15 de diciembre: el club es la única base
 Object.assign(es.nav, { club: 'Club', ranks: 'Rankings' });
-es.lobby = { coins: '{n} monedas', pass: 'Pase de batalla', chest: { one: 'Abre tu cofre', other: 'Abre tus {n} cofres' }, closet: 'Tu armario', friends: 'Amigos', trophies: 'Trofeos' };
-es.club.room = { aria: 'La sala de {name}. Toca para ver a sus miembros.', members: 'Miembros' };
+es.lobby = { coins: '{n} monedas', pass: 'Pase de batalla', chest: { one: 'Abre tu cofre', other: 'Abre tus {n} cofres' }, closet: 'Tu armario', friends: 'Amigos' };
+es.club.room = { aria: 'La sala de {name}. Toca para ver a sus miembros.' };
 es.guide.locked.club = '{name} se abre cuando estés en un club. Búscalo en la pestaña Club.';
 es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, monedas y un cofre.', 'Abre cofres para conseguir monedas, equipación y conjuntos. A más esfuerzo, mejor cofre.', 'Ahora compite con alguien: el 1v1 está en la pestaña Batalla.'];
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
@@ -4238,8 +3832,7 @@ es.cp.showcase.about = 'Elige los {n} trofeos de jefe que ve la gente.';
 es.rc = {
   day: { thu: 'Jue', fri: 'Vie', sat: 'Sáb', sun: 'Dom' }, week: { call: 'Apuesta', go: 'Salida', race: 'Carrera', finish: 'Meta' },
   time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
-  sport: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' }, queueName: '{sport} {n}v{n}', oldRace: 'Carrera de club {n}v{n}', vsBosses: 'contra jefes',
-  line: { left: 'Quedan {t}.', count: 'Contando los últimos entrenos.', ready: 'Las apuestas están hechas. La carrera empieza en {t}.',
+  sport: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' }, queueName: '{sport} {n}v{n}', oldRace: 'Carrera de club {n}v{n}', line: { left: 'Quedan {t}.', count: 'Contando los últimos entrenos.', ready: 'Las apuestas están hechas. La carrera empieza en {t}.',
     lead: { us: 'Vais ganando por {n}.', them: 'Os ganan por {n}.', tie: 'Empatados.' }, won: { us: '¡Habéis ganado por {n}!', them: 'Os han ganado por {n}.', tie: 'Empate.' },
     tri: { us: 'Ganáis en deportes, {n} a {m}.', them: 'Os ganan en deportes, {n} a {m}.', tie: 'Empatados.' }, triLevel: { us: '{n} deportes cada uno, pero vuestra ventaja es mayor.', them: '{n} deportes cada uno, pero su ventaja es mayor.', tie: 'Empatados.' },
     triWon: { us: '¡Habéis ganado {n} deportes a {m}!', them: 'Os han ganado {n} deportes a {m}.', tie: 'Empate.' }, triWonLevel: { us: '{n} deportes cada uno. Vuestra ventaja era mayor: ¡ganáis!', them: '{n} deportes cada uno. Su ventaja era mayor: ganan ellos.', tie: 'Empate.' } },
@@ -4253,7 +3846,7 @@ es.rc = {
   calls: 'Apuesta', ofCall: 'de {n}', calledDone: 'Apostó {called}, lleva {done}', uncalled: 'sin apostar, también suma', poker: 'Cara de póquer: apuesta oculta. Lleva {done}.',
   nudge: 'Avisar', nudged: 'Avisado', react: 'Reaccionar', recalled: '{name} ha cambiado su apuesta a {n}',
   watch: 'Ver la carrera', watchEnd: 'Ver la carrera otra vez',
-  happened: 'Qué ha pasado', nothing: 'Todavía no ha entrenado nadie. Los primeros km saldrán aquí.', replay: 'Ver la repetición en 3D', swaps: 'Cambios de líder: {n}', chartAria: 'Tu club {us}, el otro club {them}. Cambios de líder: {n}.',
+  happened: 'Qué ha pasado', nothing: 'Todavía no ha entrenado nadie. Los primeros km saldrán aquí.', swaps: 'Cambios de líder: {n}', chartAria: 'Tu club {us}, el otro club {them}. Cambios de líder: {n}.',
   story: { made: '{name} ha cumplido: +{n} %', madeYou: 'Has cumplido: +{n} %', jump: '{name} ha saltado un plátano: +{n} %', jumpYou: 'Has saltado un plátano: +{n} %', slip: '{name} ha resbalado con un plátano: −{n} %', slipYou: 'Has resbalado con un plátano: −{n} %',
     banana: 'A {name} le espera un plátano: −{n} % si no cumple', bananaYou: 'Te espera un plátano: −{n} % si no cumples', swap: { us: 'Os pusisteis por delante el {day}', them: 'Se pusieron por delante el {day}' } },
   weekend: 'Este fin de semana', rule: { one: 'Gana quien haga más km.', tri: 'Gana dos de tres: nadar, bici y correr.' }, foeBoss: 'Contra los jefes.', record: 'Balance de tu club', wl: '{w}–{l}', best: 'Especialidad',
@@ -4266,15 +3859,9 @@ es.rc = {
   next: { lock: 'Cerrar las apuestas', go: 'Empezar la carrera', sunday: 'Ir al domingo', yes: 'Sí, todo', no: 'No he llegado' },
   intro: { ready: 'Las apuestas están hechas', race: '¡Ya!', tap: 'Toca para saltar' },
   film: { first: { us: 'Os ponéis por delante', them: 'Se ponen por delante' }, lead: { us: '¡Os ponéis líderes!', them: 'Se ponen líderes' }, swap: { us: '{sport}: ¡es vuestro!', them: '{sport}: se lo quedan' }, now: { us: 'Vais por delante', them: 'Van por delante', tie: 'Empatados' } },
-  how: { title: 'La carrera de club', note: 'Tu club contra otro, cada fin de semana. Gana quien haga más km.',
-    steps: [{ t: 'Apuesta', d: 'Jueves: di cuántos km vas a hacer.' }, { t: 'Entrena', d: 'De viernes a domingo: cada km suma para tu club.' }, { t: 'Juega', d: 'Tus primeros km abren una caja. Juega su carta.' }, { t: 'Gana', d: 'Domingo por la noche: ganan más km. En triatlón, dos de tres deportes.' }],
-    made: 'Cumplida', slip: 'Resbalón', lead: 'Vais ganando',
-    fine: ['A cada persona le cuentan hasta 30 km corriendo, 90 km en bici y 10 km nadando.', 'Los km se redondean hacia arriba: enteros, y nadando a medio km. Nadie ve tu tiempo, ritmo, ruta ni pulso.', 'Si cumples tu apuesta: +10 % de tus km. Si no, no pierdes nada, salvo que haya un plátano delante: −20 %.',
-      'Cartas y apuestas juntas mueven a un club un 15 % como mucho, un 30 % contra los jefes.', 'Triatlón con un deporte para cada uno y otro empatado: gana la mayor ventaja en porcentaje.', 'Tu apuesta mínima es más o menos el 90 % de tu ritmo de la última semana en ese deporte.',
-      'Las apuestas se cierran el jueves a las 20:00 UTC. La carrera va del viernes a las 00:00 al domingo a las 20:00 UTC. Desde el domingo a las 12:00 no ves sus km nuevos.', '¿No hay ningún club de vuestro tamaño y nivel? Corréis contra un equipo de jefes.', 'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir tu apuesta son 50 más.'] },
-  tab: { wait: 'Apuesta', called: 'Apostado', ready: 'A punto', up: 'Ganáis', down: 'Por detrás', level: 'Empate', won: 'Ganada', lost: 'Perdida', tie: 'Empate', live: 'En vivo' },
-  boss: { title: 'Corre contra los jefes', what: 'La misma carrera de club, contra un equipo de jefes a la altura de tu club.', when: 'Os tocan cuando ningún club encaja con el vuestro, o cuando el dueño los elige.', cards: 'Contra los jefes la táctica vale el doble: hasta un 30 %.', trophy: 'Ganadles y llevaos trofeos y un puesto en la tabla de jefes.',
-    on: 'Tu club corre contra los jefes este fin de semana.', off: 'Tu club busca a otro club.', pick: 'Correr contra los jefes', unpick: 'Correr contra otro club', owner: 'El rival lo elige el dueño del club.', open: 'Abrir la carrera', now: 'En marcha' },
+  how: {},
+  tab: {},
+  boss: {},
 };
 es.battle = { duel: '1v1', war: 'Carrera', siege: 'Jefe' };
 Object.assign(es.bl, { title: 'Carrera de club', secret: 'Secreta hasta que se cierren las apuestas.' });
@@ -4289,7 +3876,7 @@ es.raceTut = { title: 'Tutorial de la carrera de club', skip: 'Saltar el tutoria
   sunday: { t: 'Domingo', d: 'En las últimas horas no ves sus km nuevos. Siguiente te lleva allí.' }, ask: { t: '¿Has cumplido?', d: 'En una carrera real responden tus entrenos. Aquí eliges tú.' },
   result: { t: 'El resultado', d: 'Gana quien haga más km. Cartas y apuestas mueven a un club un 15 % como mucho.' }, bye: { t: '¡Todo listo!', d: 'Apuesta el jueves, entrena el fin de semana y cuidado con los plátanos.' } };
 Object.assign(es.rh.beat, { banana: ['Tira un plátano a un rival que crees que no cumplirá.', 'No cumple: resbala, −20 % de km.', 'Cumple: lo salta, +10 % de km.'], buddy: ['Tú y un compañero entrenáis con menos de 3 h de diferencia.', 'Os lleváis los dos un +5 % de vuestros km.'], mark: ['Marca a un rival.', 'Si al final has entrenado más que él: +10 % de tus km.'] });
-Object.assign(es.ranked.st, { upBy: 'Ganas por {n}', downBy: '{name} te gana por {n}', upBit: 'Vas justo por delante', downBit: '{name} va justo por delante' });
+Object.assign(es.ranked.st, {});
 es.raceTut.go = '¡A correr!';
 es.rh.more = 'Más reglas';
 // ---- la sede del club (js/app/club-base-view.js, club-social-view.js, chess-view.js; 0083) ----
@@ -4330,7 +3917,7 @@ Object.assign(es.ch, { ruleLine: '{what}, {when}, solo entrenos grabados · {pay
 Object.assign(es.chx, { honest: 'Solo monedas: ni se compran ni se cobran. Solo cuentan los entrenos grabados, nunca en un día de descanso planeado, nunca gimnasio.' });
 Object.assign(es.chx.term, { strava: 'Solo cuentan los entrenos grabados con reloj, móvil o Strava: nunca escritos a mano, nunca en un día de descanso planeado, nunca gimnasio.' });
 Object.assign(es.chx.err, { verified: 'Para apostar necesitas 6 entrenos grabados en los últimos 30 días.' });
-Object.assign(es.ranked, { honest: 'Solo cuentan los entrenos grabados: el XP que dan, o los días que entrenas. Todos cuentan a la misma intensidad. Sin potenciadores ni equipo.' });
+Object.assign(es.ranked, {});
 Object.assign(es.ranked.rule.strava, { d: 'De tus entrenos grabados.' });
 Object.assign(es.ranked.fine, { times: 'Cuenta tu tramo más rápido sobre la distancia, medido por tu reloj o Strava. El extra necesita un rival que también haya entrenado.' });
 Object.assign(es.ranked.no, { verified: 'Puedes apostar tras 6 entrenos grabados en 30 días. Buscar partida ya está abierto para ti.' });

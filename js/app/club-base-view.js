@@ -87,7 +87,7 @@ export function openLevel() {
       return levelUpClub().then((x) => {
         haptic('levelUp'); playLevelUp();
         if (!prefersReducedMotion()) confetti(r.left + r.width / 2, r.top, 70);
-        toast(esc(t('clubBase.level.done', { n: x.level })), { icon: svg('star') });
+        toast(esc(x.build ? t('clubBase.level.started', { n: x.build.to, left: buildLeft(x.build) }) : t('clubBase.level.done', { n: x.level })), { icon: svg(x.build ? 'clock' : 'star') });
       });
     }
     if (act === 'give') { haptic('tick'); openBank(); }
@@ -97,6 +97,20 @@ export function openLevel() {
   const draw = () => {
     const b = clubBase(); const next = b.level + 1; const cost = R.costOf(next); const opens = cost ? R.opensAt(next) : null;
     const have = Math.min(1, (b.coins || 0) / (cost || 1)); const lead = clubLead();
+    if (b.build) {
+      const total = R.hoursOf(b.build.to) * 36e5; const done = Math.min(1, Math.max(0, 1 - (Date.parse(b.build.until) - serverNow()) / (total || 1)));
+      s.draw(`
+      <section class="cb-card cb-statues">
+        <figure><img src="${statue(b.level)}" alt="" draggable="false"><figcaption>${esc(t('drill.level', { n: b.level }))}</figcaption></figure>
+        ${svg('chevron')}<figure class="is-next is-building"><img src="${statue(b.build.to)}" alt="" draggable="false"><figcaption>${esc(t('drill.level', { n: b.build.to }))}</figcaption></figure>
+      </section>
+      <section class="cb-card cb-pay cb-build"><h3>${svg('clock')} ${esc(t('clubBase.level.building', { n: b.build.to }))}</h3>
+        <div class="cb-meter is-build" role="img" aria-label="${esc(t('clubBase.level.leftAria', { left: buildLeft(b.build) }))}" style="--f:${done.toFixed(3)}"><i></i><b class="data-num" data-cb-left>${esc(buildLeft(b.build))}</b></div>
+        <p class="cb-note">${esc(t('clubBase.level.buildNote'))}</p>
+      </section>
+      <button type="button" class="cb-link" data-cb="scene">${esc(t('scenery.btn'))}</button>`);
+      return;
+    }
     s.draw(`
       <section class="cb-card cb-statues">
         <figure><img src="${statue(b.level)}" alt="" draggable="false"><figcaption>${esc(t('drill.level', { n: b.level }))}</figcaption></figure>
@@ -104,6 +118,7 @@ export function openLevel() {
       </section>
       ${cost ? `<section class="cb-card"><h3>${esc(t('clubBase.level.opens', { n: next }))}</h3>
         <ul class="cb-opens">
+          ${R.hoursOf(next) ? `<li>${svg('clock')}<span>${esc(t('clubBase.level.takes', { h: R.hoursOf(next) }))}</span></li>` : ''}
           ${opens.size ? `<li>${svg('home')}<span>${esc(t('clubBase.level.size', { n: opens.size }))}</span></li>` : ''}
           <li>${svg('star')}<span>${esc(t('clubBase.level.walls'))}</span></li>
           ${opens.items.map((id) => `<li><img src="${thingArt(id, next)}" width="64" height="64" alt="" loading="lazy" draggable="false"><span>${esc(thingName(id))}${R.GIVEN[id] ? ` <i>${esc(t('clubBase.level.free'))}</i>` : ''}</span></li>`).join('')}
@@ -117,6 +132,19 @@ export function openLevel() {
   };
   off = onClubBase(draw);
   draw(); refreshClubBase();
+  // the timer ticks while the sheet is open; when it runs out the level lands
+  const tick = setInterval(() => {
+    if (!s.box?.isConnected) { clearInterval(tick); return; }
+    const b = clubBase(); const el = s.box.querySelector('[data-cb-left]');
+    if (!b.build && el) { draw(); return; }
+    if (el && b.build) el.textContent = buildLeft(b.build);
+  }, 30e3);
+}
+
+/** Time left on a build, "3h 20m" or "1d 4h". */
+export function buildLeft(build) {
+  const min = Math.max(1, Math.ceil((Date.parse(build.until) - serverNow()) / 6e4)); const h = Math.floor(min / 60);
+  return h >= 24 ? t('bd.leftD', { d: Math.floor(h / 24), h: h % 24 }) : t('bd.leftH', { h, m: min % 60 });
 }
 
 // ---- the club's shop ------------------------------------------------------------------------------

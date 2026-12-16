@@ -41,7 +41,7 @@ import { mountWalker } from './walker.js';
 import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom, roomFailure } from './club-room-state.js';
 import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs } from './club-base-state.js';
 import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
-import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfile } from './club-base-view.js';
+import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfile, buildLeft } from './club-base-view.js';
 import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
 import { openChess } from './chess-view.js';
 import { talkOf, startTalk, onTalk } from './club-talk.js';
@@ -252,8 +252,10 @@ function roomPill(room, ctx) {
   if (room === 'club') {
     const name = clubState().board?.name || roomName('club');
     const b = clubBase();
-    return `<div class="dg-pill cb-pill"><button type="button" class="dg-pill-name" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i></button>
-      ${bankOpen() && !b.waiting ? `<button type="button" class="dg-pill-chip cb-bank" data-club-go="bank" aria-label="${esc(t('clubBase.bank.aria', { n: fmtNum(b.coins) }))}"><img src="${COIN}" width="64" height="64" alt="" draggable="false"><b class="data-num">${fmtNum(b.coins)}</b>${svg('plus')}</button>` : ''}</div>`;
+    const crest = crestArt(clubState().board?.crest);
+    const build = b.build ? `<small class="cb-plaque-build">${svg('clock')}${esc(t('clubBase.level.plaque', { n: b.build.to, left: buildLeft(b.build) }))}</small>` : '';
+    return `<div class="dg-pill cb-pill"><button type="button" class="cb-plaque" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><img src="${crest}" width="44" height="44" alt="" draggable="false"><span><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i>${build}</span></button>
+      ${bankOpen() && !b.waiting ? `<button type="button" class="cb-bank" data-club-go="bank" aria-label="${esc(t('clubBase.bank.aria', { n: fmtNum(b.coins) }))}"><img src="icons/UI/club/bank.webp" width="56" height="56" alt="" draggable="false"><b class="data-num">${fmtNum(b.coins)}</b><span class="cb-bank-plus">${svg('plus')}</span></button>` : ''}</div>`;
   }
   const s = gearState();
   const sport = SPORT_OF[room];

@@ -1,0 +1,7 @@
+import{a as m,b as c,c as y}from"./c-DTMYLPAU.js";import{sc as t}from"./c-7IO26CZV.js";import"./c-ZURSUQ64.js";import{a as d}from"./c-ZPBQFG27.js";import"./c-JVD3Z55V.js";import"./c-XSZN5HE6.js";import"./c-NVIVG7LB.js";import"./c-R5GTJX2A.js";import"./c-LULBSIO5.js";import"./c-AWOV35YZ.js";import"./c-3Q3YEQSC.js";import{N as l,Q as s}from"./c-EXKDA3OP.js";import"./c-WACLXLEW.js";import{V as n}from"./c-W5NGBIXK.js";import{g as r}from"./c-QGTWB4OU.js";import"./c-BWV2NN5O.js";import"./c-VHNSBD2M.js";function k(){let o=l("scenery",{className:"mk-layer scn-layer",reuse:!1});o.innerHTML=`<div class="modal-backdrop" data-layer-close></div>
+    <div class="mk-info scn" role="dialog" aria-modal="true" aria-labelledby="sc-h">
+      <header class="mk-info-head"><h2 id="sc-h">${t(r("scenery.title"))}</h2>
+        <button class="mk-x" data-layer-close aria-label="${t(r("city.market.close"))}">×</button></header>
+      <div class="scn-list">${m.map(e=>`<button class="scn-card" data-sc="${e}" aria-pressed="${e===c()}">
+        <img src="icons/Scenery/${e}.webp" alt="" width="720" height="440" draggable="false"><b>${t(r(`scenery.${e}`))}</b><i aria-hidden="true">✓</i></button>`).join("")}</div>
+    </div>`,o.addEventListener("click",async e=>{let a=e.target.closest("[data-sc]")?.dataset.sc;if(!a)return;if(a===c()){s("scenery");return}d("place");let i=()=>{s("scenery"),y(a),n("scenery",a)};try{let{cover:p,uncover:f}=await import("./c-VMOM72QQ.js");await p("curtain"),i(),setTimeout(f,700)}catch{i()}})}export{k as openScenery};

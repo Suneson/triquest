@@ -3386,6 +3386,7 @@ en.bd = {
   top: 'Top {n}', yourPlace: 'You\'re {n} of {of}', empty: 'No hits yet this month. Be the first.', monthClaim: 'You were {n} last month: claim your chest',
 };
 
+
 export default en;
 
 Object.assign(en.jobs, {"hallLow": "Upgrade the locker room to level {n} first.", "hallGives": "Lets your other buildings reach level {n}"});
@@ -3940,3 +3941,6 @@ Object.assign(en.gear, { invNoStash: 'Nothing here yet. Chests and the shop fill
 Object.assign(en.loop.base, { back: 'Go to your club' });
 Object.assign(en.drill.away, { swim: 'Your athlete is swimming in the club', bike: 'Your athlete is riding in the club', run: 'Your athlete is running in the club' });
 en.club.invite = { t: 'Train as a team', d: 'A club house you build together, a race against another club every weekend.', btn: 'Sign in to find a club' };
+// club builds (0088)
+Object.assign(en.clubBase.level, { started: 'The builders are on it: level {n} in {left}', building: 'Building level {n}', leftAria: '{left} until the new level', buildNote: 'The room keeps its level until the builders finish. Everyone gets a note when it’s done.', takes: 'The builders need {h}h', plaque: 'Level {n}: {left}' });
+en.club.err.building = 'The builders are still on the last level.';

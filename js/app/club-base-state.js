@@ -44,6 +44,8 @@ export function clubBase() {
   const v = clubVisit();
   if (v) return { level: v.level || 1, coins: null, items: v.things || [], buffs: { held: [], week: {} }, chess: 0, visit: true };
   const b = raw(); const id = clubState().board?.id ?? clubDoc()?.club;
+  // a build that has run out is done here too, before the server's next answer says so
+  if (b?.build && Date.parse(b.build.until) <= serverNow()) { const done = { ...b, level: b.build.to, build: null }; if (isDemo()) demo.base = done; else base = done; return done; }
   if (b && (id == null || b.club === id)) return b;
   const d = clubDoc();
   return { level: d ? R.levelForSize(R.reach(d)) : 1, coins: 0, items: Object.keys(d?.items || {}).filter((x) => !R.GIVEN[x]), buffs: { held: [], week: {} }, chess: 0, waiting: true };
@@ -110,9 +112,10 @@ export async function buyForClub(id) {
 }
 export async function levelUpClub() {
   if (isDemo()) {
-    const b = raw(); fail(R.whyNotLevel({ level: b.level, coins: b.coins, lead: clubLead() }));
+    const b = raw(); fail(R.whyNotLevel({ level: b.level, coins: b.coins, lead: clubLead(), build: b.build }));
     const cost = R.costOf(b.level + 1); spent('level', String(b.level + 1), cost);
-    return set({ ...b, coins: b.coins - cost, level: b.level + 1 });
+    const until = new Date(serverNow() + R.hoursOf(b.level + 1) * 36e5).toISOString();
+    return set({ ...b, coins: b.coins - cost, build: { to: b.level + 1, until } });
   }
   return set(await rpc('club_level_up'));
 }

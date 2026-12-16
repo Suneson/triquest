@@ -135,7 +135,12 @@ test('giving, the ranking, buying, levels: only leaders spend, never more than t
   assert.match(await code(call(db, `public.club_buy('pool')`)), /club:owned/);
   assert.equal(s.coins, 500);
   s = await call(db, 'public.club_level_up()');
-  assert.equal(s.level, 2); assert.equal(s.coins, 500 - LEVEL_COST[2]);
+  // paid now, built over an hour: the room keeps level 1 until the timer runs out, and one build at a time
+  assert.equal(s.level, 1); assert.equal(s.build.to, 2); assert.equal(s.coins, 500 - LEVEL_COST[2]);
+  assert.match(await code(call(db, 'public.club_level_up()')), /club:building/);
+  await db.query(`update public.clubs set level_until = now() - interval '1 second' where level_until is not null`);
+  s = await call(db, 'public.club_base()');
+  assert.equal(s.level, 2); assert.equal(s.build, null);
   assert.match(await code(call(db, 'public.club_level_up()')), /club:bank_low/);
   b = await call(db, 'public.club_bank()');
   assert.deepEqual(b.recent.map((r) => [r.kind, r.item, r.coins]).slice(0, 2), [['level', '2', -500], ['item', 'pool', -300]]);

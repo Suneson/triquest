@@ -130,7 +130,7 @@ export function dayContext(date, byDate, settings) {
     date,
     isRestDay: isRestDay(date, planned),
     all: today,
-    planned: today.filter((w) => w.source !== 'strava'),
+    planned: today.filter((w) => w.source !== 'strava' && w.source !== 'health'),
     verified: today.filter(isVerified),
     yesterdayVerified: on(addDays(date, -1)).filter(isVerified),
     tomorrowPackable: tomorrow

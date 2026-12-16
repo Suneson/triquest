@@ -2,6 +2,7 @@
 // signing in swaps to SupabaseStore (which merges + uploads local data); signing
 // out swaps back. All UI is built here and surfaced via Settings / a prompt.
 
+import { siteUrl } from '../core/native.js';
 import { getSupabase } from './stores/supabase-client.js';
 import { SupabaseStore } from './stores/supabase-store.js';
 import { LocalStore } from './stores/local-store.js';
@@ -105,7 +106,7 @@ const authError = (err, fallback) => {
 
 // ---- sign-in actions -------------------------------------------------------
 
-const redirectTo = () => location.origin + location.pathname;
+const redirectTo = () => siteUrl();
 
 export async function signInWithEmail(email) {
   const c = await client();

@@ -16,3 +16,17 @@ export const native = (plugin, method, options = {}) => (isNative() && cap().nat
 
 /** Open a page outside the game: the phone's own browser sheet in the app, this tab on the web. */
 export const openOutside = (url) => (isNative() ? native('Browser', 'open', { url }) : Promise.resolve(void (location.href = url)));
+
+/** The app shell's own wiring: coming back to the app, Android's back button, links that leave the game. */
+export function wireNative({ onResume } = {}) {
+  const on = (name, fn) => { try { cap().Plugins?.App?.addListener?.(name, fn); } catch { /* older shell */ } };
+  on('resume', () => onResume?.());
+  on('backButton', ({ canGoBack } = {}) => { if (canGoBack) history.back(); else native('App', 'minimizeApp').catch(() => {}); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[target="_blank"][href]');
+    if (!a) return;
+    const url = new URL(a.getAttribute('href'), SITE);
+    if (!/^https?:$/.test(url.protocol)) return;
+    e.preventDefault(); openOutside(url.href).catch(() => {});
+  }, true);
+}

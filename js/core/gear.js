@@ -40,7 +40,7 @@ const FUEL_ITEMS = {
 
 export const GEAR_RULES = {
   // two currencies, both earned only by training (and missions), each stored up to a cap
-  storageCap: 50000,        // coins and grams of carbs; anything earned past a full store is lost
+  storageCap: 100000,        // coins and grams of carbs; anything earned past a full store is lost
   coinsPerXp: 0.6,          // coins for a day = floor(that day's base XP × this)…
   dailyCoinCap: 150,        // …at most this many
   carbsPerXp: 0.8,          // grams of carbs for a day = floor(that day's base XP × this)…

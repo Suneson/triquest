@@ -4186,3 +4186,10 @@ en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coin
 en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
 en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
+
+// the phone apps: Apple Health and Health Connect (js/app/health.js)
+en.health = {
+  title: "{app}", why: "Workouts your watch or phone recorded come in on their own when you open the game: type, time, distance and calories. Only for your journal and the game, never for ads.",
+  connect: "Connect {app}", sync: "Sync now", off: "Stop reading", on: "Connected", proof: "Recorded by your device", bonus: "Recorded +10%",
+  synced: "{n} new workouts", synced1: "1 new workout", none: "Nothing new in the last 7 days", failed: "Couldn't read {app}. Check its permissions in your phone's settings.", missing: "{app} isn't on this phone yet.",
+};

@@ -4183,3 +4183,10 @@ es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, mone
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
 es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
+
+// las apps del móvil: Apple Health y Health Connect (js/app/health.js)
+es.health = {
+  title: "{app}", why: "Los entrenos que grabó tu reloj o tu móvil entran solos al abrir el juego: tipo, tiempo, distancia y calorías. Solo para tu diario y el juego, nunca para anuncios.",
+  connect: "Conectar {app}", sync: "Sincronizar", off: "Dejar de leer", on: "Conectado", proof: "Grabado por tu dispositivo", bonus: "Grabado +10%",
+  synced: "{n} entrenos nuevos", synced1: "1 entreno nuevo", none: "Nada nuevo en los últimos 7 días", failed: "No se pudo leer {app}. Revisa sus permisos en los ajustes del móvil.", missing: "{app} aún no está en este móvil.",
+};

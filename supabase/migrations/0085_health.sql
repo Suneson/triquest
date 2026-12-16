@@ -33,6 +33,19 @@ select pg_temp.patch('public.session_xp(public.workouts)'::regprocedure, 'public
 select pg_temp.patch('public.ranked_block(uuid, integer, uuid[], text)'::regprocedure, 'public.proof_of(w) = ''strava''', 'public.proof_of(w) in (''strava'', ''health'')');
 select pg_temp.patch('public.stake_block(uuid, integer, uuid[])'::regprocedure, 'public.proof_of(w) = ''strava''', 'public.proof_of(w) in (''strava'', ''health'')');
 select pg_temp.patch('public.leaderboard_proof(timestamptz)'::regprocedure, 'd.proof = ''strava''', 'd.proof in (''strava'', ''health'')');
+select pg_temp.patch(p.oid::regprocedure, 'w.strava_activity_id is not null', '(w.strava_activity_id is not null or w.health_id is not null)') from pg_proc p where p.proname = 'siege_counted' and p.pronamespace = 'public'::regnamespace;
+select pg_temp.patch('public.bluff_big_alert()'::regprocedure, 'if new.strava_activity_id is null then', 'if new.strava_activity_id is null and new.health_id is null then');
+-- feats and challenges: the column called strava there means 'measured by a device'
+select pg_temp.patch(p.oid::regprocedure, 'x.kept is not null,', 'x.kept is not null or x.health_id is not null,') from pg_proc p where p.proname = 'feat_base' and p.pronamespace = 'public'::regnamespace;
+-- an import was never planned
+select pg_temp.patch(p.oid::regprocedure, 'source is distinct from ''strava''', 'source not in (''strava'', ''health'')')
+  from pg_proc p where p.proname in ('claim_quest', 'is_rest_day') and p.pronamespace = 'public'::regnamespace;
+
+-- ---- a purse of 100,000 ------------------------------------------------------------------------------------------
+-- 0081 paid one player back more than 50,000. The purse is counted again from the start, so what didn't fit comes back.
+do $$ declare d text := pg_get_functiondef('public.gear_rules()'::regprocedure); begin
+  execute replace(d, '"storageCap":50000', '"storageCap":100000');
+end $$;
 
 -- ---- what the phone measured is the server's once it's in -------------------------------------------------------
 
@@ -96,7 +109,7 @@ begin
     act := jsonb_strip_nulls(jsonb_build_object('startUtc', to_char(t0 at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'startedAt', x ->> 'start',
       'movingSec', round(sec), 'elapsedSec', round(extract(epoch from t1 - t0)), 'durationMin', round(sec / 60),
       'distanceM', case when m > 0 then round(m) end, 'distanceKm', case when m > 0 then round(m / 1000, 2) end,
-      'calories', case when x ->> 'kcal' ~ '^\d{1,5}(\.\d+)?$' then round((x ->> 'kcal')::numeric) end, 'from', 'health'));
+      'calories', case when x ->> 'kcal' ~ '^\d{1,5}(\.\d+)?$' then round((x ->> 'kcal')::numeric) end, 'sportType', case ty when 'run' then 'Run' when 'bike' then 'Ride' when 'swim' then 'Swim' end, 'manual', false, 'from', 'health'));
     select w.id into hit from public.workouts w
       where w.user_id = uid and w.date = d and w.type = ty and not w.completed and w.strava_activity_id is null and w.health_id is null
       order by abs(coalesce(w.duration_min, 0) - sec / 60) limit 1;

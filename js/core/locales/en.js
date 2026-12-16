@@ -4194,7 +4194,7 @@ en.jh = { restOk: 'On plan', restTitle: 'Rest and recover', restSub: 'Rest is pa
 en.after = { title: 'What your workout did', chests: '{n} chests', chestWaits: 'Waiting for you', chestDone: 'Opened', coins: '+{n} coins', clubShare: 'and {n} to your club', duel: '1v1 against {name}', duelNone: 'Your 1v1',
   race: 'Club race against {name}', raceNone: 'Your club race', boss: 'Boss fight with your club', counts: 'This workout counts', ahead: 'You’re ahead', behind: 'They’re ahead', none: 'No battle on', find: 'Find a 1v1 for your next workout' };
 // the first run (js/app/welcome.js)
-en.welcome = { aria: 'Welcome to Sprint Ville', fightT: 'Your training fights for you', fight: 'Every workout you do wins battles in the game. No workout, no win.',
+en.welcome = { aria: 'Welcome to Sprint Ville', fightT: 'Your training fights for you', fight: 'Every workout scores in your battles. No workout, no win.',
   sportT: 'What do you train?', sport: 'Pick one or more.', s: { run: 'Run', bike: 'Bike', pool: 'Swim', gym: 'Gym' },
   logT: 'Get your workouts in', stravaT: 'With Strava', strava: 'Runs, rides and swims come in by themselves and count in every battle.', account: 'Create your account', accountWhy: 'You need one to connect Strava.',
   handT: 'By hand', hand: 'Plan your week and log gym sessions in the Journal.',

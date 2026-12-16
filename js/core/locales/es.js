@@ -4191,7 +4191,7 @@ es.jh = { restOk: 'Según el plan', restTitle: 'Descansa y recupera', restSub: '
 es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',
   race: 'Carrera de clubes contra {name}', raceNone: 'La carrera de tu club', boss: 'Pelea contra el jefe con tu club', counts: 'Este entreno cuenta', ahead: 'Vas por delante', behind: 'Va por delante', none: 'Ninguna batalla en marcha', find: 'Busca un 1v1 para tu próximo entreno' };
 // the first run (js/app/welcome.js)
-es.welcome = { aria: 'Te damos la bienvenida a Sprint Ville', fightT: 'Tu entreno lucha por ti', fight: 'Cada entreno que haces gana batallas en el juego. Sin entreno no hay victoria.',
+es.welcome = { aria: 'Te damos la bienvenida a Sprint Ville', fightT: 'Tu entreno lucha por ti', fight: 'Cada entreno suma en tus batallas. Sin entreno no hay victoria.',
   sportT: '¿Qué entrenas?', sport: 'Elige uno o varios.', s: { run: 'Correr', bike: 'Bici', pool: 'Nadar', gym: 'Gimnasio' },
   logT: 'Trae tus entrenos', stravaT: 'Con Strava', strava: 'Tus carreras, salidas en bici y nados llegan solos y cuentan en todas las batallas.', account: 'Crea tu cuenta', accountWhy: 'La necesitas para conectar Strava.',
   handT: 'A mano', hand: 'Planea tu semana y apunta el gimnasio en el Diario.',

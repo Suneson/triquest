@@ -23,11 +23,10 @@ export function dayKind(iso, workouts, today) {
   return day.length ? 'planned' : 'free';
 }
 
-/** The club's share of `coins`. `bp`: the share in hundredths of a percent (2000 = 20%), or nothing while you're in no club. */
-export function coinSplit(coins, bp) {
-  const n = Math.max(0, Math.floor(Number(coins) || 0)); const k = Number(bp);
-  if (!(k > 0) || k > 10000 || !n) return { total: n, mine: n, club: 0 };
-  const club = Math.floor(n * k / 10000);
+/** What a day's coins came to for you, when `cut` of them went to your club (the server's word: club_my_days). */
+export function coinSplit(coins, cut) {
+  const n = Math.max(0, Math.floor(Number(coins) || 0));
+  const club = Math.min(n, Math.max(0, Math.floor(Number(cut) || 0)));
   return { total: n, mine: n - club, club };
 }
 
@@ -42,7 +41,7 @@ const day = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${Strin
 
 /**
  * The weekend race this workout counts in, or null: { boss, rival }. `s`: the club race as the server tells it
- * (bluff_state). It counts from Friday to the line on Sunday, in the sports you called, if you're in the line-up.
+ * (race_state, or bluff_state before version 3). It counts from Friday to the line on Sunday, in the sports you called, if you're in the line-up.
  */
 export function raceOf(w, s) {
   if (!w?.completed || !earnsXp(w) || !s?.race || !s.me || !['race', 'fog', 'count'].includes(s.phase)) return null;
@@ -50,7 +49,7 @@ export function raceOf(w, s) {
   const go = Date.parse(s.go) || Number(s.go); if (!go) return null;
   if (w.date < day(go) || w.date > day(go + 68 * 3600e3)) return null;
   const ours = s.race.teams?.[0]?.players?.find((p) => p.key === s.me.key);
-  const legs = s.me.legs || ours?.legs || (s.me.leg || ours?.leg ? [s.me.leg || ours.leg] : null);
+  const legs = (s.me.calls && !s.me.calls.pts ? Object.keys(s.me.calls) : null) || s.me.legs || ours?.legs || (s.me.leg || ours?.leg ? [s.me.leg || ours.leg] : null);
   if (legs?.length ? !legs.includes(w.type) : !['run', 'bike', 'swim'].includes(w.type)) return null;
   const them = s.race.teams?.[1];
   return { boss: !!them?.bots, rival: them?.club?.name || '' };

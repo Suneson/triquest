@@ -255,11 +255,12 @@ body .gd-skip { border-radius: 12px; background: #16264D; padding: 0 18px; }
 .wl-skip { justify-self: end; min-height: 44px; padding: 0 4px 0 14px; border: 0; background: none; color: #E4EEFB; font: 16px/1 var(--font-header); font-variation-settings: 'wght' 760; cursor: pointer; text-shadow: none; box-shadow: none; }
 .wl-back { justify-self: start; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: #16264D; color: #fff; cursor: pointer; }
 .wl-back .ic { width: 20px; height: 20px; transform: scaleX(-1); }
-.wl-body { display: grid; align-content: center; justify-items: center; gap: 14px; padding: 12px 0; text-align: center; overflow-y: auto; overscroll-behavior: contain; }
+.wl > .wl-body { width: min(100% + 12px, 452px); }
+.wl-body { display: grid; align-content: safe center; justify-items: center; gap: 14px; padding: 12px 6px; text-align: center; overflow-y: auto; overscroll-behavior: contain; }
 .wl-body > * { margin: 0; }
 .wl h1 { font: clamp(26px, 8vw, 34px)/1.1 var(--font-header); font-variation-settings: 'wght' 880; color: #fff; text-shadow: 0 2px 0 rgba(6, 14, 34, .6); text-wrap: balance; text-transform: none; }
 .wl-body > p { max-width: 34ch; font: 18px/1.4 var(--font-reading); font-variation-settings: 'wght' 560; color: #E4EEFB; text-wrap: pretty; }
-.wl-hero { width: auto; max-width: 100%; height: min(48vh, 380px); object-fit: contain; }
+.wl-hero { margin-bottom: -18px; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); width: auto; max-width: 100%; height: min(48vh, 380px); object-fit: contain; }
 .wl-sports { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 6px; }
 .wl-sport { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border: 0; border-radius: 18px; background: #F7F4EE; color: #16264D; box-shadow: 0 4px 0 rgba(6, 14, 34, .6); cursor: pointer; text-shadow: none;
   transition: transform 160ms cubic-bezier(.16, 1, .3, 1); -webkit-tap-highlight-color: transparent; }
@@ -289,3 +290,8 @@ body .gd-skip { border-radius: 12px; background: #16264D; padding: 0 18px; }
 @media (max-height: 680px) { .wl-hero { height: 38vh; } .wl-sport { padding: 12px 10px; } .wl-sport img { width: 52px; height: 52px; } .wl-card { padding: 14px; } .wl-body { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .wl-sport, .wl-pick, .wl-sport i, .aw button.aw-row, .jh .jh-also { transition: none; } }
 body.rm :is(.wl-sport, .wl-pick, .wl-sport i, .aw button.aw-row, .jh-also) { transition: none; }
+/* nothing talks over the first run */
+body:has(.wl) :is(.cx-banner, .toast-wrap, #toasts, .toast) { display: none; }
+/* the battle a workout counted in, at the end of its chest */
+.cx-loot .cx-row.is-battle { grid-template-columns: 56px minmax(0, 1fr) 20px; width: 100%; border: 0; text-align: left; cursor: pointer; pointer-events: auto; }
+.cx-row.is-battle .cx-amt b { grid-column: 1 / -1; font: 18px/1.2 var(--font-header); font-variation-settings: 'wght' 840; color: #F2F5FC; } .cx-row.is-battle small { font-size: 14px; } .cx-row.is-battle > .ic { width: 20px; height: 20px; }

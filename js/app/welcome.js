@@ -57,7 +57,7 @@ export function maybeWelcome({ force = false } = {}) {
         <span class="wl-dots" role="img" aria-label="${esc(t('welcome.step', { n: i + 1, of: LAST + 1 }))}">${screens.map((_, k) => `<i${k === i ? ' class="is-on"' : ''}></i>`).join('')}</span>
         ${i < LAST ? `<button type="button" class="wl-skip" data-wl="skip">${esc(t('welcome.skip'))}</button>` : '<span></span>'}</div>
       <div class="wl-body" data-step="${i}">${screens[i]()}</div>
-      <div class="wl-foot">${i < LAST ? `<button type="button" class="b2 is-confirm" data-wl="next">${esc(t(i === 0 ? 'welcome.start' : i === 2 ? 'welcome.later' : 'welcome.next'))}</button>` : `<button type="button" class="b2 is-cream" data-wl="skip">${esc(t('welcome.journal'))}</button>`}</div></div>`;
+      <div class="wl-foot">${i < LAST ? `<button type="button" class="b2 ${i === 2 ? 'is-cream' : 'is-confirm'}" data-wl="next">${esc(t(i === 0 ? 'welcome.start' : i === 2 ? 'welcome.later' : 'welcome.next'))}</button>` : `<button type="button" class="b2 is-cream" data-wl="skip">${esc(t('welcome.journal'))}</button>`}</div></div>`;
     const box = root.querySelector('.wl'); box.focus({ preventScroll: true });
     const calm = prefersReducedMotion() || document.body.classList.contains('rm');
     [...root.querySelector('.wl-body').children].forEach((el, k) => el.animate(calm ? [{ opacity: 0 }, { opacity: 1 }]

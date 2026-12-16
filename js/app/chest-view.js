@@ -21,6 +21,7 @@ import { earnedBySession } from '../core/wallet.js';
 import { toast, prefersReducedMotion } from './effects.js';
 import { haptic } from './haptics.js';
 import * as store from './store.js';
+import { battlesOf } from './after-view.js';
 import { pendingChests, openChest, giftChest, previewChest, markAnnounced, unannounced } from './chests-state.js';
 import { gearError } from './gear-state.js';
 import { CUR_ART } from './shop-ui.js';
@@ -413,6 +414,15 @@ export function openChestModal(chest, { queue = [] } = {}) {
     fx.burst(x, y, 0.6);
     haptic('record');
   };
+  // last: the battle this workout counted in, one tap away (after-view.js)
+  const showBattle = () => {
+    const w = chest.workout_id && store.workoutById(chest.workout_id);
+    const b = w && battlesOf(w)[0];
+    if (!b || loot.querySelector('.is-battle')) return;
+    loot.insertAdjacentHTML('beforeend', `<button type="button" class="cx-row is-battle" data-aw-battle="${b.page}"><img src="${b.art}" width="56" height="56" alt="" draggable="false"><span class="cx-amt"><b>${esc(b.title)}</b><small>${esc(b.sub)}</small></span>${svg('chevron')}</button>`);
+    const el = loot.lastElementChild;
+    requestAnimationFrame(() => el.classList.add('is-in'));
+  };
   const hasBottles = () => !!(chest.bottles || []).length;
   const finish = () => {
     phase = 'done';
@@ -421,6 +431,7 @@ export function openChestModal(chest, { queue = [] } = {}) {
     hint.textContent = '';
     skipBtn.hidden = true;
     collect.hidden = false;
+    showBattle();
     collect.focus({ preventScroll: true });
   };
   const advance = async () => {
@@ -445,6 +456,7 @@ export function openChestModal(chest, { queue = [] } = {}) {
     finish();
   };
   root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-aw-battle]')) return;   // after-view.js takes it to the Battle tab, which closes this
     if (e.target.closest('[data-cx-skip]')) { skip(); return; }
     if (e.target.closest('[data-cx-collect]')) {
       sfx.play('reward-collect');

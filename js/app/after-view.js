@@ -1,6 +1,6 @@
 // after-view.js: what your workout did, right under it on the Journal, in its sheet and after the gym logger's Finish.
-// Three lines, always in this order: the chest it left (tap: open it), the coins it earned (and the club's 20%, only when
-// the server says it takes one), and the battle it counted in (tap: go there). The rules are js/core/after-workout.js.
+// Three lines, always in this order: the chest it left (tap: open it), the coins it earned (and what went to the club, when
+// the server says so), and the battle it counted in (tap: go there). The rules are js/core/after-workout.js.
 
 import { esc } from './ui.js';
 import { svg } from '../core/icons.js';
@@ -12,7 +12,6 @@ import { earnsXp } from '../core/scoring.js';
 import { coinSplit, duelsOf, raceOf } from '../core/after-workout.js';
 import * as store from './store.js';
 import { chestsState, chestsEnabled } from './chests-state.js';
-import { gearState } from './gear-state.js';
 import { challengesState, challengesEnabled, myStatus, peopleOf, rivalOf, me, onChallenges, refreshChallenges } from './challenges-state.js';
 import { clubState, onClub } from './clubs-state.js';
 import { client } from './auth.js';
@@ -29,7 +28,22 @@ function askRace() {
   if (!club || isDemo()) return;
   if (race.club === club && Date.now() - race.at < 5 * 60e3) return;
   race = { club, at: Date.now(), state: race.club === club ? race.state : null };
-  client().then((c) => c.rpc('bluff_state')).then(({ data, error }) => { if (!error && data) { race.state = data; paint(); } }, () => { /* offline: no line */ });
+  client().then(async (c) => {
+    const v3 = await c.rpc('race_state');
+    const { data, error } = v3.error ? await c.rpc('bluff_state') : v3;
+    if (!error && data) { race.state = data; paint(); }
+  }).catch(() => { /* offline: no line */ });
+}
+
+// ---- the club's part of your coins, by day: { 'YYYY-MM-DD': coins } (club_my_days) -----------------------------
+let cuts = { at: 0, days: {}, off: false };
+function askCuts() {
+  if (cuts.off || isDemo() || !clubState().board || Date.now() - cuts.at < 5 * 60e3) return;
+  cuts.at = Date.now();
+  client().then((c) => c.rpc('club_my_days')).then(({ data, error }) => {
+    if (error) { cuts.off = true; return; }   // a server without it: the coins stand alone
+    cuts.days = data || {}; paint();
+  }, () => { /* offline */ });
 }
 
 /** The battles a workout counted in: [{ page, art, title, sub }]. */
@@ -67,7 +81,10 @@ function rows(list) {
   // 2. the coins: the workout's own, and its opened chest's bonus
   const coins = list.reduce((n, w) => n + earnedBySession(w, all).coins, 0) + chests.filter((c) => c.opened_at).reduce((n, c) => n + (Number(c.coins) || 0), 0);
   if (coins > 0) {
-    const s = coinSplit(coins, gearState().wallet?.club_bp);
+    // the club's part is known per day, so it shows where all of the day's workouts are
+    askCuts();
+    const whole = all.every((w) => w.date !== list[0].date || !w.completed || !earnsXp(w) || ids.has(w.id));
+    const s = coinSplit(coins, whole ? cuts.days[list[0].date] : 0);
     out.push(row('div', '', COIN, esc(t('after.coins', { n: fmtNum(s.mine) })), s.club ? esc(t('after.clubShare', { n: fmtNum(s.club) })) : '', ''));
   }
   // 3. the battles

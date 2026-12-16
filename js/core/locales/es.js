@@ -4323,3 +4323,18 @@ es.clubBase = {
     how: { mate: 'jaque mate', stalemate: 'ahogado', resign: 'abandono', agreed: 'de acuerdo', time: 'sin tiempo', repetition: 'posición repetida tres veces', fifty: 'cincuenta jugadas sin avances', material: 'piezas insuficientes' },
     man: { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama', k: 'rey' } },
 };
+
+// 16 dic: un entreno cuenta si está grabado, lo grabe quien lo grabe (0085); sin obreros ni base propia
+Object.assign(es.ch, { ruleLine: '{what}, {when}, solo entrenos grabados · {pay}' });
+Object.assign(es.chx, { honest: 'Solo monedas: ni se compran ni se cobran. Solo cuentan los entrenos grabados, nunca en un día de descanso planeado, nunca gimnasio.' });
+Object.assign(es.chx.term, { strava: 'Solo cuentan los entrenos grabados con reloj, móvil o Strava: nunca escritos a mano, nunca en un día de descanso planeado, nunca gimnasio.' });
+Object.assign(es.chx.err, { verified: 'Para apostar necesitas 6 entrenos grabados en los últimos 30 días.' });
+Object.assign(es.ranked, { honest: 'Solo cuentan los entrenos grabados: el XP que dan, o los días que entrenas. Todos cuentan a la misma intensidad. Sin potenciadores ni equipo.' });
+Object.assign(es.ranked.rule.strava, { d: 'De tus entrenos grabados.' });
+Object.assign(es.ranked.fine, { times: 'Cuenta tu tramo más rápido sobre la distancia, medido por tu reloj o Strava. El extra necesita un rival que también haya entrenado.' });
+Object.assign(es.ranked.no, { verified: 'Puedes apostar tras 6 entrenos grabados en 30 días. Buscar partida ya está abierto para ti.' });
+Object.assign(es.ui.wd, { stravaBonus: 'Grabado +10 %' }); Object.assign(es.xp, { verified: 'Entreno grabado: +10 % de XP' });
+Object.assign(es.gear, { invNoStash: 'Aún no hay nada. Los cofres y la tienda lo llenan.' });
+Object.assign(es.loop.base, { back: 'Ir a tu club' });
+Object.assign(es.drill.away, { swim: 'Tu atleta está nadando en el club', bike: 'Tu atleta está rodando en el club', run: 'Tu atleta está corriendo en el club' });
+es.club.invite = { t: 'Entrena en equipo', d: 'Una sede que construís juntos y una carrera contra otro club cada fin de semana.', btn: 'Inicia sesión para buscar club' };

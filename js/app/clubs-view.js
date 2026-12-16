@@ -169,7 +169,9 @@ function inClub(b) {
 export function drawClub(root, view) {
   const host = root.querySelector('#club-root');
   if (!host) return;
-  if (!clubsEnabled()) { host.innerHTML = `<p class="cl-note">${t('club.signIn')}</p>`; return; }
+  if (!clubsEnabled()) { host.innerHTML = `<section class="bt-locked"><img src="icons/UI/club/clubs.webp" alt="" width="128" height="128"><h2>${t('club.invite.t')}</h2><p>${t('club.invite.d')}</p><button type="button" class="b2 is-confirm bl-wide" data-cl-sign>${t('club.invite.btn')}</button></section>`;
+    host.querySelector('[data-cl-sign]').onclick = () => import('./auth.js').then((m) => m.openAuthModal());
+    return; }
   const st = clubState();
   if (!st.ready) { host.innerHTML = `<p class="cl-note" aria-busy="true">${t('club.loading')}</p>`; refreshClub(); return; }
   if (st.board) {

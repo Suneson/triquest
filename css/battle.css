@@ -11,6 +11,7 @@
 .sg-lobby.is-page .sg-lb-body h3 { font-size: 1.5rem; }
 .bt-locked { position: relative; display: grid; justify-items: center; gap: 12px; padding: 40px 24px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(180deg, #24407A, #16264D); box-shadow: 0 4px 0 #0A1530; }
 .bt-locked img { width: 110px; height: 110px; object-fit: contain; filter: grayscale(1); opacity: .7; }
+.bt-locked:not(:has(.ic-lock, .ic)) img { filter: none; opacity: 1; } .bt-locked h2 { margin: 0; font: 900 24px/1.15 var(--font-header); color: #fff; } .bt-locked h2 + p { font-weight: 600; font-size: 16px; }
 .bt-locked .ic { width: 34px; height: 34px; }
 .bt-locked p { margin: 0; font: 800 17px/1.35 var(--font-header); }
 

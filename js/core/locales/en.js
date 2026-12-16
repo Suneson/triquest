@@ -4326,3 +4326,18 @@ en.clubBase = {
     how: { mate: 'checkmate', stalemate: 'stalemate', resign: 'gave up', agreed: 'agreed', time: 'out of time', repetition: 'same position three times', fifty: 'fifty quiet moves', material: 'not enough pieces' },
     man: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' } },
 };
+
+// 16 Dec: a workout counts when it was recorded, whoever recorded it (0085); no builders, no base of your own
+Object.assign(en.ch, { ruleLine: '{what}, {when}, recorded workouts only · {pay}' });
+Object.assign(en.chx, { honest: 'Coins only, never bought or cashed out. Only recorded workouts count, never on a planned rest day, never gym.' });
+Object.assign(en.chx.term, { strava: 'Only workouts recorded with a watch, a phone or Strava count: never typed in by hand, never on a planned rest day, never gym.' });
+Object.assign(en.chx.err, { verified: 'Staking needs 6 recorded workouts in the last 30 days.' });
+Object.assign(en.ranked, { honest: 'Only recorded workouts count: the XP they earn, or the days you train. Every workout counts at the same intensity. No boosts, no gear.' });
+Object.assign(en.ranked.rule.strava, { d: 'From your recorded workouts.' });
+Object.assign(en.ranked.fine, { times: 'A run\'s fastest stretch over the distance counts, as your watch or Strava measured it. The bonus needs a rival who trained too.' });
+Object.assign(en.ranked.no, { verified: 'You can bet after 6 recorded workouts in 30 days. Find match is open to you now.' });
+Object.assign(en.ui.wd, { stravaBonus: 'Recorded +10%' }); Object.assign(en.xp, { verified: 'Recorded workout: +10% XP' });
+Object.assign(en.gear, { invNoStash: 'Nothing here yet. Chests and the shop fill it up.' });
+Object.assign(en.loop.base, { back: 'Go to your club' });
+Object.assign(en.drill.away, { swim: 'Your athlete is swimming in the club', bike: 'Your athlete is riding in the club', run: 'Your athlete is running in the club' });
+en.club.invite = { t: 'Train as a team', d: 'A club house you build together, a race against another club every weekend.', btn: 'Sign in to find a club' };

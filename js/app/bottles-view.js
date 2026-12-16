@@ -1,7 +1,6 @@
 // bottles-view.js — the sports bottles in the inventory's Fuel tab (js/core/bottles.js, 0042_bottles.sql): a
 // card for each bottle you hold or that's working, Drink on the card, and an (i) sheet with what it does and how
-// often chests give it. Drinking asks the server (chests-state.js drinkBottle); Recovery Mix then fills the
-// device's stamina, which is where the drills keep it.
+// often chests give it. Drinking asks the server (chests-state.js drinkBottle).
 
 import { t, fmtNum } from '../core/i18n.js';
 import { svg } from '../core/icons.js';
@@ -10,10 +9,8 @@ import { toast, playAccept } from './effects.js';
 import { haptic } from './haptics.js';
 import { busy } from './motion.js';
 import { closeLayer } from './nav.js';
-import * as store from './store.js';
 import { BOTTLE_RULES, BOTTLE_IDS, bottleArt, canDrink, bottleOdds } from '../core/bottles.js';
 import { TIERS, CHEST_RULES } from '../core/rewards.js';
-import { STAMINA, staminaSet } from '../core/stamina.js';
 import { bottlesState, drinkBottle, onChests } from './chests-state.js';
 import { gearError } from './gear-state.js';
 import { shopCard, actionButton, openShopInfo } from './shop-ui.js';
@@ -36,7 +33,7 @@ function working(id, st) {
 
 function why(id, st) {
   return canDrink(id, { held: st.held?.[id] || 0, active: Object.fromEntries(BOTTLE_IDS.map((b) => [b, !!working(b, st)])),
-    fuelOn: !!st.fuel_on, jobsRunning: Number(st.jobs_running) || 0 });
+    fuelOn: !!st.fuel_on });
 }
 
 function tapFor(id, st) {
@@ -96,10 +93,6 @@ export async function bottleClick(e, redraw) {
   await busy(btn, async () => {
     try {
       await drinkBottle(id);
-      if (id === 'recovery-mix') {
-        store.setSetting('stamina', staminaSet(STAMINA.max));
-        document.dispatchEvent(new CustomEvent('drills-changed'));
-      }
       playAccept();
       haptic('levelUp');
       toast(`<b>${esc(t(`bottle.${id}.name`))}</b><br>${esc(t(`bottle.${id}.drunk`))}`, { icon: `<img src="${bottleArt(id, true)}" width="96" height="96" alt="">` });

@@ -108,26 +108,15 @@ export function bottlesHeld(chests, drinks) {
 /**
  * Can this bottle be drunk now? { ok } or { ok: false, reason }:
  *   none     you hold none
- *   active   one of the kind is still working (a charge waiting for its chest, the surge's 24 h, the brew's hour)
- *   fuel     another fuel boost is on (the surge is one, and only one fuel works at a time)
- *   idle     a Build Brew with no builder at work would be wasted
+ *   active   one of the kind is still working (a charge waiting for its chest, a boost's 24 h)
+ *   fuel     another fuel boost is on (only one works at a time)
  *   soon     not out yet (VO2 Max)
  */
-export function canDrink(id, { held = 0, active = {}, fuelOn = false, jobsRunning = 0 } = {}) {
+export function canDrink(id, { held = 0, active = {}, fuelOn = false } = {}) {
   const b = BOTTLE_RULES.bottles[id];
-  if (!b || !b.drops) return { ok: false, reason: 'soon' };
+  if (!b || !(b.drops || b.boostBp)) return { ok: false, reason: 'soon' };
   if (active[id]) return { ok: false, reason: 'active' };
   if (!(held > 0)) return { ok: false, reason: 'none' };
-  if (id === 'electro-surge' && fuelOn) return { ok: false, reason: 'fuel' };
-  if (id === 'build-brew' && !(jobsRunning > 0)) return { ok: false, reason: 'idle' };
+  if (b.boostBp && fuelOn) return { ok: false, reason: 'fuel' };
   return { ok: true };
-}
-
-/** When a running job finishes once Build Brew is drunk at `now` (ms): 10x as fast for the brew's hour. */
-export function brewedFinish(finishesAt, now) {
-  const { speed, hours } = BOTTLE_RULES.bottles['build-brew'];
-  const left = finishesAt - now;
-  if (left <= 0) return finishesAt;
-  const hour = hours * 3600e3;
-  return left <= speed * hour ? now + left / speed : finishesAt - (speed - 1) * hour;
 }

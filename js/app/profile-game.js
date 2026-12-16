@@ -5,6 +5,7 @@
 // in core/scenes.js. The avatar opens the full-screen Fitness hub (activity
 // calendar, trend, strain, cardio drill-down).
 
+import { isDemo, DEMO_ME } from './demo.js';
 import { profileFlair } from './flair-view.js';
 import { stageHtml, mountStage, guestLook, bestRank, levelsCard, ranksBlock, winsCard, openLobbyPicker, openCountryPicker } from './lobby-view.js';
 import { myLobby, refreshMyLobby, playerCard, shareLook } from './lobby-state.js';

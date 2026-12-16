@@ -121,7 +121,7 @@ export function winsCard({ races = null, bosses = [], medals = null }) {
 
 const TABS = ['backdrop', 'platform', 'banner', 'prizes'];
 const howTo = (x) => (x.by === 'coins' ? t('prof.howCoins', { n: fmtNum(x.cost) }) : x.by === 'rank' ? t('prof.howRank', { rank: CLUB_RANKS[x.rank].name }) : x.by === 'boss' ? t('prof.howBoss') : '');
-const thumb = (x) => (x.slot === 'backdrop' ? `<span class="lo-art" style="${bdVars(x)}"><img src="${x.art}" alt="" loading="lazy" draggable="false" ${gone}></span>`
+const thumb = (x) => (x.slot === 'backdrop' ? `<span class="lo-art" style="${bdVars(x)}"><img src="${x.art.replace('.webp', '-s.webp')}" alt="" loading="lazy" draggable="false" ${gone}></span>`
   : `<span class="lo-art is-flat">${x.art ? `<img src="${x.art}" alt="" loading="lazy" draggable="false">` : `<i class="is-ribbon" style="${ribbonVars(x)}"></i>`}</span>`);
 
 /** Change your lobby, live on the stage in `under` (the profile's root). `done`: after it closes. */

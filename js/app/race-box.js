@@ -10,7 +10,7 @@ import { ART, cardArt, markArt, sportArt, pic, nameOf, amt } from './race-cast.j
 
 /** `s`: the race's state. `play(kind, target, value)` plays the card and says whether it went. */
 export async function openRaceBox(s, from, play) {
-  const { popUp } = await import('./siege-view.js');
+  const { popUp } = await import('./popup.js');
   const over = openLayer('bluff-pop', { className: 'sg-rules-layer', instant: true, reuse: false });
   const [us, them] = s.race.teams; let kind = null; let sport = null; let n = null; let busy = false;
   const off = (k) => (k === 'flare' && !them.fx?.fog) || (k === 'fog' && !!us.fx?.fog) || ((k === 'gel' || k === 'buddy') && us.players.filter((p) => p.spot === 'in').length < 2);

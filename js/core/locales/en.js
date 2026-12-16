@@ -4304,3 +4304,4 @@ en.raceTut = { title: 'Club race tutorial', skip: 'Skip tutorial', again: 'Play 
 Object.assign(en.rh.beat, { banana: ['Throw a banana under a rival you think will miss.', 'They miss their call: they slip, −20% km.', 'They make it: they jump it, +10% km.'], buddy: ['You and a teammate train within 3 h of each other.', 'You both get +5% of your km.'], mark: ['Mark a rival.', 'Out-train them by the end: +10% of your km.'] });
 Object.assign(en.ranked.st, { upBy: 'You lead by {n}', downBy: '{name} leads by {n}', upBit: 'You\'re just ahead', downBit: '{name} is just ahead' });
 en.raceTut.go = 'Let’s race';
+en.rh.more = 'More rules';

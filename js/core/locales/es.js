@@ -4301,3 +4301,4 @@ es.raceTut = { title: 'Tutorial de la carrera de club', skip: 'Saltar el tutoria
 Object.assign(es.rh.beat, { banana: ['Tira un plátano a un rival que crees que no cumplirá.', 'No cumple: resbala, −20 % de km.', 'Cumple: lo salta, +10 % de km.'], buddy: ['Tú y un compañero entrenáis con menos de 3 h de diferencia.', 'Os lleváis los dos un +5 % de vuestros km.'], mark: ['Marca a un rival.', 'Si al final has entrenado más que él: +10 % de tus km.'] });
 Object.assign(es.ranked.st, { upBy: 'Ganas por {n}', downBy: '{name} te gana por {n}', upBit: 'Vas justo por delante', downBit: '{name} va justo por delante' });
 es.raceTut.go = '¡A correr!';
+es.rh.more = 'Más reglas';

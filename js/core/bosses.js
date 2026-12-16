@@ -4,7 +4,6 @@
 // The stadium's 72-hour race against them was taken out on 30 Nov 2026: the Siege replaces it, and the stadium
 // is the Ranked 1v1 arena now (js/core/ranked.js).
 
-import { siegeWindow } from './siege.js';
 import { BOSS_LAUNCH, BOSSES_PER_WAVE, waveOf, bossDay, revealAll, releaseDay } from './releases.js';
 
 /**
@@ -89,9 +88,18 @@ const SCHEDULE = (() => {
 /** The weekend line-up: [{ start: 'YYYY-MM-DD' (Friday), id }]. */
 export const bossSchedule = () => SCHEDULE;
 
+/** The bosses' weekend: Friday 00:00 to Sunday 23:59:59 UTC around `ms` ({ start, end, live }). */
+export function weekendWindow(ms) {
+  const d = new Date(ms); const dow = d.getUTCDay();   // 0 Sun … 5 Fri, 6 Sat
+  const back = dow === 5 ? 0 : dow === 6 ? 1 : dow === 0 ? 2 : -(5 - dow);
+  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back);
+  const end = start + 3 * 864e5;
+  return { start, end, live: ms >= start && ms < end };
+}
+
 /** This weekend's boss (every boss with ?reveal=all, in turn). */
 export function bossOfWeek(ms = Date.now()) {
-  const start = siegeWindow(ms).start;
+  const start = weekendWindow(ms).start;
   const wk = Math.floor(start / (7 * 864e5));
   const w = Math.round((start - SCHEDULE_FROM) / (7 * 864e5));
   if (!revealAll() && w >= 0 && w < SCHEDULE.length) return BOSSES.find((b) => b.id === SCHEDULE[w].id);

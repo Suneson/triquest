@@ -10,7 +10,7 @@
 // Someone who was already playing before the guide came in (level 6 or 10 workouts when it first looks) is a veteran:
 // everything is open to them and they only get each intro once, the first time they go in.
 //
-// Its state lives in the player's settings as `guide`: { v, veteran, seen: { id: 1 }, told: { id: 1 }, siegePlayed }.
+// Its state lives in the player's settings as `guide`: { v, veteran, seen: { id: 1 }, told: { id: 1 } }.
 
 export const GUIDE_STEPS = [
   { id: 'journal', need: {} },
@@ -23,7 +23,7 @@ const BY_ID = Object.fromEntries(GUIDE_STEPS.map((s) => [s.id, s]));
 export const VETERAN = { level: 6, workouts: 10 };
 
 /** The guide's state from settings, filled in. */
-export const guideState = (raw) => ({ v: 1, veteran: false, seen: {}, told: {}, siegePlayed: false, ...(raw || {}),
+export const guideState = (raw) => ({ v: 1, veteran: false, seen: {}, told: {}, ...(raw || {}),
   seen: { ...(raw?.seen || {}) }, told: { ...(raw?.told || {}) } });
 
 /**
@@ -38,7 +38,6 @@ export function isOpen(id, p, g) {
   if (n.level && (p.level || 1) < n.level) return false;
   if (n.workouts && (p.workouts || 0) < n.workouts) return false;
   if (n.club && !p.club) return false;
-  if (n.siegePlayed && !g?.siegePlayed) return false;
   return true;
 }
 
@@ -49,8 +48,7 @@ export function blocker(id, p, g) {
   const n = s.need;
   if (n.level && (p.level || 1) < n.level) return { kind: 'level', n: n.level };
   if (n.workouts && (p.workouts || 0) < n.workouts) return { kind: 'workouts', n: n.workouts };
-  if (n.club && !p.club) return { kind: 'club' };
-  return { kind: 'siege' };
+  return { kind: 'club' };
 }
 
 /** The step a tab belongs to (null: always open). */

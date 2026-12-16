@@ -72,8 +72,7 @@ export function lockedLine(id, g = state()) {
   const name = stepName(id);
   if (b.kind === 'level') return t('guide.locked.level', { name, n: b.n, level: player.level });
   if (b.kind === 'workouts') return t('guide.locked.workouts', { name });
-  if (b.kind === 'club') return t('guide.locked.club', { name });
-  return t('guide.locked.siege', { name });
+  return t('guide.locked.club', { name });
 }
 
 /** Whether part `id` of the game is open to the player now. */
@@ -96,13 +95,6 @@ export function gate(id) {
   return true;
 }
 
-/** Played a Siege board: Club Wars opens. */
-export function markSiegePlayed() {
-  const g = state();
-  if (g.siegePlayed) return;
-  g.siegePlayed = true; keep(g);
-}
-
 /** The player has been told about `ids` already (welcome.js): no coach's intro for them. */
 export function markSeen(...ids) {
   const g = state(); ids.forEach((id) => { g.seen[id] = 1; }); keep(g);
@@ -120,8 +112,7 @@ export function nextUpLine() {
   const b = n.blocker; const name = stepName(n.id);
   if (b.kind === 'level') return t('guide.next.level', { name, n: b.n });
   if (b.kind === 'workouts') return t('guide.next.workouts', { name });
-  if (b.kind === 'club') return t('guide.next.club', { name });
-  return t('guide.next.siege', { name });
+  return t('guide.next.club', { name });
 }
 
 /** Once nothing is open over the page: the coach never talks over a level up or a chest. */

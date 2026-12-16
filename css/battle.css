@@ -24,6 +24,7 @@
 .rc .bl-card p { text-align: left; }
 .rc .bl-card.is-note p { text-align: center; }
 .rc-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rc .rc-h { color: inherit; }
 .rc .rc-h h3 { justify-content: flex-start; font-size: 20px; }
 .rc-count { font: 900 20px/1 var(--font-header); font-variant-numeric: tabular-nums; }
 .rc .rc-small { margin: 0; color: var(--ink2); font: 700 13px/1.35 var(--font-header); }
@@ -159,7 +160,7 @@ button.rc-who { position: relative; cursor: pointer; }
 .rc-callout { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; } .rc-callout span { display: flex; align-items: center; gap: 10px; } .rc-callout img { width: 54px; height: 54px; }
 .rc-call > p { text-align: center; }
 .rc-call:has(.rc-pick + .rc-pick) .bl-big, .rc-callout:has(span + span) .bl-big { font-size: 40px; }
-.rc-pick { display: grid; gap: 6px; } .rc-pick + .rc-pick { padding-top: 12px; border-top: 2px solid var(--line); }
+.rc-pick { display: grid; gap: 12px; } .rc-pick + .rc-pick { padding-top: 12px; border-top: 2px solid var(--line); }
 .rc-pick:has(h4) { grid-template-columns: minmax(0, 1fr) 210px; align-items: center; } .rc-pick:has(h4) .bl-hint { grid-column: 1 / -1; text-align: left; }
 .rc-pick:has(h4) .bl-dial { grid-template-columns: 48px 1fr 48px; } .rc-pick:has(h4) .bl-dial button { width: 48px; height: 48px; border-radius: 15px; }
 .rc-pick.is-none :is(h4, output) { opacity: .5; }

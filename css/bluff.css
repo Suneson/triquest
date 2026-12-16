@@ -340,7 +340,7 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .rt-layer:not(.has-coach) .rt-body { padding-left: 14px; }
 .rt-who { display: flex; justify-content: space-between; margin: 0 0 2px; font: 800 12px/1 var(--font-header); color: #8A7B5E; letter-spacing: .03em; text-transform: uppercase; }
 .rt-step { color: #B0A486; }
-.rt-body h3 { margin: 2px 0 4px; font: 900 19px/1.1 var(--font-header); }
+.rt-body h3 { margin: 2px 0 4px; font: 900 19px/1.1 var(--font-header);; text-shadow: none; color: var(--navy); }
 .rt-body p:not(.rt-who) { margin: 0; font: 650 14px/1.35 var(--font-body, inherit); }
 .rt-btns { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .rt-skip { border: 0; background: none; color: #8A7B5E; font: 800 13px/1 var(--font-header); padding: 10px 4px; min-height: 44px; }

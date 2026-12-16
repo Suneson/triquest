@@ -4186,7 +4186,14 @@ es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu ran
 
 // the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
 es.jh = { restOk: 'Según el plan', restTitle: 'Descansa y recupera', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
-  free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno de Strava aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
-  loadGone: 'Los detalles de Strava se guardan 7 días, así que no podemos comparar semanas anteriores.' };
+  free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
+  loadGone: 'Los detalles de cada entreno se guardan 7 días, así que no podemos comparar semanas anteriores.' };
 es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',
   race: 'Carrera de clubes contra {name}', raceNone: 'La carrera de tu club', boss: 'Pelea contra el jefe con tu club', counts: 'Este entreno cuenta', ahead: 'Vas por delante', behind: 'Va por delante', none: 'Ninguna batalla en marcha', find: 'Busca un 1v1 para tu próximo entreno' };
+// the first run (js/app/welcome.js)
+es.welcome = { aria: 'Te damos la bienvenida a Sprint Ville', fightT: 'Tu entreno lucha por ti', fight: 'Cada entreno que haces gana batallas en el juego. Sin entreno no hay victoria.',
+  sportT: '¿Qué entrenas?', sport: 'Elige uno o varios.', s: { run: 'Correr', bike: 'Bici', pool: 'Nadar', gym: 'Gimnasio' },
+  logT: 'Trae tus entrenos', stravaT: 'Con Strava', strava: 'Tus carreras, salidas en bici y nados llegan solos y cuentan en todas las batallas.', account: 'Crea tu cuenta', accountWhy: 'La necesitas para conectar Strava.',
+  handT: 'A mano', hand: 'Planea tu semana y apunta el gimnasio en el Diario.',
+  goT: 'Elige tu primera pelea', duelT: '1v1', duel: 'Tú contra un atleta de tu rango.', clubT: 'Únete a un club', club: 'Corred contra otros clubes y luchad juntos contra jefes.', journal: 'Abrir mi Diario',
+  start: 'Vamos', next: 'Siguiente', later: 'Más tarde', skip: 'Saltar', back: 'Atrás', step: 'Paso {n} de {of}' };

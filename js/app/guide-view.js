@@ -103,6 +103,11 @@ export function markSiegePlayed() {
   g.siegePlayed = true; keep(g);
 }
 
+/** The player has been told about `ids` already (welcome.js): no coach's intro for them. */
+export function markSeen(...ids) {
+  const g = state(); ids.forEach((id) => { g.seen[id] = 1; }); keep(g);
+}
+
 /** Settings: every intro again, the next time each part is opened. */
 export function replayIntros() {
   const g = state(); g.seen = {}; keep(g);

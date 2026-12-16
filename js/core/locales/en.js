@@ -3377,7 +3377,7 @@ en.race = { bigNotif: '{name} just put in a big {sport} for {club}. Your move?',
 
 // boss days (boss-days-view.js): Monday to Wednesday the whole club fights that week's boss
 en.bd = {
-  live: 'Boss days · Mon to Wed', over: 'Boss days are over', raceNow: 'Club race from Thursday',
+  live: 'Boss days', over: 'Boss days are over', raceNow: 'Club race from Thursday',
   leftD: '{d}d {h}h left', leftH: '{h}h {m}m left', hits: 'hits', hpAria: '{n} of {of} hits on the boss',
   how: 'Every km you train hits him: run 1, bike 1 per 3 km, swim 3. Beat him to win a chest each, more stars, a better chest.',
   claim: 'Claim your chest', claimed: 'Chest claimed. See you on Monday.', lost: 'He got away this week. Monday he\'s back.', noHits: 'Your club beat him, but you didn\'t hit him this time.',

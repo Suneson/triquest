@@ -31,8 +31,8 @@ const members = (w) => `<ol class="bd-crew">${w.members.slice(0, 9).map((m) => `
 function weekCard(bd, now) {
   const b = bossOf(bd.boss); const w = bd.club;
   if (!w) return '';
-  const head = `<div class="bd-boss"><img src="${art(b.id)}" alt="" width="96" height="96" loading="lazy"><div><small>${esc(t(bd.live ? 'bd.live' : 'bd.over'))}</small><h3>${esc(b.name)}</h3>
-    <span class="bd-left">${bd.live ? svg('clock') + esc(left(bd.ends, now)) : esc(t('bd.raceNow'))}</span></div></div>`;
+  const head = `<div class="bd-boss"><img src="${art(b.id)}" alt="" width="96" height="96" loading="lazy"><div><h3>${esc(b.name)}</h3>
+    <span class="bd-left">${bd.live ? svg('clock') + esc(t('bd.live')) + ' · ' + esc(left(bd.ends, now)) : esc(t('bd.over'))}</span></div></div>`;
   const score = `<p class="bd-score"><b class="data-num">${fmtNum(w.hits)}</b><span>/ ${fmtNum(w.hp)} ${esc(t('bd.hits'))}</span></p>`;
   const mine = w.members.find((m) => m.me);
   const claim = !bd.live && w.stars > 0 && mine?.hits > 0 && !bd.claimed

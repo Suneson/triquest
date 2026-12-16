@@ -3371,7 +3371,7 @@ es.skin = Object.assign(es.skin || {}, {"frostbite": "Frostbite", "heartbreaker"
 
 // días del jefe (boss-days-view.js)
 es.bd = {
-  live: 'Días del jefe · lun a mié', over: 'Se acabaron los días del jefe', raceNow: 'Carrera de clubes desde el jueves',
+  live: 'Días del jefe', over: 'Se acabaron los días del jefe', raceNow: 'Carrera de clubes desde el jueves',
   leftD: 'Quedan {d}d {h}h', leftH: 'Quedan {h}h {m}m', hits: 'golpes', hpAria: '{n} de {of} golpes al jefe',
   how: 'Cada km que entrenas le golpea: correr 1, bici 1 cada 3 km, nadar 3. Derrótalo y cada uno gana un cofre; más estrellas, mejor cofre.',
   claim: 'Recoge tu cofre', claimed: 'Cofre recogido. Nos vemos el lunes.', lost: 'Esta semana se escapó. El lunes vuelve.', noHits: 'Tu club lo derrotó, pero esta vez no le golpeaste.',

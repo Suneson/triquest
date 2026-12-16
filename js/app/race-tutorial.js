@@ -22,19 +22,18 @@ const on = (s) => { const el = q(s); return !!el && el.getClientRects().length >
  * `touch`: what you may tap on this step, `press`: the button Next presses, `intro`: the coach big on his own.
  */
 const STEPS = [
-  { id: 'hello', when: () => on('[data-bl-call]'), intro: true, move: 'wave' },
-  { id: 'sport', when: () => on('[data-bl-call]'), at: '.bl-screen .bl-card .bl-legs', touch: '.bl-legs', move: 'point' },
-  { id: 'call', when: () => on('[data-bl-call]'), done: () => !on('[data-bl-call]'), at: '.bl-dial', touch: '.bl-dial, .bl-card input[type=range]', press: '[data-bl-call]', pic: 'tut-call', move: 'talk' },
-  { id: 'sealed', when: () => on('.bl-mine') && !on('.bl-lead'), done: () => !on('.bl-mine') || on('.bl-lead'), at: '.bl-mine', press: '.bl-card [data-bl-next]', move: 'thumbs' },
-  { id: 'train', when: () => on('.bl-lead'), at: '.bl-lead', pic: 'tut-train', move: 'point' },
-  { id: 'bars', when: () => on('.bl-teams'), at: '.bl-teams', move: 'think' },
-  { id: 'box', when: () => on('[data-bl-box]'), done: () => !on('[data-bl-box]'), at: '[data-bl-box]', touch: '[data-bl-box]', press: '[data-bl-box]', pic: 'tut-box', move: 'point' },
-  { id: 'cards', when: () => on('.bl-teams') && !on('[data-bl-box]'), at: '.bl-teams', move: 'talk' },
-  { id: 'sunday', when: () => on('[data-bl-next]') && on('.bl-lead'), done: () => on('.bl-ask') || !on('.bl-lead'), at: '[data-bl-next]', press: '[data-bl-next]', move: 'point' },
-  { id: 'ask', when: () => on('.bl-ask'), done: () => !on('.bl-ask'), at: '.bl-ask', touch: '.bl-ask [data-bl-next]', press: '.bl-ask [data-bl-next]', move: 'think' },
-  { id: 'reveal', when: () => on('.bl-adds'), at: '.bl-sum', move: 'talk' },
-  { id: 'why', when: () => on('.bl-adds'), at: '.bl-why, .bl-teams', move: 'point' },
-  { id: 'bye', when: () => on('.bl-adds'), pic: 'tut-ready', move: 'thumbs', last: true },
+  { id: 'hello', when: () => on('[data-rc-call]'), intro: true, move: 'wave' },
+  { id: 'sport', when: () => on('[data-rc-call]'), at: '.bl-screen .rc-q', move: 'point' },
+  { id: 'call', when: () => on('[data-rc-call]'), done: () => !on('[data-rc-call]'), at: '.bl-screen .rc-pick', touch: '.bl-screen .rc-pick', press: '.bl-screen [data-rc-call]', pic: 'tut-call', move: 'talk' },
+  { id: 'sealed', when: () => on('.rc-callout'), done: () => !on('.rc-callout'), at: '.rc-callout', press: '.bl-screen [data-rc-next]', move: 'thumbs' },
+  { id: 'board', when: () => on('.bl-screen .rc-score'), done: () => on('.bl-screen .rc-mine .is-done'), at: '.bl-screen .rc-score', press: '.bl-screen [data-rc-next]', move: 'point' },
+  { id: 'part', when: () => on('.bl-screen .rc-mine .is-done'), at: '.bl-screen .rc-mine', pic: 'tut-train', move: 'talk' },
+  { id: 'box', when: () => on('[data-rc-box]'), done: () => !on('[data-rc-box]'), at: '[data-rc-box]', touch: '[data-rc-box]', press: '[data-rc-box]', pic: 'tut-box', move: 'point' },
+  { id: 'team', when: () => on('.bl-screen .rc-teams') && !on('[data-rc-box]'), at: '.bl-screen .rc-teams', move: 'talk' },
+  { id: 'sunday', when: () => on('.bl-screen [data-rc-next]') && !on('[data-rc-ask]'), done: () => on('[data-rc-ask]') || on('.rc-score.is-over'), at: '.bl-screen [data-rc-next]', press: '.bl-screen [data-rc-next]', move: 'point' },
+  { id: 'ask', when: () => on('[data-rc-ask]'), done: () => !on('[data-rc-ask]'), at: '[data-rc-ask]', touch: '[data-rc-ask] [data-rc-next]', press: '[data-rc-ask] [data-rc-next]', move: 'think' },
+  { id: 'result', when: () => on('.rc-score.is-over'), at: '.rc-score.is-over', move: 'talk' },
+  { id: 'bye', when: () => on('.rc-score.is-over'), pic: 'tut-ready', move: 'thumbs', last: true },
 ];
 
 export const raceTutSeen = () => !!store.getSettings()?.raceTut;
@@ -90,7 +89,7 @@ export function runRaceTutorial(layer) {
       <p class="rt-who">${esc(t('scene.coach'))} Alberto${s.last ? '' : `<span class="rt-step">${STEPS.indexOf(s) + 1}/${n}</span>`}</p>
       <h3>${esc(t(`raceTut.${s.id}.t`))}</h3><p>${esc(t(`raceTut.${s.id}.d`))}</p>
       <div class="rt-btns">${s.last ? '' : `<button type="button" class="rt-skip" data-rt-skip>${esc(t('raceTut.skip'))}</button>`}
-        <button type="button" class="b2 is-confirm rt-next" data-rt-next>${esc(t(s.last ? 'rt.go' : 'guide.next.btn'))}</button></div>`;
+        <button type="button" class="b2 is-confirm rt-next" data-rt-next>${esc(t(s.last ? 'raceTut.go' : 'guide.next.btn'))}</button></div>`;
     card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in');
     coach?.play(s.move || 'talk', { once: true, then: 'idle' });
     haptic('tick');

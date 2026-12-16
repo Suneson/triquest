@@ -117,89 +117,67 @@ export const gapOf = (d, size) => { const s = size >= 3 ? 2 : 5; return Math.sig
 const H = 3600e3;
 /** Hours after Friday 00:00 UTC. */
 export const TIMES = { fog: 60, line: 68, result: 69, next: 6 * 24 };
-/** When the phase ends: what the clock on the screen counts down to. */
-export const phaseEnd = (phase, go) => go + { call: 0, race: TIMES.fog, fog: TIMES.line, count: TIMES.result, done: TIMES.next }[phase] * H;
 
-/**
- * The practice race: you, two teammates and three bosses, the whole weekend in a few taps. Same shape as the server's
- * bluff_state(). `crew`: your teammates [{ key, name, look }], `bots`: boss ids. `rnd`: a random source.
- */
-export function practice({ crew, bots, club, look, name, now = Date.now(), rnd = Math.random, map = 'village' }) {
-  const go = now + 8 * H;
-  const call = (n) => Math.round(n * (0.8 + rnd() * 0.5));
-  const us = [{ key: 'me', name, look, call: null, spot: 'in' }, ...crew.map((c, i) => ({ ...c, call: call(18), spot: 'in', ...[{ leg: 'swim', legs: ['swim', 'run'] }, { leg: 'run' }][i % 2] }))];
-  const them = bots.map((id, i) => ({ key: `bot:${id}`, call: call(20), spot: 'in', leg: ['run', 'swim', 'bike'][i % 3] }));
-  for (const p of [...us, ...them]) if (p.call) p.total = p.call * (0.75 + rnd() * 0.5);
-  // what each sport brought: a teammate on two sports did a bit more of the first
-  const mix = (p) => { const l = legsOf(p); p.split = Object.fromEntries(l.map((x, i) => [x, l.length === 1 ? 1 : Math.round(10 * (i ? 0.4 : 0.6) / (l.length - 1 || 1)) / 10])); };
-  for (const p of [...us, ...them]) mix(p);
-  const s = { practice: true, now, go, phase: 'call', club, me: { key: 'me', call: null, floors: { swim: 6, bike: 10, run: 12 } }, in: us.slice(1), race: null };
-  const sum = (l, f) => l.reduce((a, p) => a + f(p), 0);
-  const share = (l, part) => Math.min(1, Math.round((sum(l, (p) => p.total * part) / (Math.max(sum(us, (p) => p.call), sum(them, (p) => p.call)) * BLUFF.road)) * 20) / 20);
-  // (share of the road, points so far, who's on the course)
-  const teams = (a, b, n, on) => [{ club, bots: false, share: a, players: us }, { club: null, bots: true, share: b, players: them }].map((x, i) => ({ ...x, pts: n[i], on: on[i] }));
-  const score = (a, b) => { const gap = gapOf(a - b, us.length); const x = roundOf(a, us.length); return { gap, pts: [Math.max(x, gap), Math.max(0, x - gap)] }; };
-  const bars = (part, all, botPart = part) => {
-    for (const p of [...us, ...them]) { const bot = p.key.startsWith('bot:'); const pts = p.total * (bot ? botPart : part); p.part = all || !bot ? Math.floor(4 * Math.min(1, pts / p.call)) / 4 : null; if (bot) p.points = all ? Math.round(pts * 10) / 10 : null; }
-  };
-  // Friday in the practice: 30 h in, the bosses have done 45% of theirs. What you see of it stops where a fog bomb on them
-  // went off (22 h in) or a storm came (28 h in), as the server's bluff_view_at does.
-  const FOG_AT = 22; const seenThem = () => 0.45 * Math.min(30, s.race.teams[1].fx?.fog ? FOG_AT : 30, map === 'blizzard' ? 28 : 30) / 30;
-  const friday = () => {
-    const fx = s.race.teams.map((x) => x.fx); const seen = seenThem();
-    const n = score(sum(us, (p) => p.total * 0.4), sum(them, (p) => p.total * seen));
-    s.race.gap = n.gap; s.race.teams = teams(share(us, 0.4), share(them, seen), n.pts, [us.at(-1).key, them[0].key]).map((x, i) => ({ ...x, fx: fx[i] }));
-    bars(0.4, true, seen);
-  };
-  const find = (key) => [...us, ...them].find((x) => x.key === key);
-  return {
-    get state() { return s; },
-    /** `legs`: the sports ticked (or one sport, as before). */
-    call(n, legs) {
-      const l = legsOf({ legs: [].concat(legs || 'run') }); s.me.call = us[0].call = n;
-      s.me.legs = us[0].legs = l; s.me.leg = us[0].leg = l[0]; mix(us[0]); s.in = us; return s;
-    },
-    /** A card from the box (0076 bluff_throw): on a racer, on your club, or on you. */
-    throw(kind, target, value) {
-      const until = (h) => new Date(s.now + h * H).toISOString(); const fx = (p, k, v = true) => { p.fx = { ...p.fx, [k]: v }; };
-      if (kind === 'banana' || kind === 'gel') find(target)[kind] = { by: 'me' };
-      else if (kind === 'mark') fx(find(target), 'mark', 'me');
-      else if (kind === 'buddy') { fx(find(target), 'buddy', 'me'); fx(us[0], 'buddy', target); }
-      else if (kind === 'recall') { s.me.call = us[0].call = value; fx(us[0], 'recall'); }
-      else if (kind === 'poker') fx(us[0], 'poker');
-      else if (kind === 'envelope') fx(us[0], 'envelope', until(value));
-      else if (kind === 'flare') { delete s.race.teams[1].fx.fog; friday(); }
-      else s.race.teams[0].fx = { ...s.race.teams[0].fx, [kind]: until(BLUFF.cards[kind]) };
-      s.me.item = { kind, target }; s.me.box = false; s.me.hand = null; return s;
-    },
-    emote(e) { us[0].emote = e; us[0].emoteAt = Date.now(); return s; },
-    /** On to the next part of the weekend. `did`: what share of your call you train in the end (the player's choice). */
-    next(did = 1) {
-      if (s.phase === 'call') {
-        s.phase = 'race'; s.now = go + 30 * H;
-        us[0].total = us[0].call;
-        us[0].banana = { by: them[0].key };   // a boss doesn't believe you
-        Object.assign(s.me, { points: Math.round(us[0].call * 4) / 10, box: true, spot: 'in', item: null });
-        // a boss threw a fog bomb on their own club last night (so the Flare has something to clear)
-        s.race = { id: 0, size: us.length, won: null, teams: [{ fx: {} }, { fx: { fog: new Date(go + (FOG_AT + BLUFF.cards.fog) * H).toISOString() } }] };
-        friday();
-        s.me.hand = ['banana', 'gel', ...BLUFF.cards.deal.filter((k) => k !== 'relic' || map !== 'village').sort(() => rnd() - 0.5).slice(0, 2)];
-      } else if (s.phase === 'race') {
-        s.phase = 'fog'; s.now = go + 61 * H; s.me.box = false; s.me.points = Math.round(us[0].call * 7) / 10;
-        s.race.teams = teams(share(us, 0.8), null, [roundOf(sum(us, (p) => p.total * 0.8), us.length), null], ['me', null]); s.race.gap = null; bars(0.8, false);
-      } else if (s.phase === 'fog') {
-        s.phase = 'done'; s.now = go + 70 * H;
-        us[0].total = us[0].call * did;
-        for (const p of [...us, ...them]) { const made = p.total >= p.call; p.end = { made, jump: made && !!p.banana, slip: !made && !!p.banana }; }
-        const f = (p) => bluffScore(p.total, p.call, { banana: !!p.banana, gel: !!p.gel });
-        const a = sum(us, f); const b = sum(them, f);
-        const part = (x, y) => (Math.abs(x - y) < 0.05 || x > y ? 1 : Math.min(0.95, Math.round((x / y) * 20) / 20));
-        s.race.won = Math.abs(a - b) < 0.05 ? 'tie' : a > b ? 'us' : 'them';
-        const n = score(a, s.race.won === 'tie' ? a : b);
-        s.race.teams = teams(part(a, b), part(b, a), n.pts, ['me', them[0].key]); s.race.gap = n.gap; bars(1, true);
-        Object.assign(s.me, { points: Math.round(us[0].total * 10) / 10, final: Math.round(f(us[0]) * 10) / 10, coins: 0 });
-      }
-      return s;
-    },
-  };
+// ---- version 3 (0082_race_v3.sql): km, not points -----------------------------------------------------------------
+//
+// A club queues for Run, Bike, Swim or Triathlon, 3, 6 or 9 a side. One sport: more km wins. Triathlon: three battles,
+// win two of three. What counts is each racer's km of the weekend, rounded up (whole km, swim to 0.5), up to a cap.
+// Calls, bananas, gels and cards are a percentage of those km, and together move a club by 15% at most (30% against
+// bosses). Everything above is version 2, in points: the races before 17 December 2026 still open with it.
+
+export const RACE = {
+  queues: ['run', 'bike', 'swim', 'tri'], sizes: [3, 6, 9], cap: { swim: 10, bike: 90, run: 30 }, step: { swim: 0.5, bike: 1, run: 1 },
+  min: { swim: 1, bike: 5, run: 3 }, maxFloor: { swim: 6, bike: 60, run: 20 }, floor: 0.9, made: 0.1, jump: 0.1, slip: 0.2, gel: 0.05, buddy: 0.05, mark: 0.1,
+  tactics: { club: 0.15, boss: 0.3 }, lock: 4, slice: 6, win: 150, kept: 50, nudge: { hours: 12, perDay: 3 },
+};
+/** The sports of a queue, in race order. */
+export const raceSports = (queue) => (queue === 'tri' ? SPORTS : [RACE.queues.includes(queue) ? queue : 'run']);
+/** Km as they count and as they're shown: up to the next whole km, or half a km in the water. */
+export const upKm = (km, sport) => { const st = RACE.step[sport] || 1; return Math.ceil(Math.round(Math.max(0, Number(km) || 0) * 100) / 100 / st) * st; };
+/** Whether a racer has made every call they made: `calls` { run: 45 }, `km` { run: 45 }. */
+export const madeCall = (calls, km) => { const k = Object.entries(calls || {}).filter(([, n]) => Number(n) > 0); return k.length > 0 && k.every(([s, n]) => Number(km?.[s] || 0) >= Number(n)); };
+/** A racer's percentage in a sport (0.1 = 10% more km). `end`: the weekend is over, so a banana slips and `extra` (buddy, mark) counts. */
+export function raceShare(call, km, { banana = false, gel = false, extra = 0, end = false } = {}) {
+  const x = end ? extra : 0;
+  if (!(call > 0)) return x;
+  if (km >= call) return x + RACE.made + (banana ? RACE.jump : 0) + (gel ? RACE.gel : 0);
+  return banana && end ? x - RACE.slip : x;
 }
+/** A club's km in a sport. `racers`: [{ km, call, banana, gel, extra }]. { train, tactic, km }: km = train + tactic. */
+export function raceSide(racers, sport, { boss = false, end = false } = {}) {
+  const st = RACE.step[sport] || 1; let train = 0; let raw = 0;
+  for (const p of racers) { const km = Math.min(RACE.cap[sport], upKm(p.km, sport)); train += km; raw += km * raceShare(p.call, km, { ...p, end }); }
+  const n = Math.floor(Math.round(Math.min(Math.abs(raw), RACE.tactics[boss ? 'boss' : 'club'] * train) / st * 1e6) / 1e6) * st;
+  const tactic = raw < 0 ? -n : n;
+  return { train, tactic: tactic || 0, km: train + (tactic || 0) };
+}
+/**
+ * Who's winning, from the sports of two clubs ({ run: { km } } each): { lead: 'us' | 'them' | 'tie', held: { run: 'us' }, us: 2, them: 1 }.
+ * Each sport is a battle; as many each: the bigger lead, as a share of the leader's km.
+ */
+export function raceVerdict(a = {}, b = {}) {
+  const held = {}; let us = 0; let them = 0; let d = 0;
+  for (const s of Object.keys(a)) {
+    const x = Number(a[s]?.km ?? a[s]) || 0; const y = Number(b?.[s]?.km ?? b?.[s]) || 0;
+    held[s] = x > y ? 'us' : y > x ? 'them' : 'tie'; if (x > y) us += 1; else if (y > x) them += 1;
+    if (x !== y) d += (x - y) / Math.max(x, y);
+  }
+  const lead = us !== them ? (us > them ? 'us' : 'them') : Math.abs(d) < 1e-6 ? 'tie' : d > 0 ? 'us' : 'them';
+  return { lead, held, us, them };
+}
+/**
+ * Where the lead changed hands along the chart, in one sport: [{ h, to: 'us' | 'them', at: km }]. `chart`: [{ h, us: { run }, them: { run } | null }].
+ */
+export function leadChanges(chart = [], sport) {
+  const out = []; let was = null; let p = { h: 0, x: 0, y: 0 };
+  for (const c of chart) {
+    if (!c.them) break;
+    const q = { h: c.h, x: Number(c.us?.[sport]) || 0, y: Number(c.them[sport]) || 0 }; const now = q.x > q.y ? 'us' : q.y > q.x ? 'them' : null;
+    if (now && was && now !== was) { const a = p.x - p.y; const b = q.x - q.y; const k = a === b ? 1 : a / (a - b); out.push({ h: p.h + (q.h - p.h) * k, to: now, at: p.x + (q.x - p.x) * k }); }
+    if (now) was = now;
+    p = q;
+  }
+  return out;
+}
+/** When a phase of version 3 ends. Calls lock 4 h before Friday. */
+export const raceEnds = (phase, go) => go + { call: -RACE.lock, ready: 0, race: TIMES.fog, fog: TIMES.line, count: TIMES.result, done: TIMES.next }[phase] * H;

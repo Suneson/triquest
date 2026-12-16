@@ -29,6 +29,7 @@ const ASSETS = [
   './css/bluff.css',
   './css/kit-shop.css',
   './css/popup.css',
+  './css/club.css',
   './css/battle-pass.css',
   './icons/Builders/face-blue.webp',
   './icons/Builders/face-red.webp',

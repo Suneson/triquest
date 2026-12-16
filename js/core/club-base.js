@@ -19,6 +19,9 @@ export const SHARE_BP = 2000;
 /** What each level costs the bank (LEVEL_COST[n]: from n - 1 to n). */
 export const LEVEL_COST = [0, 0, 500, 1200, 2500, 4000, 6000, 9000, 12000, 16000, 22000];
 /** The most one player can give in a week (Monday to Sunday, UTC): nobody buys a club's way up alone. */
+/** Hours the builders take for each level (LEVEL_HOURS[n]: from n - 1 to n); the room keeps its old level till then. */
+export const LEVEL_HOURS = [0, 0, 1, 2, 4, 8, 12, 16, 24, 36, 48];
+export const hoursOf = (level) => (level > 1 && level <= MAX_LEVEL ? LEVEL_HOURS[level] : 0);
 export const GIVE_WEEK = 5000;
 export const GIVE_STEPS = [50, 100, 250, 500, 1000];
 
@@ -76,9 +79,10 @@ export function whyNotBuy({ id, level, coins, owned = [], lead = true }) {
   return null;
 }
 /** Why the club can't go up a level, or null. */
-export function whyNotLevel({ level, coins, lead = true }) {
+export function whyNotLevel({ level, coins, lead = true, build = null }) {
   const cost = costOf(lvl(level) + 1);
   if (!cost) return 'club:top';
+  if (build) return 'club:building';
   if (!lead) return 'club:not_leader';
   return coins >= cost ? null : 'club:bank_low';
 }

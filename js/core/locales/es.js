@@ -3380,6 +3380,7 @@ es.bd = {
   top: 'Top {n}', yourPlace: 'Vas {n} de {of}', empty: 'Aún no hay golpes este mes. Sé el primero.', monthClaim: 'El mes pasado fuiste {n}: recoge tu cofre',
 };
 
+
 export default es;
 
 Object.assign(es.jobs, {"hallLow": "Primero mejora el vestuario a nivel {n}.", "hallGives": "Permite a tus otros edificios llegar a nivel {n}"});
@@ -3937,3 +3938,8 @@ Object.assign(es.gear, { invNoStash: 'Aún no hay nada. Los cofres y la tienda l
 Object.assign(es.loop.base, { back: 'Ir a tu club' });
 Object.assign(es.drill.away, { swim: 'Tu atleta está nadando en el club', bike: 'Tu atleta está rodando en el club', run: 'Tu atleta está corriendo en el club' });
 es.club.invite = { t: 'Entrena en equipo', d: 'Una sede que construís juntos y una carrera contra otro club cada fin de semana.', btn: 'Inicia sesión para buscar club' };
+// club builds (0088)
+Object.assign(es.clubBase.level, { started: 'Los obreros ya trabajan: nivel {n} en {left}', building: 'Construyendo el nivel {n}', leftAria: 'Faltan {left} para el nuevo nivel', buildNote: 'La sala mantiene su nivel hasta que terminen los obreros. Todos reciben un aviso al acabar.', takes: 'Los obreros necesitan {h} h', plaque: 'Nivel {n}: {left}' });
+es.club.err.building = 'Los obreros aún están con el último nivel.';
+// the owner's Reports screen
+es.reports = { title: 'Denuncias de jugadores', hint: 'Dueño', loading: 'Cargando denuncias…', none: 'No hay nada pendiente.', someone: 'Alguien', gone: '(ya borrado)', removed: 'Ya retirado', by: 'Denunciado por {name}, {when}', done: 'Hecho', remove: 'Quitar', doneToast: 'Denuncia cerrada', removedToast: 'Quitado y cerrado', fail: 'No se ha podido. Inténtalo otra vez.', tab: { player: 'Jugadores', room: 'Chat', note: 'Notas del club' } };

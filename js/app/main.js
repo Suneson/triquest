@@ -734,6 +734,7 @@ function openSettings() {
         <label class="field"><span>${t('main.units')}</span><select data-set="units"><option value="metric" ${s.units === 'metric' ? 'selected' : ''}>${t('main.metric')}</option><option value="imperial" ${s.units === 'imperial' ? 'selected' : ''}>${t('main.imperial')}</option></select></label>
         <label class="field"><span>${t('main.weekStarts')}</span><select data-set="weekStart"><option value="1" ${s.weekStart === 1 ? 'selected' : ''}>${t('main.monday')}</option><option value="0" ${s.weekStart === 0 ? 'selected' : ''}>${t('main.sunday')}</option></select></label>
 
+        ${isChestAdmin() ? `<button type="button" class="row-btn" data-reports>${svg('flag')} <span>${t('reports.title')}</span><span class="spacer"></span><b>${t('reports.hint')}</b></button>` : ''}
         ${isChestAdmin() ? adminChestTools() : ''}
         ${isChestAdmin() ? `<button class="btn ghost block" data-coffee-reset>↺ ${t('coffee.adminReset')}</button><p class="muted small">${t('coffee.adminResetNote')}</p>` : ''}
         <hr>
@@ -802,6 +803,7 @@ function openSettings() {
     store.setSetting('packing', packing);
   }));
   wireAdminTools(root);
+  root.querySelector('[data-reports]')?.addEventListener('click', () => import('./reports-view.js').then((m) => m.openReports()));
   root.querySelector('[data-coffee-reset]')?.addEventListener('click', () => import('./coffee-view.js').then((m) => {
     m.resetCoffeeForTesting(); toast(t('coffee.adminResetDone'));
   }));

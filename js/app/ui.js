@@ -1,7 +1,7 @@
 // ui.js — pure-ish HTML rendering. Functions return HTML strings that main.js
 // injects; all interactivity is wired via delegated data-action attributes.
 
-import { formatDuration, sportProgress, earnsXp, xpStatus, proofOf } from '../core/scoring.js';
+import { formatDuration, sportProgress, earnsXp, xpStatus, proofOf, recorded } from '../core/scoring.js';
 import { BADGES } from '../core/badges.js';
 import { PLAN_PRINCIPLES, PACE_REFERENCE, RACES } from '../core/plan.js';
 import { shortLabel, weekdayName, addDays, diffDays, parseISO } from '../core/dates.js';
@@ -20,6 +20,8 @@ import { planTitle, planNotes, planWord, planItem } from '../core/plan-i18n.js';
 import { sessionXp, splitText } from './xp-split.js';
 import { gelChip } from './gel-chip.js';
 import { roomArt } from '../core/placement.js';
+import { dayKind } from '../core/after-workout.js';
+import { afterCard } from './after-view.js';
 
 export { DISCIPLINES, INTENSITIES };
 
@@ -87,7 +89,7 @@ const wdHead = (title, right = '') => `<header class="wd-head"><h4>${title}</h4>
 
 function sessionPanel(w, units) {
   const d = DISCIPLINES[w.type] || DISCIPLINES.other;
-  const pace = paceHint(w.type, w.intensity);
+  const pace = w.completed ? '' : paceHint(w.type, w.intensity);
   const km = w.metrics?.distanceKm;
   const tags = [
     `<span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>`,
@@ -105,7 +107,7 @@ function sessionPanel(w, units) {
       ${wdTile(t('ui.wd.kcal'), fmtNum(kcalEst(w)))}
     </div>
     ${pace && !w.faded ? `<p class="wd-tip">${svg('spark')}<span>${esc(pace)}</span></p>` : ''}
-    ${long ? `<p class="wd-tip is-fuel" title="${t('ui.fuelTitle')}">${svg('flame')}<span>${t('ui.fuelText')}</span></p>` : ''}
+    ${long && !w.completed ? `<p class="wd-tip is-fuel" title="${t('ui.fuelTitle')}">${svg('flame')}<span>${t('ui.fuelText')}</span></p>` : ''}
   </section>`;
 }
 
@@ -121,7 +123,7 @@ function rewardPanel(w, workouts) {
     <div class="wd-xp-top">
       <span class="wd-xp-ico"><img class="ui3" src="icons/UI/journal/xp.webp" width="190" height="220" alt="" draggable="false"></span>
       <b class="data-num">+${fmtNum(b.total)} XP</b>
-      ${proofOf(w) === 'strava' ? `<span class="wd-ok">${svg('check')} ${t('ui.wd.stravaBonus')}</span>` : ''}
+      ${recorded(w) ? `<span class="wd-ok">${svg('check')} ${t(proofOf(w) === 'health' ? 'health.bonus' : 'ui.wd.stravaBonus')}</span>` : ''}
     </div>
     ${parts.length > 1 ? `<ul class="wd-xp-split">${parts.map(([n, label]) => `<li><b class="data-num">${fmtNum(n)}</b><small>${esc(label)}</small></li>`).join('<li class="wd-plus" aria-hidden="true">+</li>')}</ul>` : ''}
     ${why}
@@ -271,6 +273,8 @@ function sportLeveling(ctx) {
 }
 
 const KCAL = { run: 11, bike: 9, swim: 9, gym: 6, brick: 10, mobility: 4, other: 8 };
+/** Minutes for a card: what it took once it's done, the plan before that. */
+const minsOf = (w) => Math.round(Number((w.completed && w.actual?.durationMin) || w.durationMin) || 0);
 const kcalEst = (w) => Math.round(w.actual?.calories || (w.durationMin || 0) * (KCAL[w.type] || 8));
 
 // CSS power-interval chart (Zwift-style). Prefers the structured `power` array
@@ -299,6 +303,7 @@ function powerChart(w, ftp) {
  *  and "Not counted" when a finished session earned nothing (the detail says why). */
 export function proofBadges(w, workouts) {
   const out = [];
+  if (w.completed && proofOf(w) === 'health') out.push(`<span class="proof-badge is-app" title="${t('health.proof')}" aria-label="${t('health.proof')}">${svg('check')}</span>`);
   if (w.completed && proofOf(w) === 'strava') out.push(`<span class="proof-badge is-strava" title="${t('xp.verified')}" aria-label="${t('xp.verified')}">${svg('check')}</span>`);
   if (w.gymCheckin) out.push(`<span class="proof-badge is-checkin" title="${t('xp.checkin')}" aria-label="${t('xp.checkin')}">${svg('pin')}</span>`);
   if (w.completed && workouts) {
@@ -320,7 +325,7 @@ export function sessionCard(w, units, { isNext = false, workouts = null } = {}) 
     </div>
     <h3 class="jr-card-title">${esc(planTitle(w.title))}</h3>
     <div class="jh-stats">
-      ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
+      ${w.faded ? '' : stat('clock', `${minsOf(w)}`, 'min')}
       ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
       ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
       ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
@@ -345,23 +350,24 @@ export function renderWorkoutDetail(w, units, ctx) {
   const segs = segmentBar(w.segments);
   const logger = hasLogger(w) ? renderLogger(w, ctx?.workouts || []) : '';
   const actuals = w.faded ? `<section class="wd-panel"><p class="wd-tip">${svg('clock')}<span>${esc(t('privacy.faded'))}</span></p></section>`
-    : w.strava_activity_id || w.kept ? actualsPanel(w, units) : actualEntry(w);
+    : w.strava_activity_id || w.kept ? actualsPanel(w, units) : logger ? '' : actualEntry(w);   // the logger is the gym's own result
   // the logger's session bar goes first so it can stick to the top of the sheet
   const [bar, exercises] = logger ? logger.split('<!--gl-split-->') : ['', ''];
   return `${bar}
     ${dialogue({ text: sessionLine(w), cls: 'coach-say', type: true })}
     ${sessionPanel(w, units)}
     ${rewardPanel(w, ctx?.workouts)}
+    ${afterCard([w])}
     ${detail}
     ${segs ? `<div class="block">${segs}</div>` : ''}
     ${exercises}
     ${actuals}
-    ${packingPanel(w, ctx?.settings)}
+    ${w.completed ? '' : packingPanel(w, ctx?.settings)}
     ${w.completed && !w.faded && (w.strava_activity_id || w.source === 'strava')
       ? `<button class="btn primary block" data-action="share-card" data-id="${esc(w.id)}">${svg('upload')} ${t('ui.shareCard')}</button>` : ''}
     <div class="card-foot">
-      <button class="btn tiny ghost" data-action="edit" data-id="${esc(w.id)}">${svg('edit')} ${t('ui.edit')}</button>
-      <button class="btn tiny ghost" data-action="duplicate" data-id="${esc(w.id)}">${svg('copy')} ${t('ui.duplicate')}</button>
+      ${w.kept ? '' : `<button class="btn tiny ghost" data-action="edit" data-id="${esc(w.id)}">${svg('edit')} ${t('ui.edit')}</button>
+      <button class="btn tiny ghost" data-action="duplicate" data-id="${esc(w.id)}">${svg('copy')} ${t('ui.duplicate')}</button>`}
       <button class="btn tiny ghost danger" data-action="delete" data-id="${esc(w.id)}">${svg('trash')} ${t('ui.delete')}</button>
     </div>`;
 }
@@ -418,8 +424,9 @@ export function renderHome(ctx) {
     + journalWeek(ctx, sel)
     + (ctx.guideNext ? `<p class="jh-next">${svg('lock')}<span>${esc(ctx.guideNext)}</span></p>` : '')
     + journalWorkout(ctx, sel)
+    + afterCard(ctx.workouts.filter((w) => w.date === sel).sort(sortSessions))
+    + homeChestCard({ skipOf: sel })
     + journalProgress(ctx)
-    + homeChestCard()
     + questsPanel(ctx)
     + (sel === ctx.today ? tomorrowGlance(ctx) : '')
     + `</div>`;
@@ -440,14 +447,16 @@ function journalWeek(ctx, sel) {
     const done = ctx.workouts.some((w) => w.date === iso && w.completed);
     const day = ctx.workouts.filter((w) => w.date === iso).sort(sortSessions);
     const planned = day.length > 0;
+    const rest = dayKind(iso, ctx.workouts, ctx.today) === 'rest';   // a planned rest day wears a moon; once it's over, a tick
     // the flap under the token: the day's sports, the first still to do in front
     const sports = [...new Set([...day.filter((w) => !w.completed), ...day.filter((w) => w.completed)].map((w) => SPORT_TAG[w.type]).filter(Boolean))].slice(0, 2);
-    const cls = `${iso === sel ? ' is-on' : ''}${iso === ctx.today ? ' is-today' : ''}${done ? ' is-done' : ''}${planned ? ' has-plan' : ''}`;
-    const label = `${capFirst(fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }))}${done ? `, ${t('ui.done')}` : ''}${iso === ctx.today ? `, ${t('ui.today')}` : ''}`;
-    const flap = sports.length ? `<span class="jh-flap sp-${sports[0]}${sports.length > 1 ? ' is-two' : ''}" aria-hidden="true">${sports.map((s) => svg(`g-${s}`)).join('')}</span>` : '';
+    const cls = `${iso === sel ? ' is-on' : ''}${iso === ctx.today ? ' is-today' : ''}${done ? ' is-done' : ''}${planned ? ' has-plan' : ''}${rest ? ' is-restday' : ''}`;
+    const label = `${capFirst(fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }))}${done ? `, ${t('ui.done')}` : ''}${rest ? `, ${t('ui.restDay')}` : ''}${iso === ctx.today ? `, ${t('ui.today')}` : ''}`;
+    const flap = sports.length ? `<span class="jh-flap sp-${sports[0]}${sports.length > 1 ? ' is-two' : ''}" aria-hidden="true">${sports.map((s) => svg(`g-${s}`)).join('')}</span>`
+      : rest ? `<span class="jh-flap is-rest" aria-hidden="true">${svg('moon')}</span>` : '';
     return `<div class="jh-dwrap">${flap}<button class="jh-day${cls}" data-action="jr-pick-day" data-date="${esc(iso)}" aria-pressed="${iso === sel}" aria-label="${esc(label)}">
       <small>${esc(fmtDate(d, { weekday: 'short' }).replace('.', ''))}</small><b class="data-num">${d.getDate()}</b>
-      ${done ? `<i class="jh-check" aria-hidden="true">${svg('check')}</i>` : ''}</button></div>`;
+      ${done || (rest && iso < ctx.today) ? `<i class="jh-check" aria-hidden="true">${svg('check')}</i>` : ''}</button></div>`;
   }).join('')}</nav>`;
 }
 
@@ -457,27 +466,39 @@ function journalWorkout(ctx, iso) {
   const sessions = workouts.filter((w) => w.date === iso).sort(sortSessions);
   if (!sessions.length) {
     const next = nextSession(workouts, iso);
-    return `<section class="jh-card is-rest">
-      <div class="jh-top"><span class="jh-tag">${svg('moon')} ${t('ui.rest')}</span></div>
-      <h3 class="jh-title">${t('ui.restRecovery')}</h3>
-      <p class="jh-sub">${next ? esc(t('ui.nextUpLine', { title: planTitle(next.title), date: shortLabel(next.date) })) : t('ui.nothingScheduled')}</p>
-      <button class="jh-go is-quiet" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button>
+    const past = iso < ctx.today;
+    const add = `<button class="jh-go is-quiet" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button>`;
+    const nextLine = next && !past ? `<p class="jh-nextup">${svg('calendar')}<span>${esc(t('ui.nextUpLine', { title: planTitle(next.title), date: shortLabel(next.date) }))}</span></p>` : '';
+    // a planned rest day is part of the plan: it's done well, not a gap
+    if (dayKind(iso, workouts, ctx.today) === 'rest') {
+      return `<section class="jh-card is-rest">
+        <div class="jh-top"><span class="jh-tag">${svg('moon')} ${t('ui.restDay')}</span><span class="jh-state">${svg('check')} ${t('jh.restOk')}</span></div>
+        <h3 class="jh-title">${t(past ? 'jh.restPast' : 'jh.restTitle')}</h3>
+        <p class="jh-sub">${t(past ? 'jh.restPastSub' : 'jh.restSub')}</p>
+        ${nextLine}${past ? '' : add}
+      </section>`;
+    }
+    return `<section class="jh-card is-free">
+      <div class="jh-top"><span class="jh-tag">${svg('calendar')} ${t('jh.free')}</span></div>
+      <h3 class="jh-title">${t(past ? 'jh.freePast' : 'jh.freeTitle')}</h3>
+      ${past ? '' : `<p class="jh-sub">${t(iso === ctx.today ? 'jh.freeToday' : 'jh.freeLater')}</p>`}
+      ${nextLine}${add}
     </section>`;
   }
   const w = sessions.find((x) => !x.completed) || sessions[sessions.length - 1];
   const d = DISCIPLINES[w.type] || DISCIPLINES.other;
   const km = w.metrics?.distanceKm;
-  const pace = paceHint(w.type, w.intensity);
+  const pace = w.completed ? '' : paceHint(w.type, w.intensity);   // the target pace is for before, not after
   const stat = (ico, value, label) => `<div class="jh-stat"><span class="jh-stat-ico">${svg(ico)}</span><b>${value}</b><small>${label}</small></div>`;
-  const others = sessions.length - 1;
+  const others = sessions.filter((x) => x !== w);
   return `<section class="jh-card">
       <div class="jh-top">
         <span class="jh-tag sp-${SPORT_TAG[w.type] || 'other'}">${svg(w.type)} ${esc(d.label)}</span>
         ${proofBadges(w, workouts)}
         <span class="jh-state">${w.completed ? `${svg('check')} ${t('ui.done')}` : esc(INTENSITIES[w.intensity] || '')}</span></div>
-      <h3 class="jh-title">${esc(planTitle(w.title))}${w.faded ? '' : ` <span class="jh-min">— ${t('ui.minLong', { n: w.durationMin || 0 })}</span>`}</h3>
+      <h3 class="jh-title">${esc(planTitle(w.title))}${w.faded ? '' : ` <span class="jh-min">— ${t('ui.minLong', { n: minsOf(w) })}</span>`}</h3>
       <div class="jh-stats">
-        ${w.faded ? '' : stat('clock', `${w.durationMin || 0}`, 'min')}
+        ${w.faded ? '' : stat('clock', `${minsOf(w)}`, 'min')}
         ${km ? stat('route', fmtNum(km, { maximumFractionDigits: 1 }), units === 'imperial' ? 'mi' : 'km') : ''}
         ${w.hr_zone ? stat('heart', `Z${Math.max(1, Math.min(5, parseInt(w.hr_zone) || 1))}`, t('ui.hrZone')) : ''}
         ${w.faded ? '' : stat('flame', `${kcalEst(w)}`, 'kcal')}
@@ -485,7 +506,7 @@ function journalWorkout(ctx, iso) {
       ${pace ? `<p class="jh-sub">${svg('spark')} ${esc(pace)}</p>` : ''}
       <button class="jh-go" data-action="open-workout" data-id="${esc(w.id)}"><h3 class="sr">${esc(planTitle(w.title))}</h3>${w.completed ? t('ui.viewSession') : `${svg('play')} ${t('ui.startWorkout')}`}</button>
     </section>`
-    + (others ? `<p class="focus-more">${t('ui.moreToday', { n: others })}</p>` : '');
+    + others.map((x) => `<button class="jh-also sp-${SPORT_TAG[x.type] || 'other'}" data-action="open-workout" data-id="${esc(x.id)}"><span class="jh-also-ico">${svg(x.type)}</span><span class="jh-also-t"><b>${esc(planTitle(x.title))}</b><small>${esc([(DISCIPLINES[x.type] || DISCIPLINES.other).label, x.faded || !minsOf(x) ? '' : `${minsOf(x)} min`].filter(Boolean).join(' · '))}</small></span>${x.completed ? `<span class="jh-also-ok" aria-label="${t('ui.done')}">${svg('check')}</span>` : `<span class="jh-also-go" aria-hidden="true">${svg('chevron')}</span>`}</button>`).join('');
 }
 
 /** This week's sessions against the goal, with the goal editor and the season path. */
@@ -509,7 +530,7 @@ export function questsPanel(ctx) {
   const qs = ctx.quests || [];
   const done = qs.filter((q) => q.done).length;
   const verifiedToday = ctx.workouts.filter((w) => w.date === ctx.today && earnsXp(w)).length;
-  const planned = ctx.workouts.filter((w) => w.date === ctx.today && w.source !== 'strava').length;
+  const planned = ctx.workouts.filter((w) => w.date === ctx.today && w.source !== 'strava' && w.source !== 'health').length;
   const events = ctx.settings?.events || [];
   const line = dayLine({
     planned, verified: verifiedToday, questsDone: done, questsTotal: qs.length, streak: ctx.streaks?.current || 0,
@@ -564,9 +585,9 @@ function tomorrowGlance(ctx) {
       <span class="tg-min">${w.durationMin || 0}<small class="data-unit"> min</small></span>`;
     attrs = `data-action="open-workout" data-id="${esc(w.id)}"`;
   } else {
-    inner = `<span class="sport-dot"></span>
-      <span class="tg-title tg-rest">${esc(t('ui.restRecovery'))}</span>
-      <span class="tg-min tg-rest">—</span>`;
+    const rest = dayKind(tmr, ctx.workouts, ctx.today) === 'rest';
+    inner = `<span class="tg-ico">${svg(rest ? 'moon' : 'plus')}</span>
+      <span class="tg-title tg-rest">${esc(t(rest ? 'ui.restDay' : 'jh.freeLaterShort'))}</span>`;
     attrs = `data-action="open-editor-new" data-date="${esc(tmr)}"`;
   }
   return `<h3 class="sec-title">${svg('calendar')} ${t('ui.tomorrow')}</h3>
@@ -616,7 +637,7 @@ export function renderJournal(ctx, selectedIso) {
     const sessions = workouts.filter((w) => w.date === iso).sort(sortSessions);
     const cards = sessions.length
       ? sessions.map((w) => sessionCard(w, units, { isNext: false, workouts })).join('')
-      : `<div class="rest-day"><span>${svg('moon')} ${t('ui.restDay')}</span><button class="jr-add" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button></div>`;
+      : `<div class="rest-day${dayKind(iso, workouts, today) === 'rest' ? ' is-planned' : ''}"><span>${dayKind(iso, workouts, today) === 'rest' ? `${svg(iso < today ? 'check' : 'moon')} ${t('ui.restDay')}` : `${svg('calendar')} ${t(iso < today ? 'jh.freePast' : 'jh.freeLaterShort')}`}</span><button class="jr-add" data-action="open-editor-new" data-date="${esc(iso)}">${svg('plus')} ${t('ui.addSession')}</button></div>`;
     return `<div class="jr-row ${isToday ? 'is-today' : ''}">
       <div class="jr-row-head"><b>${esc(weekdayName(iso))}</b><span>${esc(shortLabel(iso))}</span>${isToday ? `<span class="jr-today">${t('ui.today')}</span>` : ''}${sessions.length ? `<button class="jr-add-mini" data-action="open-editor-new" data-date="${esc(iso)}" aria-label="${esc(t('ui.addSession'))}">${svg('plus')}</button>` : ''}</div>
       ${cards}
@@ -656,7 +677,7 @@ function loadPanel(workouts, today) {
   const a = acwr(workouts, today);
   const rv = runVolumeJump(workouts, today);
   const zoneLabel = t(`ui.zone.${a.zone}`);
-  const rvLine = rv.pctChange == null ? t('ui.noRunLastWeek')
+  const rvLine = rv.gone || a.gone ? t('jh.loadGone') : rv.pctChange == null ? t('ui.noRunLastWeek')
     : t('ui.runVolume', { pct: `${rv.pctChange >= 0 ? '+' : ''}${rv.pctChange}`, last: rv.lastKm, now: rv.thisKm });
   return `<section class="card">
     <h3>${t('ui.trainingLoad')}</h3>

@@ -6,7 +6,7 @@
 // decoded at 32 kHz, and only one is kept, to save memory.
 import { musicLevel } from './sound-levels.js';
 
-const SONGS = { village: 'audio/base/village-theme.mp3', village2: 'audio/music/village-2.mp3', club: 'audio/music/club.mp3', siege: 'audio/music/siege.mp3', war: 'audio/music/war.mp3' };
+const SONGS = { village: 'audio/base/village-theme.mp3', village2: 'audio/music/village-2.mp3', club: 'audio/music/club.mp3', war: 'audio/music/war.mp3' };
 const PAD = 0.1;      // the loop's margins, as in gel-sounds.js
 const GAIN = 0.28;    // under the effects
 
@@ -68,7 +68,7 @@ function apply() {
 
 /** Is the base on screen, and is it the club's room? (main.js, on every render) */
 export function villageMusic(on, inClub = false) { here = on; club = inClub; apply(); }
-/** A battle's song: 'siege' (against a boss), 'war' (club against club), null when you leave (siege-view.js). */
+/** A battle's song: 'war' (the club race's replay), null when you leave. */
 export function battleMusic(name) { battle = name; apply(); }
 /** The music's switch or volume changed. */
 export const refreshMusic = apply;

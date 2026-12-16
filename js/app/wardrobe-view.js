@@ -43,7 +43,9 @@ export const ownedIds = () => {
 export function loadLook() {
   try { return normaliseLook(JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'), ownedIds()); } catch { return normaliseLook(null); }
 }
-const saveLook = (look) => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch { /* private mode */ } };
+const saveLook = (look) => { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch { /* private mode */ }
+  document.dispatchEvent(new CustomEvent('moske:look', { detail: look }));   // the profile and what others see (profile-game.js)
+};
 
 // ---- the little drawings on the cards (no outfit or accessory art yet) ----------------------
 
@@ -107,7 +109,7 @@ const outfitPic = (id) => (id === 'base' ? kitSvg(OUTFIT_COLOURS[id] || ['#8A93A
 
 function outfitsPanel(look, owned) {
   // an outfit made only for the other body isn't shown at all (the casual wear is per body)
-  const rows = OUTFITS.filter((o) => o.id === 'base' || !o.only || o.models[look.body])
+  const rows = OUTFITS.filter((o) => o.id !== 'base' && (!o.only || o.models[look.body]))
     .map((o) => ({ o, state: outfitState(o.id, look, owned) }))
     .filter(({ o, state }) => state === 'owned' || outfitOut(o.id, releaseDay()))
     .sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);

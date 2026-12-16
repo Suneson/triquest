@@ -195,3 +195,43 @@ export const demoBluffCrew = () => [
   { key: 'ana', name: 'Ana', look: { body: 'female', skin: 'fair', hairColour: 'brown', outfit: 'sky-club', gear: {} } },
   { key: 'ben', name: 'Ben', look: { body: 'male', outfit: 'road-racer', gear: {} } },
 ];
+
+// ---- the club's base (club-base-state.js), in the server's shapes (0083_club_base.sql) ----
+
+/** The demo club's room: what stands where (the rest stands where every club has it). */
+export const demoClubDoc = () => ({ club: 9, items: {
+  'clan-pool-table': { u: 9, v: 15, face: 'a' }, 'clan-chesterfield-sofa': { u: 15, v: 17, face: 'a' }, 'squat-rack': { u: 11, v: 2, face: 'a' },
+}, floor: Object.fromEntries(Array.from({ length: 24 * 7 }, (_, i) => [`${i % 24},${Math.floor(i / 24)}`, 'gym-mat'])), walls: {} });
+
+export function demoClubBase(now = Date.now()) {
+  const ago = (min) => new Date(now - min * 6e4).toISOString();
+  const who = { 'd-01': 'Marta Eklund', 'd-05': 'Amara Okafor', 'd-07': 'Lucía Fernández', 'd-09': 'Elin Bergström' };
+  const row = (id, coins) => ({ user_id: id, name: who[id], avatar: null, coins });
+  return {
+    name: 'You',
+    base: { club: 9, level: 3, coins: 3150, items: ['clan-pool-table', 'clan-chesterfield-sofa', 'squat-rack', 'clan-jukebox'], buffs: { held: [], week: { gel: 0, coffee: 0 } }, chess: 1 },
+    bank: { share_week: 412, given_week: 0, week: [row('d-01', 500), row('d-05', 250), row('d-09', 100)], all: [row('d-05', 2100), row('d-01', 1900), row('d-07', 750), row('d-09', 600)],
+      recent: [
+        { kind: 'gift', item: null, coins: 250, at: ago(95), name: who['d-05'] }, { kind: 'item', item: 'clan-jukebox', coins: -230, at: ago(60 * 26), name: who['d-01'] },
+        { kind: 'gift', item: null, coins: 500, at: ago(60 * 30), name: who['d-01'] }, { kind: 'level', item: '3', coins: -1200, at: ago(60 * 75), name: who['d-07'] },
+      ] },
+    notes: [
+      { id: 1, user_id: 'd-07', name: who['d-07'], body: 'Race on Saturday. Everyone in by Friday night.', pinned: true, at: ago(60 * 20) },
+      { id: 2, user_id: 'd-09', name: who['d-09'], body: 'New pool lanes are lovely.', pinned: false, at: ago(60 * 5) },
+      { id: 3, user_id: 'd-05', name: who['d-05'], body: 'Who took my water bottle?', pinned: false, at: ago(40) },
+    ],
+    chess: [{ id: 1, white: 'demo', black: 'd-05', white_name: 'You', black_name: who['d-05'], moves: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6'], draw_by: null, result: null, how: null, moved_at: ago(130), ended_at: null }],
+    starts: [{ user_id: 'd-01', name: who['d-01'], ms: 212 }, { user_id: 'd-09', name: who['d-09'], ms: 268 }],
+  };
+}
+
+/** Another club, in club_visit()'s shape. */
+export function demoClubVisit(id) {
+  const c = demoClubList().find((x) => x.id === id); if (!c) return null;
+  const open = c.privacy !== 'private'; const level = { 14: 7, 11: 4, 12: 1, 15: 10, 9: 3 }[id] || 2;
+  return { ...c, level, open, mine: id === 9, count: c.members, saved: false,
+    members: open ? ATHLETES.slice(0, Math.min(6, c.members)).map(([user_id, display_name], i) => ({ user_id, display_name, role: ['owner', 'co_leader'][i] || 'member', avatar: null })) : null,
+    room: open ? { items: { pool: { u: 2, v: 14, face: 'a' }, 'clan-jukebox': { u: 14, v: 12, face: 'a' } }, floor: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`${12 + (i % 10)},${10 + Math.floor(i / 10)}`, 'spa-mosaic'])), walls: {} } : null,
+    things: open ? ['pool', 'clan-jukebox'] : null,
+    people: open ? [{ user_id: ATHLETES[0][0], u: 12, v: 18, sit: null, look: { body: 'male', outfit: 'tracksuit' } }] : null };
+}

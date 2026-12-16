@@ -68,7 +68,9 @@ export function mountBattle(view) {
     if (step) { e.preventDefault(); show(PAGES[(PAGES.findIndex((x) => x.id === page) + step + PAGES.length) % PAGES.length].id); }
   };
   if (!open) {
-    host.innerHTML = `<div class="bt-locked"><img src="${p.art}" alt="" width="128" height="128">${svg('lock')}<p>${esc(lockedLine(p.step))}</p></div>`;
+    host.innerHTML = `<div class="bt-locked"><img src="${p.art}" alt="" width="128" height="128">${svg('lock')}<p>${esc(lockedLine(p.step))}</p>${p.id === 'war' ? `<button type="button" class="b2 is-confirm bl-wide" data-war-club>${esc(t('club.find'))}</button><button type="button" class="b2 is-cream bl-wide" data-war-try>${esc(t('bl.practice'))}</button>` : ''}</div>`;
+    host.querySelector('[data-war-club]')?.addEventListener('click', () => document.querySelector('.tab[data-tab="club"]')?.click());
+    host.querySelector('[data-war-try]')?.addEventListener('click', () => import('./bluff-view.js').then((m) => m.openPractice({ tutorial: true })));
     return;
   }
   const mine = drawn;

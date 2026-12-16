@@ -153,14 +153,14 @@ function mountFilm(host, scenes, { map = 'village', cast = [], onScene = null } 
  * weekend's, `onTutorial` plays the practice tutorial, `fine`: the fine print lines.
  */
 export async function openRaceHowTo(root, { from = null, map = 'village', cast = [], onTutorial = null, onClose = null, fine = [] } = {}) {
-  const { popUp } = await import('./siege-view.js');
+  const { popUp } = await import('./popup.js');
   let film = null; let tab = 'rules';
   const tabs = `<div class="rh-tabs" role="tablist">${['rules', 'cards'].map((k) => `<button type="button" role="tab" data-rh-tab="${k}" aria-selected="${k === tab}">${esc(t(`rh.tabs.${k}`))}</button>`).join('')}</div>`;
   const rules = `<div class="rh-panel" data-rh-panel="rules" role="tabpanel">
       <div class="cd-host is-play rh-film" data-rh-film aria-hidden="true"></div>
       <ol class="sg-steps">${STEP_PICS.map((p, i) => `<li><button type="button" class="rh-stepbtn" data-rh-step="${i}"><i class="data-num" aria-hidden="true">${i + 1}</i><img src="${p}" alt=""><b>${esc(t(`rh.steps.${i}`))}</b></button></li>`).join('')}</ol>
       <button type="button" class="b2 is-cream bl-wide" data-rh-tut>${esc(t('raceTut.again'))}</button>
-      <details class="sg-more"><summary>${esc(t('siege.play.more'))}</summary><ul class="sg-more-all">${fine.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details></div>`;
+      <details class="sg-more"><summary>${esc(t('rh.more'))}</summary><ul class="sg-more-all">${fine.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details></div>`;
   const cards = `<div class="rh-panel" data-rh-panel="cards" role="tabpanel" hidden>
       <p class="sg-pop-note">${esc(t('rh.cardsNote'))}</p>
       <ul class="rh-deck">${RACE_CARDS.map((k, i) => `<li><button type="button" class="rh-card" data-rh-card="${k}" aria-label="${esc(t(`bl.item.${k}`))}"><span class="rh-card-n data-num">${i + 1}</span><img src="${cardArt(k, map)}" alt="" loading="lazy" draggable="false"><b>${esc(k === 'relic' ? t(`bl.relic.${relicMap(map)}`) : t(`bl.item.${k}`))}</b></button></li>`).join('')}</ul></div>`;
@@ -218,7 +218,7 @@ function cardWindow(root, k, from, { map, cast, popUp, onClose = null }) {
 
 /** A card up close on its own (the Ranks road's unlocks): its spin, its film, what it does. */
 export async function openRaceCard(k, from = null, { map = 'forest' } = {}) {
-  const { popUp } = await import('./siege-view.js');
+  const { popUp } = await import('./popup.js');
   const over = openLayer('race-card', { className: 'sg-rules-layer', instant: true, reuse: false });
   cardWindow(over, k, from, { map, cast: [], popUp, onClose: () => setTimeout(() => closeLayer(over), 150) });
 }

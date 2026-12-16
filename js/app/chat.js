@@ -15,6 +15,7 @@ import {
   sendMessage, markThreadRead, unreadNotifications, markNotificationsRead, bellCount, unreadMessages,
 } from './social.js';
 import { sheetHead } from './sheet.js';
+import { openReportPlayer, toggleBlock, wirePlayerMenu, playerMenu } from './safety.js';
 import { onRoom, unreadRoom } from './room.js';
 import { mountRoom, unmountRoom } from './room-view.js';
 import { drawClub } from './clubs-view.js';
@@ -158,7 +159,7 @@ export function drawChat() {
         ${avatar(f)}<span class="ch-txt"><b>${esc(f.display_name)}</b><small class="muted"><span class="ch-chip">${t('chat.request')}</span>${esc(t('chat.wantsFriends', { handle: handle(f) || f.display_name }))}</small></span>
         <span class="ch-acts">
           <button class="btn tiny primary" data-ch="accept" data-fid="${f.friendship_id}">${t('chat.accept')}</button>
-          ${rowMenu(t('chat.moreFor', { name: f.display_name }), [['decline', t('chat.declineRequest')]], `data-fid="${f.friendship_id}"`)}
+          ${rowMenu(t('chat.moreFor', { name: f.display_name }), [['decline', t('chat.declineRequest')], ['report', t('safety.report')], ['block', t('safety.block')]], `data-fid="${f.friendship_id}" data-uid="${esc(f.user_id)}" data-name="${esc(f.display_name)}"`)}
         </span></li>`).join('')}
       ${ts.map((th) => {
     const f = th.friend; const l = th.last;
@@ -204,6 +205,8 @@ function bubbles(uid) {
   }).join('');
 }
 
+const theirLast = (uid) => [...threadWith(uid)].reverse().find((m) => m.sender === uid) || null;
+
 function drawThread(root, uid) {
   const f = friendRow(uid);
   const draft = ui.draft.get(uid) || '';
@@ -217,6 +220,9 @@ function drawThread(root, uid) {
           <option value="" selected disabled hidden>${t('chat.more')}</option>
           <option value="profile">${t('chat.viewProfile')}</option>
           <option value="remove">${t('chat.removeFriend')}</option>
+          ${theirLast(uid) ? `<option value="report-msg">${esc(t('safety.pickMessage'))}</option>` : ''}
+          <option value="report">${esc(t('safety.report'))}</option>
+          <option value="block">${esc(t('safety.block'))}</option>
         </select></label>`,
     })}</div>
     <ol class="ch-msgs" id="ch-msgs" aria-live="polite">${bubbles(uid)}</ol>
@@ -347,6 +353,8 @@ function wireChat(root) {
       try {
         if (v === 'decline') await respondFriend(Number(rowSel.dataset.fid), false);
         else if (v === 'cancel') await removeFriend(rowSel.dataset.uid);
+        else if (v === 'report') openReportPlayer(rowSel.dataset);
+        else if (v === 'block') await toggleBlock(rowSel.dataset.uid, rowSel.dataset.name, false);
       } catch (err) { toast(esc(err.message || t('chat.wentWrong')), { icon: svg('warn') }); }
       return;
     }
@@ -356,6 +364,8 @@ function wireChat(root) {
     if (v === 'remove' && f && confirm(t('chat.removeConfirm', { name: f.display_name }))) {
       await removeFriend(f.user_id); ui.open = null; leaveRoute('chat-thread'); drawChat();
     } else if (v === 'profile') openProfile(f);
+    else if (v === 'report' || v === 'report-msg') openReportPlayer({ uid: ui.open, name: f?.display_name || '', message: v === 'report-msg' ? theirLast(ui.open) : null });
+    else if (v === 'block' && f && await toggleBlock(f.user_id, f.display_name, false)) { ui.open = null; leaveRoute('chat-thread'); drawChat(); }
   };
 }
 
@@ -408,12 +418,12 @@ export function wireSocialUi({ getTab }) {
 // General's updates light the badge and the switch too
 onRoom(() => { paintChatBadge(); paintSeg(); });
 // the club's board or invites changed: redraw the Club side if it's showing
-onClub(() => { paintSeg(); if (chatMode() === 'club' && document.getElementById('club-root')) drawChat(); });
+onClub(() => { paintChatBadge(); paintSeg(); if (chatMode() === 'club' && document.getElementById('club-root')) drawChat(); });
 
 function paintChatBadge() {
   const tab = document.querySelector('.tab[data-tab="chat"]');
   if (!tab) return;
-  const n = (socialState().ready ? unreadMessages() : 0) + unreadRoom();
+  const n = (socialState().ready ? unreadMessages() : 0) + unreadRoom() + clubUnread() + clubRequests().length;
   let b = tab.querySelector('.tab-badge');
   if (!n) { b?.remove(); tab.setAttribute('aria-label', t('nav.chat')); return; }
   if (!b) { b = document.createElement('span'); b.className = 'tab-badge data-num'; tab.appendChild(b); }
@@ -472,6 +482,7 @@ export function openBell() {
             <span class="ch-acts">
               <button class="btn tiny primary" data-bell="accept" data-fid="${f.friendship_id}">${t('chat.accept')}</button>
               <button class="icon-btn tiny" data-bell="decline" data-fid="${f.friendship_id}" aria-label="${esc(t('chat.decline', { name: f.display_name }))}">${svg('close')}</button>
+              ${playerMenu(f.user_id, f.display_name)}
             </span></li>`).join('')}</ul>` : ''}
           ${updates.length ? `<h3>${t('chat.updates')}</h3><ul class="bl-list">${updates.map(row).join('')}</ul>`
     : (!inc.length ? dialogue({ who: 'Sprint Ville', icon: 'bell', text: t('chat.nothingNew'), cls: 'empty-dlg' }) : '')}
@@ -479,6 +490,7 @@ export function openBell() {
       </div>`;
   };
   draw();
+  wirePlayerMenu(root);
   off = onSocial(() => { if (root.isConnected) draw(); else off(); });
   root.onclick = async (e) => {
     if (e.target.closest('[data-bell-close]')) { closeLayer(root); return; }

@@ -103,7 +103,7 @@ test('a ranked duel: on your board, one taker, escrow, the winner paid, trophies
   assert.equal((await db.query('select public.resolve_challenge($1) as s', [id])).rows[0].s, 'settled');
   assert.equal(await coins(db, U.ana), mid.ana + 95 + 20, 'the pot of 100 less 5%, and the Bronze bonus');
   const after = (await db.query('select * from public.ranked_rivals()')).rows[0];
-  assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [1800, 600, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [1800, 600, 1]);
+  assert.deepEqual([before_.mine, before_.theirs, before_.ahead].map(Number), [1800, 700, 1]); assert.deepEqual([after.mine, after.theirs, after.ahead].map(Number), [1800, 700, 1]);
   assert.equal(await coins(db, U.ben), mid.ben);
   assert.deepEqual(await me(db, U.ana), { trophies: 30, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 2 });
   assert.deepEqual(await me(db, U.ben), { trophies: 0, duels: 1, tier: 'placement', board: 'bronze', bonusLeft: 3 });

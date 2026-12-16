@@ -212,7 +212,7 @@ test('fuel: one at a time, a weekly limit per kind, and you need one', { skip: !
 
 test('JS and SQL agree on the storage-capped wallet: training, missions and spends in time order', { skip: !PGlite && 'PGlite not installed' }, async () => {
   const db = await freshDb();
-  const days = Array.from({ length: 400 }, (_, i) => ({
+  const days = Array.from({ length: 800 }, (_, i) => ({
     id: `w${i}`, date: new Date(Date.parse('2026-11-03') + i * 864e5).toISOString().slice(0, 10), type: 'bike', intensity: 'steady',
     durationMin: 240, completed: true, strava_activity_id: 1000 + i, metrics: { distanceKm: 110 },
   }));

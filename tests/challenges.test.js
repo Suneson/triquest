@@ -126,5 +126,5 @@ test('the life of a challenge, and the wallet', () => {
   // a stake leaves the wallet; a payout comes back, through the storage cap
   const w = walletFold({ moves: [{ id: 1, coins: -100, created_at: '2026-11-01T10:00:00Z' }, { id: 2, coins: 285, created_at: '2026-11-10T10:00:00Z' }] });
   assert.equal(w.coins, 300 - 100 + 285);
-  assert.ok(ruleText(c, (d) => d).includes('Strava'));
+  assert.ok(ruleText(c, (d) => d).includes('recorded workouts'));
 });

@@ -9,9 +9,9 @@
 //   3. One of a kind works at a time: a bottle that's still working can't be drunk again till it's done.
 //
 // What each does:
-//   recovery-mix   stamina to full (your drills' stamina lives on the device, so the app fills it)
+//   recovery-mix   +20% XP on workouts for 24 h (it refilled stamina, until there was none: 0083)
 //   electro-surge  +50% XP on workouts for 24 h, as a fuel boost (the most a session's fuel can give)
-//   build-brew     every builder works 10x as fast for 1 hour: each running job loses up to 9 h at once
+//   build-brew     +30% XP on workouts for 24 h; chests don't give it any more (it sped up builders, who are gone)
 //   chest-charge   your next workout chest comes one rarity higher
 //   vo2-max        (not dropping yet: it waits for the stadium race to use it)
 
@@ -20,9 +20,9 @@ import { TIERS, CHEST_RULES } from './rewards.js';
 export const BOTTLE_RULES = {
   /** In order, weakest first. `drops: false` bottles never come out of a chest. */
   bottles: {
-    'recovery-mix': { strength: 1, drops: true },
+    'recovery-mix': { strength: 1, drops: true, boostBp: 2000, hours: 24 },
     'electro-surge': { strength: 2, drops: true, boostBp: 5000, hours: 24 },
-    'build-brew': { strength: 3, drops: true, speed: 10, hours: 1 },
+    'build-brew': { strength: 3, drops: false, boostBp: 3000, hours: 24 },
     'chest-charge': { strength: 4, drops: true },
     'vo2-max': { strength: 4, drops: false },
   },
@@ -108,26 +108,15 @@ export function bottlesHeld(chests, drinks) {
 /**
  * Can this bottle be drunk now? { ok } or { ok: false, reason }:
  *   none     you hold none
- *   active   one of the kind is still working (a charge waiting for its chest, the surge's 24 h, the brew's hour)
- *   fuel     another fuel boost is on (the surge is one, and only one fuel works at a time)
- *   idle     a Build Brew with no builder at work would be wasted
+ *   active   one of the kind is still working (a charge waiting for its chest, a boost's 24 h)
+ *   fuel     another fuel boost is on (only one works at a time)
  *   soon     not out yet (VO2 Max)
  */
-export function canDrink(id, { held = 0, active = {}, fuelOn = false, jobsRunning = 0 } = {}) {
+export function canDrink(id, { held = 0, active = {}, fuelOn = false } = {}) {
   const b = BOTTLE_RULES.bottles[id];
-  if (!b || !b.drops) return { ok: false, reason: 'soon' };
+  if (!b || !(b.drops || b.boostBp)) return { ok: false, reason: 'soon' };
   if (active[id]) return { ok: false, reason: 'active' };
   if (!(held > 0)) return { ok: false, reason: 'none' };
-  if (id === 'electro-surge' && fuelOn) return { ok: false, reason: 'fuel' };
-  if (id === 'build-brew' && !(jobsRunning > 0)) return { ok: false, reason: 'idle' };
+  if (b.boostBp && fuelOn) return { ok: false, reason: 'fuel' };
   return { ok: true };
-}
-
-/** When a running job finishes once Build Brew is drunk at `now` (ms): 10x as fast for the brew's hour. */
-export function brewedFinish(finishesAt, now) {
-  const { speed, hours } = BOTTLE_RULES.bottles['build-brew'];
-  const left = finishesAt - now;
-  if (left <= 0) return finishesAt;
-  const hour = hours * 3600e3;
-  return left <= speed * hour ? now + left / speed : finishesAt - (speed - 1) * hour;
 }

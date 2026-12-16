@@ -6,7 +6,8 @@
 
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
-import { isDemo } from './demo.js';
+import { isDemo, demoClubDoc } from './demo.js';
+import { clubVisit, onClubVisit } from './club-visit-state.js';
 import { clubState, clubLead, onClub, refreshClub } from './clubs-state.js';
 
 const KEY = 'moske-club-room';
@@ -20,14 +21,19 @@ let doc = null;      // { club, items, floor, walls }
 let docUid = null;
 let people = new Map();
 let channel = null; let subbed = null;
-let pending = 0;
+let pending = 0; let lastFail = null;
+/** Why the last change didn't stay (the server's error). */
+export const roomFailure = () => lastFail;
 const listeners = new Set();
 export const onClubRoom = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const emit = (why) => listeners.forEach((fn) => { try { fn(why); } catch (e) { console.error(e); } });
 
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ uid: uid(), doc })); } catch { /* private mode */ } };
-/** The club's room as last read, or null (no club, signed out, the demo). */
+/** The club's room as last read, or null (no club, signed out). During a visit: the visited club's. */
 export function clubDoc() {
+  const v = clubVisit();
+  if (v) return { club: v.id, items: {}, floor: {}, walls: {}, ...(v.room || {}) };
+  if (isDemo()) { const id = clubState().board?.id; if (!id) return null; if (doc?.club !== id) doc = { ...demoClubDoc(), club: id }; return doc; }
   if (!on()) return null;
   if (docUid !== uid()) {
     docUid = uid(); doc = null; people = new Map();
@@ -38,9 +44,9 @@ export function clubDoc() {
   return doc;
 }
 /** Am I in a club whose room this is (read yet or not)? */
-const inAClub = () => on() && !!(clubState().board?.id || clubDoc());
-/** May I change the club room? Your own room (no club): yes. */
-export const canEditClub = () => !inAClub() || (clubLead() && !!clubDoc());
+const inAClub = () => (on() || isDemo()) && !!(clubState().board?.id || clubDoc());
+/** May I change the club room? Your own room (no club): yes. A visited club's: never. */
+export const canEditClub = () => !clubVisit() && (!inAClub() || (clubLead() && !!clubDoc()));
 
 export async function refreshClubRoom() {
   if (!clubState().ready) { await refreshClub(); if (isDemo()) emit('load'); }
@@ -77,6 +83,7 @@ function subscribe(c, id) {
 }
 
 async function put(part, value, key = null) {
+  if (isDemo()) return;
   pending++; keep();
   try {
     const c = await client();
@@ -86,7 +93,7 @@ async function put(part, value, key = null) {
   } catch (e) {
     pending--;
     console.warn('club room not saved', e);
-    emit('failed');
+    lastFail = e; emit('failed');
     if (!pending) refreshClubRoom();   // back to what the club has
   }
 }
@@ -116,6 +123,12 @@ let DEMO = [
 export const demoPeople = (rows) => { if (isDemo()) { DEMO = rows; emit('people'); } };
 /** The clubmates in the room, newest first: { id, name, u, v, sit, look, live }. */
 export function clubPeople(now = Date.now()) {
+  const v = clubVisit();
+  if (v) {
+    const who = new Map((v.members || []).map((m) => [m.user_id, m.display_name]));
+    return (v.people || []).filter((r) => who.has(r.user_id)).slice(0, MAX_PEOPLE)
+      .map((r) => ({ id: r.user_id, name: String(who.get(r.user_id) || '').split(' ')[0], u: r.u, v: r.v, sit: r.sit, look: r.look || {}, live: true }));
+  }
   const names = new Map((clubState().board?.members || []).map((m) => [m.user_id, m.display_name]));
   const rows = isDemo() ? DEMO.map((r) => ({ ...r, seen_at: new Date(now).toISOString() })) : clubDoc() ? [...people.values()] : [];
   return rows.filter((r) => r.user_id !== uid() && names.has(r.user_id) && now - Date.parse(r.seen_at) < KEEP_MS)
@@ -132,6 +145,7 @@ async function say(here = true) {
 }
 /** I'm here now (a new tile, a seat, a new look): told to the club, and again every half minute while I stay. */
 export function clubHere(spot) {
+  if (clubVisit()) return;   // looking round: nobody there sees you
   const was = me; me = spot;
   if (!was || ['u', 'v', 'sit'].some((k) => was[k] !== spot[k]) || JSON.stringify(was.look) !== JSON.stringify(spot.look)) say();
   if (!beat) beat = setInterval(() => { if (!document.hidden) say(); emit('people'); }, 30e3);
@@ -141,3 +155,4 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
 
 let lastClub = null;
 onClub((s) => { const id = s.board?.id || null; if (id !== lastClub) { lastClub = id; if (id) refreshClubRoom(); else emit('load'); } });
+onClubVisit((v) => { if (v) clubGone(); emit('load'); });

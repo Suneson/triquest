@@ -153,7 +153,7 @@ function duelsIn(sp, board, today) {
 
 /** How it works, in pictures. */
 export async function rules(from) {
-  const { popUp } = await import('./siege-view.js');
+  const { popUp } = await import('./popup.js');
   const over = openLayer('ranked-how', { className: 'sg-rules-layer', instant: true, reuse: false });
   const img = (src) => `<img src="${src}" width="96" height="96" alt="">`;
   const rows = [['match', 'icons/UI/ranked/match.webp'], ['coins', 'icons/Pixelart/GEAR/coin.png'], ['trophies', 'icons/UI/ranked/won.webp'], ['strava', 'icons/UI/ranked/sport-run.webp']];

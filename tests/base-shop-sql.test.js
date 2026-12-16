@@ -75,9 +75,12 @@ test('the club room: leaders change it, members see it, outsiders don’t', { sk
   const club = (await one(db, `insert into public.clubs (name, crest, created_by) values ('Room Test', 'wave', $1) returning id`, [A])).id;
   await db.query(`insert into public.club_members (club_id, user_id, role) values ($1, $2, 'owner'), ($1, $3, 'member')`, [club, A, B]);
   const put = (part, v, k = null) => db.query('select public.club_room_put($1, $2::jsonb, $3)', [part, JSON.stringify(v), k]);
+  // only what the club has bought goes down (0083)
+  await fails(put('item', { u: 3, v: 4, face: 'b' }, 'clan-ottoman'), 'club:not_owned');
+  await db.query(`insert into public.club_items (club_id, item_id) values ($1, 'clan-ottoman'), ($1, 'floor-club-carpet') on conflict do nothing`, [club]);
   await put('item', { u: 3, v: 4, face: 'b' }, 'clan-ottoman');
   await put('floor', { '1,1': 'club-carpet' });
-  await fails(put('item', { u: 99, v: 4 }, 'clan-ottoman'), 'club:bad_item');
+  await fails(put('item', { u: 99, v: 4 }, 'clan-ottoman'), 'club:closed_floor');
   await as(db, B);
   await fails(put('item', null, 'clan-ottoman'), 'club:not_leader');
   await db.query(`select public.club_room_here(5, 6, 'clan-ottoman:0', '{"body":"male"}')`);

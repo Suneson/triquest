@@ -20,7 +20,7 @@ import {
   CHALLENGE_RULES, KINDS, TEMPLATES, LOWER_WINS, phaseOf, settlesOn, checkChallenge, stakeBlock, segmentIdFrom, ruleText,
 } from '../core/challenges.js';
 import { featById } from '../core/feats.js';
-import { earnsXp, hasStravaProof } from '../core/xp-rules.js';
+import { earnsXp, recorded } from '../core/xp-rules.js';
 import {
   challengesEnabled, challengesState, challengeById, peopleOf, rivalOf, resultOf, standingsOf, myStatus, me, onChallenges,
   refreshChallenges, refreshStandings, createChallenge, joinChallenge, declineChallenge, cancelChallenge, challengeError, maxPeopleOf, myRanked,
@@ -274,7 +274,7 @@ function myStakeFacts() {
   const created = Date.parse(u?.created_at || '');
   const accountDays = Number.isFinite(created) ? Math.floor((Date.now() - created) / 864e5) : 999;
   const from = addDays(todayISO(), -30);
-  const verified30 = store.getWorkouts().filter((w) => w.date >= from && earnsXp(w) && hasStravaProof(w)).length;
+  const verified30 = store.getWorkouts().filter((w) => w.date >= from && earnsXp(w) && recorded(w)).length;
   const balance = walletNow(store.getWorkouts()).coins;
   return { accountDays, verified30, balance, stakedWeek: 0, pairs: new Map() };
 }

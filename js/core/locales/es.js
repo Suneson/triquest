@@ -282,14 +282,14 @@ es.main = {
   "deleteRoutine": "¿Borrar la rutina «{name}»? Las sesiones que ya hiciste se quedan.",
   "nothingToClear": "No hay nada que borrar: no tienes sesiones planificadas por delante.",
   "clearConfirm": {
-    "one": "¿Borrar {n} sesión planificada a partir de hoy?\n\nLas sesiones hechas y verificadas por Strava se mantienen.",
-    "other": "¿Borrar {n} sesiones planificadas a partir de hoy?\n\nLas sesiones hechas y verificadas por Strava se mantienen."
+    "one": "¿Borrar {n} sesión planificada a partir de hoy?\n\nLas sesiones hechas y grabadas se mantienen.",
+    "other": "¿Borrar {n} sesiones planificadas a partir de hoy?\n\nLas sesiones hechas y grabadas se mantienen."
   },
   "futureCleared": "Entrenos futuros borrados",
   "planEmpty": "Tu plan ya está vacío. Crea uno nuevo abajo.",
   "resetConfirm": {
-    "one": "¿Reiniciar tu plan de entreno?\n\nSe borra {n} sesión planificada, pasada o futura. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen.",
-    "other": "¿Reiniciar tu plan de entreno?\n\nSe borran las {n} sesiones planificadas, pasadas y futuras. Tu historial hecho y verificado por Strava, la XP, los niveles y las insignias se mantienen."
+    "one": "¿Reiniciar tu plan de entreno?\n\nSe borra {n} sesión planificada, pasada o futura. Tu historial hecho y grabado, la XP, los niveles y las insignias se mantienen.",
+    "other": "¿Reiniciar tu plan de entreno?\n\nSe borran las {n} sesiones planificadas, pasadas y futuras. Tu historial hecho y grabado, la XP, los niveles y las insignias se mantienen."
   },
   "planReset": "Plan reiniciado",
   "duplicated": "Sesión duplicada",
@@ -322,7 +322,7 @@ es.main = {
   },
   "clearFuture": "Borrar lo futuro",
   "resetPlan": "Reiniciar el plan",
-  "clearNote": "Borrar lo futuro solo quita las sesiones que vienen; reiniciar quita todo el plan, pasado y futuro. Las sesiones hechas y verificadas por Strava se mantienen siempre, así que tu XP, niveles e insignias están a salvo.",
+  "clearNote": "Borrar lo futuro solo quita las sesiones que vienen; reiniciar quita todo el plan, pasado y futuro. Las sesiones hechas y grabadas se mantienen siempre, así que tu XP, niveles e insignias están a salvo.",
   "routines": "Rutinas",
   "noRoutines": "Aún no tienes rutinas. Abre una sesión de gimnasio y toca «Guardar como rutina».",
   "packingPresets": "Bolsa por deporte",
@@ -371,7 +371,7 @@ es.main = {
     "aria": "Bienvenido a Sprint Ville",
     "coachAlt": "Tu entrenador",
     "coachT": "Te presento a tu entrenador",
-    "coachB": "Las sesiones se completan cuando Strava las verifica. Eso es lo que da XP, completa las misiones del día y mantiene viva tu racha.",
+    "coachB": "Tu entreno lucha por ti. Los entrenos grabados dan XP, completan misiones y suman en las batallas.",
     "plusT": "Hazlo a tu manera",
     "plusB": "Toca el botón + para añadir una sesión cualquier día, con series, ejercicios y lista para la bolsa.",
     "installT": "Añádela a la pantalla de inicio",
@@ -522,7 +522,7 @@ es.coach = {
   "moment": {
     "accepted": "Misión aceptada. Nos vemos ahí fuera.",
     "questDone": "Misión completada: {text}.",
-    "sportLevel": "{label}, nivel {level}. Nuevo terreno desbloqueado.",
+    "sportLevel": "{label}, nivel {level}. Cada vez estás más fuerte.",
     "accountLevel": "Nivel de cuenta {level}. Estás construyendo algo.",
     "stravaNudge": "Conecta Strava. Las sesiones verificadas son las que dan XP y completan misiones."
   }
@@ -2786,7 +2786,6 @@ es.cp = {
   "lvl": "Nivel {n}",
   "coinsAria": "{n} monedas",
   "carbsAria": "{n} g de carbohidratos",
-  "staminaAria": "Energía {n} de {max}. Se recarga sola, de vacío a lleno en 30 horas",
   "roomsAria": "Salas",
   "nav": { "bike": "Ciclismo", "pool": "Natación", "run": "Carrera", "gym": "Gimnasio", "locker": "Vestuario y recuperación" },
   "room": { "gym": "Gimnasio", "pool": "Piscina", "bike": "Sala de bici", "run": "Sala de carrera", "locker": "Vestuario", "club": "Sala del club" },
@@ -3425,30 +3424,23 @@ es.drill = {
     "swim": "Piscina",
     "bike": "Bici"
   },
-  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo entrena en tiempo real y gasta energía mientras tanto. Termínalo para abrir el siguiente nivel.",
+  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo entrena en tiempo real. Termínalo para abrir el siguiente.",
   "level": "Nivel {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km en menos de {min} min",
   "lineM": "{m} m · {min} min",
   "paceLineM": "{m} m en menos de {min} min",
   "pace": "Bate el tiempo",
-  "eff": "{n}% menos energía",
   "start": "Empezar nivel {n}",
   "stop": "Parar",
   "left": "Quedan {t}.",
-  "willFail": "No hay energía suficiente: pararás en {km} dentro de {t}.",
-  "enough": "Energía suficiente: terminarás con {n}.",
-  "short": "No hay energía suficiente: pararías en {km} y el nivel falla.",
-  "empty": "Sin energía. Descansa o recupérate en el vestuario.",
   "busy": "Tu atleta ya está entrenando.",
   "busyRec": "Tu atleta se está recuperando.",
-  "full": "Energía al máximo: no hay nada que recuperar.",
-  "recIntro": "Las herramientas de recuperación devuelven energía más rápido que descansar (de vacío a lleno son 30 horas). Las más largas dan más.",
-  "recAbout": "{min} minutos, +{n} de energía.",
+  "recIntro": "Elige una máquina y tu atleta se mete. Todo el club ve quién se está recuperando.",
   "recStart": "Entrar",
   "getOut": "Salir",
   "recIn": "Recuperando: {tool}",
-  "recLeft": "Quedan {t}, luego +{n} de energía.",
+  "recLeft": "Quedan {t}.",
   "soon": "Próximamente",
   "tool": {
     "massage-gun": "Pistola de masaje",
@@ -3467,15 +3459,12 @@ es.drill = {
   "err": {
     "busy": "Ya hay algo en marcha.",
     "locked": "Ese nivel aún no está abierto.",
-    "empty": "Sin energía.",
-    "full": "La energía ya está al máximo.",
     "unknown": "Eso aún no se puede usar."
   },
   "res": {
     "done": "Nivel {n} completado.",
     "doneOpened": "¡Nivel {n} completado! El nivel {next} está abierto.",
-    "failed": "Entrenamiento fallido: nivel {n}. La energía se acabó a los {km} km.",
-    "recovered": "{tool} terminado: +{n} de energía."
+    "recovered": "{tool}: terminado."
   }
 };
 
@@ -4183,3 +4172,169 @@ es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, mone
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
 es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
+
+// ---- perfiles, clasificaciones, avisos (social) ----
+es.rankName = { rookie: 'Novato', pacer: 'Liebre', strider: 'Zancada', racer: 'Corredor', contender: 'Aspirante', elite: 'Élite', pro: 'Pro', titan: 'Titán', moske: 'MOSKE', challenger: 'Retador' };
+es.prof = {
+  title: 'Perfil', bd: { 'club-hall': 'Sede del club', 'track-dawn': 'Pista al amanecer', lockers: 'Vestuario', 'pool-blue': 'Piscina azul', velodrome: 'Velódromo', 'rain-city': 'Ciudad con lluvia', 'mountain-pass': 'Puerto de montaña', 'snow-village': 'Pueblo nevado', 'boss-lair': 'Guarida del jefe', 'titan-arena': 'Arena Titán', 'moske-hall': 'Sala MOSKE', 'challenger-peak': 'Cima del Retador' },
+  ribbon: { sky: 'Cielo', pine: 'Pino', coral: 'Coral', plum: 'Ciruela' },
+};
+Object.assign(es.prof, {
+  edit: 'Cambia tu escenario', stageAria: '{name}, nivel {n}', lvl: 'Nivel {n}', unranked: 'Aún sin rango', addCountry: 'Añade tu país', prizeAlt: 'Estandarte de la tabla de jefes, puesto {n}',
+  levels: 'Niveles', toNext: '{n} XP para el siguiente nivel', wins: 'Victorias', races: 'Carreras de club ganadas', bosses: 'Jefes vencidos', medals: 'Medallas', cups: 'Trofeos de jefes', noCups: 'Gana a un jefe con tu club para llevarte su trofeo.',
+  onlyYou: 'Solo lo ves tú', week: 'Tus últimos 7 días', sessions: 'Entrenos', time: 'Tiempo',
+  tab: { backdrop: 'Fondo', platform: 'Plataforma', banner: 'Estandarte', prizes: 'Premios del club' },
+  howCoins: '{n} monedas', howRank: 'Llega a {rank} en 1v1 para desbloquearlo.', howBoss: 'Gana a un jefe con tu club para desbloquearlo.', poor: 'Aún no tienes monedas suficientes. Se ganan entrenando.', buyAria: 'Comprar {name} por {n} monedas', bought: 'Ya es tuyo: {name}',
+  country: 'Tu país', countryNote: 'Lo eliges tú. Se ve en tu perfil y te pone en la tabla de tu país.', countrySearch: 'Busca un país', countryNone: 'No mostrar país', noMatch: 'No hay ningún país con ese nombre.',
+});
+es.board = { players: 'Jugadores', clubs: 'Clubes', club: 'Club', rank: 'Rango', points: 'Puntos', trophies: 'Trofeos', whoAria: 'Quién', whatAria: 'Qué', spanAria: 'Desde cuándo',
+  who: { friends: 'Amigos', club: 'Club', country: 'País', global: 'Mundo' }, what: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Tri' }, span: { week: 'Esta semana', season: 'Temporada', all: 'Siempre' },
+  change: 'Cambiar', clubsTitle: 'Los mejores clubes', clubsHow: 'Los puntos se ganan en las carreras de fin de semana contra otros clubes.', note: 'El nivel cuenta la XP de tus entrenos. Los deportes cuentan los trofeos de 1v1.',
+  signIn: 'Inicia sesión para ver tu puesto.', needCountry: 'Elige tu país para ver su tabla. Puedes cambiarlo cuando quieras.', pickCountry: 'Elige tu país', needClub: 'Únete a un club para ver quién va primero.', findClub: 'Buscar un club',
+  more: 'Ver más', noClubs: 'Aún no hay clubes. ¡Crea el primero!', alone: 'Añade amigos y compite con ellos en esta tabla.', emptySpan: 'Aún no ha entrenado nadie. ¡Sé el primero!', emptyDuels: 'Aún no ha competido nadie aquí. ¡Empieza un 1v1!',
+  notOn: 'Aún no estás en esta tabla. Con un entreno entras.', notOnDuels: 'Aún no estás en esta tabla. Termina un 1v1 en este deporte.', members: { one: '{n} miembro', other: '{n} miembros' } };
+es.safety = { report: 'Denunciar', block: 'Bloquear', unblock: 'Desbloquear', reportName: 'Denunciar a {name}', why: '¿Qué pasa?', note: 'Cuéntanos más (si quieres)', send: 'Enviar', reportNote: 'Leemos todas las denuncias. No sabrá que has sido tú.',
+  reason: { messages: 'Mensajes groseros o no deseados', name: 'Nombre ofensivo', photo: 'Foto ofensiva', cheating: 'Hace trampas', other: 'Otra cosa' }, reported: 'Gracias, lo miraremos', tooMany: 'Son muchas denuncias para un día. Prueba mañana.', failed: 'No ha funcionado. Inténtalo otra vez.',
+  blockSure: '¿Bloquear a {name}? No verás sus mensajes, no podrá escribirte y dejaréis de ser amigos.', blocked: 'Has bloqueado a {name}', unblocked: 'Has desbloqueado a {name}', isBlocked: 'Has bloqueado a {name}.', pickMessage: 'Denunciar su último mensaje' };
+es.gear.err.lobby_locked = 'Ese aún no lo has desbloqueado.';
+// las apps del móvil: Apple Health y Health Connect (js/app/health.js)
+es.health = {
+  ios: "Apple Health", android: "Health Connect", why: "Los entrenos que grabó tu reloj o tu móvil entran solos al abrir el juego: tipo, tiempo, distancia y calorías. Solo para tu diario y el juego, nunca para anuncios.",
+  connect: "Conectar {app}", sync: "Sincronizar", off: "Dejar de leer", on: "Conectado", proof: "Grabado por tu dispositivo", bonus: "Grabado +10%",
+  synced: "{n} entrenos nuevos", synced1: "1 entreno nuevo", none: "Nada nuevo en los últimos 7 días", failed: "No se pudo leer {app}. Revisa sus permisos en los ajustes del móvil.", missing: "{app} aún no está en este móvil.",
+};
+// the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
+es.jh = { restOk: 'Según el plan', restTitle: 'Descansa y recupera', restSub: 'Descansar es parte del plan. Tu racha sigue a salvo.', restPast: 'Bien descansado', restPastSub: 'Era un descanso planeado. Tu racha siguió.',
+  free: 'Día libre', freeTitle: 'Aún no hay nada planeado', freePast: 'Sin entreno', freeToday: 'Entrena y tu entreno aparecerá aquí solo. O planea uno ahora.', freeLater: 'Planea una sesión para este día.', freeLaterShort: 'Nada planeado',
+  loadGone: 'Los detalles de cada entreno se guardan 7 días, así que no podemos comparar semanas anteriores.' };
+es.after = { title: 'Lo que logró tu entreno', chests: '{n} cofres', chestWaits: 'Te está esperando', chestDone: 'Abierto', coins: '+{n} monedas', clubShare: 'y {n} para tu club', duel: '1v1 contra {name}', duelNone: 'Tu 1v1',
+  race: 'Carrera de clubes contra {name}', raceNone: 'La carrera de tu club', boss: 'Pelea contra el jefe con tu club', counts: 'Este entreno cuenta', ahead: 'Vas por delante', behind: 'Va por delante', none: 'Ninguna batalla en marcha', find: 'Busca un 1v1 para tu próximo entreno' };
+// the first run (js/app/welcome.js)
+es.welcome = { aria: 'Te damos la bienvenida a Sprint Ville', fightT: 'Tu entreno lucha por ti', fight: 'Cada entreno suma en tus batallas. Sin entreno no hay victoria.',
+  sportT: '¿Qué entrenas?', sport: 'Elige uno o varios.', s: { run: 'Correr', bike: 'Bici', pool: 'Nadar', gym: 'Gimnasio' },
+  logT: 'Trae tus entrenos', stravaT: 'Con Strava', strava: 'Tus carreras, salidas en bici y nados llegan solos y cuentan en todas las batallas.', account: 'Crea tu cuenta', accountWhy: 'La necesitas para conectar Strava.',
+  handT: 'A mano', hand: 'Planea tu semana y apunta el gimnasio en el Diario.',
+  goT: 'Elige tu primera pelea', duelT: '1v1', duel: 'Tú contra un atleta de tu rango.', clubT: 'Únete a un club', club: 'Corred contra otros clubes y luchad juntos contra jefes.', journal: 'Abrir mi Diario',
+  start: 'Vamos', next: 'Siguiente', later: 'Más tarde', skip: 'Saltar', back: 'Atrás', step: 'Paso {n} de {of}' };
+// words left over from the old game (own base, workshop, carbs), and workouts that come from any watch or phone
+es.app.description = 'Sprint Ville: tu entreno gana batallas para ti y tu club.';
+Object.assign(es.ui, { unlockRoom: es.ui.unlockMore });
+Object.assign(es.gear, { invNoFuel: 'Aún no tienes nutrición. Los cofres traen botellas.', fuelNote: 'Una activa a la vez. Un gel potencia tu próximo entreno, cuando llegue; la comida potencia cada sesión durante unas horas.' });
+es.gear.res.aria = '{coins} monedas, guardas hasta {cap}';
+Object.assign(es.gear.err, { unknown_item: 'Ese artículo no está en la tienda.' });
+es.boot = { loading: 'Abriendo las puertas…', lite: 'Tu última visita se cerró sola, así que la sala carga en modo ligero unos días.' };
+es.gameSet.musicNote = 'Música de fondo';
+es.baseShop.inStash = 'Está en tu inventario.';
+Object.assign(es.coach, { verified: 'Grabada. Esa cuenta. Recupera bien.', markedDone: 'Marcada como hecha. Graba la próxima con tu reloj o Strava para que cuente.', default: 'Las misiones se completan cuando llega tu entreno grabado.' });
+es.coach.moment.stravaNudge = 'Conecta Strava. Los entrenos grabados dan XP y completan misiones.';
+es.xp.reason.proof = 'No cuenta: grábala con tu reloj, tu móvil o Strava para ganar XP.';
+es.feat.ui.honest = 'Solo cuentan los entrenos grabados, nunca metidos a mano ni en máquina (pesas: registradas en la app, con el check-in del gimnasio). Los números imposibles se ignoran sin más.';
+es.guide.journal.lines = ['¡Hola! Este es tu Diario: tu semana, tus entrenos y lo que ganaron.', 'En Eventos, arriba, hay carreras que corres donde vives.'];
+for (const id of ['base', 'siege', 'shop']) delete es.guide[id];
+es.cp.vpAria = 'La sala. Arrastra para moverte, pellizca o usa los botones para hacer zoom. Toca algo para usarlo.';
+es.cp.display.about = 'Elige los {n} trofeos que ve la gente.';
+es.cp.showcase.about = 'Elige los {n} trofeos de jefe que ve la gente.';
+// ---- la carrera de club, versión 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
+es.rc = {
+  day: { thu: 'Jue', fri: 'Vie', sat: 'Sáb', sun: 'Dom' }, week: { call: 'Apuesta', go: 'Salida', race: 'Carrera', finish: 'Meta' },
+  time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
+  sport: { run: 'Correr', bike: 'Bici', swim: 'Nadar', tri: 'Triatlón' }, queueName: '{sport} {n}v{n}', oldRace: 'Carrera de club {n}v{n}', vsBosses: 'contra jefes',
+  line: { left: 'Quedan {t}.', count: 'Contando los últimos entrenos.', ready: 'Las apuestas están hechas. La carrera empieza en {t}.',
+    lead: { us: 'Vais ganando por {n}.', them: 'Os ganan por {n}.', tie: 'Empatados.' }, won: { us: '¡Habéis ganado por {n}!', them: 'Os han ganado por {n}.', tie: 'Empate.' },
+    tri: { us: 'Ganáis en deportes, {n} a {m}.', them: 'Os ganan en deportes, {n} a {m}.', tie: 'Empatados.' }, triLevel: { us: '{n} deportes cada uno, pero vuestra ventaja es mayor.', them: '{n} deportes cada uno, pero su ventaja es mayor.', tie: 'Empatados.' },
+    triWon: { us: '¡Habéis ganado {n} deportes a {m}!', them: 'Os han ganado {n} deportes a {m}.', tie: 'Empate.' }, triWonLevel: { us: '{n} deportes cada uno. Vuestra ventaja era mayor: ¡ganáis!', them: '{n} deportes cada uno. Su ventaja era mayor: ganan ellos.', tie: 'Empate.' } },
+  sportsHeld: 'deportes', held: { us: 'Ganáis', them: 'Os ganan', tie: 'Empate' }, calledTogether: 'Apostado entre todos', trained: 'Entrenado {n}', tactics: 'táctica',
+  hidden: { sunday: 'Sus últimas horas están ocultas. Lo último visto: {t}.', fog: 'Se esconden en una bomba de niebla. Lo último visto: {t}.' },
+  part: { title: 'Tu parte', called: 'Apostado', done: 'Hecho', togo: 'Te falta', made: 'Cumplida' }, bonus: '+{n} %',
+  counts: { run: 'Has corrido {did} km: cuentan como {n}.', bike: 'Has rodado {did} km: cuentan como {n}.', swim: 'Has nadado {did} km: cuentan como {n}.', pts: '{did}: {n}' },
+  room: 'Aún te cuentan {n} más ({max} por persona).', full: 'Has llegado al tope: {max} por persona.', extra: 'También suma para tu club: {list}.',
+  doubted: '{name} te ha puesto un plátano delante. Si no cumples, pierdes un {n} %.', gelled: 'Un compañero te ha dado un gel: +{n} % si cumples.', boxHow: 'Tus primeros km abren tu caja.',
+  end: { made: 'Has cumplido tu apuesta: +{n} % de km.', jump: 'Has cumplido saltando un plátano: +{n} % de km.', slip: 'No has cumplido y has resbalado con un plátano: −{n} % de km.', missed: 'No has cumplido tu apuesta. Tus km han contado igual.' },
+  calls: 'Apuesta', ofCall: 'de {n}', calledDone: 'Apostó {called}, lleva {done}', uncalled: 'sin apostar, también suma', poker: 'Cara de póquer: apuesta oculta. Lleva {done}.',
+  nudge: 'Avisar', nudged: 'Avisado', react: 'Reaccionar', recalled: '{name} ha cambiado su apuesta a {n}',
+  happened: 'Qué ha pasado', nothing: 'Todavía no ha entrenado nadie. Los primeros km saldrán aquí.', replay: 'Ver la repetición en 3D', swaps: 'Cambios de líder: {n}', chartAria: 'Tu club {us}, el otro club {them}. Cambios de líder: {n}.',
+  story: { made: '{name} ha cumplido: +{n} %', madeYou: 'Has cumplido: +{n} %', jump: '{name} ha saltado un plátano: +{n} %', jumpYou: 'Has saltado un plátano: +{n} %', slip: '{name} ha resbalado con un plátano: −{n} %', slipYou: 'Has resbalado con un plátano: −{n} %',
+    banana: 'A {name} le espera un plátano: −{n} % si no cumple', bananaYou: 'Te espera un plátano: −{n} % si no cumples', swap: { us: 'Os pusisteis por delante el {day}', them: 'Se pusieron por delante el {day}' } },
+  weekend: 'Este fin de semana', rule: { one: 'Gana quien haga más km.', tri: 'Gana dos de tres: nadar, bici y correr.' }, foeBoss: 'Contra los jefes.', record: 'Balance de tu club', wl: '{w}–{l}', best: 'Especialidad',
+  change: 'Cambiar la carrera', queue: '¿Qué corréis?', foe: { club: 'Otro club', boss: 'Jefes' }, queueWarn: 'Otro deporte: las apuestas que no encajen se borran y avisamos a esos miembros.', keep: 'Cancelar', save: 'Guardar',
+  yourCall: 'Tu apuesta', callOne: { run: '¿Cuánto vas a correr?', bike: '¿Cuánto vas a rodar?', swim: '¿Cuánto vas a nadar?' }, callTri: 'Apuesta tus km', callTriHow: 'Con un deporte basta.', lock: 'De viernes a domingo. Se cierra en {t}.',
+  deal: 'Si cumples, tus km cuentan un {n} % más.', secret: 'Secreta hasta que se cierren las apuestas, en {t}.',
+  whosIn: 'Quién se apunta', few: 'Con menos de 3 corréis contra jefes.', lessThan: 'Tal como estáis, corréis {n}v{n}.', fullTeam: 'Equipo completo. Los demás quedan de reserva.', hasCalled: 'Ha apostado', notYet: 'Aún no',
+  past: 'Últimas carreras', res: { us: 'Ganada', them: 'Perdida', tie: 'Empate' }, boardHow: 'Los clubes que han ganado a los jefes este mes, por ventaja. Los mejores ganan cosméticos especiales. Solo club contra club da puntos de liga.',
+  offline: 'No hemos podido cargar la carrera.', sitOut: 'Tu club no apostó este fin de semana. La próxima apuesta es el jueves.',
+  next: { lock: 'Cerrar las apuestas', go: 'Empezar la carrera', sunday: 'Ir al domingo', yes: 'Sí, todo', no: 'No he llegado' },
+  intro: { ready: 'Las apuestas están hechas', race: '¡Ya!', tap: 'Toca para saltar' },
+  film: { first: { us: 'Os ponéis por delante', them: 'Se ponen por delante' }, lead: { us: '¡Os ponéis líderes!', them: 'Se ponen líderes' }, swap: { us: '{sport}: ¡es vuestro!', them: '{sport}: se lo quedan' }, now: { us: 'Vais por delante', them: 'Van por delante', tie: 'Empatados' } },
+  how: { title: 'La carrera de club', note: 'Tu club contra otro, cada fin de semana. Gana quien haga más km.',
+    steps: [{ t: 'Apuesta', d: 'Jueves: di cuántos km vas a hacer.' }, { t: 'Entrena', d: 'De viernes a domingo: cada km suma para tu club.' }, { t: 'Juega', d: 'Tus primeros km abren una caja. Juega su carta.' }, { t: 'Gana', d: 'Domingo por la noche: ganan más km. En triatlón, dos de tres deportes.' }],
+    made: 'Cumplida', slip: 'Resbalón', lead: 'Vais ganando',
+    fine: ['A cada persona le cuentan hasta 30 km corriendo, 90 km en bici y 10 km nadando.', 'Los km se redondean hacia arriba: enteros, y nadando a medio km. Nadie ve tu tiempo, ritmo, ruta ni pulso.', 'Si cumples tu apuesta: +10 % de tus km. Si no, no pierdes nada, salvo que haya un plátano delante: −20 %.',
+      'Cartas y apuestas juntas mueven a un club un 15 % como mucho, un 30 % contra los jefes.', 'Triatlón con un deporte para cada uno y otro empatado: gana la mayor ventaja en porcentaje.', 'Tu apuesta mínima es más o menos el 90 % de tu ritmo de la última semana en ese deporte.',
+      'Las apuestas se cierran el jueves a las 20:00 UTC. La carrera va del viernes a las 00:00 al domingo a las 20:00 UTC. Desde el domingo a las 12:00 no ves sus km nuevos.', '¿No hay ningún club de vuestro tamaño y nivel? Corréis contra un equipo de jefes.', 'Si ganáis, te llevas 150 monedas si has entrenado. Cumplir tu apuesta son 50 más.'] },
+  tab: { wait: 'Apuesta', called: 'Apostado', ready: 'A punto', up: 'Ganáis', down: 'Por detrás', level: 'Empate', won: 'Ganada', lost: 'Perdida', tie: 'Empate', live: 'En vivo' },
+  boss: { title: 'Corre contra los jefes', what: 'La misma carrera de club, contra un equipo de jefes a la altura de tu club.', when: 'Os tocan cuando ningún club encaja con el vuestro, o cuando el dueño los elige.', cards: 'Contra los jefes la táctica vale el doble: hasta un 30 %.', trophy: 'Ganadles y llevaos trofeos y un puesto en la tabla de jefes.',
+    on: 'Tu club corre contra los jefes este fin de semana.', off: 'Tu club busca a otro club.', pick: 'Correr contra los jefes', unpick: 'Correr contra otro club', owner: 'El rival lo elige el dueño del club.', open: 'Abrir la carrera', now: 'En marcha' },
+};
+es.battle = { duel: '1v1', war: 'Carrera', siege: 'Jefe' };
+Object.assign(es.bl, { title: 'Carrera de club', secret: 'Secreta hasta que se cierren las apuestas.' });
+Object.assign(es.bl.what, { banana: 'Para un rival que crees que no cumplirá: −20 % de sus km. Si cumple, gana un 10 % más.', gel: 'Para un compañero que crees que cumplirá: un 5 % más de km.', fog: 'Los km de tu club desaparecen para el otro club 12 h y luego llegan de golpe.',
+  buddy: 'Tú y un compañero entrenáis con menos de 3 h de diferencia: +5 % de vuestros km a cada uno.', mark: 'Elige un rival. Si al final has entrenado más que él: +10 % de tus km.' });
+Object.assign(es.bl.err, { nudged: 'Ya le han avisado hace un momento.', closed: 'Ya es tarde para eso.', owner: 'Solo el dueño del club puede cambiar la carrera.' });
+es.raceTut = { title: 'Tutorial de la carrera de club', skip: 'Saltar el tutorial', again: 'Ver el tutorial',
+  hello: { t: 'La carrera de club', d: 'Tu club contra otro, cada fin de semana. Gana quien haga más km. Probemos una en un minuto.' }, sport: { t: 'Un deporte por fin de semana', d: 'Tu club corre, rueda, nada o hace triatlón. Todos entrenáis para el mismo marcador.' },
+  call: { t: 'Jueves: apuesta tus km', d: 'Di cuánto harás de viernes a domingo. Elige un número que puedas cumplir de verdad.' }, sealed: { t: 'Apostado', d: 'Si cumples, tus km cuentan un 10 % más. Siguiente cierra las apuestas.' },
+  board: { t: 'El marcador', d: 'Quién va ganando, de un vistazo: más azul en la barra es que vais por delante.' }, part: { t: 'Tu parte', d: 'Lo que apostaste, lo que llevas y lo que falta. Se llena con tus entrenos reales.' },
+  box: { t: 'Abre tu caja', d: 'La abren tus primeros km. Juega una carta: un plátano para un rival, un gel para un compañero.' }, team: { t: 'Tu equipo', d: 'La apuesta y los km de cada uno. Avisa a quien vaya por detrás.' },
+  sunday: { t: 'Domingo', d: 'En las últimas horas no ves sus km nuevos. Siguiente te lleva allí.' }, ask: { t: '¿Has cumplido?', d: 'En una carrera real responden tus entrenos. Aquí eliges tú.' },
+  result: { t: 'El resultado', d: 'Gana quien haga más km. Cartas y apuestas mueven a un club un 15 % como mucho.' }, bye: { t: '¡Todo listo!', d: 'Apuesta el jueves, entrena el fin de semana y cuidado con los plátanos.' } };
+Object.assign(es.rh.beat, { banana: ['Tira un plátano a un rival que crees que no cumplirá.', 'No cumple: resbala, −20 % de km.', 'Cumple: lo salta, +10 % de km.'], buddy: ['Tú y un compañero entrenáis con menos de 3 h de diferencia.', 'Os lleváis los dos un +5 % de vuestros km.'], mark: ['Marca a un rival.', 'Si al final has entrenado más que él: +10 % de tus km.'] });
+Object.assign(es.ranked.st, { upBy: 'Ganas por {n}', downBy: '{name} te gana por {n}', upBit: 'Vas justo por delante', downBit: '{name} va justo por delante' });
+es.raceTut.go = '¡A correr!';
+es.rh.more = 'Más reglas';
+// ---- la sede del club (js/app/club-base-view.js, club-social-view.js, chess-view.js; 0083) ----
+es.floorPaint.layer.items = 'Objetos';
+Object.assign(es.cp.item, { 'mission-board-locker': 'Pizarra' });
+Object.assign(es.bottle['recovery-mix'], { does: 'Cada entreno da un 20% más de XP durante 24 horas.', effect: '+20% XP · 24 h', drunk: '¡+20% de XP durante 24 horas!' });
+Object.assign(es.bottle['build-brew'], { does: 'Cada entreno da un 30% más de XP durante 24 horas.', effect: '+30% XP · 24 h', blurb: 'Fuerte, oscuro y algo amargo. Los grandes días empiezan aquí.', drunk: '¡+30% de XP durante 24 horas!' });
+delete es.bottle.why.idle; delete es.bottle.whyLong.idle;
+es.gear.fuel['recovery-mix'] = { name: 'Mezcla de recuperación', blurb: 'Corta, aislada y helada. De vuelta en pie de un trago.' };
+es.gear.fuel['build-brew'] = { name: 'Brebaje de obra', blurb: 'Fuerte, oscuro y algo amargo. Los grandes días empiezan aquí.' };
+Object.assign(es.club.err, { not_leader: 'Solo los líderes y colíderes pueden hacerlo.', bad_amount: 'Elige primero una cantidad.', give_week: 'Ya has dado el máximo de esta semana.', bank_low: 'El banco del club aún no tiene monedas suficientes.',
+  unknown_item: 'La tienda no vende eso.', owned: 'El club ya lo tiene.', level_low: 'El club aún no tiene nivel suficiente.', top: 'Tu club ya está en el nivel máximo.', closed_floor: 'Esa parte del suelo aún no está abierta.', not_owned: 'El club aún no tiene eso.',
+  buff_on: 'Todavía hay uno activo.', buff_week: 'Ese era el último de esta semana.', saved_full: 'Tu lista está llena. Quita antes un club.', note_empty: 'Escribe algo primero.', note_long: 'Es demasiado largo para una nota.', slow_down: 'Con calma: espera un momento e inténtalo otra vez.',
+  not_in_club: 'Ya no está en tu club.', chess_on: 'Ya tenéis una partida en marcha.', not_turn: 'No es tu turno.', bad_move: 'Esa jugada no ha entrado. Inténtalo otra vez.', not_yet: 'Aún no: tiene tres días para mover.' });
+es.clubBase = {
+  edit: 'Editar sala', editHow: 'Toca uno para ponerlo en la sala y arrástralo a su sitio.', editNone: 'Todo lo que tiene el club está puesto. Compra más en la tienda.',
+  ago: { now: 'ahora mismo', m: 'hace {n} min', h: 'hace {n} h', d: 'hace {n} d' },
+  bank: { title: 'Banco del club', aria: 'Banco del club: {n} monedas', share: 'El {pct}% de lo que gana cada uno llega aquí solo. Esta semana: {n}.', give: 'Dar monedas', giveBtn: 'Dar {n}', have: 'Tienes {n}. Esta semana puedes dar {left} más.', full: 'Ya has dado el máximo de esta semana. ¡Gracias!', thanks: '¡Gracias! {n} monedas para el club.',
+    givers: 'Quién más da', week: 'Esta semana', all: 'Siempre', noGivers: 'Nadie ha dado todavía. Sé el primero.', recent: 'Entradas y salidas', nothing: 'Nada todavía.', gave: '{name} ha dado', level: 'Club al nivel {n}' },
+  level: { title: 'Nivel del club', opens: 'El nivel {n} abre', size: 'Más suelo: {n} × {n} casillas', walls: 'Paredes nuevas y mejores máquinas', free: 'incluido', of: '{n} de {of} monedas', up: 'Subir al nivel {n}', leaders: 'Un líder o colíder puede subir el nivel.', top: 'Nivel 10: tu club lo tiene todo.', done: '¡Tu club es de nivel {n}!' },
+  shop: { title: 'Tienda del club', machines: 'Máquinas', lounge: 'Salón', decor: 'Decoración', floors: 'Suelos', owned: 'En el club', leaders: 'Los líderes y colíderes compran con el banco del club.', buyAria: 'Comprar {name} por {n} monedas', got: '{name}: ya es vuestro. Colócalo con Editar sala.', gotFloor: '{name}: píntalo con Editar sala.' },
+  buff: { how: 'Tómate uno y cada km que hagas cuenta un poco más en las carreras hasta que se pase.', km: 'por km en carrera · {n} h', week: '{n} de {of} esta semana.', one: 'De uno en uno: el siguiente, cuando se pase este.', total: 'Activo ahora: {pct} por km.', on: '{pct} por km durante {n} horas', h: 'quedan {n} h', m: 'quedan {n} min',
+    name: { 'gel-honey': 'Gel de miel', 'gel-beet': 'Gel de remolacha', 'gel-race': 'Gel de carrera', 'coffee-espresso': 'Espresso', 'coffee-flat-white': 'Flat white', 'coffee-cold-brew': 'Café frío' } },
+  bag: { title: 'Tus cosas', closet: 'Conjuntos y equipación', items: 'Geles, botellas y material' },
+  visit: { title: 'Club', about: 'Sobre {name}', home: 'Mi club', go: 'Visitar', private: 'Club privado: solo miembros.', save: 'Guardar club', unsave: 'Guardado', saved: '{name} está en tu lista', unsaved: '{name} ya no está en tu lista', list: 'Clubes guardados', friend: 'Amigo' },
+  board: { title: 'Pizarra', ph: 'Deja una nota para el club', pin: 'Fijar arriba', add: 'Colgar', none: 'La pizarra está limpia. Escribe la primera nota.', remove: 'Quitar esta nota', report: 'Denunciar esta nota', reportSure: '¿Denunciar esta nota? Dejarás de verla y la revisaremos.', reported: 'Gracias, la revisaremos.' },
+  say: { title: 'Di algo', q1: '¡Buen trabajo!', q2: '¿Quién entrena hoy?', q3: '¡Vamos!', q4: '¡Suerte!', q5: 'Día de descanso', q6: '¿Una partida de ajedrez?', ph: 'Díselo al club', send: 'Decir', note: 'Se ve un momento sobre tu cabeza y queda en el chat del club.' },
+  start: { title: 'Salida nula', go: 'Toca para empezar', how: 'Tres luces rojas y luego verde. Toca en verde.', wait: 'Espera…', now: '¡YA!', false: '¡Salida nula!', again: 'Toca para repetir', best: 'Los más rápidos hoy', none: 'Nadie la ha corrido hoy.' },
+  chess: { title: 'Ajedrez', new: 'Nueva partida', who: 'Jugar con', vs: '{name} y tú', none: 'Aún no hay partidas. Reta a alguien del club.', slow: 'Sin prisa: mueve cuando quieras. Si pasan tres días sin respuesta, puedes reclamar la victoria.',
+    yours: 'Te toca', theirs: 'Esperando a {name}', watch: 'Es su partida, tú miras', check: '¡Jaque! Te toca', turnTag: 'Te toca', promo: 'Tu peón se convierte en', resign: 'Rendirse', resignSure: '¿Abandonar esta partida?', askDraw: 'Ofrecer tablas', takeDraw: 'Aceptar tablas', offered: 'Has ofrecido tablas a {name}.', time: 'Reclamar la victoria',
+    won: 'Has ganado: {why}', lost: 'Has perdido: {why}', draw: 'Tablas: {why}', wonBy: 'Gana {name}: {why}', white: 'blanco', black: 'negro',
+    how: { mate: 'jaque mate', stalemate: 'ahogado', resign: 'abandono', agreed: 'de acuerdo', time: 'sin tiempo', repetition: 'posición repetida tres veces', fifty: 'cincuenta jugadas sin avances', material: 'piezas insuficientes' },
+    man: { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama', k: 'rey' } },
+};
+
+// 16 dic: un entreno cuenta si está grabado, lo grabe quien lo grabe (0085); sin obreros ni base propia
+Object.assign(es.ch, { ruleLine: '{what}, {when}, solo entrenos grabados · {pay}' });
+Object.assign(es.chx, { honest: 'Solo monedas: ni se compran ni se cobran. Solo cuentan los entrenos grabados, nunca en un día de descanso planeado, nunca gimnasio.' });
+Object.assign(es.chx.term, { strava: 'Solo cuentan los entrenos grabados con reloj, móvil o Strava: nunca escritos a mano, nunca en un día de descanso planeado, nunca gimnasio.' });
+Object.assign(es.chx.err, { verified: 'Para apostar necesitas 6 entrenos grabados en los últimos 30 días.' });
+Object.assign(es.ranked, { honest: 'Solo cuentan los entrenos grabados: el XP que dan, o los días que entrenas. Todos cuentan a la misma intensidad. Sin potenciadores ni equipo.' });
+Object.assign(es.ranked.rule.strava, { d: 'De tus entrenos grabados.' });
+Object.assign(es.ranked.fine, { times: 'Cuenta tu tramo más rápido sobre la distancia, medido por tu reloj o Strava. El extra necesita un rival que también haya entrenado.' });
+Object.assign(es.ranked.no, { verified: 'Puedes apostar tras 6 entrenos grabados en 30 días. Buscar partida ya está abierto para ti.' });
+Object.assign(es.ui.wd, { stravaBonus: 'Grabado +10 %' }); Object.assign(es.xp, { verified: 'Entreno grabado: +10 % de XP' });
+Object.assign(es.gear, { invNoStash: 'Aún no hay nada. Los cofres y la tienda lo llenan.' });
+Object.assign(es.loop.base, { back: 'Ir a tu club' });
+Object.assign(es.drill.away, { swim: 'Tu atleta está nadando en el club', bike: 'Tu atleta está rodando en el club', run: 'Tu atleta está corriendo en el club' });
+es.club.invite = { t: 'Entrena en equipo', d: 'Una sede que construís juntos y una carrera contra otro club cada fin de semana.', btn: 'Inicia sesión para buscar club' };

@@ -19,6 +19,11 @@ import { MATERIALS, REPEAT, kindOf, texture, swatch, keyOf, paintable, clean, li
 import * as W from '../core/walls.js';
 import { wallsOf, wallBudget, drawWalls } from './wall-edit.js';
 import { clubDoc, putClubPart } from './club-room-state.js';
+import { clubBase, clubItems } from './club-base-state.js';
+import { clubHasFloor } from '../core/club-base.js';
+import { stashedItems, orient } from '../core/placement.js';
+import { roomCopy } from '../core/room-art.js';
+import { savedPlacements } from './placement-state.js';
 
 const KEY = 'floorPaint';   // settings: { [geom]: { 'u,v': material } }
 const all = () => (visiting() ? guestSetting(KEY) || {} : store.getSettings()[KEY] || {});
@@ -52,10 +57,11 @@ export function closePaint() { mode.on = false; live = null; document.body.class
 /** The tray along the bottom while painting: materials, the tools, undo and done. */
 export function trayHtml(geom) {
   if (!painting(geom)) return '';
-  const tabs = `<div class="fp-tabs" role="tablist">${['walls', 'floor'].map((l) => `<button role="tab" class="fp-tab${mode.layer === l ? ' is-on' : ''}" data-fp-layer="${l}" aria-selected="${mode.layer === l}">${esc(t(`floorPaint.layer.${l}`))}</button>`).join('')}</div>`;
+  const tabs = `<div class="fp-tabs" role="tablist">${(geom === 'club-48' ? ['items', 'walls', 'floor'] : ['walls', 'floor']).map((l) => `<button role="tab" class="fp-tab${mode.layer === l ? ' is-on' : ''}" data-fp-layer="${l}" aria-selected="${mode.layer === l}">${esc(t(`floorPaint.layer.${l}`))}</button>`).join('')}</div>`;
   if (mode.layer === 'walls') return wallTray(geom, tabs);
+  if (mode.layer === 'items') return itemTray(tabs);
   // yours first, then the ones the shop sells, locked
-  const inv = gearState().inventory; const mine = (m) => visiting() || hasFloor(m, inv);
+  const inv = gearState().inventory; const mine = (m) => visiting() || (geom === 'club-48' && clubDoc() ? clubHasFloor(m, clubBase().items) : hasFloor(m, inv));
   const mats = [...MATERIALS[kindOf(geom)].filter(mine), ...MATERIALS[kindOf(geom)].filter((m) => !mine(m))];
   const tool = (id, ico) => `<button class="fp-tool${mode.tool === id ? ' is-on' : ''}" data-fp-tool="${id}" aria-pressed="${mode.tool === id}" aria-label="${esc(t(`floorPaint.${id}`))}">${ico}<span>${esc(t(`floorPaint.${id}`))}</span></button>`;
   return `<div class="fp-tray" role="toolbar" aria-label="${esc(t('floorPaint.title'))}">${tabs}<p class="fp-now">${esc(t(`floorPaint.mat.${mode.mat}`))}</p>
@@ -64,6 +70,18 @@ export function trayHtml(geom) {
     <div class="fp-tools">
       ${tool('move', '<i class="fp-ico is-move"></i>')}${tool('brush', '<i class="fp-ico is-brush"></i>')}${tool('rect', '<i class="fp-ico is-rect"></i>')}${tool('erase', '<i class="fp-ico is-erase"></i>')}
       <button class="fp-tool" data-fp-undo ${mode.undo.length ? '' : 'disabled'} aria-label="${esc(t('floorPaint.undo'))}"><i class="fp-ico is-undo"></i><span>${esc(t('floorPaint.undo'))}</span></button>
+      <button class="fp-done" data-fp-done>${esc(t('floorPaint.done'))}</button>
+    </div>
+  </div>`;
+}
+
+// the club room's Items tab: what the club has that stands nowhere; a tap sets one down, picked up
+function itemTray(tabs) {
+  const saved = savedPlacements();
+  const held = stashedItems(clubItems(), saved).map((it) => orient(it, saved[it.id]?.face));
+  return `<div class="fp-tray is-items" role="toolbar" aria-label="${esc(t('floorPaint.layer.items'))}">${tabs}
+    ${held.length ? `<div class="fp-mats">${held.map((it) => `<button class="fp-mat" data-fp-item="${it.id}" aria-label="${esc(t('gear.placeAria', { name: t(`cp.item.${it.id}`) }))}"><img src="${roomCopy(it.art({ face: it.face, levels: {} }))}" alt="" width="56" height="56" draggable="false"><span>${esc(t(`cp.item.${it.id}`))}</span></button>`).join('')}</div>` : ''}
+    <div class="fp-tools"><p class="wl-how">${esc(t(held.length ? 'clubBase.editHow' : 'clubBase.editNone'))}</p>
       <button class="fp-done" data-fp-done>${esc(t('floorPaint.done'))}</button>
     </div>
   </div>`;
@@ -83,7 +101,7 @@ function wallTray(geom, tabs) {
 }
 
 /** The tray's taps (wired once per render by diorama-view.js). */
-export function wireTray(root, { onWall }) {
+export function wireTray(root, { onWall, onItem }) {
   root.querySelector('.fp-tray')?.addEventListener('click', (e) => {
     const b = (s) => e.target.closest(s);
     if (b('[data-fp-done]')) { haptic('tick'); closePaint(); return; }
@@ -94,6 +112,8 @@ export function wireTray(root, { onWall }) {
       if (prev) { save(mode.geom, prev); haptic('tick'); }
       return;
     }
+    const held = b('[data-fp-item]');
+    if (held) { onItem(held.dataset.fpItem); return; }
     const st = b('[data-fp-style]');
     if (st) { onWall(st.dataset.fpStyle); return; }
     const m = b('[data-fp-mat]');

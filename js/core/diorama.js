@@ -23,9 +23,14 @@ export const ENV = {
 // how far in you can zoom: until one tile of the room is this many px across on the screen
 const TILE_ZOOM = 60;   // 9 Dec: closer than this the painting looks soft
 const CLUB_OPEN = 20;   // it opens this many tiles across
+/** The club's open floor, `n` tiles from the top corner: what the screen opens on. */
+let openTiles = 48;
+export const setClubOpen = (n) => { openTiles = n; };
 const clubEnv = () => {
   const { world, tiles, floor: f, tileW } = clubArt();
-  return { src: tiles[0].src, tiles, w: world.w, h: world.h, plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
+  const at = (u, v) => [0, 1].map((k) => f.back[k] + (u * (f.right[k] - f.back[k]) + v * (f.left[k] - f.back[k])) / 48);
+  const n = openTiles;
+  return { src: tiles[0].src, tiles, w: world.w, h: world.h, home: at(n / 2, n / 2), plot: { top: f.back, right: f.right, bottom: f.front, left: f.left }, floorShare: 1,
     club: true, slabView: 48 / CLUB_OPEN, maxS: TILE_ZOOM / tileW, tower: [], rail: null };
 };
 // The base: the Ville (ville-art.js), a town on one level with the gym in the middle, its floor the locker room's
@@ -127,7 +132,6 @@ export function homeView(vw, vh, env = ENV) {
   // on a slab: zoomed so the slab is a little wider than the screen (swipe to see its corners)
   const fit = env.slabView ? (env.slabView * vw) / (env.plot.right[0] - env.plot.left[0]) : 0;
   const s = Math.max(minZoom(vw, vh, env), fit, env.openH ? vh / env.openH : 0);
-  const cx = (env.plot.left[0] + env.plot.right[0]) / 2;
-  const cy = (env.plot.top[1] + env.plot.bottom[1]) / 2;
+  const [cx, cy] = env.home || [(env.plot.left[0] + env.plot.right[0]) / 2, (env.plot.top[1] + env.plot.bottom[1]) / 2];
   return clampView({ s, tx: vw / 2 - cx * s, ty: vh / 2 - cy * s }, vw, vh, env);
 }

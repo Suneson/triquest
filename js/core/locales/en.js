@@ -282,14 +282,14 @@ en.main = {
   "deleteRoutine": "Delete the routine “{name}”? Sessions you already did stay.",
   "nothingToClear": "Nothing to clear. There are no upcoming planned sessions.",
   "clearConfirm": {
-    "one": "Clear {n} upcoming planned session from today onward?\n\nCompleted and Strava-verified sessions are kept.",
-    "other": "Clear {n} upcoming planned sessions from today onward?\n\nCompleted and Strava-verified sessions are kept."
+    "one": "Clear {n} upcoming planned session from today onward?\n\nCompleted and recorded sessions are kept.",
+    "other": "Clear {n} upcoming planned sessions from today onward?\n\nCompleted and recorded sessions are kept."
   },
   "futureCleared": "Future workouts cleared",
   "planEmpty": "Your plan is already empty. Generate a new one below.",
   "resetConfirm": {
-    "one": "Reset your training plan?\n\nThis removes {n} planned session, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept.",
-    "other": "Reset your training plan?\n\nThis removes all {n} planned sessions, past and upcoming. Your completed and Strava-verified history, XP, levels and badges are kept."
+    "one": "Reset your training plan?\n\nThis removes {n} planned session, past and upcoming. Your completed and recorded history, XP, levels and badges are kept.",
+    "other": "Reset your training plan?\n\nThis removes all {n} planned sessions, past and upcoming. Your completed and recorded history, XP, levels and badges are kept."
   },
   "planReset": "Training plan reset",
   "duplicated": "Session duplicated",
@@ -322,7 +322,7 @@ en.main = {
   },
   "clearFuture": "Clear future",
   "resetPlan": "Reset training plan",
-  "clearNote": "Clearing wipes upcoming sessions only; resetting wipes the whole plan, past and upcoming. Completed and Strava-verified sessions are always kept, so your XP, levels and badges are safe.",
+  "clearNote": "Clearing wipes upcoming sessions only; resetting wipes the whole plan, past and upcoming. Completed and recorded sessions are always kept, so your XP, levels and badges are safe.",
   "routines": "Routines",
   "noRoutines": "No routines yet. Open a gym session and tap “Save as routine”.",
   "packingPresets": "Packing presets",
@@ -371,7 +371,7 @@ en.main = {
     "aria": "Welcome to Sprint Ville",
     "coachAlt": "Your coach",
     "coachT": "Meet your coach",
-    "coachB": "Sessions complete when Strava verifies them. That is what earns XP, clears daily quests and keeps your streak alive.",
+    "coachB": "Your training fights for you. Recorded workouts earn XP, clear quests and score in battles.",
     "plusT": "Make it yours",
     "plusB": "Tap the + button to add a session on any day, with intervals, exercises and a packing list.",
     "installT": "Add to Home Screen",
@@ -522,7 +522,7 @@ en.coach = {
   "moment": {
     "accepted": "Quest accepted. I will see you out there.",
     "questDone": "Quest complete: {text}.",
-    "sportLevel": "{label} level {level}. New ground unlocked.",
+    "sportLevel": "{label} level {level}. You're getting stronger.",
     "accountLevel": "Account level {level}. You are building something.",
     "stravaNudge": "Connect Strava. Verified sessions are what earn XP and quests."
   }
@@ -2786,7 +2786,6 @@ en.cp = {
   "lvl": "Level {n}",
   "coinsAria": "{n} coins",
   "carbsAria": "{n} g of carbs",
-  "staminaAria": "Stamina {n} of {max}. It refills by itself, empty to full in 30 hours",
   "roomsAria": "Rooms",
   "nav": { "bike": "Cycling", "pool": "Swim", "run": "Run", "gym": "Gym", "locker": "Locker Room & Recovery" },
   "room": { "gym": "Gym", "pool": "Pool", "bike": "Bike room", "run": "Run room", "locker": "Locker room", "club": "Club room" },
@@ -3425,30 +3424,23 @@ en.drill = {
     "swim": "Pool",
     "bike": "Bike"
   },
-  "about": "Pick a level and press Start. Your athlete trains it in real time and it uses stamina as it goes. Finish it to open the next level.",
+  "about": "Pick a level and press Start. Your athlete trains it in real time. Finish it to open the next level.",
   "level": "Level {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km in under {min} min",
   "lineM": "{m} m · {min} min",
   "paceLineM": "{m} m in under {min} min",
   "pace": "Beat the time",
-  "eff": "{n}% less stamina",
   "start": "Start level {n}",
   "stop": "Stop",
   "left": "{t} to go.",
-  "willFail": "Not enough stamina: you'll stop at {km} in {t}.",
-  "enough": "Enough stamina: you'll finish with {n} left.",
-  "short": "Not enough stamina: you'd stop at {km} and the level fails.",
-  "empty": "No stamina left. Rest, or recover in the locker room.",
   "busy": "Your athlete is training already.",
   "busyRec": "Your athlete is recovering.",
-  "full": "Stamina is full: nothing to recover.",
-  "recIntro": "Recovery tools give stamina back faster than resting (empty to full takes 30 hours). The longer ones give more.",
-  "recAbout": "{min} minutes, +{n} stamina.",
+  "recIntro": "Pick a machine and your athlete gets in. The whole club sees who is recovering.",
   "recStart": "Get in",
   "getOut": "Get out",
   "recIn": "Recovering: {tool}",
-  "recLeft": "{t} left, then +{n} stamina.",
+  "recLeft": "{t} left.",
   "soon": "Coming soon",
   "tool": {
     "massage-gun": "Massage gun",
@@ -3467,15 +3459,12 @@ en.drill = {
   "err": {
     "busy": "Something's already running.",
     "locked": "That level isn't open yet.",
-    "empty": "No stamina left.",
-    "full": "Stamina is already full.",
     "unknown": "That can't be used yet."
   },
   "res": {
     "done": "Level {n} complete.",
     "doneOpened": "Level {n} complete! Level {next} is open.",
-    "failed": "Workout failed: level {n}. Stamina ran out at {km} km.",
-    "recovered": "{tool} done: +{n} stamina."
+    "recovered": "{tool} done."
   }
 };
 
@@ -4186,3 +4175,169 @@ en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coin
 en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
 en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
+
+// ---- profiles, boards, reports (social) ----
+en.rankName = { rookie: 'Rookie', pacer: 'Pacer', strider: 'Strider', racer: 'Racer', contender: 'Contender', elite: 'Elite', pro: 'Pro', titan: 'Titan', moske: 'MOSKE', challenger: 'Challenger' };
+en.prof = {
+  title: 'Profile', bd: { 'club-hall': 'Club hall', 'track-dawn': 'Track at dawn', lockers: 'Locker room', 'pool-blue': 'Blue pool', velodrome: 'Velodrome', 'rain-city': 'Rainy city', 'mountain-pass': 'Mountain pass', 'snow-village': 'Snow village', 'boss-lair': 'Boss lair', 'titan-arena': 'Titan arena', 'moske-hall': 'MOSKE hall', 'challenger-peak': 'Challenger peak' },
+  ribbon: { sky: 'Sky', pine: 'Pine', coral: 'Coral', plum: 'Plum' },
+};
+Object.assign(en.prof, {
+  edit: 'Change your lobby', stageAria: '{name}, level {n}', lvl: 'Level {n}', unranked: 'Not ranked yet', addCountry: 'Add your country', prizeAlt: 'Boss board banner, place {n}',
+  levels: 'Levels', toNext: '{n} XP to the next level', wins: 'Wins', races: 'Club races won', bosses: 'Bosses beaten', medals: 'Medals', cups: 'Boss trophies', noCups: 'Beat a boss with your club to win its trophy.',
+  onlyYou: 'Only you see this', week: 'Your last 7 days', sessions: 'Workouts', time: 'Time',
+  tab: { backdrop: 'Backdrop', platform: 'Platform', banner: 'Banner', prizes: 'Club prizes' },
+  howCoins: '{n} coins', howRank: 'Reach {rank} in 1v1 to unlock it.', howBoss: 'Beat a boss with your club to unlock it.', poor: 'Not enough coins yet. Training earns them.', buyAria: 'Buy {name} for {n} coins', bought: '{name} is yours',
+  country: 'Your country', countryNote: 'You choose it. It shows on your profile and puts you on your country’s board.', countrySearch: 'Search a country', countryNone: 'Show no country', noMatch: 'No country with that name.',
+});
+en.board = { players: 'Players', clubs: 'Clubs', club: 'Club', rank: 'Rank', points: 'Points', trophies: 'Trophies', whoAria: 'Who', whatAria: 'What', spanAria: 'Since when',
+  who: { friends: 'Friends', club: 'Club', country: 'Country', global: 'World' }, what: { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Tri' }, span: { week: 'This week', season: 'Season', all: 'All time' },
+  change: 'Change', clubsTitle: 'The best clubs', clubsHow: 'Points come from weekend races against other clubs.', note: 'Levels count XP from training. The sports count 1v1 trophies.',
+  signIn: 'Sign in to see where you stand.', needCountry: 'Pick your country to see its board. You can change it any time.', pickCountry: 'Pick your country', needClub: 'Join a club to see who leads it.', findClub: 'Find a club',
+  more: 'Show more', noClubs: 'No clubs yet. Start the first one!', alone: 'Add friends to race them up this board.', emptySpan: 'Nobody has trained yet. Be the first!', emptyDuels: 'Nobody has raced here yet. Start a 1v1!',
+  notOn: 'You’re not on this board yet. One workout puts you on it.', notOnDuels: 'You’re not on this board yet. Finish a 1v1 in this sport.', members: { one: '{n} member', other: '{n} members' } };
+en.safety = { report: 'Report', block: 'Block', unblock: 'Unblock', reportName: 'Report {name}', why: 'What’s wrong?', note: 'Tell us more (if you want)', send: 'Send report', reportNote: 'We read every report. They won’t know it was you.',
+  reason: { messages: 'Rude or unwanted messages', name: 'Offensive name', photo: 'Offensive photo', cheating: 'Cheating', other: 'Something else' }, reported: 'Thanks, we’ll look at it', tooMany: 'That’s a lot of reports for one day. Try again tomorrow.', failed: 'That didn’t work. Try again.',
+  blockSure: 'Block {name}? You won’t see their messages, they can’t write to you, and you stop being friends.', blocked: '{name} is blocked', unblocked: '{name} is unblocked', isBlocked: 'You blocked {name}.', pickMessage: 'Report their last message' };
+en.gear.err.lobby_locked = 'You haven’t unlocked that one yet.';
+// the phone apps: Apple Health and Health Connect (js/app/health.js)
+en.health = {
+  ios: "Apple Health", android: "Health Connect", why: "Workouts your watch or phone recorded come in on their own when you open the game: type, time, distance and calories. Only for your journal and the game, never for ads.",
+  connect: "Connect {app}", sync: "Sync now", off: "Stop reading", on: "Connected", proof: "Recorded by your device", bonus: "Recorded +10%",
+  synced: "{n} new workouts", synced1: "1 new workout", none: "Nothing new in the last 7 days", failed: "Couldn't read {app}. Check its permissions in your phone's settings.", missing: "{app} isn't on this phone yet.",
+};
+// the Journal after the 15 December rework: the day's card, and what a workout did (js/app/after-view.js)
+en.jh = { restOk: 'On plan', restTitle: 'Rest and recover', restSub: 'Rest is part of the plan. Your streak is safe.', restPast: 'Well rested', restPastSub: 'A planned rest day. Your streak carried on.',
+  free: 'Open day', freeTitle: 'Nothing planned yet', freePast: 'No workout', freeToday: 'Train and your workout lands here by itself. Or plan one now.', freeLater: 'Plan a session for this day.', freeLaterShort: 'Nothing planned',
+  loadGone: 'Workout details stay for 7 days, so we can’t compare older weeks.' };
+en.after = { title: 'What your workout did', chests: '{n} chests', chestWaits: 'Waiting for you', chestDone: 'Opened', coins: '+{n} coins', clubShare: 'and {n} to your club', duel: '1v1 against {name}', duelNone: 'Your 1v1',
+  race: 'Club race against {name}', raceNone: 'Your club race', boss: 'Boss fight with your club', counts: 'This workout counts', ahead: 'You’re ahead', behind: 'They’re ahead', none: 'No battle on', find: 'Find a 1v1 for your next workout' };
+// the first run (js/app/welcome.js)
+en.welcome = { aria: 'Welcome to Sprint Ville', fightT: 'Your training fights for you', fight: 'Every workout scores in your battles. No workout, no win.',
+  sportT: 'What do you train?', sport: 'Pick one or more.', s: { run: 'Run', bike: 'Bike', pool: 'Swim', gym: 'Gym' },
+  logT: 'Get your workouts in', stravaT: 'With Strava', strava: 'Runs, rides and swims come in by themselves and count in every battle.', account: 'Create your account', accountWhy: 'You need one to connect Strava.',
+  handT: 'By hand', hand: 'Plan your week and log gym sessions in the Journal.',
+  goT: 'Pick your first fight', duelT: '1v1', duel: 'You against one athlete of your rank.', clubT: 'Join a club', club: 'Race other clubs and fight bosses together.', journal: 'Open my Journal',
+  start: 'Let’s go', next: 'Next', later: 'Later', skip: 'Skip', back: 'Back', step: 'Step {n} of {of}' };
+// words left over from the old game (own base, workshop, carbs), and workouts that come from any watch or phone
+en.app.description = 'Sprint Ville: your training wins battles for you and your club.';
+Object.assign(en.ui, { unlockRoom: en.ui.unlockMore });
+Object.assign(en.gear, { invNoFuel: 'No fuel yet. Reward chests hold bottles.', fuelNote: 'One on at a time. A gel boosts your next workout, whenever it comes in; food boosts every session for a few hours.' });
+en.gear.res.aria = '{coins} coins, stores up to {cap}';
+Object.assign(en.gear.err, { unknown_item: 'That item isn’t in the shop.' });
+en.boot = { loading: 'Opening the doors…', lite: 'Your last visit closed itself, so the room loads in light mode for a few days.' };
+en.gameSet.musicNote = 'Background music';
+en.baseShop.inStash = 'It’s in your inventory.';
+Object.assign(en.coach, { verified: 'Recorded. That one counts. Recover well.', markedDone: 'Marked done. Record the next one with your watch or Strava to make it count.', default: 'Quests complete when your recorded workout comes in.' });
+en.coach.moment.stravaNudge = 'Connect Strava. Recorded workouts earn XP and clear quests.';
+en.xp.reason.proof = 'Not counted: record it with your watch, phone or Strava to earn XP.';
+en.feat.ui.honest = 'Only recorded workouts count, never typed in or on a machine (lifts: logged in the app, with the gym check-in). Impossible numbers are ignored quietly.';
+en.guide.journal.lines = ['Welcome! This is your Journal: your week, your workouts and what they won.', 'Events, at the top, has races you run where you live.'];
+for (const id of ['base', 'siege', 'shop']) delete en.guide[id];
+en.cp.vpAria = 'The room. Drag to look around, pinch or use the buttons to zoom. Tap something to use it.';
+en.cp.display.about = 'Pick the {n} trophies people see.';
+en.cp.showcase.about = 'Pick the {n} boss trophies people see.';
+// ---- the club race, version 3: km (race-view.js, race-intro.js, race-replay.js, race-howto.js, race-tutorial.js, battle-view.js) ----
+en.rc = {
+  day: { thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }, week: { call: 'Call', go: 'Start', race: 'Race', finish: 'Finish' },
+  time: { dh: '{d} d {h} h', h: '{h} h', m: '{m} min' },
+  sport: { run: 'Run', bike: 'Bike', swim: 'Swim', tri: 'Triathlon' }, queueName: '{sport} {n}v{n}', oldRace: 'Club race {n}v{n}', vsBosses: 'vs bosses',
+  line: { left: '{t} left.', count: 'Counting the last workouts.', ready: 'The calls are in. The race starts in {t}.',
+    lead: { us: 'You lead by {n}.', them: 'They lead by {n}.', tie: 'All level.' }, won: { us: 'You won by {n}!', them: 'They won by {n}.', tie: 'A tie.' },
+    tri: { us: 'You hold {n} sports to {m}.', them: 'They hold {n} sports to {m}.', tie: 'All level.' }, triLevel: { us: '{n} sports each, but your lead is bigger.', them: '{n} sports each, but their lead is bigger.', tie: 'All level.' },
+    triWon: { us: 'You won {n} sports to {m}!', them: 'They won {n} sports to {m}.', tie: 'A tie.' }, triWonLevel: { us: '{n} sports each. Your lead was bigger: you won!', them: '{n} sports each. Their lead was bigger: they won.', tie: 'A tie.' } },
+  sportsHeld: 'sports', held: { us: 'You lead', them: 'They lead', tie: 'Level' }, calledTogether: 'Called together', trained: 'Trained {n}', tactics: 'tactics',
+  hidden: { sunday: 'Their last hours are hidden. Last seen {t}.', fog: 'They hide in a fog bomb. Last seen {t}.' },
+  part: { title: 'Your part', called: 'Called', done: 'Done', togo: 'To go', made: 'Call made' }, bonus: '+{n}%',
+  counts: { run: 'You ran {did} km: it counts as {n}.', bike: 'You rode {did} km: it counts as {n}.', swim: 'You swam {did} km: it counts as {n}.', pts: '{did}: {n}' },
+  room: '{n} more still count ({max} a person).', full: 'You\'ve reached the cap: {max} a person.', extra: 'Also counts for your club: {list}.',
+  doubted: '{name} put a banana in front of you. Miss your call and you lose {n}%.', gelled: 'A teammate gave you a gel: +{n}% if you make your call.', boxHow: 'Your first km open your box.',
+  end: { made: 'You made your call: +{n}% km.', jump: 'You made your call over a banana: +{n}% km.', slip: 'You missed your call and slipped on a banana: −{n}% km.', missed: 'You missed your call. Your km still counted.' },
+  calls: 'Calls', ofCall: 'of {n}', calledDone: 'Called {called}, done {done}', uncalled: 'not called, still counts', poker: 'Poker face: call hidden. Done {done}.',
+  nudge: 'Nudge', nudged: 'Nudged', react: 'React', recalled: '{name} changed their call to {n}',
+  happened: 'What happened', nothing: 'Nobody has trained yet. The first km show up here.', replay: 'Watch the 3D replay', swaps: 'Lead changes: {n}', chartAria: 'Your club {us}, the other club {them}. Lead changes: {n}.',
+  story: { made: '{name} made their call: +{n}%', madeYou: 'You made your call: +{n}%', jump: '{name} jumped a banana: +{n}%', jumpYou: 'You jumped a banana: +{n}%', slip: '{name} slipped on a banana: −{n}%', slipYou: 'You slipped on a banana: −{n}%',
+    banana: '{name} has a banana waiting: −{n}% if they miss', bananaYou: 'A banana waits for you: −{n}% if you miss', swap: { us: 'You took the lead on {day}', them: 'They took the lead on {day}' } },
+  weekend: 'This weekend', rule: { one: 'More km wins.', tri: 'Win two of three: swim, bike, run.' }, foeBoss: 'Against the bosses.', record: 'Your club\'s record', wl: '{w}–{l}', best: 'Speciality',
+  change: 'Change the race', queue: 'What do you race?', foe: { club: 'Another club', boss: 'Bosses' }, queueWarn: 'Another sport: calls that don\'t fit are dropped, and those members are told.', keep: 'Cancel', save: 'Save',
+  yourCall: 'Your call', callOne: { run: 'How far will you run?', bike: 'How far will you ride?', swim: 'How far will you swim?' }, callTri: 'Call your km', callTriHow: 'One sport is enough.', lock: 'Friday to Sunday. Calls lock in {t}.',
+  deal: 'Make your call and your km count {n}% more.', secret: 'Secret until the calls lock, in {t}.',
+  whosIn: 'Who\'s in', few: 'With fewer than 3 you race bosses.', lessThan: 'As it stands you race {n}v{n}.', fullTeam: 'Full team. Anyone else is a reserve.', hasCalled: 'Called', notYet: 'Not yet',
+  past: 'Last races', res: { us: 'Won', them: 'Lost', tie: 'Tie' }, boardHow: 'This month\'s clubs that beat the bosses, by how far. The top clubs win special cosmetics. Only club against club gives league points.',
+  offline: 'We couldn\'t load the race.', sitOut: 'Your club didn\'t call this weekend. The next call is on Thursday.',
+  next: { lock: 'Lock the calls', go: 'Start the race', sunday: 'On to Sunday', yes: 'Yes, all of it', no: 'No, I missed' },
+  intro: { ready: 'The calls are in', race: 'Go!', tap: 'Tap to skip' },
+  film: { first: { us: 'You go in front', them: 'They go in front' }, lead: { us: 'You take the lead!', them: 'They take the lead' }, swap: { us: '{sport}: you take it!', them: '{sport}: they take it' }, now: { us: 'You\'re in front', them: 'They\'re in front', tie: 'All level' } },
+  how: { title: 'The club race', note: 'Your club against another, every weekend. More km wins.',
+    steps: [{ t: 'Call', d: 'Thursday: say how many km you\'ll do.' }, { t: 'Train', d: 'Friday to Sunday: every km counts for your club.' }, { t: 'Play', d: 'Your first km open a box. Play its card.' }, { t: 'Win', d: 'Sunday night: more km wins. Triathlon: two of three sports.' }],
+    made: 'Call made', slip: 'Slip', lead: 'You lead',
+    fine: ['Each person counts up to 30 km running, 90 km riding and 10 km swimming.', 'Km are rounded up: whole km, swimming to half a km. Nobody sees your time, pace, route or heart rate.', 'Make your call: +10% of your km. Miss it and you lose nothing, unless a banana lies in front of you: −20%.',
+      'Cards and calls together move a club by 15% at most, 30% against the bosses.', 'Triathlon with one sport each and one level: the bigger lead, in percent, wins.', 'Your lowest call is about 90% of last week\'s pace in that sport.',
+      'Calls lock on Thursday at 20:00 UTC. The race runs from Friday 00:00 to Sunday 20:00 UTC. From Sunday 12:00 you don\'t see their new km.', 'No club of your size and level? You race a team of bosses.', 'Win and you get 150 coins if you trained. Making your call is 50 more.'] },
+  tab: { wait: 'Call open', called: 'Called', ready: 'Starts soon', up: 'Leading', down: 'Behind', level: 'Level', won: 'Won', lost: 'Lost', tie: 'Tie', live: 'Live' },
+  boss: { title: 'Race the bosses', what: 'The same club race, against a team of bosses. They\'re set to your club\'s level.', when: 'You get them when no club fits yours, or when your owner picks them.', cards: 'Against bosses, tactics count double: up to 30%.', trophy: 'Beat them for trophies and a place on the boss board.',
+    on: 'Your club races the bosses this weekend.', off: 'Your club looks for another club.', pick: 'Race the bosses', unpick: 'Race another club', owner: 'Your club\'s owner picks the rival.', open: 'Open the race', now: 'On now' },
+};
+en.battle = { duel: '1v1', war: 'Club race', siege: 'Boss' };
+Object.assign(en.bl, { title: 'Club race', secret: 'Secret until the calls lock.' });
+Object.assign(en.bl.what, { banana: 'For a rival you think will miss: −20% of their km. If they make it, they get 10% more.', gel: 'For a teammate you think will make it: 5% more km.', fog: "Your club's km vanish from the other club for 12 h, then land at once.",
+  buddy: 'You and a teammate both train within 3 h of each other: +5% of your km each.', mark: 'Pick a rival. Out-train them by the end: +10% of your km.' });
+Object.assign(en.bl.err, { nudged: 'They were nudged a moment ago.', closed: 'Too late for that now.', owner: 'Only the club owner can change the race.' });
+en.raceTut = { title: 'Club race tutorial', skip: 'Skip tutorial', again: 'Play the tutorial',
+  hello: { t: 'The club race', d: 'Your club against another, every weekend. More km wins. Let\'s run one through in a minute.' }, sport: { t: 'One sport a weekend', d: 'Your club races run, bike, swim or triathlon. Everyone trains for the same score.' },
+  call: { t: 'Thursday: call your km', d: 'Say what you\'ll do from Friday to Sunday. Pick a number you can really make.' }, sealed: { t: 'Called', d: 'Make it and your km count 10% more. Next locks the calls.' },
+  board: { t: 'The scoreboard', d: 'Who\'s winning, in one look: more blue in the bar means you lead.' }, part: { t: 'Your part', d: 'What you called, what you\'ve done and what\'s left. Your real workouts fill it.' },
+  box: { t: 'Open your box', d: 'Your first km open it. Play one card: a banana for a rival, a gel for a teammate.' }, team: { t: 'Your team', d: 'Everyone\'s call and km. Nudge whoever is behind.' },
+  sunday: { t: 'Sunday', d: 'In the last hours you don\'t see their new km. Next takes you there.' }, ask: { t: 'Did you make it?', d: 'In a real race your workouts answer this. Here you choose.' },
+  result: { t: 'The result', d: 'More km wins. Cards and calls move a club by 15% at most.' }, bye: { t: 'You\'re ready!', d: 'Call on Thursday, train at the weekend, and watch for bananas.' } };
+Object.assign(en.rh.beat, { banana: ['Throw a banana under a rival you think will miss.', 'They miss their call: they slip, −20% km.', 'They make it: they jump it, +10% km.'], buddy: ['You and a teammate train within 3 h of each other.', 'You both get +5% of your km.'], mark: ['Mark a rival.', 'Out-train them by the end: +10% of your km.'] });
+Object.assign(en.ranked.st, { upBy: 'You lead by {n}', downBy: '{name} leads by {n}', upBit: 'You\'re just ahead', downBit: '{name} is just ahead' });
+en.raceTut.go = 'Let’s race';
+en.rh.more = 'More rules';
+// ---- the club's base (js/app/club-base-view.js, club-social-view.js, chess-view.js; 0083) ----
+en.floorPaint.layer.items = 'Items';
+Object.assign(en.cp.item, { 'mission-board-locker': 'Whiteboard' });
+Object.assign(en.bottle['recovery-mix'], { does: 'Every workout gives 20% more XP for 24 hours.', effect: '+20% XP · 24 h', drunk: '+20% XP for 24 hours!' });
+Object.assign(en.bottle['build-brew'], { does: 'Every workout gives 30% more XP for 24 hours.', effect: '+30% XP · 24 h', blurb: 'Strong, dark and a little bitter. Big days start here.', drunk: '+30% XP for 24 hours!' });
+delete en.bottle.why.idle; delete en.bottle.whyLong.idle;
+en.gear.fuel['recovery-mix'] = { name: 'Recovery Mix', blurb: 'Short, insulated and ice cold. Back on your feet in one gulp.' };
+en.gear.fuel['build-brew'] = { name: 'Build Brew', blurb: 'Strong, dark and a little bitter. Big days start here.' };
+Object.assign(en.club.err, { not_leader: 'Only leaders and co-leaders can do that.', bad_amount: 'Pick an amount first.', give_week: 'You’ve given the most you can this week.', bank_low: 'The club bank hasn’t got enough coins yet.',
+  unknown_item: 'The shop doesn’t sell that.', owned: 'The club has that already.', level_low: 'The club’s level isn’t high enough yet.', top: 'Your club is at the top level.', closed_floor: 'That part of the floor isn’t open yet.', not_owned: 'The club doesn’t have that yet.',
+  buff_on: 'One is still working.', buff_week: 'That was your last one this week.', saved_full: 'Your list is full. Take a club off it first.', note_empty: 'Write something first.', note_long: 'That’s too long for a note.', slow_down: 'Easy: wait a moment and try again.',
+  not_in_club: 'They’re not in your club any more.', chess_on: 'You two have a game going already.', not_turn: 'It isn’t your turn.', bad_move: 'That move didn’t go through. Try again.', not_yet: 'Not yet: they have three days to move.' });
+en.clubBase = {
+  edit: 'Edit layout', editHow: 'Tap one to put it in the room, then drag it where you want it.', editNone: 'Everything the club has is out. Buy more in the shop.',
+  ago: { now: 'just now', m: '{n} min ago', h: '{n} h ago', d: '{n} d ago' },
+  bank: { title: 'Club bank', aria: 'Club bank: {n} coins', share: '{pct}% of what everyone earns lands here by itself. This week: {n}.', give: 'Give coins', giveBtn: 'Give {n}', have: 'You have {n}. You can give {left} more this week.', full: 'You’ve given the most you can this week. Thank you!', thanks: 'Thanks! {n} coins for the club.',
+    givers: 'Top givers', week: 'This week', all: 'All time', noGivers: 'Nobody has given yet. Be the first.', recent: 'In and out', nothing: 'Nothing yet.', gave: '{name} gave', level: 'Club level {n}' },
+  level: { title: 'Club level', opens: 'Level {n} opens', size: 'A bigger floor: {n} × {n} tiles', walls: 'New walls and better machines', free: 'comes with it', of: '{n} of {of} coins', up: 'Go to level {n}', leaders: 'A leader or co-leader can raise the level.', top: 'Level 10: your club has it all.', done: 'Your club is level {n}!' },
+  shop: { title: 'Club shop', machines: 'Machines', lounge: 'Lounge', decor: 'Decor', floors: 'Floors', owned: 'In the club', leaders: 'Leaders and co-leaders buy with the club bank.', buyAria: 'Buy {name} for {n} coins', got: '{name} is yours. Put it down with Edit layout.', gotFloor: '{name}: paint it with Edit layout.' },
+  buff: { how: 'Drink one and every km you do counts a little more in races, until it wears off.', km: 'per km in races · {n} h', week: '{n} of {of} this week.', one: 'One at a time: have the next when this wears off.', total: 'Working now: {pct} per km.', on: '{pct} per km for {n} hours', h: '{n} h left', m: '{n} min left',
+    name: { 'gel-honey': 'Honey gel', 'gel-beet': 'Beet gel', 'gel-race': 'Race gel', 'coffee-espresso': 'Espresso', 'coffee-flat-white': 'Flat white', 'coffee-cold-brew': 'Cold brew' } },
+  bag: { title: 'Your things', closet: 'Outfits and kit', items: 'Gels, bottles and gear' },
+  visit: { title: 'Club', about: 'About {name}', home: 'My club', go: 'Visit', private: 'Private club: members only.', save: 'Save club', unsave: 'Saved', saved: '{name} is on your list', unsaved: '{name} is off your list', list: 'Saved clubs', friend: 'Friend' },
+  board: { title: 'Whiteboard', ph: 'Leave a note for the club', pin: 'Pin to the top', add: 'Put it up', none: 'The board is clean. Write the first note.', remove: 'Take this note down', report: 'Report this note', reportSure: 'Report this note? You won’t see it any more and we’ll look at it.', reported: 'Thanks, we’ll look at it.' },
+  say: { title: 'Say something', q1: 'Nice work!', q2: 'Who’s training today?', q3: 'Let’s go!', q4: 'Good luck!', q5: 'Rest day', q6: 'Fancy a game of chess?', ph: 'Say it to the club', send: 'Say it', note: 'It shows over your head for a moment and stays in the club chat.' },
+  start: { title: 'False start', go: 'Tap to start', how: 'Three red lights, then green. Tap on green.', wait: 'Wait…', now: 'GO!', false: 'False start!', again: 'Tap to go again', best: 'Fastest today', none: 'Nobody has run it today.' },
+  chess: { title: 'Chess', new: 'New game', who: 'Play with', vs: 'You and {name}', none: 'No games yet. Ask a clubmate.', slow: 'No rush: make your move whenever you like. After three days without one, you can claim the win.',
+    yours: 'Your move', theirs: 'Waiting for {name}', watch: 'Their game, you’re watching', check: 'Check! Your move', turnTag: 'Your move', promo: 'Your pawn becomes', resign: 'Resign', resignSure: 'Give up this game?', askDraw: 'Offer a draw', takeDraw: 'Take the draw', offered: 'You offered {name} a draw.', time: 'Claim the win',
+    won: 'You won: {why}', lost: 'You lost: {why}', draw: 'Draw: {why}', wonBy: '{name} won: {why}', white: 'white', black: 'black',
+    how: { mate: 'checkmate', stalemate: 'stalemate', resign: 'gave up', agreed: 'agreed', time: 'out of time', repetition: 'same position three times', fifty: 'fifty quiet moves', material: 'not enough pieces' },
+    man: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' } },
+};
+
+// 16 Dec: a workout counts when it was recorded, whoever recorded it (0085); no builders, no base of your own
+Object.assign(en.ch, { ruleLine: '{what}, {when}, recorded workouts only · {pay}' });
+Object.assign(en.chx, { honest: 'Coins only, never bought or cashed out. Only recorded workouts count, never on a planned rest day, never gym.' });
+Object.assign(en.chx.term, { strava: 'Only workouts recorded with a watch, a phone or Strava count: never typed in by hand, never on a planned rest day, never gym.' });
+Object.assign(en.chx.err, { verified: 'Staking needs 6 recorded workouts in the last 30 days.' });
+Object.assign(en.ranked, { honest: 'Only recorded workouts count: the XP they earn, or the days you train. Every workout counts at the same intensity. No boosts, no gear.' });
+Object.assign(en.ranked.rule.strava, { d: 'From your recorded workouts.' });
+Object.assign(en.ranked.fine, { times: 'A run\'s fastest stretch over the distance counts, as your watch or Strava measured it. The bonus needs a rival who trained too.' });
+Object.assign(en.ranked.no, { verified: 'You can bet after 6 recorded workouts in 30 days. Find match is open to you now.' });
+Object.assign(en.ui.wd, { stravaBonus: 'Recorded +10%' }); Object.assign(en.xp, { verified: 'Recorded workout: +10% XP' });
+Object.assign(en.gear, { invNoStash: 'Nothing here yet. Chests and the shop fill it up.' });
+Object.assign(en.loop.base, { back: 'Go to your club' });
+Object.assign(en.drill.away, { swim: 'Your athlete is swimming in the club', bike: 'Your athlete is riding in the club', run: 'Your athlete is running in the club' });
+en.club.invite = { t: 'Train as a team', d: 'A club house you build together, a race against another club every weekend.', btn: 'Sign in to find a club' };

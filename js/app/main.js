@@ -1,6 +1,8 @@
 // main.js — bootstrap, derived state, rendering orchestration and event wiring.
 
 // first: remembers a start that crashed, so the next one loads the base lighter (boot-guard.js)
+import { isNative, wireNative } from '../core/native.js';
+import { healthOffered, healthOn, healthName, connectHealth, disconnectHealth, syncHealth } from './health.js';
 import { startVisit, endVisit } from './visit-state.js';
 import './boot-guard.js';
 import './fps-hud.js';
@@ -474,7 +476,7 @@ function goTab(tab, { fromDx = 0 } = {}) {
   if (appState.tab === 'journal') appState.journalDate = todayISO(); // list anchors to Today
   if (appState.tab === 'home') appState.homeDay = null; // the Journal opens on today
   localStorage.setItem('moske-tab', appState.tab);
-  if (appState.tab === 'club') { appState.pgView = 'base'; resetDiorama(); autoStravaSync(); } // lands on the base; silent background pull
+  if (appState.tab === 'club') { appState.pgView = 'base'; resetDiorama(); autoStravaSync(); syncHealth().catch(() => {}); } // lands on the base; silent background pull
   withTabTransition(from, appState.tab, () => {
     render();
     // each tab comes back where you left it; the calendar opens on today's row
@@ -702,6 +704,16 @@ function onSubmit(e) {
 
 // ---- settings modal ---------------------------------------------------------
 
+/** Connect or read Apple Health / Health Connect, and say what came in. */
+async function healthNow(first) {
+  const app = healthName();
+  try {
+    const r = first ? await connectHealth() : await syncHealth({ force: true });
+    const n = (r?.link || 0) + (r?.insert || 0);
+    toast(n === 1 ? t('health.synced1') : n ? t('health.synced', { n }) : t('health.none'), { icon: svg('sync') });
+  } catch (e) { toast(t(e?.code === 'unavailable' ? 'health.missing' : 'health.failed', { app })); }
+}
+
 function openSettings() {
   const s = store.getSettings();
   const planned = prescribedSessions().length;
@@ -805,6 +817,8 @@ function openSettings() {
     else if (act === 'signout') { if (confirm(t('main.signOutConfirm'))) { auth.signOut(); close(); } }
     else if (act === 'strava-connect') openStravaConsent();
     else if (act === 'strava-disconnect') openStravaDisconnect(() => { if (topLayerName() === 'settings') openSettings(); });
+    else if (act === 'health-connect' || act === 'health-sync') busy(b, () => healthNow(act === 'health-connect')).then(() => { if (topLayerName() === 'settings') openSettings(); });
+    else if (act === 'health-off') { disconnectHealth(); openSettings(); }
     else if (act === 'support') openSupport();
     else if (act === 'delete-account') openDeleteAccount();
     else if (act === 'strava-sync') { busy(b, () => import('./strava-client.js').then((m) => m.syncNow()).then((r) => { store.commit(); toast(t('main.stravaSync', { link: r.link || 0, insert: r.insert || 0 }), { icon: svg('sync') }); }).catch((e) => toast(e.message || t('main.syncFailed')))); }
@@ -1048,7 +1062,12 @@ function accountSectionHtml() {
          <img class="powered-by-strava" src="icons/strava/api_logo_pwrdBy_strava_horiz_orange.svg" width="130" height="13" alt="Powered by Strava">
        </div>`
     : '';
-  return `<h3>${t('main.account')}</h3>${acct}${strava}<hr>`;
+  const hApp = healthName();
+  const health = u && healthOffered() ? `<div class="strava-block"><b>${hApp}</b>${healthOn() ? ` <span class="muted small">${t('health.on')}</span>` : ''}
+      <p class="muted small">${t('health.why')}</p>
+      ${healthOn() ? `<button class="btn ghost" data-set-do="health-sync">${svg('sync')} ${t('health.sync')}</button><button class="btn ghost danger" data-set-do="health-off">${t('health.off')}</button>`
+    : `<button class="btn primary" data-set-do="health-connect">${t('health.connect', { app: hApp })}</button>`}</div>` : '';
+  return `<h3>${t('main.account')}</h3>${acct}${health}${strava}<hr>`;
 }
 
 function renderSyncBanner() {
@@ -1093,34 +1112,6 @@ function handleRedirectParams() {
 
 // ---- onboarding -------------------------------------------------------------
 
-function maybeOnboard() {
-  if (localStorage.getItem('moske-onboarded')) return;
-  const root = openLayer('welcome', { swipeBack: false, onClose: () => localStorage.setItem('moske-onboarded', '1') });
-  const cards = [
-    { icon: 'coach', img: COACH.full, k: 'coach' },
-    { icon: 'plus', k: 'plus' },
-    { icon: 'install', k: 'install' },
-  ];
-  let i = 0;
-  const draw = () => {
-    const c = cards[i];
-    root.innerHTML = `<div class="modal-backdrop"></div>
-      <div class="modal onboard" role="dialog" aria-modal="true" aria-label="${t('main.welcome.aria')}">
-        <div class="modal-body onboard-body">
-          <div class="onboard-icon">${c.img ? `<img class="onboard-coach" src="${esc(c.img)}" alt="${t('main.welcome.coachAlt')}" width="109" height="189">` : svg(c.icon)}</div>
-          <h2>${t(`main.welcome.${c.k}T`)}</h2><p class="muted">${t(`main.welcome.${c.k}B`)}</p>
-          <div class="onboard-dots">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        </div>
-        <footer class="modal-foot"><button class="btn ghost" data-ob="skip">${t('main.welcome.skip')}</button><span class="spacer"></span>
-          <button class="btn primary" data-ob="next">${i === cards.length - 1 ? t('main.welcome.start') : t('main.welcome.next')}</button></footer>
-      </div>`;
-    const done = () => closeLayer(root);
-    root.querySelector('[data-ob="skip"]').addEventListener('click', done);
-    root.querySelector('[data-ob="next"]').addEventListener('click', () => { if (i === cards.length - 1) done(); else { i++; draw(); } });
-  };
-  draw();
-}
-
 // ---- boot -------------------------------------------------------------------
 
 async function boot() {
@@ -1132,7 +1123,6 @@ async function boot() {
   applyStatic();
   // ?gels=1 (&lvl=1-4): the gel stand's preview, until it stands on the base (docs/KITCHEN.md)
   { const q = new URLSearchParams(location.search); if (q.has('gels')) setTimeout(() => import('./gel-stand-view.js').then((m) => m.openGelStand({ level: Number(q.get('lvl')) || null })), 800); }
-  { const q = new URLSearchParams(location.search); if (q.has('siege')) setTimeout(() => import('./siege-view.js').then((m) => (q.get('siege') === 'lobby' ? m.openSiegeLobby() : m.openSiege(q.get('siege') === 'war' ? 'war' : 'siege'))), 800); }
   { const q = new URLSearchParams(location.search); if (q.has('bp')) setTimeout(() => import('./battle-pass-view.js').then((m) => m.openBattlePass()), 800); }
   { const q = new URLSearchParams(location.search); if (q.has('coffee')) setTimeout(() => import('./coffee-view.js').then((m) => m.openCoffeeShop({ level: Number(q.get('lvl')) || null })), 800); }
   const today = todayISO();
@@ -1179,7 +1169,7 @@ async function boot() {
   render();
   appState.booted = true;
 
-  maybeOnboard();
+  import('./welcome.js').then((m) => m.maybeWelcome());
   handleRedirectParams();
   // friends, chat and the bell: live once signed in
   wireSocialUi({ getTab: () => appState.tab });
@@ -1291,7 +1281,8 @@ async function boot() {
 
   wirePress();
 
-  if ('serviceWorker' in navigator) {
+  if (isNative()) wireNative({ onResume: () => { syncHealth().catch(() => {}); store.refresh?.(); } });
+  else if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
 }

@@ -29,7 +29,7 @@ export function weekPath(workouts, today, events = []) {
   }
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(start, i);
-    const sessions = (byDate.get(date) || []).filter((w) => w.source !== 'strava' || isVerified(w));
+    const sessions = (byDate.get(date) || []).filter((w) => w.source !== 'strava' && w.source !== 'health' || isVerified(w));
     return {
       date,
       isToday: date === today,
@@ -59,9 +59,9 @@ export function seasonPath(workouts, today, events = [], { weeksIfNoEvent = 8, m
       start: s,
       isCurrent: s === first,
       isEventWeek: !!ev && s === last,
-      planned: inWeek.filter((w) => w.source !== 'strava' && !w.optional).length,
+      planned: inWeek.filter((w) => w.source !== 'strava' && w.source !== 'health' && !w.optional).length,
       done: inWeek.filter(isVerified).length,
-      minutes: inWeek.filter((w) => w.source !== 'strava').reduce((a, w) => a + (Number(w.durationMin) || 0), 0),
+      minutes: inWeek.filter((w) => w.source !== 'strava' && w.source !== 'health').reduce((a, w) => a + (Number(w.durationMin) || 0), 0),
     });
   }
   return { event: ev, weeks };

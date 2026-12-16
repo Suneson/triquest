@@ -9,7 +9,7 @@ import { addDays } from './dates.js';
 
 export const MAX_REST_RUN = 2;
 
-export const isPlanned = (w) => !!(w && w.date && w.source !== 'strava' && !w.optional);
+export const isPlanned = (w) => !!(w && w.date && w.source !== 'strava' && w.source !== 'health' && !w.optional);
 
 /** Dates that have at least one planned, non-optional session. */
 export function plannedDaySet(workouts) {

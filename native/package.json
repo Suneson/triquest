@@ -1,0 +1,27 @@
+{
+  "name": "sprint-ville-native",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The iPhone and Android apps: the web app in a Capacitor shell, with Apple Health and Health Connect.",
+  "scripts": {
+    "postinstall": "node patch-health.mjs",
+    "www": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@capgo/capacitor-health": "^8.14.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1"
+  }
+}

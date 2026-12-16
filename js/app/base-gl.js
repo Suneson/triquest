@@ -880,7 +880,9 @@ function build(L, canvas, layer, reduced, lite) {
       // painted before the room's picture: under it; the rest (the layers at z-index 3 to 6) over the items
       const under = p.z < 1 || (p.z === 1 && !!before(roomArtEl));
       (under ? cityUnder : overRoot).add(p.mesh);
-      p.mesh.renderOrder = under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
+      // the club's walls at its level (and the floor it hasn't opened): over the painted floor and its grid, under the
+      // footprint, the shadows and everything that stands
+      p.mesh.renderOrder = img.classList.contains('dg-wallset') ? 0.9 + i * 0.0001 : under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
       const isOff = off(img);
       // a picture on the screen has its texture; one that's off it lets it go (after a moment)
       // the page's copy stops loading at once: three.js loads its own, so the phone never decodes a picture twice
@@ -1056,6 +1058,20 @@ function build(L, canvas, layer, reduced, lite) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }));
   shadow.renderOrder = -6; shadow.visible = false; scene.add(shadow);
   const rig = new THREE.Group(); rig.visible = false; scene.add(rig);
+  // Someone whose model isn't in yet stands there as a plain dark shape: the outfit comes in one file with the body, so a
+  // figure is either fully dressed or this.
+  const shapeTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const x = c.getContext('2d'); x.fillStyle = x.strokeStyle = '#1b2a4d'; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.arc(32, 14, 10, 0, 7); x.fill();
+    x.lineWidth = 22; x.beginPath(); x.moveTo(32, 42); x.lineTo(32, 64); x.stroke();
+    x.lineWidth = 9; for (const d of [-1, 1]) { x.beginPath(); x.moveTo(32 + 10 * d, 38); x.lineTo(32 + 17 * d, 68); x.stroke(); }
+    x.lineWidth = 11; for (const d of [-1, 1]) { x.beginPath(); x.moveTo(32 + 6 * d, 70); x.lineTo(32 + 8 * d, 120); x.stroke(); }
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+  })();
+  const shapeMat = new THREE.SpriteMaterial({ map: shapeTex, transparent: true, opacity: 0.55, depthWrite: false });
+  const shapeOf = () => { const s = new THREE.Sprite(shapeMat); s.center.set(0.5, 0.03); s.scale.set(CHAR_HEIGHT * 0.5, CHAR_HEIGHT, 1); return s; };
+  const stand = shapeOf(); rig.add(stand);
   let figure = null; let figKey = ''; let loading = null;
   let mode = null;   // 'walk' | 'machine' | null
   // riding the bike on the base: the 3D bike (models/bikes) in the athlete's rig, pedalled by bike-rider.js's pose, its
@@ -1103,7 +1119,7 @@ function build(L, canvas, layer, reduced, lite) {
       if (figKey !== k) { f.dispose(); return; }
       if (figure) { rig.remove(figure.root); figure.dispose(); }
       figure = f;
-      rig.add(f.root);
+      rig.add(f.root); stand.visible = false;
       f.play(clipNow.name, { fade: 0, ...(clipNow.o || {}) });
       if (seat) f.sit(true, true, seat.stool);
       f.update(0.2);   // in its pose at once, even while nothing moves (asleep)
@@ -1112,7 +1128,7 @@ function build(L, canvas, layer, reduced, lite) {
     return loading;
   }
   function putAthlete() {
-    rig.visible = !!mode && !!figure;
+    rig.visible = !!mode;
     shadow.visible = rig.visible;
     const up = riseAt && G ? riseAt(want.u, want.v) / pxPerUp() : 0;   // standing on the raised platform
     rig.position.set(want.u, want.y + up, want.v);
@@ -1225,13 +1241,14 @@ function build(L, canvas, layer, reduced, lite) {
   const clipFor = (f, name) => (f.has(name) ? name : name === 'walk' && f.has('walk-happy') ? 'walk-happy' : name);
   function worker(char) {
     const w = { rig: new THREE.Group(), sh: new THREE.Mesh(shadow.geometry, shadow.material), fig: null, u: 0, v: 0, yaw: 0, clip: 'idle', gone: false, seat: null };
+    const shape = shapeOf(); w.rig.add(shape);
     w.rig.visible = false; w.sh.visible = false; w.sh.renderOrder = -6;
     scene.add(w.rig, w.sh);
     workers.add(w);
     const put = () => {
       const up = riseAt && G ? riseAt(w.u, w.v) / pxPerUp() : 0;
       w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw; w.rig.scale.setScalar(WALK_SCALE / CHAR_HEIGHT);
-      w.rig.visible = w.sh.visible = !!w.fig;
+      w.rig.visible = w.sh.visible = true;
       w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(1.8 * WALK_SCALE / 2.52, 1, 1.8 * WALK_SCALE / 2.52);
       if (w.seat) { seatRig(w.rig, w.seat); w.sh.visible = false; }
       soft = true; wake();
@@ -1242,7 +1259,7 @@ function build(L, canvas, layer, reduced, lite) {
       const uniforms = char.skin ? { uSkin: { value: new THREE.Vector3(...char.skin) }, uEye: { value: new THREE.Vector3(...char.eye) } } : null;
       const f = await spawnChar(L, { model: char.model, clips: char.clips, uniforms, gear: char.gear || [], hair: char.hair || null });
       if (w.gone) { f.dispose(); return; }
-      w.fig = f; w.rig.add(f.root);
+      w.fig = f; w.rig.remove(shape); w.rig.add(f.root);
       f.play(clipFor(f, w.clip), { fade: 0 }); if (w.seat) f.sit(true, true, w.seat.stool); f.update(0.2);
       put();
     })().catch((e) => console.warn('builder', e));
@@ -1392,7 +1409,7 @@ function build(L, canvas, layer, reduced, lite) {
       document.removeEventListener('visibilitychange', onVis);
       for (const c of [...byId.values()]) remove(c);
       for (const w of [...workers]) { w.gone = true; w.fig?.dispose(); }
-      figure?.dispose(); blob.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); cardGeo.dispose();
+      figure?.dispose(); blob.dispose(); shapeTex.dispose(); shapeMat.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); cardGeo.dispose();
       renderer.dispose();
     },
   };

@@ -44,7 +44,7 @@ test('what opens from the base rises as a sheet; the shop is a place of its own'
   assert.match(read('js/app/gear-view.js'), /openLayer\('inventory', \{[^}]*sheet: true/);
   assert.match(read('js/app/wardrobe-view.js'), /openLayer\('wardrobe', \{[^}]*sheet: true/);
   assert.match(read('js/app/feats-view.js'), /openLayer\('trophy-case', \{[^}]*sheet: true/);
-  assert.match(read('js/app/profile-game.js'), /openLayer\('fitness', \{ sheet: true \}\)/);
+  assert.match(read('js/app/profile-game.js'), /openLayer\('fitness', \{[^}]*sheet: true/);
   assert.doesNotMatch(read('js/app/gear-view.js'), /openLayer\('shop-gear', \{[^}]*sheet: true/);
 });
 

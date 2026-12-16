@@ -91,6 +91,8 @@ if sys.argv[1:2] == ['look']:
     sys.exit()
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
+    if f.startswith('club-wall-'):      # cut-club-walls.py's
+        continue
     os.remove(os.path.join(OUT, f))
 skins = {}
 N = 640

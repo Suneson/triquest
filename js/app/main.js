@@ -32,6 +32,7 @@ import { openStravaConsent, openStravaDisconnect, openSupport, openDeleteAccount
 import { shown, askStrava } from './strava-live.js';
 import { renderDiorama, wireDiorama, resetDiorama } from './diorama-view.js';
 import { wireDock, dockTo } from './dock.js';
+import { wireDotfield } from './dotfield.js';
 import { clubState, onClub } from './clubs-state.js';
 import { mountClubTab, openClubBoard } from './clubs-view.js';
 import { refreshPlacements, onPlacements } from './placement-state.js';
@@ -1214,7 +1215,9 @@ async function boot() {
   // joined, left or opened a club: the Club tab is the room or the finder
   let clubWas = clubState().board?.id || 0;
   onClub(() => { const id = clubState().board?.id || 0; if (id !== clubWas) { clubWas = id; if (appState.tab === 'club') render(); } });
+  wireDotfield();
   wireDock(document.querySelector('.tabs'), goTab);
+  dockTo(appState.tab === 'journal' ? 'home' : appState.tab);   // the first page was drawn before the bar was wired
   // swipe between the dock's tabs (never from Home, whose base takes every drag: the camera, the
   // floor picker; nor while anything is open)
   wireTabSwipe(document.getElementById('view'), {

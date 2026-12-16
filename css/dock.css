@@ -64,6 +64,8 @@ body.chat-mode:has(.ch-compose) .app::after { content: ''; grid-row: 6; grid-col
 body.jh-mode, body.chat-mode, body.battle-mode, body.lb-mode { --bg: #14305E; background: #10264F; }
 body.jh-mode .app { background: #14305E url("../icons/UI/bg/journal-wall.webp") center top / cover no-repeat; }
 body.battle-mode .app { background: #14305E url("../icons/UI/bg/battle-lanes.webp") center top / cover no-repeat; }
+body.battle-mode[data-bt="duel"] .app { background-image: url("../icons/UI/bg/battle-duel.webp"); }   /* two lanes: you blue on the left, them red on the right */
+body.battle-mode:not([data-bt="duel"]) .app { background-image: url("../icons/UI/bg/battle-race.webp"); }   /* the split: your club blue, theirs red */
 body.lb-mode .app { background: #14305E url("../icons/UI/bg/ranks-band.webp") center top / cover no-repeat; }
 body.chat-mode .app { background: #14305E url("../icons/UI/bg/plain-blue.webp") center top / cover no-repeat; }
 .layer > .fh-screen:not(.is-shop), .layer > .ob-screen { background: #14305E url("../icons/UI/bg/plain-blue.webp") center top / cover no-repeat; }

@@ -1,0 +1,36 @@
+/* dotfield.css — a field of soft dots behind the Journal, Battle, Chat and Ranks (js/app/dotfield.js).
+   It's on screen all the time, so its motion is almost nothing: two dot layers drift past each other,
+   linearly, over half a minute, and breathe. A tap sends a short ring of brighter dots out from the finger. */
+.dotfield {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0;
+  transition: opacity 300ms var(--ease-out, ease-out); contain: strict;
+  -webkit-mask-image: radial-gradient(130% 75% at 50% 8%, #000 35%, rgba(0, 0, 0, .35) 70%, transparent 100%);
+          mask-image: radial-gradient(130% 75% at 50% 8%, #000 35%, rgba(0, 0, 0, .35) 70%, transparent 100%);
+}
+body:is(.jh-mode, .chat-mode, .lb-mode, .battle-mode) .dotfield { opacity: 1; }
+.dotfield::before, .dotfield::after { content: ""; position: absolute; inset: -48px; will-change: transform; }
+.dotfield::before {   /* the near layer: small, clear dots */
+  background: radial-gradient(circle, rgba(255, 255, 255, .17) 1.3px, transparent 1.9px) 0 0 / 24px 24px;
+  animation: df-near 32s linear infinite;
+}
+.dotfield::after {    /* the far layer: bigger, fainter, the other way, breathing */
+  background: radial-gradient(circle, rgba(170, 205, 255, .11) 2.4px, transparent 3.1px) 12px 12px / 48px 48px;
+  animation: df-far 56s linear infinite, df-breathe 7s ease-in-out infinite alternate;
+}
+@keyframes df-near { to { transform: translate3d(24px, 24px, 0); } }
+@keyframes df-far { to { transform: translate3d(-48px, 48px, 0); } }
+@keyframes df-breathe { from { opacity: .55; } to { opacity: 1; } }
+.dotfield.is-still::before, .dotfield.is-still::after { animation-play-state: paused; }
+
+.df-ring {   /* one tap: dots light up round the finger and spread out */
+  position: absolute; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55) 1.5px, transparent 2.1px) 0 0 / 16px 16px;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 30%, #000 62%, transparent 100%);
+          mask-image: radial-gradient(closest-side, transparent 30%, #000 62%, transparent 100%);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dotfield::before, .dotfield::after { animation: none; }
+}
+body.rm .dotfield::before, body.rm .dotfield::after { animation: none; }

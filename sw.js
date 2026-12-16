@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v361';
+const CACHE = 'triquest-v362';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -79,41 +79,41 @@ const ASSETS = [
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
   './js/dist/c-2MCTOLDM.js',
+  './js/dist/c-3GZY4OMK.js',
+  './js/dist/c-3KJDFJ73.js',
   './js/dist/c-3Q3YEQSC.js',
   './js/dist/c-4FF6VHJP.js',
-  './js/dist/c-4PNT5HPM.js',
-  './js/dist/c-5R5UJLLA.js',
-  './js/dist/c-77VRONFW.js',
-  './js/dist/c-AH2CPWZD.js',
-  './js/dist/c-AMXCHCBL.js',
-  './js/dist/c-B647JRT5.js',
+  './js/dist/c-6JDRWLIP.js',
+  './js/dist/c-7BA5OIXL.js',
   './js/dist/c-BWV2NN5O.js',
-  './js/dist/c-CKS5XVGH.js',
   './js/dist/c-DDDWNDRG.js',
   './js/dist/c-DKTIC43C.js',
-  './js/dist/c-DLDUNLBU.js',
-  './js/dist/c-FRQA2AWJ.js',
+  './js/dist/c-DZZRKHF5.js',
+  './js/dist/c-GNQD74O3.js',
   './js/dist/c-HMCWCVUZ.js',
-  './js/dist/c-IIHUYZYS.js',
-  './js/dist/c-IJDU7E6D.js',
-  './js/dist/c-JOK3UYEZ.js',
+  './js/dist/c-ISLANCBJ.js',
+  './js/dist/c-K5Z4MFMR.js',
+  './js/dist/c-LDAGY7D7.js',
   './js/dist/c-LDSLLDNG.js',
   './js/dist/c-LO2IMOBU.js',
   './js/dist/c-M7SOQNNM.js',
+  './js/dist/c-MK3KTCZD.js',
   './js/dist/c-NVIVG7LB.js',
+  './js/dist/c-QGZ3RLEU.js',
   './js/dist/c-RCJXG2GB.js',
-  './js/dist/c-RCVKVTJ2.js',
+  './js/dist/c-RH4QS5DU.js',
+  './js/dist/c-RVM5J4PP.js',
+  './js/dist/c-S2YNQ3YH.js',
   './js/dist/c-SIBDLGQZ.js',
   './js/dist/c-SLNPQQWH.js',
   './js/dist/c-TRS5N2HX.js',
-  './js/dist/c-UD3ELWVK.js',
   './js/dist/c-UG7PKIBH.js',
-  './js/dist/c-ULJMYBDO.js',
-  './js/dist/c-VF5EQZCL.js',
   './js/dist/c-VHNSBD2M.js',
+  './js/dist/c-W3JEVXJX.js',
   './js/dist/c-WACLXLEW.js',
-  './js/dist/c-XMCOFPOF.js',
+  './js/dist/c-XJL2ZAJA.js',
   './js/dist/c-XSZN5HE6.js',
+  './js/dist/c-Z5TXHZR3.js',
   './js/dist/c-ZPBQFG27.js',
   './js/dist/main.js',
   // dist:end

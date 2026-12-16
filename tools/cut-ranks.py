@@ -1,40 +1,54 @@
-"""cut-ranks.py: the 10 club rank emblems (Art 9 Dec, picked 9 Dec) off their green into icons/UI/club-ranks/<id>.webp.
+"""cut-ranks.py <platforms|emblems> <raw dir>: the rank platforms and emblems, cut off their flat magenta or green.
 
-    python tools/cut-ranks.py
+    python tools/cut-ranks.py platforms "../MOSKE APP/Art 15 Dec/out/plat7"
+    python tools/cut-ranks.py emblems "../MOSKE APP/Art 15 Dec/out/emb"
+
+All platforms copy number 7's front view. Build-time only (Pillow, numpy, scipy).
 """
 import os
-import cv2, numpy as np
+import sys
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
-ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'MOSKE APP', 'Art 9 Dec', 'out')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icons', 'UI', 'club-ranks')
-PICK = {  # rank id: picture (A = ranks1, B = ranks2; 9 and 10 redone without the shine, 9 with the real logo pasted)
-    'r01-5k': 'ranks2/r01-5k', 'r02-10k': 'ranks1/r02-10k', 'r03-21k': 'ranks2/r03-21k', 'r04-sprint': 'ranks2/r04-sprint',
-    'r05-113': 'ranks2/r05-113', 'r06-42k': 'ranks2/r06-42k', 'r07-82k': 'ranks2/r07-82k', 'r08-226': 'ranks2/r08-226',
-    'r09-moske': 'ranks-final/r09-moske-medal', 'r10-challenger': 'ranks-final1/r10-challenger',
-}
-SIZE = 320
+PLATS = {1: 'p7-01a', 2: 'p7-02a', 3: 'p7-03a', 4: 'p7-04a', 5: 'p7-05b', 6: 'p7-06b', 8: 'p7-08c', 9: 'p7-09a', 10: 'p7-10b'}
+EMBS = {'r01-5k': 'emb-01b', 'r02-10k': 'emb-02b', 'r03-21k': 'emb-03a', 'r04-sprint': 'emb-04b', 'r05-113': 'emb-05b',
+        'r06-42k': 'emb-06d', 'r07-82k': 'emb-07c', 'r08-226': 'emb-08f', 'r09-moske': 'emb-09a', 'r10-challenger': 'emb-10e'}
+
 
 def cut(path):
-    """The background: green connected to the picture's edge (a green shield inside a rim stays)."""
-    bgr = cv2.imread(path); im = bgr.astype(np.float32); b, g, r = im[..., 0], im[..., 1], im[..., 2]
-    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV); h_, s_, v_ = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
-    green = ((h_ >= 30) & (h_ <= 85) & (s_ > 80) & (v_ > 70)).astype(np.uint8)
-    n, lab = cv2.connectedComponents(green)
-    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    bg = np.isin(lab, list(edge))
-    bg = cv2.morphologyEx(bg.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
-    a = cv2.GaussianBlur((~bg).astype(np.float32), (0, 0), 1.2)
-    # despill: on the rim only, pull green down to the larger of red and blue
-    rim = (a < 0.999) & (a > 0) | (cv2.dilate(bg.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
-    k = g - np.maximum(r, b); g2 = np.where(rim & (k > 0), np.maximum(r, b) + k * 0.2, g)
-    rgb = np.dstack([r, g2, b]).clip(0, 255).astype(np.uint8)
-    ys, xs = np.where(a > 0.05); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
-    rgba = np.dstack([rgb, (a * 255).astype(np.uint8)])[y0:y1 + 1, x0:x1 + 1]
-    img = Image.fromarray(rgba, 'RGBA'); s = max(img.size); sq = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-    sq.paste(img, ((s - img.width) // 2, (s - img.height) // 2)); return sq.resize((SIZE, SIZE), Image.LANCZOS)
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    green = a[4, 4, 1] > a[4, 4, 0]
+    k = (g - np.maximum(r, b)) if green else (np.minimum(r, b) - g)   # how much of the key colour
+    al = np.clip(1 - (k - 30) / 130, 0, 1)
+    lab, _ = ndimage.label(al < 0.5)
+    out = np.isin(lab, [i for i in np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])) if i])
+    near = ndimage.binary_dilation(out, iterations=4)
+    al = np.where(near, al, 1)
+    al = np.clip((ndimage.gaussian_filter(al, 0.8) - 0.25) / 0.7, 0, 1)   # a hair inside the edge: no coloured rim
+    rim = ndimage.binary_dilation(out, iterations=7)
+    sp = np.where(rim, np.clip(k, 0, None), 0)
+    if green:
+        a[..., 1] -= sp
+    else:
+        a[..., 0] -= sp; a[..., 2] -= sp
+    im = Image.fromarray(np.dstack([np.clip(a, 0, 255), al * 255]).astype(np.uint8), 'RGBA')
+    return im.crop(Image.fromarray((al > 0.1).astype(np.uint8) * 255).getbbox())
 
-os.makedirs(OUT, exist_ok=True)
-for k, p in PICK.items():
-    cut(os.path.join(ART, p + '.jpg')).save(os.path.join(OUT, k + '.webp'), quality=90, method=6)
-    print(k)
+
+def main(what, raw):
+    if what == 'platforms':
+        for n, f in PLATS.items():
+            im = cut(f'{raw}/{f}.jpg'); im = im.resize((760, 300), Image.LANCZOS)   # one size, so the feet land at one height
+            im.save(f'icons/UI/ranks/plat-{n:02d}.webp', quality=88, method=6); print(n, im.size)
+    else:
+        for n, f in EMBS.items():
+            im = cut(f'{raw}/{f}.jpg'); s = 312 / max(im.size)
+            im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+            c = Image.new('RGBA', (320, 320)); c.alpha_composite(im, ((320 - im.width) // 2, (320 - im.height) // 2))
+            c.save(f'icons/UI/club-ranks/{n}-v3.webp', quality=90, method=6); print(n, im.size)
+
+
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+main(*sys.argv[1:3])

@@ -182,10 +182,11 @@ export function mountRace(host, src) {
     return `<li class="${me ? 'is-me' : ''}${inn ? '' : ' is-off'}"><div class="rc-top">${who}${said}${marks}${end || (made && !ready && inn ? `<span class="rc-ok">${svg('check')}</span>` : '')}${nudge}</div>${body}</li>`;
   };
   const teams = (s) => {
-    const list = s.race.teams[tab]; const rows = [...list.players].sort((a, b) => (a.spot !== 'in') - (b.spot !== 'in') || (b.key === s.me?.key) - (a.key === s.me?.key));
-    const say = tab || !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/emote-laugh.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
-    return card(`<div class="rc-tabs" role="tablist">${s.race.teams.map((x, i) => `<button type="button" role="tab" data-rc-team="${i}" aria-selected="${i === tab}" class="is-${i ? 'them' : 'us'}">${pic(teamArt(x))}<span>${esc(i ? teamName(x) : t('bl.us'))}</span></button>`).join('')}</div>
-      <ul class="rc-list is-${tab ? 'them' : 'us'}">${rows.map((p) => racer(p, s, !tab)).join('')}</ul>${say}`, 'rc-teams');
+    // both clubs side by side, so the two can be read against each other at a glance
+    const rows = (q) => [...q.players].sort((a, b) => (a.spot !== 'in') - (b.spot !== 'in') || (b.key === s.me?.key) - (a.key === s.me?.key));
+    const say = !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/emote-laugh.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
+    return card(`<div class="rc-cols">${s.race.teams.map((x, i) => `<section class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? teamName(x) : t('bl.us'))}">
+      <h4>${pic(teamArt(x))}<span>${esc(i ? teamName(x) : t('bl.us'))}</span></h4><ul class="rc-list">${rows(x).map((p) => racer(p, s, !i)).join('')}</ul></section>`).join('')}</div>${say}`, 'rc-teams');
   };
 
   // ---- what happened ----

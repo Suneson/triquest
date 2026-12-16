@@ -288,3 +288,23 @@ body.rm .rc-film-say { animation: none; }
 @keyframes rc-bob { to { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .rc-watch-lane::before, .rc-watch-lane i { animation: none; } .rc-watch { transition: none; } }
 body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
+
+/* the racers: both clubs side by side, yours on the left in blue */
+.rc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+.rc-cols > section { display: grid; gap: 6px; min-width: 0; }
+.rc-cols h4 { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; padding: 4px 10px 4px 6px; border-radius: 12px; background: #1F62C4; color: #fff; font: 900 15px/1.1 var(--font-header); }
+.rc-cols .is-them h4 { background: #B92F20; }
+.rc-cols h4 img { width: 30px; height: 30px; flex: none; }
+.rc-cols h4 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-cols .rc-list li { gap: 5px; padding: 7px 8px; border-radius: 12px; }
+.rc-cols .is-them .rc-list li { box-shadow: inset 0 0 0 2px #EBCFC9; }
+.rc-cols .rc-top { gap: 4px; min-height: 26px; }
+.rc-cols .rc-who { font-size: 14px; }
+.rc-cols .rc-do, .rc-cols .rc-do:has(> img) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.rc-cols .rc-do:has(> img) { grid-template-columns: 20px minmax(0, 1fr); } .rc-cols .rc-do img { width: 20px; height: 20px; }
+.rc-cols .rc-do:has(> img) p { grid-column: 1 / -1; }
+.rc .rc-cols .rc-do p { text-align: left; font-size: 12px; }
+.rc-cols .rc-do p b { font-size: 15px; }
+.rc-cols .is-them .rc-bar i { background: #D8402F; }
+.rc-cols .rc-said img { width: 24px; height: 24px; } .rc-cols .rc-end { width: 22px; height: 22px; } .rc .rc-cols .bl-mark img { width: 20px; height: 20px; }
+.rc-cols .rc-nudge { min-height: 30px; padding: 0 8px; font-size: 12px; gap: 3px; }

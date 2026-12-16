@@ -113,8 +113,6 @@ button.du-side { cursor: pointer; } button.du-side:focus-visible { outline: 3px 
 .du-medal { position: absolute; top: 46px; left: calc(50% + 16px); width: 38px; height: 38px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)); }
 .du-side > b { max-width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 16px/1.2 var(--font-header); }
 .du-side > strong { font: 900 26px/1 var(--font-data, var(--font-header)); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.du-tug { height: 18px; border-radius: 9px; overflow: hidden; background: linear-gradient(#F0645A, #C5302F); box-shadow: 0 0 0 3px #F7F4EE; }
-.du-tug i { display: block; height: 100%; background: linear-gradient(#7DBBFF, #2F78E0); border-right: 3px solid #F7F4EE; }
 .du-when { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 14px; }
 .du-when > span { display: inline-flex; align-items: center; gap: 8px; font: 800 16px/1 var(--font-header); } .du-when .ui3 { width: 40px; height: 40px; }
 .du-when ol { display: flex; gap: 4px; justify-content: flex-end; margin: 0; padding: 0; list-style: none; overflow: hidden; }
@@ -279,3 +277,5 @@ body.rm .rr-row.is-reach .rr-claim { animation: none; }
 .rr-best { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b, 0px) + 96px); display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; pointer-events: none; color: #fff; font: 900 14px/1 var(--font-header); text-shadow: 0 1px 0 rgba(10, 21, 48, .8); }
 .rr-best svg { width: 18px; height: 18px; color: #FFD34D; }
 @media (prefers-reduced-motion: reduce) { .rr-row.is-can .rr-chest { animation: none; } .rr-arena { transform: none; } }
+
+.du .rc-tug { --us: #2F78E0; --them: #D8402F; margin: 4px 6px 2px; }

@@ -11,7 +11,9 @@
 .plo-bd img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
 .plo-bd::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 18, 44, .34), transparent 22%, transparent 66%, rgba(8, 18, 44, .62)); }
 .plo-plat { position: absolute; z-index: -1; left: 50%; bottom: 78px; width: var(--plat); translate: -50% 0; filter: drop-shadow(0 12px 10px rgba(4, 10, 28, .5)); }
-.plo-char { position: absolute; inset: 62px 0 158px; opacity: 0; translate: 0 10px; transition: opacity 200ms var(--ease-out, ease-out), translate 300ms cubic-bezier(.16, 1, .3, 1); }
+.plo-char { position: absolute; isolation: isolate; inset: 62px 0 158px; opacity: 0; translate: 0 10px; transition: opacity 200ms var(--ease-out, ease-out), translate 300ms cubic-bezier(.16, 1, .3, 1); }
+.plo-char::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -6px; width: 132px; height: 22px; translate: -50% 0; border-radius: 50%; pointer-events: none;   /* where the feet meet the platform top */
+  background: radial-gradient(closest-side, rgba(4, 12, 34, .5), rgba(4, 12, 34, .22) 60%, transparent); }
 .plo-char.is-in, .plo-char:has(.plo-wait) { opacity: 1; translate: none; }
 .plo-wait { position: absolute; inset: auto 0 45%; text-align: center; font: 800 15px/1.3 var(--font-header); color: #fff; text-shadow: 0 1px 3px rgba(8, 18, 44, .7); }
 .plo-prize { position: absolute; z-index: -1; top: 0; left: 50%; width: min(92%, 380px); translate: -50% -8%; }

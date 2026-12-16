@@ -49,6 +49,7 @@ export function refreshLobby() {
 
 export function mountBattle(view) {
   const p = PAGES.find((x) => x.id === page);
+  document.body.dataset.bt = page;   // which backdrop: lanes for 1v1, the split for the club race (css/dock.css)
   const open = guideOpen(p.step);
   const key = `${page}:${open}:${t('nav.battle')}`;
   if (drawn === key && view.querySelector('#battle-root')) { refreshLobby(); return; }

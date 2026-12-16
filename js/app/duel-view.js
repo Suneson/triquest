@@ -1,6 +1,7 @@
 // duel-view.js: one 1v1 duel (js/core/ranked.js) as the challenge screen draws it (challenges-view.js openChallenge):
 // you against them with both scores, who's ahead, the days, what the winner takes, and one button. Rules behind the i.
 
+import { tugBar } from './race-view.js';
 import { esc } from './ui.js';
 import { svg } from '../core/icons.js';
 import { t, fmtNum, fmtDate } from '../core/i18n.js';
@@ -72,7 +73,7 @@ export function duelBody(c, { scoreText, kindName }) {
       <p class="du-line" aria-live="polite">${esc(line)}</p>
       <div class="du-vs"><span class="du-side">${side('is-you', you ? you.display_name : '', score(mine), ahead > 0)}</span>${ui3(phase === 'settled' && joined && ahead > 0 ? 'won' : 'vs')}
         <${tag} class="du-side"${open}>${side('is-them', them?.display_name, theirs, ahead < 0)}</${tag}></div>
-      ${share == null ? '' : `<div class="du-tug" aria-hidden="true"><i style="width:${Math.round(Math.max(0.06, Math.min(0.94, share)) * 100)}%"></i></div>`}
+      ${share == null ? '' : tugBar(share, 1 - share, `duel-${c.id}`, 'is-duel')}
     </div>
     <div class="du-when"><span>${ui3(`sport-${c.sport === 'any' ? 'run' : c.sport}`)}<b>${esc(t('ranked.days', { n: days.length }))}</b></span>
       <ol aria-hidden="true">${days.map((d) => `<li class="${phase === 'settled' || d < today ? 'is-done' : d === today && phase === 'running' ? 'is-now' : ''}">${esc(fmtDate(d, { weekday: 'short' }))}</li>`).join('')}</ol>${when ? `<p>${esc(when)}</p>` : ''}</div>

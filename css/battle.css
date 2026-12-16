@@ -55,12 +55,6 @@
 .rc-big { font: 900 50px/.95 var(--font-header); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rc-big small { margin-left: 4px; font-size: 17px; letter-spacing: 0; }
 .rc-score.is-them .rc-side.is-us .rc-big, .rc-score.is-us .rc-side.is-them .rc-big { opacity: .72; }
-.rc-tug { position: relative; height: 16px; overflow: hidden; border-radius: 99px; background: linear-gradient(#FF8170, var(--them)); box-shadow: 0 0 0 3px #F7F4EE; }
-.rc-tug.is-big { height: 26px; }
-.rc-tug::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 2px; margin-left: -1px; background: rgba(10, 21, 48, .45); }
-.rc-tug i { position: absolute; inset: 0; background: linear-gradient(#7DBBFF, var(--us)); transform-origin: 0 50%; }
-.rc-tug u { position: absolute; inset: 0; z-index: 1; }
-.rc-tug u::before { content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; background: #F7F4EE; }
 .rc-line { text-align: center; text-wrap: balance; font: 900 20px/1.2 var(--font-header); }
 .rc-called { margin: -4px 0 0; text-align: center; font: 750 14px/1.2 var(--font-header); color: #C9DCF5; }
 .rc-hid { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: rgba(10, 21, 48, .5); font: 750 13px/1.3 var(--font-header); }
@@ -74,6 +68,34 @@
 .rc-tri li img { width: 32px; height: 32px; }
 .rc-tri li i { padding: 5px 10px; border-radius: 99px; background: rgba(10, 21, 48, .5); font: 850 13px/1 var(--font-header); }
 .rc-tri li.is-us i { background: #1F62C4; } .rc-tri li.is-them i { background: #B92F20; }
+/* who's ahead: a tug of war. Each side's stripes push at the other, the side in front harder; the knot sits where they meet
+   and points at the side giving way; the notches mark halfway. */
+.rc-tug { --h: 22px; position: relative; height: var(--h); border-radius: 9px; border: 3px solid #0E1A36; isolation: isolate;
+  background: linear-gradient(#F07A68, var(--them, #D8402F) 55%, #A82A22); box-shadow: 0 3px 0 #0E1A36, 0 6px 12px rgba(4, 12, 34, .35); }
+.rc-tug.is-big { --h: 30px; }
+.rc-tug::before, .rc-tug i::before { content: ''; position: absolute; inset: 0 -40px; opacity: .22;
+  background: repeating-linear-gradient(-62deg, transparent 0 9px, #fff 9px 15px); animation: tug-them 2.4s linear infinite; }
+.rc-tug::before { clip-path: inset(0 40px round 6px); }
+.rc-tug i { position: absolute; inset: 0; overflow: hidden; border-radius: 6px 0 0 6px; z-index: 1;
+  background: linear-gradient(#8CC4FF, var(--us, #2F7BE0) 55%, #1C55AE); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(4, 12, 34, .25); }
+.rc-tug i::before { background: repeating-linear-gradient(62deg, transparent 0 9px, #fff 9px 15px); animation: tug-us 2.4s linear infinite; }
+.rc-tug.is-up i::before, .rc-tug.is-down::before { animation-duration: .9s; opacity: .3; }
+.rc-tug::after { content: ''; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 10px; margin-left: -5px; z-index: 1;
+  background: linear-gradient(#F7F4EE, #F7F4EE) top / 10px 5px no-repeat, linear-gradient(#F7F4EE, #F7F4EE) bottom / 10px 5px no-repeat;
+  clip-path: polygon(0 0, 100% 0, 50% 5px, 50% calc(100% - 5px), 100% 100%, 0 100%, 50% calc(100% - 5px), 50% 5px); }
+.rc-tug u { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.rc-tug u::before { content: ''; position: absolute; left: 0; top: 50%; width: calc(var(--h) + 2px); height: calc(var(--h) + 2px); translate: -50% -50%; rotate: 45deg;
+  border-radius: 5px; background: linear-gradient(135deg, #FFFDF8, #E6DFCF); border: 3px solid #0E1A36; box-shadow: 0 3px 0 rgba(14, 26, 54, .5); }
+.rc-tug u::after { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 0; translate: -35% -50%;
+  border-style: solid; border-width: calc(var(--h) * .22) 0 calc(var(--h) * .22) calc(var(--h) * .3); border-color: transparent transparent transparent #0E1A36; opacity: 0; }
+.rc-tug.is-up u::after { opacity: 1; }
+.rc-tug.is-down u::after { opacity: 1; rotate: 180deg; translate: -65% -50%; }
+.rc-tug.is-up u::after { border-left-color: var(--us, #2F7BE0); }
+.rc-tug.is-down u::after { border-left-color: var(--them, #D8402F); }
+@keyframes tug-us { to { transform: translateX(17px); } }
+@keyframes tug-them { to { transform: translateX(-17px); } }
+@media (prefers-reduced-motion: reduce) { .rc-tug::before, .rc-tug i::before { animation: none; } }
+body.rm .rc-tug::before, body.rm .rc-tug i::before { animation: none; }
 .rc-tri .rc-tug { grid-column: 1 / -1; }
 
 .rc-bar { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 99px; background: #DDD3BF; }

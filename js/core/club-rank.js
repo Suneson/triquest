@@ -33,7 +33,8 @@ export function clubRankOf(points = 0) {
 export const CHALLENGER = clubRankOf(1e9).from;
 /** "Elite 2", "Challenger". */
 export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
-export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;
+// Rookie to Titan were repainted without their old distances (Art 15 Dec, tools/cut-profile-art.py); MOSKE and Challenger stay
+export const rankArt = (r) => `icons/UI/club-ranks/${r.id}${/^r0[1-8]/.test(r.id) ? '-v2' : ''}.webp`;
 
 // ---- 1v1 ranks ----
 // Duels (ranked.js) climb the same ten ranks on their trophies, a separate rank from the club's. Challenger sits at

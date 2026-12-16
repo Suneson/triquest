@@ -3941,3 +3941,5 @@ es.club.invite = { t: 'Entrena en equipo', d: 'Una sede que construís juntos y 
 // club builds (0088)
 Object.assign(es.clubBase.level, { started: 'Los obreros ya trabajan: nivel {n} en {left}', building: 'Construyendo el nivel {n}', leftAria: 'Faltan {left} para el nuevo nivel', buildNote: 'La sala mantiene su nivel hasta que terminen los obreros. Todos reciben un aviso al acabar.', takes: 'Los obreros necesitan {h} h', plaque: 'Nivel {n}: {left}' });
 es.club.err.building = 'Los obreros aún están con el último nivel.';
+// the owner's Reports screen
+es.reports = { title: 'Denuncias de jugadores', hint: 'Dueño', loading: 'Cargando denuncias…', none: 'No hay nada pendiente.', someone: 'Alguien', gone: '(ya borrado)', removed: 'Ya retirado', by: 'Denunciado por {name}, {when}', done: 'Hecho', remove: 'Quitar', doneToast: 'Denuncia cerrada', removedToast: 'Quitado y cerrado', fail: 'No se ha podido. Inténtalo otra vez.', tab: { player: 'Jugadores', room: 'Chat', note: 'Notas del club' } };

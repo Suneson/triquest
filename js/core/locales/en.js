@@ -3944,3 +3944,5 @@ en.club.invite = { t: 'Train as a team', d: 'A club house you build together, a 
 // club builds (0088)
 Object.assign(en.clubBase.level, { started: 'The builders are on it: level {n} in {left}', building: 'Building level {n}', leftAria: '{left} until the new level', buildNote: 'The room keeps its level until the builders finish. Everyone gets a note when it’s done.', takes: 'The builders need {h}h', plaque: 'Level {n}: {left}' });
 en.club.err.building = 'The builders are still on the last level.';
+// the owner's Reports screen
+en.reports = { title: 'Player reports', hint: 'Owner', loading: 'Loading reports…', none: 'Nothing waiting. All clear.', someone: 'Someone', gone: '(already removed)', removed: 'Already taken down', by: 'Reported by {name}, {when}', done: 'Done', remove: 'Remove', doneToast: 'Report closed', removedToast: 'Removed and closed', fail: 'That didn’t go through. Try again.', tab: { player: 'Players', room: 'Chat', note: 'Club notes' } };

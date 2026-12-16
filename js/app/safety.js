@@ -70,6 +70,8 @@ export function playerMenu(uid, name, { blocked = isBlocked(uid), extra = [], cl
 }
 /** Answers the menus inside `root`; `onPick(value, uid)` gets your extra lines, `onBlock(uid, blocked)` a change. */
 export function wirePlayerMenu(root, { onPick = () => {}, onBlock = () => {} } = {}) {
+  if (root._sf) return;   // the same root drawn again
+  root._sf = true;
   root.addEventListener('change', async (e) => {
     const s = e.target.closest?.('[data-sf-menu]');
     if (!s) return;

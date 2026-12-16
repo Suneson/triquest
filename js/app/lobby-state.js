@@ -85,7 +85,7 @@ export function shareLook(look) {
 const seedOf = (uid) => (Number(String(uid).replace(/\D/g, '').slice(-4)) || 3) % 97 || 3;
 const DEMO_LAND = ['ES', 'SE', 'ES', 'SE', 'GB', 'ES', 'ES', 'JP', 'SE', 'ES', 'DE', 'TR'];
 const demoLand = (uid) => (uid === DEMO_ME ? demo.country : DEMO_LAND[(seedOf(uid) - 1) % DEMO_LAND.length]);
-const DEMO_CLUBS = ['Tempo Crew', 'Harbour Milers', 'Los Domingueros'];
+const DEMO_CLUBS = ['Tempo Crew', 'Harbour Milers', 'Los Domingueros'];   // i18n-ignore: demo club names
 const demoLadder = (uid, l) => { const n = (seedOf(uid) * 137 + LADDERS.indexOf(l) * 211) % 1400; return { trophies: n, duels: n ? 4 + (n % 23) : 0 }; };
 const DEMO_OUTFITS = ['road-racer', 'distance', 'sky-club', 'navy-training', 'blue-half-zip', 'iron-gym'];
 function demoCard(uid) {

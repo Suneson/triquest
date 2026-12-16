@@ -32,7 +32,7 @@ import { sfxBank } from './sfx-bank.js';
 // the chest screen's sounds (audio/chests/, chest-base-sounds.csv): every tap has one
 const sfx = sfxBank('audio/chests', {
   'chest-land': 0.7, 'chest-wiggle': 0.65, 'chest-spin': 0.6, 'chest-spinup': 0.7, 'chest-burst': 0.75, 'chest-burst-big': 0.8,
-  'reward-coins': 0.55, 'reward-carbs': 0.55, 'reward-bottles': 0.55, 'reward-collect': 0.5,
+  'reward-coins': 0.55, 'reward-bottles': 0.55, 'reward-collect': 0.5,
 });
 const BIG_BURST = new Set(['epic', 'legendary', 'mythic']);
 
@@ -78,10 +78,9 @@ function rewardsOf(c) {
   const w = workoutOf(c);
   const est = sessionBase(c.xp);
   const base = w ? earnedBySession(w, store.getWorkouts())
-    : { coins: Math.min(GEAR_RULES.dailyCoinCap, est.coins), carbs: Math.min(GEAR_RULES.dailyCarbCap, est.carbs) };
+    : { coins: Math.min(GEAR_RULES.dailyCoinCap, est.coins) };
   return {
     coins: { base: Math.max(0, base.coins), bonus: Number(c.coins) || 0 },
-    carbs: { base: Math.max(0, base.carbs), bonus: Number(c.carbs) || 0 },
   };
 }
 
@@ -177,7 +176,7 @@ const tween = (el, to, ms) => {
   requestAnimationFrame(step);
 };
 
-/** A shower of coins (or carbs) from the chest to its row. */
+/** A shower of coins from the chest to its row. */
 function shower(stage, from, to, src, n = 14) {
   if (prefersReducedMotion()) return;
   const s = stage.getBoundingClientRect();
@@ -373,7 +372,7 @@ export function openChestModal(chest, { queue = [] } = {}) {
 
   const row = (cur, r) => `<div class="cx-row is-${cur}${r.base ? '' : ' is-flat'}">
       <img class="cx-ico" src="${CUR_ART[cur]}" width="64" height="64" alt="">
-      <span class="cx-amt"><b class="cx-total data-num">0</b>${cur === 'carbs' ? '<i class="cx-unit">g</i>' : ''}
+      <span class="cx-amt"><b class="cx-total data-num">0</b>
         <small>${t(`chest.${cur}`)} · ${r.base ? t('chest.fromSession', { n: fmtNum(r.base) }) : t('chest.bonusOnly')}</small></span>
       <span class="cx-bonus"><b>+${fmtNum(r.bonus)}</b><small>${t('chest.bonus')}</small></span>
     </div>`;
@@ -387,7 +386,7 @@ export function openChestModal(chest, { queue = [] } = {}) {
     tween(el.querySelector('.cx-total'), r.base + r.bonus, 900);
     later(() => el.classList.add('has-bonus'), 520);
     shower(stage, box, el.querySelector('.cx-ico'), CUR_ART[cur]);
-    sfx.play(cur === 'coins' ? 'reward-coins' : 'reward-carbs');
+    sfx.play('reward-coins');
     const [x, y] = mid(-0.15);
     fx.burst(x, y, 0.45);
     haptic('tick');

@@ -484,9 +484,10 @@ begin
   return json_build_object('id', c.id, 'name', c.name, 'crest', c.crest, 'level', c.level, 'privacy', c.privacy, 'open', opened,
     'mine', public.is_club_member(p_club), 'trophies', public.club_trophies(p_club),
     'saved', exists (select 1 from public.saved_clubs s where s.user_id = auth.uid() and s.club_id = p_club and s.kept),
-    'members', (select coalesce(json_agg(json_build_object('user_id', m.user_id, 'display_name', coalesce(p.display_name, 'Athlete'), 'role', m.role,
+    'count', (select count(*) from public.club_members m where m.club_id = p_club and m.left_at is null),
+    'members', case when opened then (select coalesce(json_agg(json_build_object('user_id', m.user_id, 'display_name', coalesce(p.display_name, 'Athlete'), 'role', m.role,
         'avatar', p.settings ->> 'avatar') order by array_position(array['owner', 'co_leader', 'member'], m.role), m.joined_at), '[]'::json)
-      from public.club_members m left join public.profiles p on p.id = m.user_id where m.club_id = p_club and m.left_at is null),
+      from public.club_members m left join public.profiles p on p.id = m.user_id where m.club_id = p_club and m.left_at is null) end,
     'room', case when opened then (select json_build_object('items', r.items, 'floor', r.floor, 'walls', r.walls) from public.club_rooms r where r.club_id = p_club) end,
     'things', case when opened then (select coalesce(json_agg(i.item_id), '[]'::json) from public.club_items i where i.club_id = p_club) end,
     -- where its people last stood and what they wear: not when, nor who is there now

@@ -1,0 +1,51 @@
+// club-visit-state.js: looking round another club (0083_club_base.sql club_visit), and the list of clubs you saved.
+//
+// While a visit is on, the club room on the stage is theirs: its floor, its things, where its people last were. You can
+// only look: nothing is moved, opened or said there, and they don't see you.
+
+import { client, currentUser } from './auth.js';
+import { SYNC_ENABLED } from './config.js';
+import { isDemo, demoClubList, demoClubVisit } from './demo.js';
+
+let visit = null;
+const listeners = new Set();
+export const onClubVisit = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+const emit = () => listeners.forEach((fn) => { try { fn(visit); } catch (e) { console.error(e); } });
+
+/** The club being looked at ({ id, name, crest, level, room, things, people, members … }), or null. */
+export const clubVisit = () => visit;
+
+const rpc = async (fn, args = {}) => {
+  if (!SYNC_ENABLED || !currentUser()) throw new Error('club:not_signed_in');
+  const c = await client(); const { data, error } = await c.rpc(fn, args);
+  if (error) throw error;
+  return data;
+};
+
+let demoSaved = new Set([14]);
+/** A club's profile, and its room when its door isn't private. */
+export async function clubProfile(id) {
+  if (isDemo()) { const c = demoClubVisit(id); return c && { ...c, saved: demoSaved.has(id) }; }
+  return rpc('club_visit', { p_club: id });
+}
+export async function savedClubs() {
+  if (isDemo()) return demoClubList().filter((c) => demoSaved.has(c.id));
+  return (await rpc('my_saved_clubs')) || [];
+}
+export async function saveClub(id, keep) {
+  if (isDemo()) { demoSaved = new Set([...demoSaved].filter((x) => x !== id)); if (keep) demoSaved.add(id); return; }
+  await rpc('save_club', { p_club: id, p_keep: keep });
+}
+
+/** Go into a club you've read the profile of. The app shows the club room next (main.js, on 'club-visit'). */
+export function startClubVisit(profile) {
+  if (!profile?.open) return false;
+  visit = profile; emit();
+  document.dispatchEvent(new CustomEvent('club-visit', { detail: { on: true } }));
+  return true;
+}
+export function endClubVisit() {
+  if (!visit) return;
+  visit = null; emit();
+  document.dispatchEvent(new CustomEvent('club-visit', { detail: { on: false } }));
+}

@@ -2786,7 +2786,6 @@ en.cp = {
   "lvl": "Level {n}",
   "coinsAria": "{n} coins",
   "carbsAria": "{n} g of carbs",
-  "staminaAria": "Stamina {n} of {max}. It refills by itself, empty to full in 30 hours",
   "roomsAria": "Rooms",
   "nav": { "bike": "Cycling", "pool": "Swim", "run": "Run", "gym": "Gym", "locker": "Locker Room & Recovery" },
   "room": { "gym": "Gym", "pool": "Pool", "bike": "Bike room", "run": "Run room", "locker": "Locker room", "club": "Club room" },
@@ -3425,30 +3424,23 @@ en.drill = {
     "swim": "Pool",
     "bike": "Bike"
   },
-  "about": "Pick a level and press Start. Your athlete trains it in real time and it uses stamina as it goes. Finish it to open the next level.",
+  "about": "Pick a level and press Start. Your athlete trains it in real time. Finish it to open the next level.",
   "level": "Level {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km in under {min} min",
   "lineM": "{m} m · {min} min",
   "paceLineM": "{m} m in under {min} min",
   "pace": "Beat the time",
-  "eff": "{n}% less stamina",
   "start": "Start level {n}",
   "stop": "Stop",
   "left": "{t} to go.",
-  "willFail": "Not enough stamina: you'll stop at {km} in {t}.",
-  "enough": "Enough stamina: you'll finish with {n} left.",
-  "short": "Not enough stamina: you'd stop at {km} and the level fails.",
-  "empty": "No stamina left. Rest, or recover in the locker room.",
   "busy": "Your athlete is training already.",
   "busyRec": "Your athlete is recovering.",
-  "full": "Stamina is full: nothing to recover.",
-  "recIntro": "Recovery tools give stamina back faster than resting (empty to full takes 30 hours). The longer ones give more.",
-  "recAbout": "{min} minutes, +{n} stamina.",
+  "recIntro": "Pick a machine and your athlete gets in. The whole club sees who is recovering.",
   "recStart": "Get in",
   "getOut": "Get out",
   "recIn": "Recovering: {tool}",
-  "recLeft": "{t} left, then +{n} stamina.",
+  "recLeft": "{t} left.",
   "soon": "Coming soon",
   "tool": {
     "massage-gun": "Massage gun",
@@ -3467,15 +3459,12 @@ en.drill = {
   "err": {
     "busy": "Something's already running.",
     "locked": "That level isn't open yet.",
-    "empty": "No stamina left.",
-    "full": "Stamina is already full.",
     "unknown": "That can't be used yet."
   },
   "res": {
     "done": "Level {n} complete.",
     "doneOpened": "Level {n} complete! Level {next} is open.",
-    "failed": "Workout failed: level {n}. Stamina ran out at {km} km.",
-    "recovered": "{tool} done: +{n} stamina."
+    "recovered": "{tool} done."
   }
 };
 
@@ -4186,3 +4175,36 @@ en.guide.chests.lines = ['Your first workout is in! Every workout earns XP, coin
 en.guide.shop.lines = ['The shop is open: kit, outfits and gear for your athlete.', 'Try things on in the closet. What you wear shows in your club, on your profile and in every race.'];
 en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a team with its own club house.', 'Join one or start your own. Then you race other clubs together every weekend.'] };
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
+
+// ---- the club's base (js/app/club-base-view.js, club-social-view.js, chess-view.js; 0083) ----
+en.floorPaint.layer.items = 'Items';
+Object.assign(en.cp.item, { 'mission-board-locker': 'Whiteboard' });
+Object.assign(en.bottle['recovery-mix'], { does: 'Every workout gives 20% more XP for 24 hours.', effect: '+20% XP · 24 h', drunk: '+20% XP for 24 hours!' });
+Object.assign(en.bottle['build-brew'], { does: 'Every workout gives 30% more XP for 24 hours.', effect: '+30% XP · 24 h', blurb: 'Strong, dark and a little bitter. Big days start here.', drunk: '+30% XP for 24 hours!' });
+delete en.bottle.why.idle; delete en.bottle.whyLong.idle;
+en.gear.fuel['recovery-mix'] = { name: 'Recovery Mix', blurb: 'Short, insulated and ice cold. Back on your feet in one gulp.' };
+en.gear.fuel['build-brew'] = { name: 'Build Brew', blurb: 'Strong, dark and a little bitter. Big days start here.' };
+Object.assign(en.club.err, { not_leader: 'Only leaders and co-leaders can do that.', bad_amount: 'Pick an amount first.', give_week: 'You’ve given the most you can this week.', bank_low: 'The club bank hasn’t got enough coins yet.',
+  unknown_item: 'The shop doesn’t sell that.', owned: 'The club has that already.', level_low: 'The club’s level isn’t high enough yet.', top: 'Your club is at the top level.', closed_floor: 'That part of the floor isn’t open yet.', not_owned: 'The club doesn’t have that yet.',
+  buff_on: 'One is still working.', buff_week: 'That was your last one this week.', saved_full: 'Your list is full. Take a club off it first.', note_empty: 'Write something first.', note_long: 'That’s too long for a note.', slow_down: 'Easy: wait a moment and try again.',
+  not_in_club: 'They’re not in your club any more.', chess_on: 'You two have a game going already.', not_turn: 'It isn’t your turn.', bad_move: 'That move didn’t go through. Try again.', not_yet: 'Not yet: they have three days to move.' });
+en.clubBase = {
+  edit: 'Edit layout', editHow: 'Tap one to put it in the room, then drag it where you want it.', editNone: 'Everything the club has is out. Buy more in the shop.',
+  ago: { now: 'just now', m: '{n} min ago', h: '{n} h ago', d: '{n} d ago' },
+  bank: { title: 'Club bank', aria: 'Club bank: {n} coins', share: '{pct}% of what everyone earns lands here by itself. This week: {n}.', give: 'Give coins', giveBtn: 'Give {n}', have: 'You have {n}. You can give {left} more this week.', full: 'You’ve given the most you can this week. Thank you!', thanks: 'Thanks! {n} coins for the club.',
+    givers: 'Top givers', week: 'This week', all: 'All time', noGivers: 'Nobody has given yet. Be the first.', recent: 'In and out', nothing: 'Nothing yet.', gave: '{name} gave', level: 'Club level {n}' },
+  level: { title: 'Club level', opens: 'Level {n} opens', size: 'A bigger floor: {n} × {n} tiles', walls: 'New walls and better machines', free: 'comes with it', of: '{n} of {of} coins', up: 'Go to level {n}', leaders: 'A leader or co-leader can raise the level.', top: 'Level 10: your club has it all.', done: 'Your club is level {n}!' },
+  shop: { title: 'Club shop', machines: 'Machines', lounge: 'Lounge', decor: 'Decor', floors: 'Floors', owned: 'In the club', leaders: 'Leaders and co-leaders buy with the club bank.', buyAria: 'Buy {name} for {n} coins', got: '{name} is yours. Put it down with Edit layout.', gotFloor: '{name}: paint it with Edit layout.' },
+  buff: { how: 'Drink one and every km you do counts a little more in races, until it wears off.', km: 'per km in races · {n} h', week: '{n} of {of} this week.', one: 'One at a time: have the next when this wears off.', total: 'Working now: {pct} per km.', on: '{pct} per km for {n} hours', h: '{n} h left', m: '{n} min left',
+    name: { 'gel-honey': 'Honey gel', 'gel-beet': 'Beet gel', 'gel-race': 'Race gel', 'coffee-espresso': 'Espresso', 'coffee-flat-white': 'Flat white', 'coffee-cold-brew': 'Cold brew' } },
+  bag: { title: 'Your things', closet: 'Outfits and kit', items: 'Gels, bottles and gear' },
+  visit: { title: 'Club', about: 'About {name}', home: 'My club', go: 'Visit', private: 'Private club: members only.', save: 'Save club', unsave: 'Saved', saved: '{name} is on your list', unsaved: '{name} is off your list', list: 'Saved clubs', friend: 'Friend' },
+  board: { title: 'Whiteboard', ph: 'Leave a note for the club', pin: 'Pin to the top', add: 'Put it up', none: 'The board is clean. Write the first note.', remove: 'Take this note down', report: 'Report this note', reportSure: 'Report this note? You won’t see it any more and we’ll look at it.', reported: 'Thanks, we’ll look at it.' },
+  say: { title: 'Say something', q1: 'Nice work!', q2: 'Who’s training today?', q3: 'Let’s go!', q4: 'Good luck!', q5: 'Rest day', q6: 'Fancy a game of chess?', ph: 'Say it to the club', send: 'Say it', note: 'It shows over your head for a moment and stays in the club chat.' },
+  start: { title: 'False start', go: 'Tap to start', how: 'Three red lights, then green. Tap on green.', wait: 'Wait…', now: 'GO!', false: 'False start!', again: 'Tap to go again', best: 'Fastest today', none: 'Nobody has run it today.' },
+  chess: { title: 'Chess', new: 'New game', who: 'Play with', vs: 'You and {name}', none: 'No games yet. Ask a clubmate.', slow: 'No rush: make your move whenever you like. After three days without one, you can claim the win.',
+    yours: 'Your move', theirs: 'Waiting for {name}', watch: 'Their game, you’re watching', check: 'Check! Your move', turnTag: 'Your move', promo: 'Your pawn becomes', resign: 'Resign', resignSure: 'Give up this game?', askDraw: 'Offer a draw', takeDraw: 'Take the draw', offered: 'You offered {name} a draw.', time: 'Claim the win',
+    won: 'You won: {why}', lost: 'You lost: {why}', draw: 'Draw: {why}', wonBy: '{name} won: {why}', white: 'white', black: 'black',
+    how: { mate: 'checkmate', stalemate: 'stalemate', resign: 'gave up', agreed: 'agreed', time: 'out of time', repetition: 'same position three times', fifty: 'fifty quiet moves', material: 'not enough pieces' },
+    man: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' } },
+};

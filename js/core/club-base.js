@@ -46,7 +46,7 @@ const SPOTS = {
   treadmill: [16, 2], 'smart-bike': [20, 2], 'gel-stand': [1, 5], 'coffee-shop': [1, 9],
 };
 /** What tapping one of them opens, when it isn't what placement.js says. */
-const OPENS = { 'mission-board-locker': 'whiteboard', 'clan-chess-table': 'chess', 'start-blocks': 'falsestart' };
+const OPENS = { 'hall-statue': 'level', 'mission-board-locker': 'whiteboard', 'clan-chess-table': 'chess', 'start-blocks': 'falsestart' };
 
 /** Furniture is priced by the floor it takes, to the nearest 10. */
 const byFloor = (w, h) => Math.round((80 + 25 * w * h) / 10) * 10;
@@ -92,7 +92,7 @@ export const clubHasFloor = (mat, owned) => FREE_FLOORS.includes(mat) || owned.i
 export function clubPlaceables(owned, level) {
   const n = lvl(level);
   return PLACEABLES.filter((p) => clubHas(p.id, owned, n)).map((p) => ({
-    ...p, home: 'club', stashFirst: !GIVEN[p.id], needsRoom: undefined, core: p.id === 'hall-statue',
+    ...p, home: 'club', stashFirst: !GIVEN[p.id], needsRoom: undefined, fixed: !!GIVEN[p.id], core: false, plot: false, town: false,
     ...(SPOTS[p.id] ? { spot: SPOTS[p.id] } : {}), ...(OPENS[p.id] ? { opens: OPENS[p.id] } : {}),
   }));
 }

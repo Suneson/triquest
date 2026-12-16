@@ -2786,7 +2786,6 @@ es.cp = {
   "lvl": "Nivel {n}",
   "coinsAria": "{n} monedas",
   "carbsAria": "{n} g de carbohidratos",
-  "staminaAria": "Energía {n} de {max}. Se recarga sola, de vacío a lleno en 30 horas",
   "roomsAria": "Salas",
   "nav": { "bike": "Ciclismo", "pool": "Natación", "run": "Carrera", "gym": "Gimnasio", "locker": "Vestuario y recuperación" },
   "room": { "gym": "Gimnasio", "pool": "Piscina", "bike": "Sala de bici", "run": "Sala de carrera", "locker": "Vestuario", "club": "Sala del club" },
@@ -3425,30 +3424,23 @@ es.drill = {
     "swim": "Piscina",
     "bike": "Bici"
   },
-  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo entrena en tiempo real y gasta energía mientras tanto. Termínalo para abrir el siguiente nivel.",
+  "about": "Elige un nivel y pulsa Empezar. Tu atleta lo entrena en tiempo real. Termínalo para abrir el siguiente.",
   "level": "Nivel {n}",
   "line": "{km} km · {min} min",
   "paceLine": "{km} km en menos de {min} min",
   "lineM": "{m} m · {min} min",
   "paceLineM": "{m} m en menos de {min} min",
   "pace": "Bate el tiempo",
-  "eff": "{n}% menos energía",
   "start": "Empezar nivel {n}",
   "stop": "Parar",
   "left": "Quedan {t}.",
-  "willFail": "No hay energía suficiente: pararás en {km} dentro de {t}.",
-  "enough": "Energía suficiente: terminarás con {n}.",
-  "short": "No hay energía suficiente: pararías en {km} y el nivel falla.",
-  "empty": "Sin energía. Descansa o recupérate en el vestuario.",
   "busy": "Tu atleta ya está entrenando.",
   "busyRec": "Tu atleta se está recuperando.",
-  "full": "Energía al máximo: no hay nada que recuperar.",
-  "recIntro": "Las herramientas de recuperación devuelven energía más rápido que descansar (de vacío a lleno son 30 horas). Las más largas dan más.",
-  "recAbout": "{min} minutos, +{n} de energía.",
+  "recIntro": "Elige una máquina y tu atleta se mete. Todo el club ve quién se está recuperando.",
   "recStart": "Entrar",
   "getOut": "Salir",
   "recIn": "Recuperando: {tool}",
-  "recLeft": "Quedan {t}, luego +{n} de energía.",
+  "recLeft": "Quedan {t}.",
   "soon": "Próximamente",
   "tool": {
     "massage-gun": "Pistola de masaje",
@@ -3467,15 +3459,12 @@ es.drill = {
   "err": {
     "busy": "Ya hay algo en marcha.",
     "locked": "Ese nivel aún no está abierto.",
-    "empty": "Sin energía.",
-    "full": "La energía ya está al máximo.",
     "unknown": "Eso aún no se puede usar."
   },
   "res": {
     "done": "Nivel {n} completado.",
     "doneOpened": "¡Nivel {n} completado! El nivel {next} está abierto.",
-    "failed": "Entrenamiento fallido: nivel {n}. La energía se acabó a los {km} km.",
-    "recovered": "{tool} terminado: +{n} de energía."
+    "recovered": "{tool}: terminado."
   }
 };
 
@@ -4183,3 +4172,36 @@ es.guide.chests.lines = ['¡Tu primer entreno ya está! Cada entreno da XP, mone
 es.guide.shop.lines = ['La tienda está abierta: equipación, conjuntos y material para tu atleta.', 'Pruébatelo en el armario. Lo que llevas se ve en tu club, en tu perfil y en cada carrera.'];
 es.guide.clubs = { name: 'Clubes', lines: ['Esta es la pestaña Club. Un club es un equipo con su propia sede.', 'Únete a uno o crea el tuyo. Cada fin de semana corréis juntos contra otros clubes.'] };
 es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu rango.', 'Elige tu deporte y entrena. Solo cuenta el entreno.', 'Si ganas, subes de rango. Tus trofeos también cuentan para tu club.'];
+
+// ---- la sede del club (js/app/club-base-view.js, club-social-view.js, chess-view.js; 0083) ----
+es.floorPaint.layer.items = 'Objetos';
+Object.assign(es.cp.item, { 'mission-board-locker': 'Pizarra' });
+Object.assign(es.bottle['recovery-mix'], { does: 'Cada entreno da un 20% más de XP durante 24 horas.', effect: '+20% XP · 24 h', drunk: '¡+20% de XP durante 24 horas!' });
+Object.assign(es.bottle['build-brew'], { does: 'Cada entreno da un 30% más de XP durante 24 horas.', effect: '+30% XP · 24 h', blurb: 'Fuerte, oscuro y algo amargo. Los grandes días empiezan aquí.', drunk: '¡+30% de XP durante 24 horas!' });
+delete es.bottle.why.idle; delete es.bottle.whyLong.idle;
+es.gear.fuel['recovery-mix'] = { name: 'Mezcla de recuperación', blurb: 'Corta, aislada y helada. De vuelta en pie de un trago.' };
+es.gear.fuel['build-brew'] = { name: 'Brebaje de obra', blurb: 'Fuerte, oscuro y algo amargo. Los grandes días empiezan aquí.' };
+Object.assign(es.club.err, { not_leader: 'Solo los líderes y colíderes pueden hacerlo.', bad_amount: 'Elige primero una cantidad.', give_week: 'Ya has dado el máximo de esta semana.', bank_low: 'El banco del club aún no tiene monedas suficientes.',
+  unknown_item: 'La tienda no vende eso.', owned: 'El club ya lo tiene.', level_low: 'El club aún no tiene nivel suficiente.', top: 'Tu club ya está en el nivel máximo.', closed_floor: 'Esa parte del suelo aún no está abierta.', not_owned: 'El club aún no tiene eso.',
+  buff_on: 'Todavía hay uno activo.', buff_week: 'Ese era el último de esta semana.', saved_full: 'Tu lista está llena. Quita antes un club.', note_empty: 'Escribe algo primero.', note_long: 'Es demasiado largo para una nota.', slow_down: 'Con calma: espera un momento e inténtalo otra vez.',
+  not_in_club: 'Ya no está en tu club.', chess_on: 'Ya tenéis una partida en marcha.', not_turn: 'No es tu turno.', bad_move: 'Esa jugada no ha entrado. Inténtalo otra vez.', not_yet: 'Aún no: tiene tres días para mover.' });
+es.clubBase = {
+  edit: 'Editar sala', editHow: 'Toca uno para ponerlo en la sala y arrástralo a su sitio.', editNone: 'Todo lo que tiene el club está puesto. Compra más en la tienda.',
+  ago: { now: 'ahora mismo', m: 'hace {n} min', h: 'hace {n} h', d: 'hace {n} d' },
+  bank: { title: 'Banco del club', aria: 'Banco del club: {n} monedas', share: 'El {pct}% de lo que gana cada uno llega aquí solo. Esta semana: {n}.', give: 'Dar monedas', giveBtn: 'Dar {n}', have: 'Tienes {n}. Esta semana puedes dar {left} más.', full: 'Ya has dado el máximo de esta semana. ¡Gracias!', thanks: '¡Gracias! {n} monedas para el club.',
+    givers: 'Quién más da', week: 'Esta semana', all: 'Siempre', noGivers: 'Nadie ha dado todavía. Sé el primero.', recent: 'Entradas y salidas', nothing: 'Nada todavía.', gave: '{name} ha dado', level: 'Club al nivel {n}' },
+  level: { title: 'Nivel del club', opens: 'El nivel {n} abre', size: 'Más suelo: {n} × {n} casillas', walls: 'Paredes nuevas y mejores máquinas', free: 'incluido', of: '{n} de {of} monedas', up: 'Subir al nivel {n}', leaders: 'Un líder o colíder puede subir el nivel.', top: 'Nivel 10: tu club lo tiene todo.', done: '¡Tu club es de nivel {n}!' },
+  shop: { title: 'Tienda del club', machines: 'Máquinas', lounge: 'Salón', decor: 'Decoración', floors: 'Suelos', owned: 'En el club', leaders: 'Los líderes y colíderes compran con el banco del club.', buyAria: 'Comprar {name} por {n} monedas', got: '{name}: ya es vuestro. Colócalo con Editar sala.', gotFloor: '{name}: píntalo con Editar sala.' },
+  buff: { how: 'Tómate uno y cada km que hagas cuenta un poco más en las carreras hasta que se pase.', km: 'por km en carrera · {n} h', week: '{n} de {of} esta semana.', one: 'De uno en uno: el siguiente, cuando se pase este.', total: 'Activo ahora: {pct} por km.', on: '{pct} por km durante {n} horas', h: 'quedan {n} h', m: 'quedan {n} min',
+    name: { 'gel-honey': 'Gel de miel', 'gel-beet': 'Gel de remolacha', 'gel-race': 'Gel de carrera', 'coffee-espresso': 'Espresso', 'coffee-flat-white': 'Flat white', 'coffee-cold-brew': 'Café frío' } },
+  bag: { title: 'Tus cosas', closet: 'Conjuntos y equipación', items: 'Geles, botellas y material' },
+  visit: { title: 'Club', about: 'Sobre {name}', home: 'Mi club', go: 'Visitar', private: 'Club privado: solo miembros.', save: 'Guardar club', unsave: 'Guardado', saved: '{name} está en tu lista', unsaved: '{name} ya no está en tu lista', list: 'Clubes guardados', friend: 'Amigo' },
+  board: { title: 'Pizarra', ph: 'Deja una nota para el club', pin: 'Fijar arriba', add: 'Colgar', none: 'La pizarra está limpia. Escribe la primera nota.', remove: 'Quitar esta nota', report: 'Denunciar esta nota', reportSure: '¿Denunciar esta nota? Dejarás de verla y la revisaremos.', reported: 'Gracias, la revisaremos.' },
+  say: { title: 'Di algo', q1: '¡Buen trabajo!', q2: '¿Quién entrena hoy?', q3: '¡Vamos!', q4: '¡Suerte!', q5: 'Día de descanso', q6: '¿Una partida de ajedrez?', ph: 'Díselo al club', send: 'Decir', note: 'Se ve un momento sobre tu cabeza y queda en el chat del club.' },
+  start: { title: 'Salida nula', go: 'Toca para empezar', how: 'Tres luces rojas y luego verde. Toca en verde.', wait: 'Espera…', now: '¡YA!', false: '¡Salida nula!', again: 'Toca para repetir', best: 'Los más rápidos hoy', none: 'Nadie la ha corrido hoy.' },
+  chess: { title: 'Ajedrez', new: 'Nueva partida', who: 'Jugar con', vs: '{name} y tú', none: 'Aún no hay partidas. Reta a alguien del club.', slow: 'Sin prisa: mueve cuando quieras. Si pasan tres días sin respuesta, puedes reclamar la victoria.',
+    yours: 'Te toca', theirs: 'Esperando a {name}', watch: 'Es su partida, tú miras', check: '¡Jaque! Te toca', turnTag: 'Te toca', promo: 'Tu peón se convierte en', resign: 'Rendirse', resignSure: '¿Abandonar esta partida?', askDraw: 'Ofrecer tablas', takeDraw: 'Aceptar tablas', offered: 'Has ofrecido tablas a {name}.', time: 'Reclamar la victoria',
+    won: 'Has ganado: {why}', lost: 'Has perdido: {why}', draw: 'Tablas: {why}', wonBy: 'Gana {name}: {why}', white: 'blanco', black: 'negro',
+    how: { mate: 'jaque mate', stalemate: 'ahogado', resign: 'abandono', agreed: 'de acuerdo', time: 'sin tiempo', repetition: 'posición repetida tres veces', fifty: 'cincuenta jugadas sin avances', material: 'piezas insuficientes' },
+    man: { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama', k: 'rey' } },
+};

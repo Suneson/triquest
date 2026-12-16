@@ -191,7 +191,7 @@ test('visits: save a club, look at its room; a private one keeps its door shut',
   assert.match(await code(db.query(`select public.club_room_put('item', '{"u":1,"v":1}', 'pool')`)), /club:not_member/);
   await db.query(`update public.clubs set privacy = 'private' where id = $1`, [cid]);
   v = await call(db, 'public.club_visit($1)', [cid]);
-  assert.equal(v.open, false); assert.equal(v.room, null); assert.equal(v.people, null);
+  assert.equal(v.open, false); assert.equal(v.room, null); assert.equal(v.people, null); assert.equal(v.members, null); assert.equal(v.count, 2);
   await db.query('select public.save_club($1, false)', [cid]);
   assert.deepEqual(await call(db, 'public.my_saved_clubs()'), []);
 });

@@ -23,11 +23,10 @@ function writeAll(all) { try { localStorage.setItem(KEY, JSON.stringify(all)); }
 export function savedPlacements() {
   if (visiting()) return guestPlacements();   // looking round someone's base: theirs
   const mine = readAll()[uid()] || {};
-  // in a club, the club room is the club's: its items stand where the club has them, the rest of yours wait in your stash
+  // in a club, the club room is the club's: its items stand where the club has them, nothing of yours does
   const d = clubDoc();
   if (!d) return mine;
   const out = {};
-  for (const [id, p] of Object.entries(mine)) if (!d.items[id]) out[id] = p.room === 'club' ? { ...p, stashed: true } : p;
   for (const [id, p] of Object.entries(d.items)) out[id] = { room: 'club', u: p.u, v: p.v, ...(p.face ? { face: p.face } : {}) };
   return out;
 }
@@ -74,9 +73,7 @@ export function baseItemRows() {
   // testers (level-tester.js) own every levelled item, to set them down and look at their levels
   const extra = testerItemRows().filter((r) => !rows.some((x) => x.item_id === r.item_id));
   if (extra.length) rows = [...rows, ...extra];
-  // what stands in the club room is there for every member to see, whoever put it there
-  const club = Object.keys(clubDoc()?.items || {}).filter((id) => !rows.some((x) => x.item_id === id));
-  return club.length ? [...rows, ...club.map((item_id) => ({ item_id }))] : rows;
+  return rows;
 }
 
 /** Read the server's copy (the newer device wins nothing: the server is the record). */

@@ -880,7 +880,9 @@ function build(L, canvas, layer, reduced, lite) {
       // painted before the room's picture: under it; the rest (the layers at z-index 3 to 6) over the items
       const under = p.z < 1 || (p.z === 1 && !!before(roomArtEl));
       (under ? cityUnder : overRoot).add(p.mesh);
-      p.mesh.renderOrder = under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
+      // the club's walls at its level (and the floor it hasn't opened): over the painted floor and its grid, under the
+      // footprint, the shadows and everything that stands
+      p.mesh.renderOrder = img.classList.contains('dg-wallset') ? 0.9 + i * 0.0001 : under ? -100000 + p.z * 1000 + i : p.z * 1000 + i;
       const isOff = off(img);
       // a picture on the screen has its texture; one that's off it lets it go (after a moment)
       // the page's copy stops loading at once: three.js loads its own, so the phone never decodes a picture twice

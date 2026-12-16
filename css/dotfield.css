@@ -1,6 +1,6 @@
 /* dotfield.css — a field of soft dots behind the Journal, Battle, Chat and Ranks (js/app/dotfield.js).
-   It's on screen all the time, so its motion is almost nothing: two dot layers drift past each other,
-   linearly, over half a minute, and breathe. A tap sends a short ring of brighter dots out from the finger. */
+   Like a slow screensaver: two dot layers drift past each other (about 2 px a second, the near one swaying a
+   little as it goes) and the far one breathes. A tap sends a short ring of brighter dots out from the finger. */
 .dotfield {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0;
   transition: opacity 300ms var(--ease-out, ease-out); contain: strict;
@@ -10,14 +10,14 @@
 body:is(.jh-mode, .chat-mode, .lb-mode, .battle-mode) .dotfield { opacity: 1; }
 .dotfield::before, .dotfield::after { content: ""; position: absolute; inset: -48px; will-change: transform; }
 .dotfield::before {   /* the near layer: small, clear dots */
-  background: radial-gradient(circle, rgba(255, 255, 255, .17) 1.3px, transparent 1.9px) 0 0 / 24px 24px;
-  animation: df-near 32s linear infinite;
+  background: radial-gradient(circle, rgba(255, 255, 255, .2) 1.4px, transparent 2px) 0 0 / 24px 24px;
+  animation: df-near 14s linear infinite;
 }
 .dotfield::after {    /* the far layer: bigger, fainter, the other way, breathing */
   background: radial-gradient(circle, rgba(170, 205, 255, .11) 2.4px, transparent 3.1px) 12px 12px / 48px 48px;
-  animation: df-far 56s linear infinite, df-breathe 7s ease-in-out infinite alternate;
+  animation: df-far 30s linear infinite, df-breathe 7s ease-in-out infinite alternate;
 }
-@keyframes df-near { to { transform: translate3d(24px, 24px, 0); } }
+@keyframes df-near { 0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(6px, 9px, 0); } 50% { transform: translate3d(12px, 12px, 0); } 75% { transform: translate3d(18px, 15px, 0); } 100% { transform: translate3d(24px, 24px, 0); } }
 @keyframes df-far { to { transform: translate3d(-48px, 48px, 0); } }
 @keyframes df-breathe { from { opacity: .55; } to { opacity: 1; } }
 .dotfield.is-still::before, .dotfield.is-still::after { animation-play-state: paused; }

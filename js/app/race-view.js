@@ -63,7 +63,7 @@ function weekendsIn(sport) {
 export const tugBar = (a, b, key, cls = '') => {
   const k = a || b ? Math.max(0.06, Math.min(0.94, a / (a + b))) : 0.5;
   const lead = k > 0.5 ? ' is-up' : k < 0.5 ? ' is-down' : '';
-  return `<div class="rc-tug${lead} ${cls}" data-rc-tug="${key}" data-k="${k}" aria-hidden="true"><i style="clip-path:inset(0 ${(1 - k) * 100}% 0 0)"></i><u style="transform:translateX(${k * 100}%)"></u></div>`;
+  return `<div class="rc-tug${lead} ${cls}" data-rc-tug="${key}" data-k="${k}" aria-hidden="true"><b></b><i style="clip-path:inset(0 ${(1 - k) * 100}% 0 0)"></i><u style="transform:translateX(calc(${k} * 100cqw))"></u></div>`;
 };
 
 /** Into `host`. Returns { stop, again }. */
@@ -296,7 +296,7 @@ export function mountRace(host, src) {
       const k = Number(el.dataset.k); const id = `${src.state?.race?.id}:${el.dataset.rcTug}`; const was = tugs.get(id) ?? 0.5; tugs.set(id, k);
       if (was === k || still()) continue;
       const o = { duration: DUR.sheetIn, easing: EASE_OUT };
-      el.children[0].animate([{ clipPath: `inset(0 ${(1 - was) * 100}% 0 0)` }, { clipPath: `inset(0 ${(1 - k) * 100}% 0 0)` }], o); el.children[1].animate([{ transform: `translateX(${was * 100}%)` }, { transform: `translateX(${k * 100}%)` }], o);
+      el.querySelector(":scope > i").animate([{ clipPath: `inset(0 ${(1 - was) * 100}% 0 0)` }, { clipPath: `inset(0 ${(1 - k) * 100}% 0 0)` }], o); el.querySelector(":scope > u").animate([{ transform: `translateX(calc(${was} * 100cqw))` }, { transform: `translateX(calc(${k} * 100cqw))` }], o);
     }
     news();
   };

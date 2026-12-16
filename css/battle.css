@@ -4,6 +4,7 @@
 .bt-tabs .game-tab span { font-size: 15px; font-weight: 900; }
 .bt-page .rk-screen.is-page { background: none; }
 .bt-page .rk-screen.is-page :is(.rk-tabs, .rk-panel, .rk-hero, .rk-info) { margin-inline: 0; }
+.bt-page button.rk-hero { width: 100%; }   /* full width, so the emblem sits on the centre line */
 .bt-page .rk-info { padding-bottom: 16px; }
 .sg-lobby.is-page { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; overflow: visible; padding-bottom: 16px; }
 .sg-lobby.is-page .sg-lb-card { width: 100%; }
@@ -73,17 +74,19 @@
 .rc-tug { --h: 22px; position: relative; height: var(--h); border-radius: 9px; border: 3px solid #0E1A36; isolation: isolate;
   background: linear-gradient(#F07A68, var(--them, #D8402F) 55%, #A82A22); box-shadow: 0 3px 0 #0E1A36, 0 6px 12px rgba(4, 12, 34, .35); }
 .rc-tug.is-big { --h: 30px; }
-.rc-tug::before, .rc-tug i::before { content: ''; position: absolute; inset: 0 -40px; opacity: .22;
+/* their stripes ride in their own clipped box: a moving element can't clip itself (its clip moves with it) */
+.rc-tug > b { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; }
+.rc-tug > b::before, .rc-tug i::before { content: ''; position: absolute; inset: 0 -40px; opacity: .22;
   background: repeating-linear-gradient(-62deg, transparent 0 9px, #fff 9px 15px); animation: tug-them 2.4s linear infinite; }
-.rc-tug::before { clip-path: inset(0 40px round 6px); }
 .rc-tug i { position: absolute; inset: 0; overflow: hidden; border-radius: 6px 0 0 6px; z-index: 1;
   background: linear-gradient(#8CC4FF, var(--us, #2F7BE0) 55%, #1C55AE); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(4, 12, 34, .25); }
 .rc-tug i::before { background: repeating-linear-gradient(62deg, transparent 0 9px, #fff 9px 15px); animation: tug-us 2.4s linear infinite; }
-.rc-tug.is-up i::before, .rc-tug.is-down::before { animation-duration: .9s; opacity: .3; }
+.rc-tug.is-up i::before, .rc-tug.is-down > b::before { animation-duration: .9s; opacity: .3; }
 .rc-tug::after { content: ''; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 10px; margin-left: -5px; z-index: 1;
   background: linear-gradient(#F7F4EE, #F7F4EE) top / 10px 5px no-repeat, linear-gradient(#F7F4EE, #F7F4EE) bottom / 10px 5px no-repeat;
   clip-path: polygon(0 0, 100% 0, 50% 5px, 50% calc(100% - 5px), 100% 100%, 0 100%, 50% calc(100% - 5px), 50% 5px); }
-.rc-tug u { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.rc-tug { container-type: inline-size; }   /* the knot moves in bar widths (cqw) */
+.rc-tug u { position: absolute; inset: 0 auto 0 0; width: 0; z-index: 2; pointer-events: none; }   /* no width: it can't make the page wider */
 .rc-tug u::before { content: ''; position: absolute; left: 0; top: 50%; width: calc(var(--h) + 2px); height: calc(var(--h) + 2px); translate: -50% -50%; rotate: 45deg;
   border-radius: 5px; background: linear-gradient(135deg, #FFFDF8, #E6DFCF); border: 3px solid #0E1A36; box-shadow: 0 3px 0 rgba(14, 26, 54, .5); }
 .rc-tug u::after { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 0; translate: -35% -50%;
@@ -94,8 +97,8 @@
 .rc-tug.is-down u::after { border-left-color: var(--them, #D8402F); }
 @keyframes tug-us { to { transform: translateX(17px); } }
 @keyframes tug-them { to { transform: translateX(-17px); } }
-@media (prefers-reduced-motion: reduce) { .rc-tug::before, .rc-tug i::before { animation: none; } }
-body.rm .rc-tug::before, body.rm .rc-tug i::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rc-tug > b::before, .rc-tug i::before { animation: none; } }
+body.rm .rc-tug > b::before, body.rm .rc-tug i::before { animation: none; }
 .rc-tri .rc-tug { grid-column: 1 / -1; }
 
 .rc-bar { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 99px; background: #DDD3BF; }

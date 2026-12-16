@@ -63,7 +63,7 @@ function weekendsIn(sport) {
 export const tugBar = (a, b, key, cls = '') => {
   const k = a || b ? Math.max(0.06, Math.min(0.94, a / (a + b))) : 0.5;
   const lead = k > 0.5 ? ' is-up' : k < 0.5 ? ' is-down' : '';
-  return `<div class="rc-tug${lead} ${cls}" data-rc-tug="${key}" data-k="${k}" aria-hidden="true"><i style="clip-path:inset(0 ${(1 - k) * 100}% 0 0)"></i><u style="transform:translateX(${k * 100}%)"></u></div>`;
+  return `<div class="rc-tug${lead} ${cls}" data-rc-tug="${key}" data-k="${k}" aria-hidden="true"><b></b><i style="clip-path:inset(0 ${(1 - k) * 100}% 0 0)"></i><u style="transform:translateX(calc(${k} * 100cqw))"></u></div>`;
 };
 
 /** Into `host`. Returns { stop, again }. */
@@ -111,6 +111,19 @@ export function mountRace(host, src) {
       <p class="rc-line" role="status">${esc(raceLine(s, left()))}</p>
       ${race.hidden ? `<p class="rc-hid">${svg('lock')}<span>${esc(t(`rc.hidden.${race.hidden.why}`, { t: clockAt(race.hidden.since, true) }))}</span></p>` : ''}
       ${ready || race.v < 3 || tri ? '' : `<p class="rc-cut">${cut(a, 'us')}${cut(b, 'them')}</p>`}</section>`;
+  };
+
+  // ---- spectate: the racers as tokens down two lanes, always on the move; a tap opens the full-screen race ----
+  const watch = (s) => {
+    const { race } = s; if (!race || s.phase === 'ready') return '';
+    const kmOf = (p) => Object.values(p.km || {}).reduce((n, x) => n + (Number(x) || 0), 0);
+    const ins = race.teams.map((q) => q.players.filter((p) => p.spot === 'in'));
+    const top = Math.max(1, ...ins.flat().map(kmOf));
+    const lane = (list, i) => `<span class="rc-watch-lane is-${i ? 'them' : 'us'}">${list.map((p, j) => {
+      const me = p.key === s.me?.key; const n = short(nameOf(p, s.me?.key));
+      return `<i class="${me ? 'is-me' : ''}" style="--x:${(kmOf(p) / top).toFixed(3)};--d:${(j * 0.17).toFixed(2)}s"><b>${esc(me ? n : n.slice(0, 1))}</b></i>`;
+    }).join('')}</span>`;
+    return `<button type="button" class="rc-watch" data-rc-replay>${ins.map(lane).join('')}<span class="rc-watch-go">${svg('play')}<b>${esc(t(race.won ? 'rc.watchEnd' : 'rc.watch'))}</b></span></button>`;
   };
 
   // ---- your part ----
@@ -169,10 +182,11 @@ export function mountRace(host, src) {
     return `<li class="${me ? 'is-me' : ''}${inn ? '' : ' is-off'}"><div class="rc-top">${who}${said}${marks}${end || (made && !ready && inn ? `<span class="rc-ok">${svg('check')}</span>` : '')}${nudge}</div>${body}</li>`;
   };
   const teams = (s) => {
-    const list = s.race.teams[tab]; const rows = [...list.players].sort((a, b) => (a.spot !== 'in') - (b.spot !== 'in') || (b.key === s.me?.key) - (a.key === s.me?.key));
-    const say = tab || !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/emote-laugh.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
-    return card(`<div class="rc-tabs" role="tablist">${s.race.teams.map((x, i) => `<button type="button" role="tab" data-rc-team="${i}" aria-selected="${i === tab}" class="is-${i ? 'them' : 'us'}">${pic(teamArt(x))}<span>${esc(i ? teamName(x) : t('bl.us'))}</span></button>`).join('')}</div>
-      <ul class="rc-list is-${tab ? 'them' : 'us'}">${rows.map((p) => racer(p, s, !tab)).join('')}</ul>${say}`, 'rc-teams');
+    // both clubs side by side, so the two can be read against each other at a glance
+    const rows = (q) => [...q.players].sort((a, b) => (a.spot !== 'in') - (b.spot !== 'in') || (b.key === s.me?.key) - (a.key === s.me?.key));
+    const say = !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/emote-laugh.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
+    return card(`<div class="rc-cols">${s.race.teams.map((x, i) => `<section class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? teamName(x) : t('bl.us'))}">
+      <h4>${pic(teamArt(x))}<span>${esc(i ? teamName(x) : t('bl.us'))}</span></h4><ul class="rc-list">${rows(x).map((p) => racer(p, s, !i)).join('')}</ul></section>`).join('')}</div>${say}`, 'rc-teams');
   };
 
   // ---- what happened ----
@@ -211,7 +225,7 @@ export function mountRace(host, src) {
   const happened = (s) => {
     const c = chart(s); const st = story(s, c);
     if (!c.html && !st && !s.race.won) return card(`${title(t('rc.happened'))}<p>${esc(t('rc.nothing'))}</p>`, 'is-note');
-    return card(`${title(t('rc.happened'))}${c.html}${st ? `<ul class="rc-story">${st}</ul>` : ''}<button type="button" class="b2 bl-wide" data-rc-replay>${svg('play')}${esc(t('rc.replay'))}</button>`, 'rc-hap');
+    return card(`${title(t('rc.happened'))}${c.html}${st ? `<ul class="rc-story">${st}</ul>` : ''}`, 'rc-hap');
   };
 
   // ---- Thursday ----
@@ -284,7 +298,7 @@ export function mountRace(host, src) {
     if (s.phase === 'call') return `${week(s)}${queue(s)}${caller(s)}${roster(s)}${pastCard()}${bossCard()}${practiceBtn()}`;
     if (!s.race) return `${week(s)}${only(s.phase === 'done' ? 'bl.next' : 'rc.sitOut')}${pastCard()}${bossCard()}${practiceBtn()}`;
     const go = onward(s);
-    return `${s.past ? '' : week(s)}${score(s)}${s.phase === 'fog' ? go : ''}${part(s)}${s.phase === 'fog' ? '' : go}${teams(s)}${s.phase === 'ready' ? '' : happened(s)}${pastCard()}${s.race.teams[1].bots ? bossCard() : ''}${practiceBtn()}`;
+    return `${s.past ? '' : week(s)}${score(s)}${watch(s)}${s.phase === 'fog' ? go : ''}${part(s)}${s.phase === 'fog' ? '' : go}${teams(s)}${s.phase === 'ready' ? '' : happened(s)}${pastCard()}${s.race.teams[1].bots ? bossCard() : ''}${practiceBtn()}`;
   };
   const draw = () => {
     if (gone) return;
@@ -296,7 +310,7 @@ export function mountRace(host, src) {
       const k = Number(el.dataset.k); const id = `${src.state?.race?.id}:${el.dataset.rcTug}`; const was = tugs.get(id) ?? 0.5; tugs.set(id, k);
       if (was === k || still()) continue;
       const o = { duration: DUR.sheetIn, easing: EASE_OUT };
-      el.children[0].animate([{ clipPath: `inset(0 ${(1 - was) * 100}% 0 0)` }, { clipPath: `inset(0 ${(1 - k) * 100}% 0 0)` }], o); el.children[1].animate([{ transform: `translateX(${was * 100}%)` }, { transform: `translateX(${k * 100}%)` }], o);
+      el.querySelector(":scope > i").animate([{ clipPath: `inset(0 ${(1 - was) * 100}% 0 0)` }, { clipPath: `inset(0 ${(1 - k) * 100}% 0 0)` }], o); el.querySelector(":scope > u").animate([{ transform: `translateX(calc(${was} * 100cqw))` }, { transform: `translateX(calc(${k} * 100cqw))` }], o);
     }
     news();
   };

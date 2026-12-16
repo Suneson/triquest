@@ -4,6 +4,7 @@
 .bt-tabs .game-tab span { font-size: 15px; font-weight: 900; }
 .bt-page .rk-screen.is-page { background: none; }
 .bt-page .rk-screen.is-page :is(.rk-tabs, .rk-panel, .rk-hero, .rk-info) { margin-inline: 0; }
+.bt-page button.rk-hero { width: 100%; }   /* full width, so the emblem sits on the centre line */
 .bt-page .rk-info { padding-bottom: 16px; }
 .sg-lobby.is-page { --sg-navy: #16264D; --sg-cream: #F1ECE1; --sg-tan: #CFC4AE; overflow: visible; padding-bottom: 16px; }
 .sg-lobby.is-page .sg-lb-card { width: 100%; }
@@ -73,17 +74,19 @@
 .rc-tug { --h: 22px; position: relative; height: var(--h); border-radius: 9px; border: 3px solid #0E1A36; isolation: isolate;
   background: linear-gradient(#F07A68, var(--them, #D8402F) 55%, #A82A22); box-shadow: 0 3px 0 #0E1A36, 0 6px 12px rgba(4, 12, 34, .35); }
 .rc-tug.is-big { --h: 30px; }
-.rc-tug::before, .rc-tug i::before { content: ''; position: absolute; inset: 0 -40px; opacity: .22;
+/* their stripes ride in their own clipped box: a moving element can't clip itself (its clip moves with it) */
+.rc-tug > b { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; }
+.rc-tug > b::before, .rc-tug i::before { content: ''; position: absolute; inset: 0 -40px; opacity: .22;
   background: repeating-linear-gradient(-62deg, transparent 0 9px, #fff 9px 15px); animation: tug-them 2.4s linear infinite; }
-.rc-tug::before { clip-path: inset(0 40px round 6px); }
 .rc-tug i { position: absolute; inset: 0; overflow: hidden; border-radius: 6px 0 0 6px; z-index: 1;
   background: linear-gradient(#8CC4FF, var(--us, #2F7BE0) 55%, #1C55AE); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(4, 12, 34, .25); }
 .rc-tug i::before { background: repeating-linear-gradient(62deg, transparent 0 9px, #fff 9px 15px); animation: tug-us 2.4s linear infinite; }
-.rc-tug.is-up i::before, .rc-tug.is-down::before { animation-duration: .9s; opacity: .3; }
+.rc-tug.is-up i::before, .rc-tug.is-down > b::before { animation-duration: .9s; opacity: .3; }
 .rc-tug::after { content: ''; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 10px; margin-left: -5px; z-index: 1;
   background: linear-gradient(#F7F4EE, #F7F4EE) top / 10px 5px no-repeat, linear-gradient(#F7F4EE, #F7F4EE) bottom / 10px 5px no-repeat;
   clip-path: polygon(0 0, 100% 0, 50% 5px, 50% calc(100% - 5px), 100% 100%, 0 100%, 50% calc(100% - 5px), 50% 5px); }
-.rc-tug u { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.rc-tug { container-type: inline-size; }   /* the knot moves in bar widths (cqw) */
+.rc-tug u { position: absolute; inset: 0 auto 0 0; width: 0; z-index: 2; pointer-events: none; }   /* no width: it can't make the page wider */
 .rc-tug u::before { content: ''; position: absolute; left: 0; top: 50%; width: calc(var(--h) + 2px); height: calc(var(--h) + 2px); translate: -50% -50%; rotate: 45deg;
   border-radius: 5px; background: linear-gradient(135deg, #FFFDF8, #E6DFCF); border: 3px solid #0E1A36; box-shadow: 0 3px 0 rgba(14, 26, 54, .5); }
 .rc-tug u::after { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 0; translate: -35% -50%;
@@ -94,8 +97,8 @@
 .rc-tug.is-down u::after { border-left-color: var(--them, #D8402F); }
 @keyframes tug-us { to { transform: translateX(17px); } }
 @keyframes tug-them { to { transform: translateX(-17px); } }
-@media (prefers-reduced-motion: reduce) { .rc-tug::before, .rc-tug i::before { animation: none; } }
-body.rm .rc-tug::before, body.rm .rc-tug i::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rc-tug > b::before, .rc-tug i::before { animation: none; } }
+body.rm .rc-tug > b::before, body.rm .rc-tug i::before { animation: none; }
 .rc-tri .rc-tug { grid-column: 1 / -1; }
 
 .rc-bar { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 99px; background: #DDD3BF; }
@@ -229,10 +232,27 @@ button.rc-who { position: relative; cursor: pointer; }
 .rc-film-tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rc-film-tri li { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px; border-radius: 12px; background: rgba(14, 28, 62, .9); font: 900 15px/1 var(--font-header); font-variant-numeric: tabular-nums; } .rc-film-tri li i::before { content: '–'; font-style: normal; }
 .rc-film-tri li.is-us { background: #1F62C4; } .rc-film-tri li.is-them { background: #B92F20; } .rc-film-tri img { width: 22px; height: 22px; }
-.rc-film-say { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--safe-b) + 92px); translate: -50% 0; padding: 12px 22px; border-radius: 99px; background: #16264D; font: 900 22px/1.1 var(--font-header); text-align: center; white-space: nowrap; animation: rc-say 240ms var(--ease-out); }
+.rc-film-say { position: absolute; z-index: 2; left: 50%; bottom: 14px; translate: -50% 0; padding: 12px 22px; border-radius: 99px; background: #16264D; font: 900 22px/1.1 var(--font-header); text-align: center; white-space: nowrap; animation: rc-say 240ms var(--ease-out); }
 .rc-film-say:empty { display: none; } .rc-film-say.is-us { background: #1F62C4; } .rc-film-say.is-them { background: #B92F20; }
 @keyframes rc-say { from { opacity: 0; transform: translateY(10px) scale(.95); } }
-.rc-film-skip { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--safe-b) + 20px); translate: -50% 0; min-width: 150px; }
+.rc-film-skip { justify-self: center; min-width: 150px; }
+/* the race on top, everyone's km under it */
+.bl.rc-film { display: flex; flex-direction: column; }
+.rc-film-stage { position: relative; flex: 1 1 auto; min-height: 0; }
+.rc-film-km { position: relative; z-index: 3; display: grid; gap: 10px; max-height: 44%; padding: 12px 12px calc(var(--safe-b) + 14px); border-radius: 22px 22px 0 0;
+  background: #16264D; box-shadow: 0 -3px 0 #F7F4EE, 0 -10px 24px rgba(4, 12, 34, .35); }
+.rc-film-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.rc-film-cols ul { display: grid; align-content: start; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rc-film-cols li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 6px; padding: 7px 10px 8px; border-radius: 12px; background: rgba(31, 98, 196, .35); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+.rc-film-cols .is-them li { background: rgba(185, 47, 32, .38); }
+.rc-film-cols li.is-on { box-shadow: inset 0 0 0 2px #fff; }
+.rc-film-cols li.is-me b { color: #FFE08A; }
+.rc-film-cols b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 14px/1.1 var(--font-header); }
+.rc-film-cols strong { font: 900 18px/1 var(--font-header); font-variant-numeric: tabular-nums; }
+.rc-film-cols strong small { margin-left: 2px; font-size: 11px; opacity: .8; }
+.rc-film-cols i { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, .14); }
+.rc-film-cols u { display: block; height: 100%; background: #7DBBFF; transform: scaleX(0); transform-origin: 0 50%; transition: transform 120ms linear; }
+.rc-film-cols .is-them u { background: #FF8A7A; }
 
 /* ---- the Boss page (js/app/battle-view.js) ---- */
 .bo { display: grid; gap: 14px; }
@@ -242,3 +262,49 @@ button.rc-who { position: relative; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { .rc-film-say { animation: none; } .rc-nudge { transition: none; } }
 body.rm .rc-film-say { animation: none; }
+
+/* spectate: under the score, the racers as tokens down two lanes, always running (the lane marks stream past, the tokens
+   bob); the whole tile is the button to the full-screen race (race-replay.js) */
+.rc-watch { display: grid; padding: 0; overflow: hidden; border: 0; border-radius: 20px; background: #16264D; color: #16264D; cursor: pointer;
+  box-shadow: 0 0 0 3px #fff, 0 5px 0 2px rgba(10, 21, 48, .5); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 50% 100%; }
+.rc-watch:active { transform: scale(.98); }
+.rc-watch:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 4px; }
+.rc-watch-lane { position: relative; height: 46px; overflow: hidden; background: linear-gradient(#3F86E0, #2462BF); }
+.rc-watch-lane.is-them { background: linear-gradient(#D9483A, #B02E22); box-shadow: inset 0 3px 0 #F7F4EE; }
+.rc-watch-lane::before { content: ''; position: absolute; inset: 0 -40px; opacity: .2;   /* lane marks streaming past */
+  background: repeating-linear-gradient(90deg, transparent 0 26px, #fff 26px 40px) 0 50% / 100% 4px no-repeat; animation: rc-lane 1.1s linear infinite; }
+.rc-watch-lane::after { content: ''; position: absolute; right: 10px; top: 0; bottom: 0; width: 12px; opacity: .85;   /* the finish */
+  background: repeating-conic-gradient(#fff 0 25%, #16264D 0 50%) 0 0 / 12px 12px; }
+.rc-watch-lane i { --size: 32px; position: absolute; top: 50%; left: calc(8px + var(--x) * (100% - 38px)); translate: calc(var(--x) * -100%) 0;   /* the leader stops short of the finish */ width: var(--size); height: var(--size); margin-top: calc(var(--size) / -2);
+  display: grid; place-items: center; border-radius: 50%; background: #1F62C4; box-shadow: 0 0 0 3px #fff, 0 3px 0 3px rgba(10, 21, 48, .35); color: #fff;
+  animation: rc-bob .52s ease-in-out var(--d) infinite alternate; }
+.rc-watch-lane.is-them i { background: #B92F20; }
+.rc-watch-lane i.is-me { --size: auto; height: 32px; padding: 0 10px; border-radius: 99px; background: #FFE08A; color: #16264D; z-index: 1; }
+.rc-watch-lane i b { font: 900 14px/1 var(--font-header); }
+.rc-watch-go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 12px; background: #F7F4EE; font: 900 18px/1 var(--font-header); }
+.rc-watch-go svg { width: 24px; height: 24px; padding: 6px; border-radius: 50%; background: #1F62C4; color: #fff; box-sizing: content-box; }
+@keyframes rc-lane { to { transform: translateX(-40px); } }
+@keyframes rc-bob { to { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .rc-watch-lane::before, .rc-watch-lane i { animation: none; } .rc-watch { transition: none; } }
+body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
+
+/* the racers: both clubs side by side, yours on the left in blue */
+.rc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+.rc-cols > section { display: grid; gap: 6px; min-width: 0; }
+.rc-cols h4 { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; padding: 4px 10px 4px 6px; border-radius: 12px; background: #1F62C4; color: #fff; font: 900 15px/1.1 var(--font-header); }
+.rc-cols .is-them h4 { background: #B92F20; }
+.rc-cols h4 img { width: 30px; height: 30px; flex: none; }
+.rc-cols h4 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-cols .rc-list li { gap: 5px; padding: 7px 8px; border-radius: 12px; }
+.rc-cols .is-them .rc-list li { box-shadow: inset 0 0 0 2px #EBCFC9; }
+.rc-cols .rc-top { gap: 4px; min-height: 26px; }
+.rc-cols .rc-who { font-size: 14px; }
+.rc-cols .rc-do, .rc-cols .rc-do:has(> img) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.rc-cols .rc-do:has(> img) { grid-template-columns: 20px minmax(0, 1fr); } .rc-cols .rc-do img { width: 20px; height: 20px; }
+.rc-cols .rc-do:has(> img) p { grid-column: 1 / -1; }
+.rc .rc-cols .rc-do p { text-align: left; font-size: 12px; }
+.rc-cols .rc-do p b { font-size: 15px; }
+.rc-cols .is-them .rc-bar i { background: #D8402F; }
+.rc-cols .rc-said img { width: 24px; height: 24px; } .rc-cols .rc-end { width: 22px; height: 22px; } .rc .rc-cols .bl-mark img { width: 20px; height: 20px; }
+.rc-cols .rc-nudge { min-height: 30px; padding: 0 8px; font-size: 12px; gap: 3px; }

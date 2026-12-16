@@ -21,12 +21,22 @@ export function openReplay(s) {
   const { race } = s; const [a, b] = race.teams; const sports = sportsOf(race); const tri = sports.length > 1;
   let road = null; let gone = false; let fast = still(); let finale = false;
   const root = openLayer('race-replay', { className: 'gear-layer bl-layer', reuse: false, onClose: () => { gone = true; road?.dispose(); } });
-  root.innerHTML = `<div class="fh-screen bl-screen"><div class="bl rc-film"><div class="bl-road" data-rp-road></div>
+  // under the race, everyone's km: two columns, counting up with the film; the one on the course lit
+  const kmOf = (p) => Object.values(p.km || {}).reduce((n, x) => n + (Number(x) || 0), 0);
+  const ins = [a, b].map((q) => q.players.filter((p) => p.spot === 'in').sort((x, y) => kmOf(y) - kmOf(x)));
+  const most = Math.max(1, ...ins.flat().map(kmOf));
+  const rows = ins.map((list, i) => `<ul class="is-${i ? 'them' : 'us'}">${list.map((p) => `<li data-k="${esc(p.key)}"${p.key === s.me?.key ? ' class="is-me"' : ''}>
+    <b>${esc(short(nameOf(p, s.me?.key)))}</b><strong class="data-num"><span>0</span><small>${esc(t('bl.unit.km'))}</small></strong><i><u></u></i></li>`).join('')}</ul>`).join('');
+  root.innerHTML = `<div class="fh-screen bl-screen"><div class="bl rc-film"><div class="rc-film-stage"><div class="bl-road" data-rp-road></div>
     <div class="rc-film-top"><div class="rc-film-score">${[a, b].map((x, i) => `<div class="is-${i ? 'them' : 'us'}">${pic(teamArt(x))}<b>${esc(teamName(x))}</b><strong data-rp-n="${i}">0</strong></div>`).join(`<span data-rp-day>${esc(t('rc.day.fri'))}</span>`)}</div>
       ${tri ? `<ul class="rc-film-tri" data-rp-tri>${sports.map((x) => `<li data-sp="${x}">${pic(sportArt(x), '', t(`bl.sport.${x}`))}<b data-i="0">0</b><i></i><b data-i="1">0</b></li>`).join('')}</ul>` : ''}</div>
-    <p class="rc-film-say" data-rp-say role="status"></p>
-    <button type="button" class="b2 is-cream rc-film-skip" data-rp-skip>${esc(t('bl.skip'))}</button></div></div>`;
+    <p class="rc-film-say" data-rp-say role="status"></p></div>
+    <div class="rc-film-km"><div class="rc-film-cols">${rows}</div>
+    <button type="button" class="b2 is-cream rc-film-skip" data-rp-skip>${esc(t('bl.skip'))}</button></div></div></div>`;
   const $ = (n) => root.querySelector(`[data-rp-${n}]`);
+  const kmRow = new Map([...root.querySelectorAll('.rc-film-km li')].map((li) => [li.dataset.k, li]));
+  const endKm = { us: clone(a.sports), them: clone(b.sports) };
+  const lit = (keys) => { for (const [k, li] of kmRow) li.classList.toggle('is-on', keys.includes(k)); };
   const close = () => closeLayer(root);
   $('skip').onclick = () => { haptic('tick'); if (finale || $('skip').dataset.end) { if ($('skip').dataset.end) close(); else road?.skip(); } else fast = true; };
 
@@ -35,6 +45,14 @@ export function openReplay(s) {
     const put = (el, n) => { if (el.textContent !== n) el.textContent = n; };
     put(root.querySelector('[data-rp-n="0"]'), tri ? String(v.us) : total(us)); put(root.querySelector('[data-rp-n="1"]'), tri ? String(v.them) : total(them));
     if (tri) for (const x of sports) { const li = root.querySelector(`[data-sp="${x}"]`); li.className = `is-${v.held[x]}`; put(li.querySelector('[data-i="0"]'), fmtNum(us[x])); put(li.querySelector('[data-i="1"]'), fmtNum(them[x])); }
+    [us, them].forEach((now, i) => {   // each racer's km: theirs, as far along as their club is
+      const all = i ? endKm.them : endKm.us; const share = Object.fromEntries(sports.map((x) => [x, all[x] > 0 ? Math.min(1, now[x] / all[x]) : 1]));
+      for (const p of ins[i]) {
+        const li = kmRow.get(p.key); if (!li) continue;
+        const n = Object.entries(p.km || {}).reduce((sum, [x, k]) => sum + (Number(k) || 0) * (share[x] ?? 1), 0);
+        put(li.querySelector('span'), fmtNum(Math.round(n * 10) / 10)); li.querySelector('u').style.transform = `scaleX(${Math.min(1, n / most).toFixed(3)})`;
+      }
+    });
     const d = sports.reduce((sum, x) => sum + (us[x] - them[x]) / Math.max(us[x], them[x], 1), 0) / sports.length;
     return Math.max(-0.9, Math.min(0.9, d * 1.6));
   };
@@ -54,7 +72,7 @@ export function openReplay(s) {
     const over = !!race.won; const end = { us: clone(a.sports), them: clone(b.sports) };
     // Friday swims, Saturday rides, Sunday runs in a triathlon; one sport: its racers hand over a day each
     const onAt = (h) => cast.map((l) => { const i = h <= 24 ? 0 : h <= 48 ? 1 : 2; return (l.find((x) => tri && x.sport === SPORTS[i]) || l[Math.min(i, l.length - 1)])?.p.key; });
-    const show = (h, ahead) => { if (!road) return; const on = onAt(h); road.show(cast.map((l, i) => l.filter((x) => x.p.key === on[i]).map(man)), { on, ahead }); };
+    const show = (h, ahead) => { const on = onAt(h); lit(on); if (!road) return; road.show(cast.map((l, i) => l.filter((x) => x.p.key === on[i]).map(man)), { on, ahead }); };
     const zero = Object.fromEntries(sports.map((x) => [x, 0])); let was = { h: 0, us: zero, them: zero }; let lead = null; let i = 0;
     show(1, 0); await road?.ready();
     const swaps = new Map(sports.flatMap((x) => leadChanges(chart, x).map((c) => [`${x}:${chart.findIndex((q) => q.h >= c.h)}`, c])));
@@ -72,7 +90,7 @@ export function openReplay(s) {
       if (now !== 'tie') lead = now; was = c; i += 1;
     }
     if (gone) return;
-    const ahead = score(end.us, end.them); $('day').textContent = day(68);
+    const ahead = score(end.us, end.them); lit(over ? [] : onAt(68)); $('day').textContent = day(68);
     const sign = over ? t(`bl.won.${race.won}`) : '';
     if (over && road && !fast) {
       finale = true; road.hold(); road.show(cast.map((l) => l.map(man)), { on: cast.map((l) => l[0]?.p.key), all: true, sign, wait: [true, true] }); await road.ready();

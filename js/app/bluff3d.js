@@ -129,9 +129,14 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
   let home = { p: V(0, 2.1, 7), l: V(0, 0.9, 0) };
   // the winners under the arch: the sign clear of the score bar at the top, their names at their feet
   let ended = false;
+  // On a tall screen the level shot would sit the camera under the ground (the track gone, the winners floating): there it
+  // stays at eye height and tilts down, the sign still at the top, the track filling the rest.
   const endShot = () => {
-    const h = host.clientHeight || 1; const bar = Math.min(0.34, 66 / h); const H = Math.max(4.75 / (1 - bar), 4.2 / camera.aspect); const y = 3.65 + H * bar - H / 2;
-    return { p: V(0, y, H / 2 / Math.tan(camera.fov * Math.PI / 360)), l: V(0, y, 0) };
+    const h = host.clientHeight || 1; const bar = Math.min(0.34, 66 / h); const half = Math.tan(camera.fov * Math.PI / 360);
+    const H = Math.max(4.75 / (1 - bar), 4.2 / camera.aspect); const D = H / 2 / half; const top = 3.65 + H * bar; const y = top - H / 2;
+    if (y >= 1.3) return { p: V(0, y, D), l: V(0, y, 0) };
+    const eye = 1.5; const pitch = Math.atan((top - eye) / D) - Math.atan(half);
+    return { p: V(0, eye, D), l: V(0, eye + D * Math.tan(pitch), 0) };
   };
   const look = () => { const c = shot || home; camera.position.copy(c.p); camera.lookAt(c.l); };
   const label = () => {

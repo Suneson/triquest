@@ -3,6 +3,7 @@
 
 import { native, platform, isNative } from '../core/native.js';
 import { healthRows, HEALTH } from '../core/health.js';
+import { t } from '../core/i18n.js';
 import { client, currentUser } from './auth.js';
 import * as store from './store.js';
 
@@ -14,7 +15,7 @@ const mine = () => { const s = read(); return s.user && s.user === currentUser()
 export const healthOffered = () => isNative();
 export const healthOn = () => isNative() && !!mine().on;
 /** 'Apple Health' or 'Health Connect': the names of the apps, the same in every language. */
-export const healthName = () => (platform() === 'android' ? 'Health Connect' : 'Apple Health');
+export const healthName = () => (t(platform() === 'android' ? 'health.android' : 'health.ios'));
 
 /** Ask the phone for permission, then bring in the last week. */
 export async function connectHealth() {

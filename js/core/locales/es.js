@@ -4186,7 +4186,7 @@ es.guide.ranked.lines = ['Esto es Batalla. 1v1 es tú contra un atleta de tu ran
 
 // las apps del móvil: Apple Health y Health Connect (js/app/health.js)
 es.health = {
-  title: "{app}", why: "Los entrenos que grabó tu reloj o tu móvil entran solos al abrir el juego: tipo, tiempo, distancia y calorías. Solo para tu diario y el juego, nunca para anuncios.",
+  ios: "Apple Health", android: "Health Connect", why: "Los entrenos que grabó tu reloj o tu móvil entran solos al abrir el juego: tipo, tiempo, distancia y calorías. Solo para tu diario y el juego, nunca para anuncios.",
   connect: "Conectar {app}", sync: "Sincronizar", off: "Dejar de leer", on: "Conectado", proof: "Grabado por tu dispositivo", bonus: "Grabado +10%",
   synced: "{n} entrenos nuevos", synced1: "1 entreno nuevo", none: "Nada nuevo en los últimos 7 días", failed: "No se pudo leer {app}. Revisa sus permisos en los ajustes del móvil.", missing: "{app} aún no está en este móvil.",
 };

@@ -6,7 +6,7 @@ import { t, fmtNum } from '../core/i18n.js';
 import { haptic } from './haptics.js';
 import { clubSheet } from './club-sheet.js';
 import { client } from './auth.js';
-import { isDemo } from './demo.js';
+import { isDemo, demoClubList } from './demo.js';
 import { clubDoc, namePet } from './club-room-state.js';
 import { petOfHouse, cleanPetName, PET_NAME_MAX } from '../core/club-pets.js';
 import { prizeArt } from '../core/boss-prizes.js';
@@ -33,15 +33,18 @@ export function openPet(id, { lead = false } = {}) {
       : `<p class="cb-none">${esc(t('clubPets.onlyLead'))}</p>`}`);
 }
 
-const DEMO = { wins: 7, ties: 1, races: 11, bossWins: 3, recent: [], bosses: [] };
+/* the demo's shelf: the same numbers as the cells, so the lists below them aren't empty */
+const DEMO = () => ({ wins: 3, ties: 1, races: 6, bossWins: 2,
+  recent: demoClubList().filter((c) => c.id !== 9 /* the demo's own club */).slice(0, 3).map((c, i) => ({ week: `2026-12-0${7 - i * 2}`, club: c.name, crest: c.crest })),
+  bosses: BOSSES.slice(0, 3).map((b, i) => ({ boss: b.id, n: 3 - i })) });
 
 /** The trophy shelf: what the club has won. */
 export async function openClubTrophies(clubId) {
   const s = clubSheet('club-trophies', { title: esc(t('clubPets.shelf')) });
   let d;
   try {
-    if (isDemo() || !clubId) d = DEMO;
-    else { const c = await client(); const r = await c.rpc('club_shelf', { p_club: clubId }); if (r.error) throw r.error; d = r.data || DEMO; }
+    if (isDemo() || !clubId) d = DEMO();
+    else { const c = await client(); const r = await c.rpc('club_shelf', { p_club: clubId }); if (r.error) throw r.error; d = r.data || { recent: [], bosses: [] }; }
   } catch (e) { s.fail(e); return; }
   const cell = (label, n) => `<div class="cl-stat"><small>${esc(label)}</small><b class="data-num">${fmtNum(n || 0)}</b></div>`;
   const bossOf = (id) => BOSSES.find((b) => b.id === id);

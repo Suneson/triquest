@@ -79,7 +79,7 @@ export function tintable(mat, uniforms) {
 }
 
 // A cloned skinned mesh must point at the clone's bones, not the original's.
-function rebindSkins(src, dst) {
+export function rebindSkins(src, dst) {
   const bones = new Map();
   dst.traverse((o) => { if (o.isBone) bones.set(o.name, o); });
   const from = []; src.traverse((o) => { if (o.isSkinnedMesh) from.push(o); });

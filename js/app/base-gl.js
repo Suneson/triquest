@@ -1293,10 +1293,11 @@ function build(L, canvas, layer, reduced, lite) {
       soft = true; wake();
     };
     (async () => {
-      const { loadGltf } = await import('./char3d.js');
+      const { loadGltf, rebindSkins } = await import('./char3d.js');
       const g = await loadGltf(L, `models/pets/pet-${kind}.glb`);
       if (w.gone) return;
-      const root = g.scene;
+      /* each pet gets its own copy: the loaded file is cached and shared, so two cats can't use one model */
+      const root = g.scene.clone(true); rebindSkins(g.scene, root);
       const box = new THREE.Box3().setFromObject(root); const d = box.getSize(new THREE.Vector3());
       const k = len / Math.max(d.x, d.z, 0.001); root.scale.setScalar(k);
       root.position.y = -box.min.y * k;
@@ -1305,7 +1306,7 @@ function build(L, canvas, layer, reduced, lite) {
       w.fig = {
         root, update: (dt) => { if (act && /^walk/.test(w.clip)) mixer.update(dt); },
         hold: () => { if (act) { act.time = 0; mixer.update(0); } },
-        dispose: () => { mixer.stopAllAction(); root.traverse((o) => { o.geometry?.dispose(); }); },
+        dispose: () => { mixer.stopAllAction(); mixer.uncacheRoot(root); root.removeFromParent(); },   /* geometry and textures stay: they belong to the cached file */
       };
       if (!/^walk/.test(w.clip)) w.fig.hold();
       w.rig.add(root); put();

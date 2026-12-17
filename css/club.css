@@ -347,3 +347,12 @@ button.cb-mic-n:active { transform: scale(.94); transition: transform 120ms cubi
 .dg-sky[data-period="sunset"] { opacity: 1; background: radial-gradient(ellipse var(--sky-r, 900px 700px) at var(--sky-at, 50% 50%), rgba(255, 150, 70, .10) 50%, rgba(214, 92, 70, .30) 100%), rgba(240, 120, 60, .08); }
 .dg-sky[data-period="night"] { opacity: 1; background: radial-gradient(ellipse var(--sky-r, 900px 700px) at var(--sky-at, 50% 50%), rgba(255, 170, 80, .12) 0%, rgba(60, 44, 52, .2) 70%, rgba(16, 26, 72, .58) 100%), rgba(12, 22, 64, .22); }
 @media (prefers-reduced-motion: reduce) { .dg-sky { transition: none; } }
+/* emotes: the cheer button, and its tray of moves above it */
+.cb-emote-wrap { position: relative; display: block; }
+.cb-emote img { width: 34px; height: 34px; object-fit: contain; }
+.cb-emotes { position: absolute; right: calc(100% + 8px); top: 50%; display: flex; flex-direction: column; gap: 6px; transform: translateY(-50%); transform-origin: right center;
+  animation: cb-tray-in 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.cb-emotes[hidden] { display: none; }
+.cb-emotes .b2 { min-width: 112px; height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+@keyframes cb-tray-in { from { opacity: 0; transform: translateY(-50%) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .cb-emotes { animation: none; } }

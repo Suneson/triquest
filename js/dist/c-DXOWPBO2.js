@@ -1,0 +1,15 @@
+import{r as S}from"./c-AOOWSPAY.js";import{Aa as g,Ka as w,Oa as x,Pa as M,oa as v,yc as t}from"./c-EUL5JQXO.js";import{a as u}from"./c-ZPBQFG27.js";import{N as b,Q as $,S as h,T as p,t as f,v as c}from"./c-ETPURWOR.js";import{g as a}from"./c-PU3JIO6A.js";import{a as d,b as k}from"./c-WBAIDTFC.js";var E=["messages","name","photo","cheating","other"],q=e=>!!w().blocked?.has?.(e),L=e=>e===p()?.id||d()&&e===k,A=e=>!!e&&!L(e)&&(d()||!!p());function D({uid:e,name:l,message:r=null}){let i=b("report",{reuse:!1});return i.innerHTML=`<div class="modal-backdrop" data-layer-close></div>
+    <div class="modal pk-modal pk-small sf-report" role="dialog" aria-modal="true" aria-labelledby="sf-title">
+      ${h({icon:"warn",title:t(a("safety.reportName",{name:l})),id:"sf-title"})}
+      <form class="modal-body" data-sf-form>
+        ${r?`<blockquote class="sf-quote">${t(r.body)}</blockquote>`:""}
+        <fieldset class="sf-reasons"><legend>${t(a("safety.why"))}</legend>${E.map((o,s)=>`<label class="sf-reason"><input type="radio" name="reason" value="${o}"${s?"":" checked"}><span>${t(a(`safety.reason.${o}`))}</span></label>`).join("")}</fieldset>
+        <label class="field"><span>${t(a("safety.note"))}</span><textarea name="note" rows="2" maxlength="300"></textarea></label>
+        <p class="sf-foot">${t(a("safety.reportNote"))}</p>
+        <button class="b2 sf-send" type="submit">${t(a("safety.send"))}</button>
+      </form>
+    </div>`,i.querySelector("[data-sf-form]").addEventListener("submit",async o=>{o.preventDefault();let s=o.currentTarget,n=s.querySelector(".sf-send");n.disabled=!0,n.setAttribute("aria-busy","true");try{await S({uid:e,reason:s.reason.value,note:s.note.value.trim(),message:r?.id??null}),$(i),f(t(a("safety.reported")),{icon:c("check")})}catch(m){u("refuse"),n.disabled=!1,n.removeAttribute("aria-busy"),f(t(a(/report:many/.test(m?.message)?"safety.tooMany":"safety.failed")),{icon:c("warn")})}}),i}async function N(e,l,r=q(e)){if(!r&&!confirm(a("safety.blockSure",{name:l})))return!1;try{return r?await M(e):(await x(e),v(e)!=="none"&&await g(e).catch(()=>{})),f(t(a(r?"safety.unblocked":"safety.blocked",{name:l})),{icon:c("check")}),!0}catch{return u("refuse"),f(t(a("safety.failed")),{icon:c("warn")}),!1}}function G(e,l,{blocked:r=q(e),extra:i=[],cls:o=""}={}){return A(e)?`<label class="icon-btn tiny gl-more ${o}" title="${t(a("chat.more"))}">${c("more")}
+    <select data-sf-menu data-uid="${t(e)}" data-name="${t(l)}" data-blocked="${r?1:""}" aria-label="${t(a("chat.moreFor",{name:l}))}">
+      <option value="" selected disabled hidden>${t(a("chat.more"))}</option>
+      ${[...i,["sf-report",a("safety.report")],["sf-block",a(r?"safety.unblock":"safety.block")]].map(([s,n])=>`<option value="${s}">${t(n)}</option>`).join("")}
+    </select></label>`:""}function I(e,{onPick:l=()=>{},onBlock:r=()=>{}}={}){e._sf||(e._sf=!0,e.addEventListener("change",async i=>{let o=i.target.closest?.("[data-sf-menu]");if(!o)return;let s=o.value,{uid:n,name:m}=o.dataset,y=!!o.dataset.blocked;o.value="",s==="sf-report"?D({uid:n,name:m}):s==="sf-block"?await N(n,m,y)&&r(n,!y):l(s,n)}))}export{q as a,D as b,N as c,G as d,I as e};

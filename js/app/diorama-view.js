@@ -38,7 +38,9 @@ import { loadLook, ownedIds } from './wardrobe-view.js';
 import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../core/wardrobe.js';
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
-import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubEmote, onClubRoom, refreshClubRoom, roomFailure, sendEmote } from './club-room-state.js';
+import { petOfHouse } from '../core/club-pets.js';
+import { openPet, openClubTrophies } from './club-pets-view.js';
+import { clubDoc, canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubEmote, onClubRoom, refreshClubRoom, roomFailure, sendEmote } from './club-room-state.js';
 import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs, notesUnseen, clubZone, sendMyZone } from './club-base-state.js';
 import { dayPeriod, myZone } from '../core/daylight.js';
 import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
@@ -477,6 +479,7 @@ const builderChar = (who) => ({ key: `mech-${who}`, model: `models/chars/mechani
 
 // the clubmates in the club room (syncPeople): user → { w: their walker, tag, at }
 const mates = new Map();
+const pets = new Map();   // the club's pets in the room: house id -> { w, tag, gl, key }
 const EVERYTHING = [...ALL_OUTFITS, ...SKINS.map((k) => k.id)];
 // the club room changed, or someone in it moved
 let roomTimer = 0;
@@ -789,6 +792,8 @@ export function wireDiorama(root, ctx) {
     return { slots, n: Math.min(trophiesShown().length, slots) };
   };
   const openItem = (it) => {
+    if (inTheClub && it?.opens === 'clubtrophies') { openClubTrophies(clubVisit()?.id ?? clubVisit() ?? clubState().board?.id); return; }
+    if (inTheClub && it?.opens === 'pet') { openPet(it.id, { lead: !clubVisit() && canEditClub() }); return; }
     if (inTheClub && clubVisit()) { if (it?.opens === 'level') openClubProfile(clubVisit()); return; }
     if (inTheClub && CLUB_OPENS[it?.opens]) { CLUB_OPENS[it.opens](); return; }
     if (it?.opens === 'missions') openMissionBoard(ctx);
@@ -948,6 +953,33 @@ export function wireDiorama(root, ctx) {
       m.tag.classList.toggle('is-away', !p.live);
     }
     syncTalk();
+  };
+  /** The club's pets (club-pets.js): one by each pet house set down in the club room, wandering round it, its name over it. */
+  const syncPets = (shown) => {
+    const doc = room === 'club' ? clubDoc() : null;
+    const want = shown && glOn() && room === 'club' && stage.gl?.pet ? Object.keys(placements).filter((id) => placements[id]?.room === room && petOfHouse(id)) : [];
+    const keyOf = (id) => `${placements[id].u},${placements[id].v},${placements[id].face || 'a'}`;
+    for (const [id, m] of pets) if (!want.includes(id) || m.gl !== stage.gl || m.key !== keyOf(id)) { m.w.dispose(); m.tag.remove(); pets.delete(id); }
+    for (const id of want) {
+      const p = petOfHouse(id); let m = pets.get(id);
+      if (!m) {
+        const g = gridFor(room); const pl = placements[id];
+        const fp = footprint(itemAt(id), pl.u, pl.v); const on = new Set(fp.map(([a, b]) => `${a},${b}`));
+        const ring = []; for (const [a, b] of fp) for (let du = -2; du <= 2; du++) for (let dv = -2; dv <= 2; dv++) { const q = [a + du, b + dv]; if (!on.has(`${q[0]},${q[1]}`) && !ring.some((r) => r[0] === q[0] && r[1] === q[1])) ring.push(q); }
+        const around = () => ring.filter(([a, b]) => g.free(a, b));
+        const start = around()[0]; if (!start) continue;
+        const body = stage.gl.pet(p.kind, p.size); if (!body) continue;
+        const tag = document.createElement('i'); tag.className = 'dg-name dg-pet-name'; namesLayer().append(tag);
+        const { ux } = tileVec(); const h = p.size * 1.5 + 0.4;
+        const named = { ...body, at: (u, v) => { body.at(u, v); const [x, y] = toWorld_(geom, ...Object.values(tileToPct(geom, u, v))); tag.style.transform = `translate(${x.toFixed(1)}px, ${(y - h * ux).toFixed(1)}px) scale(var(--job-inv, 1)) translate(-50%, -100%)`; } };
+        m = { key: keyOf(id), tag, gl: stage.gl, w: mountWalker(worldEl.querySelector('.dg-items'), { at: start, tile: tileVec(), char: { key: `pet-${p.kind}` }, still: reduced() || !p.walks, body: named,
+          toPx: (u, v) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))), grid: () => gridFor(room), around }) };
+        m.w.wander(p.walks);
+        pets.set(id, m);
+      }
+      const name = doc?.items?.[id]?.name || '';
+      m.tag.textContent = name; m.tag.hidden = !name;
+    }
   };
   // a soft ring where you sent them
   const ping = (u, v) => {
@@ -1172,6 +1204,7 @@ export function wireDiorama(root, ctx) {
     if (!inTheClub) { clubGone(); if (inVoice()) leaveVoice(); }
     syncBuilders(shown);
     syncPeople(shown);
+    syncPets(shown);
     const here = shown ? items.filter((it) => placements[it.id]?.room === room) : [];
     const chosen = shown && view.sel && placements[view.sel] ? itemAt(view.sel) : null;
     if (chosen) WE.clearWall();

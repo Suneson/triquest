@@ -111,9 +111,19 @@ async function put(part, value, key = null) {
 export function putClubItem(id, p) {
   const d = clubDoc(); if (!d || !canEditClub()) return;
   const items = { ...d.items };
+  const name = items[id]?.name;   // a pet's name stays with its house
   if (p) items[id] = { ...items[id], u: p.u, v: p.v, face: p.face || null }; else delete items[id];
   doc = { ...d, items };
-  put('item', p ? { u: p.u, v: p.v, face: p.face || null } : null, id);
+  put('item', p ? { u: p.u, v: p.v, face: p.face || null, ...(name ? { name } : {}) } : null, id);
+}
+/** Name the pet in this house ('' takes the name off). */
+export function namePet(id, name) {
+  const d = clubDoc(); const it = d?.items?.[id]; if (!it || !canEditClub()) return;
+  const { name: _was, ...rest } = it;
+  const next = name ? { ...rest, name } : rest;
+  doc = { ...d, items: { ...d.items, [id]: next } };
+  put('item', { u: next.u, v: next.v, face: next.face || null, ...(name ? { name } : {}) }, id);
+  emit('load');
 }
 /** The whole floor paint, or all the walls. */
 export function putClubPart(part, value) {

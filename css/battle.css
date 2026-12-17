@@ -377,3 +377,13 @@ body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
 .bd-fold[open] > summary { margin-bottom: 8px; }
 .bd-month > .b2 + .bd-fold { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .bd-fold > summary .ic { transition: none; } }
+
+/* the week's three parts as ribbons under the days: red for the boss days, gold for the call (prep), green for the race weekend */
+.rc-phases { grid-column: 1 / 2; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+.rc-phases span { position: relative; display: grid; place-items: center; min-height: 22px; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 900 11px/1 var(--font-header); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .3); opacity: .7;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%); }
+.rc-phases .is-boss { background: linear-gradient(#E0564B, #B5352E); }
+.rc-phases .is-prep { background: linear-gradient(#F5C84E, #D89A1C); color: #4A2E05; text-shadow: none; }
+.rc-phases .is-race { background: linear-gradient(#45B06A, #2E8A50); }
+.rc-phases .is-now { opacity: 1; }

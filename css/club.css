@@ -262,3 +262,18 @@
 .cb-mic-n { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #fff; color: #1B6B3A; font: 900 12px/20px var(--font-header); font-style: normal; text-align: center; box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
 .dg-name.is-talking { box-shadow: 0 0 0 3px #5FD48A; }
 @media (prefers-reduced-motion: reduce) { .cb-mic.is-talking { transition: none; } }
+
+/* the room's edit tray, like the club shop: a cream sheet, items on white tiles, a tan switch with the open side in navy,
+   and Done as a solid green button with words in the heading font (not translucent navy glass) */
+.fp-tray { background: #F1ECE1; color: #16264D; border-radius: 20px; box-shadow: 0 0 0 3px #E3D8C2, 0 10px 24px rgba(4, 12, 32, .45); }
+.fp-tabs { background: #E3DACA; }
+.fp-tab { color: #55617E; opacity: 1; font-family: var(--font-header); font-weight: 900; }
+.fp-tab.is-on { background: #16264D; color: #fff; box-shadow: 0 2px 0 #0A1530; }
+.fp-mat { background: #fff; border: 2px solid transparent; box-shadow: 0 2px 0 #D2C6AE; color: #16264D; }
+.fp-mat img { box-shadow: none; }
+.fp-mat.is-on { border-color: #2E9E5B; background: #EAF6EE; }
+.fp-tray p, .fp-tray .fp-hint { color: #55617E; }
+.fp-tool { border-color: #D2C6AE; background: #fff; color: #16264D; }
+.fp-tool.is-on { border-color: #2E9E5B; background: #EAF6EE; }
+.fp-done { background: linear-gradient(#4CC46F, #2E9E5B); font-family: var(--font-header); text-shadow: 0 1px 0 #1B6B3A; box-shadow: 0 4px 0 #1B6B3A; }
+.fp-done:active { transform: translateY(3px); box-shadow: 0 1px 0 #1B6B3A; }

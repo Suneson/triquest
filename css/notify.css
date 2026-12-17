@@ -72,3 +72,10 @@ body .bell-btn.bell-btn.bell-btn.bell-btn {
 
 @media (prefers-reduced-motion: reduce) { .bell-btn.bell-btn.ring { animation: none; } }
 body.rm .bell-btn.bell-btn.ring { animation: none; }
+
+/* the gear beside the bell: Settings, painted to match */
+body .bell-btn.gear-btn.bell-btn.bell-btn { background-image: url('../icons/UI/notify/gear-button.webp'); }
+.brand .header-actions { gap: 6px; }
+.brand > :first-child { max-width: min(138px, 36vw); }
+.brand > :first-child img { max-width: 100%; height: auto; }
+@media (max-width: 359px) { .brand .header-actions .lvl-chip { display: none; } }

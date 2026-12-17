@@ -138,3 +138,38 @@ body.chat-mode .rm-card .cur-amt.is-coins b { color: #7A4A00; text-shadow: none;
 @media (max-height: 620px) { .plo { height: 420px; } }
 @media (prefers-reduced-motion: reduce) { .plo-char, .rb-me { transition: opacity 120ms; translate: none !important; } }
 body.rm :is(.plo-char, .rb-me) { transition: opacity 120ms; translate: none !important; }
+
+/* ---- Ranks, with colour (17 Dec): it was nine parts blue. Now like the Journal: cream boards on the blue wall, each sport in its
+   own colour, gold for the prize, a green turf under the podium, and medal colours on the steps ---------------------------- */
+.bd { --run: #E2603A; --bike: #2E9E5B; --swim: #1896B8; --tri: #7656D0; --lvl: #D79A1C; }
+.bd-seg:not(.is-what):not(.is-span) { background: #F1ECE1; box-shadow: inset 0 -2px 0 rgba(140, 120, 84, .25); }
+.bd-seg:not(.is-what):not(.is-span) button { color: #55617E; text-shadow: none; }
+.bd-seg:not(.is-what):not(.is-span) button[aria-pressed="true"] { background: #16264D; color: #fff; text-shadow: none; box-shadow: 0 2px 0 #0A1530; }
+.bd-seg.is-what { background: rgba(10, 24, 54, .55); }
+.bd-seg.is-what button { --c: var(--lvl); color: #DCE6F6; }
+.bd-seg.is-what button .ic { color: var(--c); }
+.bd-seg.is-what button[data-bd-what="run"] { --c: var(--run); } .bd-seg.is-what button[data-bd-what="bike"] { --c: var(--bike); }
+.bd-seg.is-what button[data-bd-what="swim"] { --c: var(--swim); } .bd-seg.is-what button[data-bd-what="tri"] { --c: var(--tri); }
+.bd-seg.is-what button[aria-pressed="true"] { background: var(--c); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), 0 3px 0 rgba(0, 0, 0, .3); }
+.bd-seg.is-what button[aria-pressed="true"] .ic { color: #fff; }
+
+.rb { border-radius: 18px; background: #F7F4EE; box-shadow: 0 0 0 3px #E3D8C2, 0 10px 20px rgba(8, 25, 60, .4); }
+.rb::after { content: none; }
+.rb-season { margin: 0; padding: 10px 14px; border-radius: 18px 18px 0 0; background: linear-gradient(#FFE08A, #F2BC3E); color: #4A2E05; box-shadow: inset 0 -2px 0 rgba(140, 90, 10, .3); }
+.rb-season b, .rb-season small, .rb-season small b { color: #4A2E05; }
+.bd-seg.is-span { margin: 10px 12px 0; background: #ECE5D6; box-shadow: none; }
+.bd-seg.is-span button { color: #55617E; text-shadow: none; }
+.bd-seg.is-span button[aria-pressed="true"] { background: #fff; color: #16264D; text-shadow: none; box-shadow: 0 2px 0 #D2C6AE; }
+.rb-stage { margin: 10px 12px 0; border-radius: 14px 14px 0 0; background: repeating-linear-gradient(90deg, #3FA866 0 26px, #379A5C 26px 52px); }
+.rb > #lb-body:first-child .rb-stage { border-radius: 14px 14px 0 0; }
+.rb-stage .rb-pod > b { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.rb-pod .rb-step, .rb-pod.is-r1 .rb-step, .rb-pod.is-r2 .rb-step, .rb-pod.is-r3 .rb-step { background: #FBF8F1; border-radius: 10px 10px 0 0; box-shadow: inset 0 6px 0 var(--medal, #C9CED8); color: #16264D; }
+.rb-pod.is-r1 { --medal: #F2BC3E; } .rb-pod.is-r2 { --medal: #BFC7D3; } .rb-pod.is-r3 { --medal: #D08A54; }
+.rb-pod .rb-step i { color: #8A5A12; }
+.rb-h { color: #55617E; background: #ECE5D6; border: 0; border-image: none; }
+.rb-chase { background: #F7F4EE; }
+.rb-me { background: #fff; border: 0; border-image: none; color: #16264D; box-shadow: 0 0 0 3px #2E9E5B, 0 8px 16px rgba(8, 25, 60, .35); filter: none; }
+.rb-me :is(b, .rb-n, .rb-xp) { color: #16264D; }
+.rb .bd-seg.is-span { margin: 10px 12px 0; padding: 4px; border-radius: 12px; background: #ECE5D6; }
+.rb .bd-seg.is-span button { color: #55617E; text-shadow: none; }
+.rb .bd-seg.is-span button[aria-pressed="true"] { background: #fff; color: #16264D; text-shadow: none; box-shadow: 0 2px 0 #D2C6AE; }

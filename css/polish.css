@@ -445,3 +445,19 @@ body [data-gset-name] b { text-transform: none; }
 
 /* your athlete is out training (diorama-view.js awayNote): a pill at the top of the club room / a friend's base */
 .dg-away { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 120px); transform: translateX(-50%); z-index: 6; margin: 0; padding: 8px 16px; border-radius: 999px; background: rgba(22, 38, 77, 0.88); color: #fff; font-weight: 700; font-size: var(--fs-md); white-space: nowrap; pointer-events: none; }
+
+/* sheet tops, calmer (17 Dec): the header is the sheet's own cream, the title in navy, and Close is a small round button on the right
+   (where phones put it) instead of a red tile on a navy bar */
+.layer > .modal:not(.sc-info-sheet) > .sh-head, .layer > .fh-screen:not(.is-shop) > .sh-head {
+  --fg: #16264D; --muted: #55617E; color: #16264D; background: #F1ECE1; box-shadow: none; border-bottom: 1px solid rgba(185, 169, 133, .45); }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop)) > .sh-head .sh-title { color: #16264D; font-weight: 900; }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop)) > .sh-head .sh-title > .ic { color: #C8901A; }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop), .ob-screen) :is(.sh-lead, .fh-back) {
+  width: 40px; height: 40px; border-radius: 50%; color: #16264D; background: #E3DACA; box-shadow: inset 0 -2px 0 rgba(140, 120, 84, .3); }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop), .ob-screen) :is(.sh-lead, .fh-back) .ic { width: 18px; height: 18px; }
+.layer > .modal:not(.sc-info-sheet) > .sh-head--close .sh-lead { order: 9; margin-left: auto; background: #E3DACA; box-shadow: inset 0 -2px 0 rgba(140, 120, 84, .3); }
+.layer > .modal:not(.sc-info-sheet) > .sh-head--close .sh-act:empty { display: none; }
+.layer :is(.modal, .fh-screen) :is(.sh-lead, .fh-back):active { transform: scale(.94); }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop)) > .sh-head :is(.sh-title, .sh-title-text) { text-shadow: none; }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop), .ob-screen) :is(.sh-lead, .fh-back) { border: 0; outline-offset: 2px; }
+.layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop), .ob-screen) :is(.sh-lead, .fh-back)::before, .layer :is(.modal:not(.sc-info-sheet), .fh-screen:not(.is-shop), .ob-screen) :is(.sh-lead, .fh-back)::after { content: none; }

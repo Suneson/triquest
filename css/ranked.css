@@ -340,3 +340,9 @@ body.rm :is(.rk-bg img.is-new, .rk-pick) { animation: none; }
 [data-rk-body] .rk-filter { border-radius: 999px; background: rgba(10, 24, 56, .55); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
 [data-rk-body] .rk-filter button { border-radius: 999px; min-height: 40px; }
 [data-rk-body] .rk-filter button[aria-pressed="true"] { box-shadow: 0 2px 0 #B9A684; }
+
+/* Find match and its quiet partner: posting a duel is a cream button with a flag and a word, not a blue tile with a plus */
+.rk-go .rk-post { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 64px; padding: 6px 10px; border: 0; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(#FDFBF6, #E9E2D2); color: #16264D; font: 900 12px/1 var(--font-header); box-shadow: 0 4px 0 #B9A684, 0 6px 12px rgba(4, 12, 32, .35); }
+.rk-go .rk-post .ic { width: 22px; height: 22px; color: #D0432F; }
+.rk-go .rk-post:active { transform: translateY(3px); box-shadow: 0 1px 0 #B9A684; }

@@ -3947,3 +3947,12 @@ es.chat.msgPh = 'Mensaje';
 
 // voice chat in the club room (voice.js)
 es.voice = { join: 'Habla con tu club (voz)', leave: 'Salir del chat de voz', denied: 'Permite el micrófono para hablar con tu club.' };
+
+// the Battle week's three parts, as ribbons under the days
+es.rc.phase = { boss: 'Días de jefe', prep: 'Prepara', race: 'Carrera del finde' };
+
+// the gear at the top: Settings, one tap from every tab
+es.nav.settings = 'Ajustes';
+Object.assign(es.voice, { setTitle: 'Chat de voz', setAsk: 'Permitir micro', setOn: 'Micro permitido', setOff: 'Micro bloqueado', setNote: 'Habla con tu club en la sala del club: toca el micro verde junto a la burbuja del chat. ¿Bloqueado? Activa el micrófono para esta app en los ajustes del móvil.' });
+es.clubRoom.open = 'Abrir';
+es.ranked.postShort = 'Publicar';

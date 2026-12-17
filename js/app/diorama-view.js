@@ -1133,7 +1133,7 @@ export function wireDiorama(root, ctx) {
     if (chosen) WE.clearWall();
     worldEl.querySelector('.dg-cells').innerHTML = chosen ? footprint(chosen, placements[view.sel].u, placements[view.sel].v).map(([a, b]) => poly(boxCorners(geom, a, b), 'dg-cell is-ok')).join('') : '';
     const ar = worldEl.querySelector('.dg-arrows');
-    ar.innerHTML = chosen ? arrows(geom, chosen, placements[view.sel]) : '';
+    ar.innerHTML = chosen && (!inTheClub || canEditClub()) ? arrows(geom, chosen, placements[view.sel]) : '';
     ar.style.display = '';
     drawWallSel();
     root.querySelector('[data-dg]')?.classList.toggle('has-sel', !!chosen || WE.wallSel(geom).length > 0);
@@ -1232,9 +1232,9 @@ export function wireDiorama(root, ctx) {
       menu.hidden = !chosen;
       if (chosen) {
         menu.querySelector('[data-dg-menu-name]').textContent = chosen.core ? `${itemName(chosen.id)} · ${t('loop.quad.lv', { n: buildingLevel(HALL) })}` : itemName(chosen.id);
-        menu.querySelector('[data-dg-rot]').hidden = !chosen.faces;
+        menu.querySelector('[data-dg-rot]').hidden = !chosen.faces || (inTheClub && !canEditClub());
         menu.querySelector('[data-dg-scene]').hidden = inTheClub || chosen.id !== 'hall-statue';
-        menu.querySelector('[data-dg-sit]').hidden = true;   // in the club you sit by tapping a seat
+        menu.querySelector('[data-dg-sit]').hidden = !(inTheClub && canSit(chosen.id));
         const sizeBox = menu.querySelector('[data-dg-sizebox]');
         if (sizeBox) {
           sizeBox.hidden = !view.sizing;
@@ -1243,14 +1243,14 @@ export function wireDiorama(root, ctx) {
         }
         const upBtn = menu.querySelector('[data-dg-up]');
         upBtn.hidden = !upTarget(chosen);
-        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core || !!chosen.fixed || !!visiting();
+        menu.querySelector('[data-dg-stash]').hidden = !!chosen.core || !!chosen.fixed || !!visiting() || (inTheClub && !canEditClub());
         if (upTarget(chosen)) {
           const job = buildingJob(jobTarget(chosen));
           upBtn.querySelector('img').src = `icons/Builders/face-${job?.who || 'blue'}.webp`;
           upBtn.querySelector('b').textContent = job ? timeLeft(job.left) : '';
         }
         const open = menu.querySelector('[data-dg-open]');
-        open.hidden = !chosen.opens || inTheClub;
+        open.hidden = !chosen.opens || (inTheClub && !CLUB_OPENS[chosen.opens]);
         if (visiting()) {
           // a visitor only looks; a friend let in may recover in the host's machines
           for (const k of ['rot', 'scene', 'sit', 'up']) menu.querySelector(`[data-dg-${k}]`).hidden = true;
@@ -1260,7 +1260,11 @@ export function wireDiorama(root, ctx) {
         }
         // being upgraded: its Open button is greyed (a tap still says why)
         open.classList.toggle('is-off', !!(upTarget(chosen) && chosen.id !== HALL && buildingJob(chosen.id)));
-        if (chosen.opens === 'drill' || chosen.opens === 'recovery') {
+        if (inTheClub && CLUB_OPENS[chosen.opens]) {
+          const label = t('clubRoom.open'); const pic = worldEl.querySelector(`[data-item="${chosen.id}"] img`);
+          open.querySelector('img').src = pic?.dataset.glSrc || pic?.getAttribute('src') || 'icons/UI/club/clubs.webp';
+          open.querySelector('span').textContent = label; open.querySelector('b').textContent = ''; open.setAttribute('aria-label', label);
+        } else if (chosen.opens === 'drill' || chosen.opens === 'recovery') {
           const label = t(chosen.opens === 'drill' ? 'drill.menu' : 'drill.menuRec');
           open.querySelector('img').src = chosen.opens === 'drill' ? `icons/UI/sports/sport-${{ swim: 'swim', bike: 'bike' }[drillOfItem(chosen.id)] || 'run'}.webp` : 'icons/UI/sports/sport-locker.webp';
           open.querySelector('span').textContent = label;
@@ -1474,7 +1478,7 @@ export function wireDiorama(root, ctx) {
     haptic('select');
     baseSfx.warm();
     baseSfx.play('item-select');
-    say(t('cp.selHint', { name: itemName(id) }));
+    say(inTheClub && !canEditClub() ? itemName(id) : t('cp.selHint', { name: itemName(id) }));
     el?.focus({ preventScroll: true });
   };
   const dropWall = () => { if (!WE.wallSel(geom).length) return false; WE.clearWall(); draw(); say(''); return true; };
@@ -1535,7 +1539,7 @@ export function wireDiorama(root, ctx) {
     return c.cells.some(([a, b]) => wall(a, b)) ? { ...c, ok: false, reason: 'occupied' } : c;
   };
   const nudge = (dir) => {
-    const id = view.sel; if (!id) return;
+    const id = view.sel; if (!id || (inTheClub && !canEditClub())) return;
     const it = itemAt(id); const p = placements[id];
     const to = { room, u: p.u + (dir === '+u' ? 1 : dir === '-u' ? -1 : 0), v: p.v + (dir === '+v' ? 1 : dir === '-v' ? -1 : 0) };
     const c = fits(it, to.u, to.v);
@@ -1651,7 +1655,7 @@ export function wireDiorama(root, ctx) {
     if (itemEl && e.target.closest(TAP_TARGETS)) swallow = true;
     // a tap on a building has to reach its button, so the viewport takes the finger only once it moves
     if (!e.target.closest(TAP_TARGETS)) vp.setPointerCapture?.(e.pointerId);
-    if (itemEl && itemEl.dataset.item === view.sel && !visiting()) {
+    if (itemEl && itemEl.dataset.item === view.sel && !visiting() && (!inTheClub || canEditClub())) {
       // caught where it is, even on its way to its tile; the finger keeps the point it took it by
       const pos = stopSettle() || placements[view.sel]; const f = floorAt(e.clientX, e.clientY);
       g = { mode: 'drag', id: view.sel, it: itemAt(view.sel), el: itemEl, from: placements[view.sel], at: placements[view.sel], pos: { u: pos.u, v: pos.v }, off: { u: pos.u - f.u, v: pos.v - f.v }, trail: [], ok: true, x0: e.clientX, y0: e.clientY, moved: false };
@@ -1763,8 +1767,11 @@ export function wireDiorama(root, ctx) {
     if (done.mode === 'pan' && !done.moved) {
       if (!editing() && (done.wall || done.item)) {
         // the club's room: you use things; moving them is the leaders' Edit layout
+        // a tap picks it up: its bounce and its menu (Open, Sit; and for owners and co-leaders the arrows to move it)
         const it = done.item && itemAt(done.item);
-        if (it?.opens) { haptic('tick'); openItem(it); } else if (it && canSit(it.id)) sitOn(it.id);
+        if (it && inTheClub && !clubVisit()) { if (view.sel === it.id) deselect(); else { WE.clearWall(); select(it.id); } }
+        else if (it?.opens) { haptic('tick'); openItem(it); } else if (it && canSit(it.id)) sitOn(it.id);
+        else if (view.sel) deselect();
         else { const at = paintTile(e); walkTo(at.u, at.v); }
       } else if (done.wall) {
         view.sel = null; WE.selectWall(geom, done.wall); haptic('select'); baseSfx.warm(); baseSfx.play('item-select');
@@ -1785,14 +1792,14 @@ export function wireDiorama(root, ctx) {
   vp.onwheel = (e) => { e.preventDefault(); zoomAt(view.v.s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); };
   vp.onkeydown = (e) => {
     const itemEl = e.target.closest?.('[data-item]');
-    if ((e.key === 'Enter' || e.key === ' ') && itemEl) { e.preventDefault(); if (editing()) select(itemEl.dataset.item); else openItem(itemAt(itemEl.dataset.item)); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && itemEl) { e.preventDefault(); if (editing() || (inTheClub && !clubVisit())) select(itemEl.dataset.item); else openItem(itemAt(itemEl.dataset.item)); return; }
     if (e.key === 'Escape' && dropWall()) { e.preventDefault(); e.stopPropagation(); return; }
     if (!view.sel) return;
     const dir = { ArrowRight: '+u', ArrowLeft: '-u', ArrowDown: '+v', ArrowUp: '-v' }[e.key];
     if (dir) { e.preventDefault(); nudge(dir); worldEl.querySelector(`[data-item="${view.sel}"]`)?.focus({ preventScroll: true }); }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); deselect(); }
   };
-  worldEl.onclick = (e) => { const it = e.target.closest('[data-item]'); if (it && e.detail === 0) { if (editing()) select(it.dataset.item); else openItem(itemAt(it.dataset.item)); } };
+  worldEl.onclick = (e) => { const it = e.target.closest('[data-item]'); if (it && e.detail === 0) { if (editing() || (inTheClub && !clubVisit())) select(it.dataset.item); else openItem(itemAt(it.dataset.item)); } };
 
   root.querySelector('[data-dg-open]').onclick = (e) => { e.stopPropagation(); haptic('tick'); openItem(view.sel && itemAt(view.sel)); };
   root.querySelector('[data-dg-wmenu]').onclick = (e) => {

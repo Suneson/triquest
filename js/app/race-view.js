@@ -88,7 +88,8 @@ export function mountRace(host, src) {
     const dow = (new Date(nowMs()).getUTCDay() + 6) % 7;   // Monday 0
     const at = s.phase === 'done' ? 7 : ['call', 'ready'].includes(s.phase) ? (src.practice ? 3 : Math.min(3, dow)) : ['fog', 'count'].includes(s.phase) ? 6 : 4 + Math.min(2, Math.floor(h / 24));
     const days = [['mon', 'boss'], ['tue', 'boss'], ['wed', 'boss'], ['thu', 'call'], ['fri', 'go'], ['sat', 'race'], ['sun', 'finish']];
-    return `<div class="rc-week"><ol>${days.map(([d, k], i) => `<li class="${i < at ? 'is-past' : i === at ? 'is-now' : ''}"${i === at ? ' aria-current="date"' : ''}><b>${esc(t(`rc.day.${d}`))}</b><span>${i < at ? svg('check') : ''}${esc(t(`rc.week.${k}`))}</span></li>`).join('')}</ol>${info()}</div><!--wk-->`;
+    return `<div class="rc-week"><ol>${days.map(([d, k], i) => `<li class="${i < at ? 'is-past' : i === at ? 'is-now' : ''}"${i === at ? ' aria-current="date"' : ''}><b>${esc(t(`rc.day.${d}`))}</b><span>${i < at ? svg('check') : ''}${esc(t(`rc.week.${k}`))}</span></li>`).join('')}</ol>${info()}
+      <div class="rc-phases" aria-hidden="true">${[['boss', 1, 4], ['prep', 4, 5], ['race', 5, 8]].map(([k, a, b]) => `<span class="is-${k}${at >= a - 1 && at < b - 1 ? ' is-now' : ''}" style="grid-column:${a}/${b}">${esc(t(`rc.phase.${k}`))}</span>`).join('')}</div></div><!--wk-->`;
   };
 
   // ---- the scoreboard ----

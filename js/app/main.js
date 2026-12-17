@@ -729,6 +729,8 @@ function openSettings() {
         ${langToggle()}
         <button type="button" class="row-btn" data-set-do="checkin">${svg('pin')} <span>${t('checkin.settingsLabel')}</span><span class="spacer"></span><b>${s.gymCheckin ? t('checkin.stateOn') : t('checkin.stateOff')}</b></button>
         <button type="button" class="row-btn" data-action="open-game-settings">${svg('sound')} <span>${t('gameSet.title')}</span><span class="spacer"></span><b>${t('gameSet.hint')}</b></button>
+        <button type="button" class="row-btn" data-voice-mic>${svg('chat')} <span>${t('voice.setTitle')}</span><span class="spacer"></span><b data-voice-state>${t('voice.setAsk')}</b></button>
+        <p class="muted small">${t('voice.setNote')}</p>
         <label class="toggle"><span>${svg('flag')} ${t('chx.directSetting')}</span><input type="checkbox" data-set="directChallenges" ${s.directChallenges === false ? '' : 'checked'}></label>
         <p class="muted small">${t('chx.directSettingNote')}</p>
         <label class="field"><span>${t('main.units')}</span><select data-set="units"><option value="metric" ${s.units === 'metric' ? 'selected' : ''}>${t('main.metric')}</option><option value="imperial" ${s.units === 'imperial' ? 'selected' : ''}>${t('main.imperial')}</option></select></label>
@@ -803,6 +805,13 @@ function openSettings() {
     store.setSetting('packing', packing);
   }));
   wireAdminTools(root);
+  // voice chat: ask for the microphone here, ahead of the club room (the mic is not kept on: it is let go at once)
+  const micState = root.querySelector('[data-voice-state]');
+  navigator.permissions?.query({ name: 'microphone' }).then((p) => { if (p.state === 'granted' && micState) micState.textContent = t('voice.setOn'); }).catch(() => {});
+  root.querySelector('[data-voice-mic]')?.addEventListener('click', async () => {
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((x) => x.stop()); if (micState) micState.textContent = t('voice.setOn'); }
+    catch { if (micState) micState.textContent = t('voice.setOff'); }
+  });
   root.querySelector('[data-reports]')?.addEventListener('click', () => import('./reports-view.js').then((m) => m.openReports()));
   root.querySelector('[data-coffee-reset]')?.addEventListener('click', () => import('./coffee-view.js').then((m) => {
     m.resetCoffeeForTesting(); toast(t('coffee.adminResetDone'));

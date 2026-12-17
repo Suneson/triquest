@@ -129,23 +129,6 @@ body.chat-mode .ch-compose .rm-ch-btn { grid-column: 1; grid-row: 1; align-self:
 @media (prefers-reduced-motion: reduce) { body.chat-mode .ch-compose .ch-send { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { body.chat-mode .ch-compose { background: #0E1E42; } }
 
-/* Chat (General | Direct | Club) and Battle (1v1 | Club race) switch like the Journal's: one dark track, the open side a cream pill */
-body .ch-seg, body .bt-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; margin: 0 0 12px;
-  border: 0; border-radius: 999px; background: #16264D; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); min-height: 0; height: auto; }
-body .ch-seg .ch-seg-btn, body .bt-tabs .game-tab { position: relative; isolation: isolate; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; height: auto; min-width: 0; padding: 0 8px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: #D8E5F8;
-  font: 850 15px/1.1 var(--font-header); text-shadow: none; transform: none; cursor: pointer; transition: color 180ms ease; }
-body .ch-seg .ch-seg-btn::after, body .bt-tabs .game-tab::after { content: none; }
-body .ch-seg .ch-seg-btn img, body .bt-tabs .game-tab img { width: 28px; height: 28px; margin: 0; object-fit: contain; flex: none; position: static; transform: none; }
-body .ch-seg .ch-seg-btn span, body .bt-tabs .game-tab span { position: static; margin: 0; font: inherit; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body .ch-seg .ch-seg-btn:is(.on, [aria-selected="true"]), body .bt-tabs .game-tab:is(.active, [aria-selected="true"]) { color: #16264D; background: none; }
-body .ch-seg .ch-seg-btn:is(.on, [aria-selected="true"])::before, body .bt-tabs .game-tab:is(.active, [aria-selected="true"])::before { content: ""; position: absolute; inset: 0; z-index: -1;
-  border-radius: inherit; background: linear-gradient(#FDFBF6, #E9E2D2); box-shadow: 0 2px 0 #0A1530; }
-body .ch-seg .ch-seg-btn:active, body .bt-tabs .game-tab:active { transform: translateY(1px); }
-body .ch-seg .ch-seg-n { position: static; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #CC2F2C; color: #fff; font: 800 12px/1 var(--font-header); }
-body .ch-seg .ch-seg-btn:focus-visible, body .bt-tabs .game-tab:focus-visible { outline: 3px solid #6CB4FF; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { body .ch-seg .ch-seg-btn, body .bt-tabs .game-tab { transition: none; } }
-
 /* Club chat, calmer: the club's header is a cream card (like the Journal's), so the screen is not blue on blue on blue */
 body.chat-mode .cl-head { background: linear-gradient(#FDFBF6, #EEE7D8); color: #16264D; box-shadow: 0 3px 0 #B9A684, 0 8px 16px -8px rgba(4, 12, 32, .5); }
 body.chat-mode .cl-head-txt b { color: #16264D; text-shadow: none; }
@@ -153,6 +136,18 @@ body.chat-mode .cl-head-txt small { color: #8A5A12; }
 body.chat-mode .cl-head-go { color: #2F5FC4; }
 body.chat-mode .cl-banner .cl-enter { background: #16264D; color: #fff; text-shadow: none; box-shadow: 0 3px 0 #0A1530; }
 body.chat-mode .cl-banner .cl-enter:active { transform: translateY(2px); box-shadow: 0 1px 0 #0A1530; }
-body .ch-seg .ch-seg-n { position: absolute; top: 2px; left: calc(50% - 30px); min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; box-shadow: 0 0 0 2px #16264D; }
-body .ch-seg .ch-seg-btn { gap: 5px; padding: 0 6px; font-size: 14px; }
-body .ch-seg .ch-seg-btn img { width: 26px; height: 26px; }
+
+/* the bar, as it was: only the open tab shows its name, and its picture grows; the others are pictures alone.
+   Everything moves with transform and opacity, so the glide between tabs stays smooth */
+.tabs .tab .tab-img, .tabs .tab.active .tab-img { width: 40px; height: 40px; transform: translateY(7px) scale(1); transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.tabs .tab.active .tab-img { transform: translateY(-3px) scale(1.18); }
+.tabs .tab .tab-lbl, .tabs .tab:not(.active) .tab-lbl { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; opacity: 0; transform: translateY(6px);
+  transition: opacity 160ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.tabs .tab.active .tab-lbl { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tabs .tab .tab-img, .tabs .tab .tab-lbl { transition: opacity 160ms ease; } }
+
+/* typing: the send button always sits on top of the box, and the bar of tabs steps aside while the keyboard is up */
+body.chat-mode .ch-compose .ch-send { position: relative; z-index: 2; }
+body.chat-mode:has(.ch-compose:focus-within) .app > .tabs { visibility: hidden; }
+body.chat-mode:has(.ch-compose:focus-within) .app::after { content: none; }
+body.chat-mode .ch-compose:focus-within { bottom: 0 !important; padding-bottom: 8px; }

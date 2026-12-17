@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vehicle lab</title>
+<style>
+  body { margin: 0; background: #c0c0c0; font: 14px system-ui; }
+  canvas { display: block; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 10px; justify-content: center; }
+  button { font: inherit; padding: 8px 12px; border: 0; border-radius: 10px; background: #16264D; color: #F1ECE1; }
+  button.on { background: #CFC4AE; color: #16264D; }
+</style></head>
+<body>
+<div id="bar"><button data-m="walk" class="on">spin</button><button data-m="still">still</button></div>
+<script type="module">
+// tools/pet-lab.html: delivery vehicles per club skin (models/vehicles, Tripo), side by side at one length.
+import { loadThree } from '../js/app/runner3d.js';
+const L = await loadThree(); const { THREE } = L;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(devicePixelRatio); document.body.append(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#c0c0c0');
+scene.add(new THREE.HemisphereLight('#fff', '#667', 2.4)); const sun = new THREE.DirectionalLight('#fff', 1.6); sun.position.set(1, 2, 3); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50); cam.position.set(0, 2.6, 6.5 * Math.max(1, 1.6 / (innerWidth / innerHeight))); cam.lookAt(0, 0.4, 0);
+const PETS = ['beach','estate','cyber','candy','newyork','noir','japan','egypt','dutch','gondola'].map((n) => [n, 0.7]);   /* length in metres */
+const load = (n) => new Promise((res, rej) => { const l = new L.GLTFLoader(); l.setMeshoptDecoder(L.MeshoptDecoder); l.load(`../models/vehicles/veh-${n}.glb`, res, undefined, rej); });
+const gl = await Promise.all(PETS.map(([n]) => load(n)));
+const roots = []; const mixers = gl.map((g, i) => {
+  const root = g.scene; root.rotation.y = Math.PI + 0.6; root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root); const h = Math.max(box.max.x - box.min.x, box.max.z - box.min.z); const k = PETS[i][1] / h;
+  root.scale.setScalar(k); root.position.set(-2.4 + (i % 5) * 1.2, -box.min.y * k, i < 5 ? -0.6 : 0.6); scene.add(root);
+  roots.push(root); return { update: (dt) => { root.rotation.y += dt * 0.5; } };
+});
+let still = false;
+for (const b of document.querySelectorAll('#bar button')) b.onclick = () => { still = b.dataset.m === 'still'; for (const x of b.parentNode.children) x.classList.toggle('on', x === b); };
+const clock = new THREE.Clock();
+r.setAnimationLoop(() => { const dt = clock.getDelta(); if (!still) for (const m of mixers) m.update(dt); r.render(scene, cam); });
+</script>
+</body></html>

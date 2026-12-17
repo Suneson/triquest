@@ -3991,3 +3991,14 @@ es.clubBase.ch = { title: 'Desafío', how: 'Corre contra este club en la próxim
   btn: 'Desafiar a una carrera', sent: 'Desafío enviado a {name}', waiting: 'Desafío enviado. Esperando su respuesta.', theyAsked: 'Os han desafiado. Responde en la página de la carrera de clubes.',
   on: 'Hecho: corréis juntos la próxima', busy: 'Tu club ya ha aceptado una carrera esta semana.', leaders: 'Solo los líderes envían y responden desafíos.',
   win: 'Ganar +{n}', loss: 'Perder -{n}', inbox: 'Desafíos', yes: 'Aceptar', no: 'Rechazar' };
+// chat de voz: estados del micro, la lista de voz, la ayuda del micro (17 dic)
+Object.assign(es.voice, { mute: 'Silenciar tu micro', unmute: 'Abrir tu micro', list: '{n} en el chat de voz: quién habla', title: 'Chat de voz', you: 'Tú',
+  how: 'Toca el micro para silenciarlo o abrirlo. Silencia a quien quieras solo para ti: no lo sabrá.', hushBtn: 'Silenciar', hushed: 'Silenciado', hush: 'Silenciar a {name} para ti', hear: 'Volver a oír a {name}',
+  help: { title: 'Permite el micrófono', why: 'Tu móvil está bloqueando el micro para Sprint Ville, así que tu club no te oye. Actívalo y vuelve a intentarlo.',
+    iosApp: 'Abre los Ajustes del iPhone|Baja y toca Sprint Ville|Activa Micrófono|Vuelve aquí y toca Reintentar',
+    iosWeb: 'Toca el botón aA de la barra de direcciones|Toca Ajustes del sitio web|Pon Micrófono en Permitir|Vuelve aquí y toca Reintentar',
+    androidApp: 'Abre los Ajustes del móvil y luego Aplicaciones|Toca Sprint Ville y luego Permisos|Permite Micrófono|Vuelve aquí y toca Reintentar',
+    web: 'Toca el candado o el icono de ajustes junto a la dirección|Pon Micrófono en Permitir|Vuelve aquí y toca Reintentar',
+    open: 'Abrir Ajustes', again: 'Reintentar', still: 'El micro sigue bloqueado. Revisa los pasos y vuelve a intentarlo.' } });
+// avisos sobre objetos de la sala: solo lo que no has visto (17 dic)
+Object.assign(es.clubBase, { alert: { turn: 'Te toca mover en el ajedrez', note: 'Nota nueva en la pizarra' } });

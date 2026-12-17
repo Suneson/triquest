@@ -140,6 +140,10 @@ create or replace function public.my_club_challenges() returns json language sql
   where public.my_club_id() in (x.from_club, x.to_club) and x.week = public.club_challenge_week() and x.status <> 'declined';
 $$;
 
+-- a club's profile says its league points, so a leader can see what a win or a loss would move
+select pg_temp.patch('public.club_visit(bigint)'::regprocedure,
+  $x$'count', (select count(*)$x$, $x$'points', public.club_points(p_club), 'count', (select count(*)$x$);
+
 -- pairing: an agreed challenge pairs first, whatever the rating band; a club in one isn't taken by anyone else
 select pg_temp.patch('public.bluff_pair(date)'::regprocedure,
   $x$where p.club <> me.club and p.n = me.n and p.n >= 3 and p.sport = me.sport and p.foe = 'club' and me.foe = 'club'

@@ -3994,3 +3994,14 @@ en.clubBase.ch = { title: 'Challenge', how: 'Race this club in the next club rac
   btn: 'Challenge to a race', sent: 'Challenge sent to {name}', waiting: 'Challenge sent. Waiting for their answer.', theyAsked: 'They challenged you. Answer on the club race page.',
   on: 'On: you race each other next', busy: 'Your club has already agreed a race this week.', leaders: 'Only leaders send and answer challenges.',
   win: 'Win +{n}', loss: 'Lose -{n}', inbox: 'Challenges', yes: 'Accept', no: 'Decline' };
+// voice chat: mic states, the voice list, the mic help (17 Dec)
+Object.assign(en.voice, { mute: 'Mute your mic', unmute: 'Open your mic', list: '{n} in voice chat: who is talking', title: 'Voice chat', you: 'You',
+  how: 'Tap the mic to mute or open it. Mute anyone here just for you: they won’t know.', hushBtn: 'Mute', hushed: 'Muted', hush: 'Mute {name} for you', hear: 'Hear {name} again',
+  help: { title: 'Allow the microphone', why: 'Your phone is blocking the mic for Sprint Ville, so your club can’t hear you. Turn it on, then try again.',
+    iosApp: 'Open your iPhone’s Settings|Scroll down and tap Sprint Ville|Turn Microphone on|Come back here and tap Try again',
+    iosWeb: 'Tap the aA button in the address bar|Tap Website Settings|Set Microphone to Allow|Come back here and tap Try again',
+    androidApp: 'Open your phone’s Settings, then Apps|Tap Sprint Ville, then Permissions|Allow Microphone|Come back here and tap Try again',
+    web: 'Tap the lock or settings icon next to the address|Set Microphone to Allow|Come back here and tap Try again',
+    open: 'Open Settings', again: 'Try again', still: 'The mic is still blocked. Check the steps and try again.' } });
+// alerts over room items: only what you haven't seen (17 Dec)
+Object.assign(en.clubBase, { alert: { turn: 'Your move in chess', note: 'New note on the board' } });

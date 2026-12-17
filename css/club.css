@@ -414,3 +414,17 @@ button.cb-mic-n:active { transform: scale(.94); transition: transform 120ms cubi
 .cb-photo-by { margin: 10px 0; color: #55617F; font-size: 14px; text-align: center; }
 .cb-photo-acts { display: flex; justify-content: center; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .cb-line, .cb-photo { transition: none; } }
+
+/* ---- phase 5 (17 Dec): entry motion on the club's new sheets (enter curve, under 300 ms, still with reduced motion) ---- */
+.cb-emotes > .b2 { animation: cb-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.cb-emotes > .b2:nth-child(2) { animation-delay: 30ms; } .cb-emotes > .b2:nth-child(3) { animation-delay: 60ms; }
+.cb-emotes > .b2:nth-child(4) { animation-delay: 90ms; } .cb-emotes > .b2:nth-child(5) { animation-delay: 120ms; } .cb-emotes > .b2:nth-child(n+6) { animation-delay: 150ms; }
+@keyframes cb-pop-in { from { opacity: 0; transform: translateX(8px) scale(.96); } }
+.cb-pet img, .cb-fix-art { animation: cb-settle 280ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 50% 90%; }
+@keyframes cb-settle { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+.cb-shelf li { animation: cb-settle 240ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.cb-shelf li:nth-child(2) { animation-delay: 40ms; } .cb-shelf li:nth-child(3) { animation-delay: 80ms; } .cb-shelf li:nth-child(n+4) { animation-delay: 120ms; }
+.cb-photo-big { animation: cb-fade 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes cb-fade { from { opacity: 0; } }
+.cb-story { transition: opacity 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .cb-emotes > .b2, .cb-pet img, .cb-fix-art, .cb-shelf li, .cb-photo-big { animation: none; } }

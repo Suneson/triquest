@@ -8,7 +8,7 @@ import { toast, playAccept } from './effects.js';
 import { haptic } from './haptics.js';
 import { clubSheet, say } from './club-sheet.js';
 import { ago } from './club-base-view.js';
-import { clubNotes, addNote, removeNote, reportNote, clubStarts, putStart, myId } from './club-base-state.js';
+import { clubNotes, addNote, removeNote, reportNote, clubStarts, putStart, myId, notesSeen } from './club-base-state.js';
 import { clubLead } from './clubs-state.js';
 import { talk } from './club-talk.js';
 
@@ -40,7 +40,7 @@ export function openWhiteboard() {
       <span>${mine ? '' : `<button type="button" data-cb="report" data-v="${n.id}" aria-label="${esc(t('clubBase.board.report'))}">${svg('flag')}</button>`}${mine || clubLead() ? `<button type="button" data-cb="remove" data-v="${n.id}" aria-label="${esc(t('clubBase.board.remove'))}">${svg('trash')}</button>` : ''}</span></li>`;
   };
   const draw = () => { if (s.open()) list.innerHTML = notes.length ? notes.map(paper).join('') : `<li class="cb-none">${esc(t('clubBase.board.none'))}</li>`; };
-  clubNotes().then((n) => { notes = n; draw(); }).catch((e) => { list.innerHTML = ''; say(e); });
+  clubNotes().then((n) => { notes = n; notesSeen(n); draw(); }).catch((e) => { list.innerHTML = ''; say(e); });
 }
 
 // ---- saying something: it stands over your head, and in the club chat -------------------------------

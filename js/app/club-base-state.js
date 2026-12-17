@@ -141,7 +141,27 @@ export const buffWeek = (kind) => ({ had: raw()?.buffs?.week?.[kind] || 0, of: C
 // ---- the whiteboard ----
 
 const notesOf = () => [...demo.notes].sort((a, b) => b.pinned - a.pinned || Date.parse(b.at) - Date.parse(a.at));
-export async function clubNotes() { return isDemo() ? (raw(), notesOf()) : rpc('club_notes'); }
+export async function clubNotes() { const n = isDemo() ? (raw(), notesOf()) : await rpc('club_notes'); noteCheck(n); return n; }
+
+// a note someone else wrote since you last opened the board: the board shows an alert in the room until you open it
+const seenKey = () => `cb-notes-seen:${uid() || 'demo'}:${clubState().board?.id ?? ''}`;
+let newNotes = false; let lastLook = 0;
+const newest = (notes) => notes.filter((n) => n.user_id !== myId()).reduce((m, n) => Math.max(m, Date.parse(n.at) || 0), 0);
+function noteCheck(notes) {
+  let seen = 0; try { seen = Number(localStorage.getItem(seenKey())) || 0; } catch { /* private mode */ }
+  const was = newNotes; newNotes = newest(notes || []) > seen;
+  if (was !== newNotes) emit();
+}
+/** Is there a note on the board you haven't seen? (Looks again at most once a minute.) */
+export function notesUnseen() {
+  if (!clubVisit() && clubState().board && Date.now() - lastLook > 60000) { lastLook = Date.now(); clubNotes().catch(() => {}); }
+  return newNotes;
+}
+/** You've read the board. */
+export function notesSeen(notes) {
+  try { localStorage.setItem(seenKey(), String(Math.max(newest(notes || []), serverNow()))); } catch { /* private mode */ }
+  if (newNotes) { newNotes = false; emit(); }
+}
 export async function addNote(body, pin = false) {
   if (isDemo()) {
     const text = String(body || '').trim().replace(/\s+/g, ' ');

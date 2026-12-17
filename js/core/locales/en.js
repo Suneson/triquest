@@ -4003,3 +4003,5 @@ Object.assign(en.voice, { mute: 'Mute your mic', unmute: 'Open your mic', list: 
     androidApp: 'Open your phone’s Settings, then Apps|Tap Sprint Ville, then Permissions|Allow Microphone|Come back here and tap Try again',
     web: 'Tap the lock or settings icon next to the address|Set Microphone to Allow|Come back here and tap Try again',
     open: 'Open Settings', again: 'Try again', still: 'The mic is still blocked. Check the steps and try again.' } });
+// alerts over room items: only what you haven't seen (17 Dec)
+Object.assign(en.clubBase, { alert: { turn: 'Your move in chess', note: 'New note on the board' } });

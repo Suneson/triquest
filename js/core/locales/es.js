@@ -4000,3 +4000,5 @@ Object.assign(es.voice, { mute: 'Silenciar tu micro', unmute: 'Abrir tu micro', 
     androidApp: 'Abre los Ajustes del móvil y luego Aplicaciones|Toca Sprint Ville y luego Permisos|Permite Micrófono|Vuelve aquí y toca Reintentar',
     web: 'Toca el candado o el icono de ajustes junto a la dirección|Pon Micrófono en Permitir|Vuelve aquí y toca Reintentar',
     open: 'Abrir Ajustes', again: 'Reintentar', still: 'El micro sigue bloqueado. Revisa los pasos y vuelve a intentarlo.' } });
+// avisos sobre objetos de la sala: solo lo que no has visto (17 dic)
+Object.assign(es.clubBase, { alert: { turn: 'Te toca mover en el ajedrez', note: 'Nota nueva en la pizarra' } });

@@ -39,7 +39,7 @@ import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../cor
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
 import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom, roomFailure } from './club-room-state.js';
-import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs } from './club-base-state.js';
+import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs, notesUnseen } from './club-base-state.js';
 import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
 import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfile, buildLeft } from './club-base-view.js';
 import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
@@ -1200,13 +1200,6 @@ export function wireDiorama(root, ctx) {
           if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
         } else { el._r3d?.dispose(); el._r3d = null; el._r3dFace = null; }
       }
-      // the mission board carries this week's count
-      if (it.opens === 'missions') {
-        let tag = el.querySelector('.dg-tag');
-        if (!tag) { tag = document.createElement('i'); tag.className = 'dg-tag'; el.append(tag); }
-        tag.textContent = `${board.done}/${board.total}`;
-        tag.classList.toggle('is-all', board.done === board.total);
-      }
       if (it.opens === 'drill' || it.opens === 'recovery') {
         // time left on what's running on it
         const busy = busyOn(it);
@@ -1222,26 +1215,12 @@ export function wireDiorama(root, ctx) {
         if (!b) tag?.remove();
         else { tag.querySelector('img').src = `icons/Builders/face-${b.who}.webp`; tag.querySelector('span').textContent = timeLeft(b.left); }
       }
-      if (it.opens === 'chess') {
-        // a game waits for your move
-        let tag = el.querySelector('.dg-tag'); const n = clubBase().chess;
-        if (n && !tag) { tag = document.createElement('i'); tag.className = 'dg-tag is-turn'; el.append(tag); }
-        if (n) tag.textContent = t('clubBase.chess.turnTag'); else tag?.remove();
-      }
-      if (it.opens === 'showcase') {
-        let tag = el.querySelector('.dg-tag');
-        if (!tag) { tag = document.createElement('i'); tag.className = 'dg-tag'; el.append(tag); }
-        const lv = artOpts.levels.items[SHOWCASE]; const n = showcaseShown(lv).length;
-        tag.textContent = `${n}/${slotsOf(lv)}`;
-        tag.classList.toggle('is-all', n === slotsOf(lv));
-      }
-      if (it.opens === 'trophies') {
-        let tag = el.querySelector('.dg-tag');
-        if (!tag) { tag = document.createElement('i'); tag.className = 'dg-tag'; el.append(tag); }
-        const { n, slots } = shelf();
-        tag.textContent = `${n}/${slots}`;
-        tag.classList.toggle('is-all', n === slots);
-      }
+      // only what you haven't seen gets an alert over it: a game waiting for your move, a note someone wrote on the board
+      // (no counts on anything else: the room stays calm)
+      const alert = it.opens === 'chess' && clubBase().chess ? 'turn' : it.opens === 'whiteboard' && notesUnseen() ? 'note' : null;
+      let ping = el.querySelector('.dg-alert');
+      if (alert && ping?.dataset.k !== alert) { ping?.remove(); ping = document.createElement('img'); ping.className = 'dg-alert'; ping.dataset.k = alert; ping.src = `icons/UI/alerts/${alert}.webp`; ping.alt = t(`clubBase.alert.${alert}`); el.append(ping); }
+      if (!alert) ping?.remove();
     }
     // on a recovery machine: its pose (placement.js REST); on a drill machine: the level's clip
     const spotNow = onMachine && machineSpot(onMachine.it, onMachine.p);

@@ -53,14 +53,14 @@ export function battlesOf(w) {
     for (const c of duelsOf(w, all, challengesState().list, (x) => myStatus(x.id) === 'joined', today)) {
       const rival = peopleOf(c.id).find((p) => p.user_id !== me() && p.status === 'joined')?.display_name;
       const ahead = rivalOf(c.id)?.ahead;   // the server's word on who leads; never their numbers
-      out.push({ page: 'duel', art: 'icons/UI/battle/tab-duel2.webp', title: rival ? t('after.duel', { name: rival }) : t('after.duelNone'),
+      out.push({ page: 'duel', art: 'icons/UI/battle/tab-duel3.webp', title: rival ? t('after.duel', { name: rival }) : t('after.duelNone'),
         sub: ahead > 0 ? t('after.ahead') : ahead < 0 ? t('after.behind') : t('after.counts') });
     }
   }
   if (clubState().board && diffDays(today, w.date) <= 4) {
     askRace();
     const r = raceOf(w, race.state);
-    if (r) out.push({ page: 'war', art: r.boss ? 'icons/UI/battle/tab-pve.webp' : 'icons/UI/battle/tab-race2.webp', title: r.boss ? t('after.boss') : r.rival ? t('after.race', { name: r.rival }) : t('after.raceNone'), sub: t('after.counts') });
+    if (r) out.push({ page: 'war', art: r.boss ? 'icons/UI/battle/tab-pve.webp' : 'icons/UI/battle/tab-race3.webp', title: r.boss ? t('after.boss') : r.rival ? t('after.race', { name: r.rival }) : t('after.raceNone'), sub: t('after.counts') });
   }
   return out;
 }
@@ -93,7 +93,7 @@ function rows(list) {
   for (const b of battles) out.push(row('button type="button"', `data-aw-battle="${b.page}"`, b.art, esc(b.title), esc(b.sub), go()));
   const known = !challengesEnabled() || challengesState().ready;   // until the 1v1s are in, don't say there are none
   if (!known && isDemo()) setTimeout(() => refreshChallenges());     // (signed in, main.js has asked already)
-  if (!battles.length && known && list.some((w) => ['run', 'bike', 'swim'].includes(w.type))) out.push(row('button type="button"', 'data-aw-battle="duel"', 'icons/UI/battle/tab-duel2.webp', esc(t('after.none')), esc(t('after.find')), go()));
+  if (!battles.length && known && list.some((w) => ['run', 'bike', 'swim'].includes(w.type))) out.push(row('button type="button"', 'data-aw-battle="duel"', 'icons/UI/battle/tab-duel3.webp', esc(t('after.none')), esc(t('after.find')), go()));
   return out.join('');
 }
 

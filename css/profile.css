@@ -173,3 +173,15 @@ body.rm :is(.plo-char, .rb-me) { transition: opacity 120ms; translate: none !imp
 .rb .bd-seg.is-span { margin: 10px 12px 0; padding: 4px; border-radius: 12px; background: #ECE5D6; }
 .rb .bd-seg.is-span button { color: #55617E; text-shadow: none; }
 .rb .bd-seg.is-span button[aria-pressed="true"] { background: #fff; color: #16264D; text-shadow: none; box-shadow: 0 2px 0 #D2C6AE; }
+
+/* who's just ahead and who's chasing: two white cards on the cream board, each with its own colour edge
+   (red for the one to catch, green for the one you're holding off), dark ink so every word reads */
+.rb .rb-chase { gap: 8px; padding: 10px 10px 8px; background: #EFE8DA; }
+.rb .rb-ch { border-radius: 14px; background: #fff; color: #16264D; box-shadow: inset 4px 0 0 var(--edge), 0 2px 0 #D2C6AE; padding: 9px 10px 9px 12px; }
+.rb .rb-ch + .rb-ch { box-shadow: inset 4px 0 0 var(--edge), 0 2px 0 #D2C6AE; }
+.rb .rb-ch.is-ahead { --edge: #D0432F; } .rb .rb-ch.is-behind { --edge: #2E9E5B; }
+.rb .rb-ch .lb-avatar { background: #16264D; box-shadow: 0 0 0 2px var(--edge); }
+.rb .rb-ch small { color: var(--edge); font-size: 11px; }
+.rb .rb-ch b { color: #16264D; font-size: 15px; }
+.rb .rb-ch span span { color: #55617E; font-size: 12px; }
+.rb .rb-ch.is-ahead em { color: #B8352A; } .rb .rb-ch.is-behind em { color: #1F7A45; }

@@ -98,6 +98,8 @@ export function clubPlaceables(owned, level) {
   return PLACEABLES.filter((p) => clubHas(p.id, owned, n)).map((p) => ({
     ...p, home: 'club', stashFirst: !GIVEN[p.id], needsRoom: undefined, fixed: !!GIVEN[p.id], core: false, plot: false, town: false,
     ...(SPOTS[p.id] ? { spot: SPOTS[p.id] } : {}), ...(OPENS[p.id] ? { opens: OPENS[p.id] } : {}),
+    // the club's whiteboard: its own picture, big enough to find (the small mission board was easy to miss)
+    ...(p.id === 'mission-board-locker' ? { art: () => 'icons/Items/club-whiteboard.webp', w: 3, h: 2, fit: 0.95, fitB: 0.95, club: true, grow: 0, faces: undefined } : {}),
   }));
 }
 /** What a new level opens, for its card: { size (when the floor grows), items: [ids] }. */

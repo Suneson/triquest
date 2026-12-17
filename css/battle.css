@@ -361,3 +361,19 @@ body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
 .bd-board li strong { font: 900 15px/1 var(--font-header); }
 .bd-mine { margin: 0; text-align: center; font: 800 14px/1.2 var(--font-header); }
 @media (prefers-reduced-motion: reduce) { .bd-card.is-live .bd-boss img { animation: none; } .bd-hp-track b { transition: opacity 200ms ease; } }
+
+/* calmer Club race: the race's edit is a small pencil in its corner, the month's board folds into one line */
+.rc-queue { position: relative; }
+.rc-edit { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #EFE8DA; color: #16264D; box-shadow: 0 2px 0 #CFC4AE; cursor: pointer; }
+.rc-edit .ic { width: 20px; height: 20px; }
+.rc-edit:active { transform: translateY(2px); box-shadow: 0 0 0 #CFC4AE; }
+.bd-fold > summary { display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 10px; min-height: 48px; list-style: none; cursor: pointer; }
+.bd-fold > summary::-webkit-details-marker { display: none; }
+.bd-fold > summary span { display: grid; gap: 2px; min-width: 0; }
+.bd-fold > summary b { font: 900 16px/1.2 var(--font-header); }
+.bd-fold > summary small { font: 500 13px/1.3 var(--font-body, inherit); color: #5A6684; }
+.bd-fold > summary .ic { width: 18px; height: 18px; transform: rotate(90deg); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.bd-fold[open] > summary .ic { transform: rotate(-90deg); }
+.bd-fold[open] > summary { margin-bottom: 8px; }
+.bd-month > .b2 + .bd-fold { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .bd-fold > summary .ic { transition: none; } }

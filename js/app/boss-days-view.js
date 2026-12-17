@@ -57,8 +57,10 @@ function monthCard(bd) {
   const p = bd.prev;
   const prevTier = p && TOP.find(([n]) => p.place <= n);
   const claim = prevTier && !p.claimed ? `<button type="button" class="b2 is-confirm bl-wide" data-rc-bclaim="month:${p.month}">${esc(t('bd.monthClaim', { n: fmtNum(p.place) }))}</button>` : '';
-  return `<section class="bl-card bd-month"><header class="rc-h"><h3>${esc(t('bd.month', { name: b.name }))}</h3></header><p class="rc-small">${esc(t('bd.monthHow'))}</p>
-    ${prizes}${rows ? `<ol class="bd-board">${rows}</ol>` : `<p class="bd-note">${esc(t('bd.empty'))}</p>`}${mine}${claim}</section>`;
+  // folded by default: one line with your place; open it for the prizes and the top of the board
+  const place = bd.mine ? t('bd.yourPlace', { n: fmtNum(bd.mine.place), of: fmtNum(bd.players) }) : t('bd.empty');
+  return `<section class="bl-card bd-month">${claim}<details class="bd-fold"><summary><img src="icons/Items/boss-trophy-${esc(b.id)}.webp" alt="" width="40" height="40" loading="lazy"><span><b>${esc(t('bd.month', { name: b.name }))}</b><small>${esc(place)}</small></span>${svg('chevron')}</summary>
+    <p class="rc-small">${esc(t('bd.monthHow'))}</p>${prizes}${rows ? `<ol class="bd-board">${rows}</ol>` : ''}${mine}</details></section>`;
 }
 
 /** The boss days' part of the page: the fight (or its result) first on Monday to Wednesday, else after the race. */

@@ -35,9 +35,7 @@ function lobby() {
   const pic = (src) => `<img src="${src}" alt="" width="64" height="64" draggable="false">`;
   return `<span class="lobby-coins" aria-label="${esc(t('lobby.coins', { n: fmtNum(w.coins) }))}">${pic('icons/Pixelart/GEAR/coin.png')}<b>${fmtNum(w.coins)}</b></span>
     ${chests ? btn('open-chests', pic(chestArt(topTier(waiting)).still), t('lobby.chest', { n: chests }), chests) : ''}
-    ${btn('open-battle-pass', pic('icons/UI/base/battle-pass.webp'), t('lobby.pass'))}
-    ${btn('open-wardrobe', pic('icons/Pixelart/GEAR/btn-wardrobe.webp'), t('lobby.closet'))}
-    ${btn('open-friends', svg('friend'), t('lobby.friends'))}`;
+    ${btn('open-battle-pass', pic('icons/UI/base/battle-pass.webp'), t('lobby.pass'))}`;   // the closet lives in the club room and profile, friends in Chat
 }
 /** Coins or chests changed: only the row is drawn again. */
 export function refreshLobby() {

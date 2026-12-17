@@ -93,10 +93,10 @@ function crown(s) {
 /** The sport you're on, as a pill; open, the four ladders to choose from, each with your rank in it. */
 function picker(counts, open) {
   const tile = (sp) => { const r = rankOfMe(standing(sp)); return `<button type="button" role="menuitemradio" aria-checked="${sp === sport}" data-rk-sport="${sp}" style="background-image:linear-gradient(180deg, rgba(10, 24, 56, 0) 30%, rgba(10, 24, 56, .7)),url(${stageArt(sp)})">
-      <span class="rk-pick-sp">${ui3(`sport-${sp}`)}<b>${esc(t(`ranked.ladderName.${sp}`))}</b></span>
+      <span class="rk-pick-sp">${ui3(`coin-${sp}`)}<b>${esc(t(`ranked.ladderName.${sp}`))}</b></span>
       <span class="rk-pick-rank"><img src="${rankArt(r)}" alt="" width="30" height="30" loading="lazy">${esc(rankName(r))}</span>
       ${counts[sp] ? `<i class="rk-n" aria-label="${esc(t('ranked.v.openN', { n: counts[sp] }))}">${fmtNum(counts[sp])}</i>` : ''}</button>`; };
-  return `<button type="button" class="rk-pill" data-rk-pick aria-haspopup="menu" aria-expanded="${open}">${ui3(`sport-${sport}`)}<b>${esc(t(`ranked.ladderName.${sport}`))}</b><span class="rk-pill-chev">${svg('chevron')}</span></button>
+  return `<button type="button" class="rk-pill" data-rk-pick aria-haspopup="menu" aria-expanded="${open}">${ui3(`coin-${sport}`)}<b>${esc(t(`ranked.ladderName.${sport}`))}</b><span class="rk-pill-chev">${svg('chevron')}</span></button>
     ${open ? `<div class="rk-pick" role="menu" aria-label="${esc(t('ranked.f.sport'))}">${SPORTS.map(tile).join('')}</div>` : ''}`;
 }
 
@@ -109,7 +109,7 @@ function matchBar() {
   const others = mySearches().filter((x) => x.sport !== sport).map((x) => t(`chx.sport.${x.sport}`));
   const also = others.length ? `<p class="rk-also">${esc(t('ranked.ladder.also', { list: others.join(', ') }))}</p>` : '';
   if (s) {
-    return `<section class="rk-seek" aria-live="polite"><span class="rk-radar" aria-hidden="true">${ui3(`sport-${s.sport}`)}</span>
+    return `<section class="rk-seek" aria-live="polite"><span class="rk-radar" aria-hidden="true">${ui3(`coin-${s.sport}`)}</span>
       <b>${t('ranked.v.looking')}</b><button type="button" class="pop-btn is-navy" data-rk-stop>${t('ranked.v.stop')}</button></section>${also}`;
   }
   return `<div class="rk-go"><button type="button" class="pop-btn is-green is-big" data-rk-search>${ui3('match')}<span>${t('ranked.v.find')}</span></button>
@@ -165,7 +165,7 @@ export async function rules(from) {
   const { popUp } = await import('./popup.js');
   const over = openLayer('ranked-how', { className: 'sg-rules-layer', instant: true, reuse: false });
   const img = (src) => `<img src="${src}" width="96" height="96" alt="">`;
-  const rows = [['match', 'icons/UI/ranked/match.webp'], ['coins', 'icons/Pixelart/GEAR/coin.png'], ['trophies', 'icons/UI/ranked/won.webp'], ['strava', 'icons/UI/ranked/sport-run.webp']];
+  const rows = [['match', 'icons/UI/ranked/match.webp'], ['coins', 'icons/Pixelart/GEAR/coin.png'], ['trophies', 'icons/UI/ranked/won.webp'], ['strava', 'icons/UI/ranked/coin-run.webp']];
   popUp(over, `<h3>${esc(t('ranked.v.title'))}</h3><ol class="bl-rules">${rows.map(([k, src]) => `<li>${img(src)}<div><b>${esc(t(`ranked.rule.${k}.t`))}</b><span>${esc(t(`ranked.rule.${k}.d`, { win: RANKED_RULES.win, loss: RANKED_RULES.loss, n: RANKED_RULES.bonusWins, fee: CHALLENGE_RULES.feeBp / 100 }))}</span></div></li>`).join('')}</ol>
     <details class="sg-more"><summary>${esc(t('bl.fine'))}</summary><ul class="sg-more-all">${['board', 'limits', 'times', 'caps', 'seen'].map((k) => `<li>${esc(t(`ranked.fine.${k}`, { n: RANKED_RULES.placementDuels, max: RANKED_RULES.maxActive }))}</li>`).join('')}</ul></details>`,
   { from, cls: 'is-rules', label: t('ranked.how'), onClose: () => setTimeout(() => closeLayer(over), 150) });
@@ -302,7 +302,7 @@ function openNewRanked() {
         <section class="du rkn">
           ${pick('kind', Object.keys(RANKED_RULES.kinds), (k) => `${ui3(KIND_ART[k])}<b>${esc(t(`ranked.kind.${k}`))}</b>`)}
           <div class="rkn-body">
-            ${f.kind === 'fastest' ? `<h3>${esc(t('ranked.f.dist'))}</h3>${pick('dist', DISTS, (d) => esc(t(`ranked.dist.${d}`)))}` : `<h3>${esc(t('ranked.f.sport'))}</h3>${pick('sport', RANKED_RULES.kinds.best, (sp) => `${ui3(`sport-${sp}`)}<b>${esc(t(`bl.sport.${sp}`))}</b>`)}`}
+            ${f.kind === 'fastest' ? `<h3>${esc(t('ranked.f.dist'))}</h3>${pick('dist', DISTS, (d) => esc(t(`ranked.dist.${d}`)))}` : `<h3>${esc(t('ranked.f.sport'))}</h3>${pick('sport', RANKED_RULES.kinds.best, (sp) => `${ui3(`coin-${sp}`)}<b>${esc(t(`bl.sport.${sp}`))}</b>`)}`}
             <h3>${esc(t('ranked.f.days'))}</h3>
             ${pick('days', RANKED_RULES.windows, (n) => esc(t('ranked.days', { n })))}
             <h3>${esc(t('ranked.f.stake'))}<span>${esc(t('ranked.have'))} ${COIN}${fmtNum(coins)}</span></h3>

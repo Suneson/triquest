@@ -64,6 +64,8 @@ export const CLUB_SHOP = [
   ...CLUB_DIVIDERS.map(([id, w, h]) => ({ id, group: 'lounge', level: 1, cost: byFloor(w, h) })),
   ...DECOR.filter((d) => !NO_SALE.includes(d.id)).map((d) => ({ id: d.id, group: 'decor', level: 1, cost: d.cost })),
   { id: 'club-trophy-shelf', group: 'lounge', level: 1, cost: byFloor(3, 1) },
+  { id: 'club-news-table', group: 'lounge', level: 2, cost: 400 },
+  { id: 'club-photo-wall', group: 'lounge', level: 2, cost: 500 },
   ...PETS.map((p) => ({ id: p.house, group: 'pets', level: p.level, cost: p.cost })),
   ...FLOORS.map((f) => ({ id: f.id, mat: f.mat, group: 'floors', level: 1, cost: FLOOR_PRICE })),
 ];

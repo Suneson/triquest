@@ -6,6 +6,8 @@ export const CLUB_SIZES = {
   'club-pet-house-3': [3, 3, 0.9, 0.9],
   'club-pet-house-4': [3, 3, 0.9, 0.9],
   'club-trophy-shelf': [3, 1, 0.92, 0.92],
+  'club-news-table': [2, 2, 0.86, 0.86],
+  'club-photo-wall': [1, 2, 0.95, 0.95],
   'clan-arcade-cabinet': [2, 2, 0.87, 0.87],
   'clan-back-bar-shelves': [6, 2, 0.96, 0.96],
   'clan-bar-counter-corner': [4, 4, 0.95, 0.62],

@@ -183,6 +183,7 @@ body.rm .sc-card.is-go:active { transform: none; }
 /* headings between card groups, on the canvas */
 .sc-row-h { display: flex; align-items: center; gap: 8px; margin: 20px 16px 10px; font: 18px/1.1 var(--font-header); font-variation-settings: 'wght' 860;
   color: var(--surface-neutral); text-transform: none; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+.sc-row-note { margin: -4px 16px 10px; font-size: 14px; line-height: 1.35; color: var(--surface-neutral); opacity: .85; }
 .sc-row-h .ic { width: 20px; height: 20px; color: var(--gold-primary); }
 .sc-row-h small { margin-left: auto; font: 13px/1 var(--font-reading); color: var(--mint-light); }
 .gw-screen.is-shop .bp-row { margin: 0; }

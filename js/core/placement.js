@@ -276,12 +276,12 @@ const CLUB_ITEMS = [
   ['clan-darts-board'], ['clan-arcade-cabinet'], ['clan-pinball-machine'],
   ['clan-table-football'], ['clan-shuffleboard'], ['clan-jukebox'],
   ['clan-fireplace'], ['clan-grandfather-clock'], ['clan-globe-bar'],
-  ['clan-bookcase'], ['clan-upright-piano'], ['clan-gramophone'], ['clan-phone-box'],
+  ['clan-bookcase'], ['clan-upright-piano'], ['clan-gramophone'], ['clan-phone-box', 'phone'],
   ['clan-floor-lamp'], ['clan-trophy-cabinet'], ['clan-penny-farthing'],
   ['clan-potted-palm'], ['clan-persian-rug', 'flat'], ['clan-tartan-rug', 'flat'],
   // club room phase 3 (17 Dec): the pet houses (a pet lives by each: club-pets.js) and the trophy shelf
   ['club-pet-house-1', 'pet'], ['club-pet-house-2', 'pet'], ['club-pet-house-3', 'pet'], ['club-pet-house-4', 'pet'],
-  ['club-trophy-shelf', 'shelf'],
+  ['club-trophy-shelf', 'shelf'], ['club-news-table', 'news'], ['club-photo-wall', 'photos'],
 ];
 
 /**
@@ -394,7 +394,7 @@ const ITEMS = [
   // belong in the club room (in the club house). Bar-top pieces stand on the floor for now (the game
   // can't stack items yet).
   ...CLUB_ITEMS.map(([id, tags = '']) => stashed(id, 'club', CLUB_SIZES[id][0], CLUB_SIZES[id][1], CLUB_SIZES[id][2], {
-    sides: 4, club: true, grow: 0, fitB: CLUB_SIZES[id][3], ...(tags.includes('flat') ? { flat: true } : {}), ...(tags.includes('top') ? { barTop: true } : {}), ...(tags.includes('pet') ? { opens: 'pet' } : {}), ...(tags.includes('shelf') ? { opens: 'clubtrophies' } : {}),
+    sides: 4, club: true, grow: 0, fitB: CLUB_SIZES[id][3], ...(tags.includes('flat') ? { flat: true } : {}), ...(tags.includes('top') ? { barTop: true } : {}), ...(tags.includes('pet') ? { opens: 'pet' } : {}), ...(tags.includes('shelf') ? { opens: 'clubtrophies' } : {}), ...(tags.includes('news') ? { opens: 'news' } : {}), ...(tags.includes('photos') ? { opens: 'photos' } : {}), ...(tags.includes('phone') ? { opens: 'hotline' } : {}),
   })),
   ...CLUB_DIVIDERS.map(([id, w, h]) => stashed(id, 'club', w, h, 0.96, {
     sides: 4, club: true, grow: 0, divider: true, ...(id === 'club-dais' ? { flat: true } : {}),

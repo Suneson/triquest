@@ -100,3 +100,8 @@ body.chat-mode .rm-ch-btn { --b: transparent; --e: transparent; border-radius: 1
 @media (prefers-reduced-motion: reduce) { body.chat-mode .ch-seg-btn, body.chat-mode .ch-send { transition: none; } }
 body.rm.chat-mode .ch-seg-btn, body.rm.chat-mode .ch-send { transition: none; }
 
+
+/* Club chat: the three tabs stay pinned at the top as on General and Direct, and the club's banner pins just under them
+   instead of sliding over them */
+body.chat-mode .ch-seg { z-index: 7; }
+body.chat-mode #club-root .cl-banner { top: calc(var(--ch-seg-h, 94px) - var(--sp-group)); z-index: 5; }

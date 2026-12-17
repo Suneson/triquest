@@ -4,6 +4,26 @@
 // The diorama uses it to set every item down inside its footprint.
 
 export const ITEM_FIT = {
+  "icons/Items/club-pet-house-1-a.webp": {"w": 0.969, "mid": 0.5, "pad": 0.019},
+  "icons/Items/club-pet-house-1-b.webp": {"w": 0.969, "mid": 0.5, "pad": 0.019},
+  "icons/Items/club-pet-house-1-c.webp": {"w": 0.969, "mid": 0.5, "pad": 0.019},
+  "icons/Items/club-pet-house-1-d.webp": {"w": 0.969, "mid": 0.5, "pad": 0.019},
+  "icons/Items/club-pet-house-2-a.webp": {"w": 0.974, "mid": 0.5, "pad": 0.014},
+  "icons/Items/club-pet-house-2-b.webp": {"w": 0.974, "mid": 0.5, "pad": 0.014},
+  "icons/Items/club-pet-house-2-c.webp": {"w": 0.974, "mid": 0.5, "pad": 0.014},
+  "icons/Items/club-pet-house-2-d.webp": {"w": 0.974, "mid": 0.5, "pad": 0.014},
+  "icons/Items/club-pet-house-3-a.webp": {"w": 0.97, "mid": 0.501, "pad": 0.011},
+  "icons/Items/club-pet-house-3-b.webp": {"w": 0.97, "mid": 0.499, "pad": 0.011},
+  "icons/Items/club-pet-house-3-c.webp": {"w": 0.97, "mid": 0.501, "pad": 0.011},
+  "icons/Items/club-pet-house-3-d.webp": {"w": 0.97, "mid": 0.499, "pad": 0.011},
+  "icons/Items/club-pet-house-4-a.webp": {"w": 0.976, "mid": 0.499, "pad": 0.008},
+  "icons/Items/club-pet-house-4-b.webp": {"w": 0.976, "mid": 0.501, "pad": 0.008},
+  "icons/Items/club-pet-house-4-c.webp": {"w": 0.976, "mid": 0.499, "pad": 0.008},
+  "icons/Items/club-pet-house-4-d.webp": {"w": 0.976, "mid": 0.501, "pad": 0.008},
+  "icons/Items/club-trophy-shelf-a.webp": {"w": 0.968, "mid": 0.499, "pad": 0.011},
+  "icons/Items/club-trophy-shelf-b.webp": {"w": 0.968, "mid": 0.501, "pad": 0.011},
+  "icons/Items/club-trophy-shelf-c.webp": {"w": 0.968, "mid": 0.499, "pad": 0.011},
+  "icons/Items/club-trophy-shelf-d.webp": {"w": 0.968, "mid": 0.501, "pad": 0.011},
   "icons/Pixelart/NEW/ITEMS/coffee-machine.webp": {
     "w": 1.0,
     "mid": 0.5,

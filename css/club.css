@@ -356,3 +356,17 @@ button.cb-mic-n:active { transform: scale(.94); transition: transform 120ms cubi
 .cb-emotes .b2 { min-width: 112px; height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
 @keyframes cb-tray-in { from { opacity: 0; transform: translateY(-50%) scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .cb-emotes { animation: none; } }
+
+/* club room phase 3: a pet house's sheet and the trophy shelf (club-pets-view.js) */
+.cb-pet { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.cb-pet img { width: 160px; height: 160px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(11, 26, 58, .28)); }
+.cb-pet p { margin: 0; color: #2A3658; font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+.cb-pet-name { display: grid; gap: 8px; }
+.cb-pet-name label { color: #16264D; font: 800 15px/1.2 var(--font-header); }
+.cb-pet-name input { min-height: 48px; padding: 0 14px; border: 2px solid #CFC4AE; border-radius: 12px; background: #fff; color: #16264D; font: 700 17px/1 var(--font-body, inherit); }
+.cb-pet-name input:focus-visible { outline: 3px solid #3B7BE0; outline-offset: 1px; }
+.cb-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cb-shelf li { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.cb-shelf img { width: 72px; height: 72px; object-fit: contain; }
+.cb-shelf b { color: #16264D; font: 800 13px/1.2 var(--font-header); }
+.cb-shelf em { color: #55617F; font: 800 13px/1 var(--font-header); font-style: normal; }

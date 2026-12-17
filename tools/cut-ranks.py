@@ -1,8 +1,8 @@
 """cut-ranks.py <raw dir>: the rank emblems, platforms and name banners, cut off their flat magenta or green.
 
-    python tools/cut-ranks.py "../MOSKE APP/Art 15 Dec/out"
+    python tools/cut-ranks.py "../MOSKE APP/Art 17 Dec/ranks/out"
 
-All platforms copy number 7's front view. Build-time only (Pillow, numpy, scipy).
+Nine ranks (17 Dec), from the user's rank sheet. Build-time only (Pillow, numpy, scipy).
 """
 import os
 import sys
@@ -10,11 +10,12 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-PLATS = {1: 'plat8/p8-01a', 2: 'plat8/p8-02b', 3: 'plat8/p8-03a', 4: 'plat7/p7-04a', 5: 'plat8/p8-05a', 6: 'plat7/p7-06b',
-         8: 'plat7/p7-08c', 9: 'plat7/p7-09a', 10: 'plat7/p7-10b'}
-EMBS = {'r01-5k': 'r4-01b', 'r02-10k': 'r4-02c', 'r03-21k': 'r4-03a', 'r04-sprint': 'r4-04b', 'r05-113': 'r4-05b',
-        'r06-42k': 'r4-06a', 'r07-82k': 'r4-07b', 'r08-226': 'r4-08e', 'r09-moske': 'r4-09b', 'r10-challenger': '../emb/emb-10f'}
-BANS = {1: 'ban-01a', 2: 'ban-02b', 3: 'ban-03b'}
+# v5 (17 Dec): nine ranks, platform, emblem and banner each picked from Art 17 Dec/ranks/out (a or b, c or d)
+IDS = ['r01-bronze', 'r02-silver', 'r03-gold', 'r04-sapphire', 'r05-ruby', 'r06-emerald', 'r07-elite', 'r08-titan', 'r09-pro']
+PICK = {   # rank: (platform, emblem, banner)
+    1: ('a', 'c', 'b'), 2: ('a', 'c', 'b'), 3: ('a', 'd', 'b'), 4: ('a', 'b', 'b'), 5: ('a', 'a', 'a'),
+    6: ('a', 'a', 'a'), 7: ('a', 'b', 'a'), 8: ('a', 'a', 'a'), 9: ('a', 'b', 'b'),
+}
 
 
 def copper(im):
@@ -47,19 +48,15 @@ def cut(path):
 
 
 def main(raw):
-    for n, f in PLATS.items():
-        im = cut(f'{raw}/{f}.jpg').resize((760, 300), Image.LANCZOS)   # one size, so the feet land at one height
-        (copper(im) if n == 1 else im).save(f'icons/UI/ranks/plat-{n:02d}.webp', quality=88, method=6)
-    for n, f in BANS.items():
-        im = cut(f'{raw}/ban/{f}.jpg'); im = im.resize((760, round(im.height * 760 / im.width)), Image.LANCZOS)
-        (copper(im) if n == 1 else im).save(f'icons/UI/ranks/banner-{n:02d}.webp', quality=88, method=6)
-    for n, f in EMBS.items():
-        im = cut(f'{raw}/emb4/{f}.jpg'); box = 262 if n < 'r04' else 316   # the first three have no wings: a little smaller
+    for n, (p, e, b) in PICK.items():
+        im = cut(f'{raw}/plat-{n}{p}.jpg').resize((760, 300), Image.LANCZOS)   # one size, so the feet land at one height
+        im.save(f'icons/UI/ranks/plat-{n:02d}.webp', quality=88, method=6)
+        im = cut(f'{raw}/ban-{n}{b}.jpg'); im = im.resize((760, round(im.height * 760 / im.width)), Image.LANCZOS)
+        im.save(f'icons/UI/ranks/banner-{n:02d}.webp', quality=88, method=6)
+        im = cut(f'{raw}/emb-{n}{e}.jpg'); box = 280 if n < 4 else 316   # the first three have smaller wings or none
         s = box / max(im.size); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        if n == 'r01-5k':
-            im = copper(im)
         c = Image.new('RGBA', (320, 320)); c.alpha_composite(im, ((320 - im.width) // 2, (320 - im.height) // 2))
-        c.save(f'icons/UI/club-ranks/{n}-v4.webp', quality=90, method=6)
+        c.save(f'icons/UI/club-ranks/{IDS[n - 1]}.webp', quality=90, method=6)
 
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

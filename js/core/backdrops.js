@@ -25,7 +25,7 @@ export const BACKDROPS = [
   backdrop('boss-lair', 'boss', ['#6B3A55', '#3A2347', '#160F2B']),
   backdrop('titan-arena', 'rank', ['#8C2F4A', '#4C1B36', '#1B1029'], { rank: 7 }),
   backdrop('moske-hall', 'rank', ['#2F5FB8', '#17356F', '#0B1B3F'], { rank: 8 }),
-  backdrop('challenger-peak', 'rank', ['#F4F7FC', '#9DBBE6', '#34558F'], { rank: 9 }),
+  backdrop('challenger-peak', 'rank', ['#F4F7FC', '#9DBBE6', '#34558F'], { rank: 8 }),
 ];
 
 const nn = (i) => String(i + 1).padStart(2, '0');

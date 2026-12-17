@@ -12,6 +12,7 @@ import { ESSENTIALS, DECOR, FLOORS, FREE_FLOORS } from './base-shop.js';
 import { CLUB_DIVIDERS, PLACEABLES, placeableById } from './placement.js';
 import { maxLevel, levelItem } from './item-levels.js';
 import { COUNTERS } from './club-buffs.js';
+import { PETS } from './club-pets.js';
 
 export const MAX_LEVEL = 10;
 /** The club's part of the coins its members earn, in basis points. */
@@ -62,9 +63,11 @@ export const CLUB_SHOP = [
   ...PLACEABLES.filter((p) => /^clan-/.test(p.id) && !NO_SALE.includes(p.id)).map((p) => ({ id: p.id, group: 'lounge', level: 1, cost: byFloor(p.w, p.h) })),
   ...CLUB_DIVIDERS.map(([id, w, h]) => ({ id, group: 'lounge', level: 1, cost: byFloor(w, h) })),
   ...DECOR.filter((d) => !NO_SALE.includes(d.id)).map((d) => ({ id: d.id, group: 'decor', level: 1, cost: d.cost })),
+  { id: 'club-trophy-shelf', group: 'lounge', level: 1, cost: byFloor(3, 1) },
+  ...PETS.map((p) => ({ id: p.house, group: 'pets', level: p.level, cost: p.cost })),
   ...FLOORS.map((f) => ({ id: f.id, mat: f.mat, group: 'floors', level: 1, cost: FLOOR_PRICE })),
 ];
-export const SHOP_GROUPS = ['machines', 'lounge', 'decor', 'floors'];
+export const SHOP_GROUPS = ['machines', 'lounge', 'pets', 'decor', 'floors'];
 const BY_ID = new Map(CLUB_SHOP.map((x) => [x.id, x]));
 export const shopItem = (id) => BY_ID.get(id) || null;
 

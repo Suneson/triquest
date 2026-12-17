@@ -1,5 +1,5 @@
 // rank-road-view.js: the Ranks road (the Ranks tab's "all ranks"): one path, Bronze at the bottom, Challenger at the
-// top. On the left a bar fills up to your best trophies, each rank's emblem on it. Each rank: its arena (a painted
+// top. On the left a bar fills up to your best trophies, each rank's trophies on it. Each rank: its arena (a painted
 // island, icons/UI/ranks/road), its name on a banner in its emblem's colours (icons/UI/ranks/banner-NN) that sticks to
 // the top while you look at the rewards below it (the next rank to reach), and what it unlocks; between the ranks a
 // plinth a division in that rank's colours (icons/UI/ranks/plat-NN) with its chest to claim (0080_rank_road.sql).
@@ -74,10 +74,10 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
       </ul></div>` : '';
     return `<div class="rr-head${i === at ? ' is-me' : ''}${i > at ? ' is-ahead' : ''}" data-rank="${i}" data-tr="${from}" style="--rk:${RANK_HUE[i]}">
         ${arenaNew ? `<div class="rr-arena"><img src="${diorama(tier, lane)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${backdrop(tier, lane)}';this.classList.add('is-flat')"></div>` : ''}
-        <span class="rr-bar-em" aria-hidden="true"><img src="${rankArt(rk)}" alt="" width="52" height="52"></span>
+        <span class="rr-bar-em" aria-hidden="true"><b class="data-num">${fmtNum(from)}</b></span>
         <div class="rr-banner" role="heading" aria-level="3">
           <img class="rr-ban-art" src="icons/UI/ranks/banner-${nn(i)}.webp" alt="" onerror="this.remove()">
-          <img class="rr-emblem" src="${rankArt(rk)}" alt="" width="84" height="84">
+          <img class="rr-emblem" src="${rankArt(rk)}" alt="" width="104" height="104">
           <span class="rr-ban-text"><b>${esc(rk.name)}</b><small>${svg('trophy')}<span class="data-num">${fmtNum(from)}</span>${arenaNew ? ` · ${esc(t(`ranked.arena.${tier}.${lane}`))}` : ''}</small></span>
         </div>
         ${i === at ? `<em class="rr-here">${esc(t(placing ? 'ranked.startHere' : 'ranked.youHere'))}</em>` : ''}
@@ -110,7 +110,7 @@ export async function openRankRoad({ best = 0, ladder = 'run', placing = false, 
   const measure = () => {
     const road = root.querySelector('.rr-road'); if (!road) return;
     const top = road.getBoundingClientRect().top;
-    // each head's emblem on the bar sits level with where its banner starts out (the banner itself sticks)
+    // each head's trophy mark on the bar sits level with where its banner starts out (the banner itself sticks)
     for (const h of road.querySelectorAll('.rr-head')) {
       const a = h.querySelector('.rr-arena'); const em = h.querySelector('.rr-bar-em');
       if (em) em.style.top = `${(a ? a.offsetTop + a.offsetHeight + 8 : 14) + 48}px`;

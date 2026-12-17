@@ -98,6 +98,7 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     tint: (char) => api?.tint(char),
     /** A builder at work, another figure like the athlete: { at, setYaw, play, dispose } for walker.js, or null. */
     worker: (char) => api?.worker(char) ?? null,
+    pet: (kind, size) => api?.pet?.(kind, size) ?? null,
     /** The athlete on a machine ({ u, v, y, yaw, scale } in tiles), or off it (null). */
     machine: (spot, clip, char) => api?.machine(spot, clip, char),
     /** The id of the item drawn at world px (x, y), or null. */
@@ -1276,6 +1277,49 @@ function build(L, canvas, layer, reduced, lite) {
     };
   }
 
+  /** A club pet (club-pets.js): its model and walk clip, driven by walker.js like a clubmate. `size`: its length
+   *  against a person's height. Anything but a walk holds it still on the clip's first frame. */
+  function pet(kind, size) {
+    const w = { rig: new THREE.Group(), sh: new THREE.Mesh(shadow.geometry, shadow.material), fig: null, u: 0, v: 0, yaw: 0, clip: 'idle', gone: false, seat: null };
+    w.rig.visible = false; w.sh.visible = false; w.sh.renderOrder = -6;
+    scene.add(w.rig, w.sh);
+    workers.add(w);
+    let len = size * WALK_SCALE * 0.8;
+    const put = () => {
+      const up = riseAt && G ? riseAt(w.u, w.v) / pxPerUp() : 0;
+      w.rig.position.set(w.u, up, w.v); w.rig.rotation.y = w.yaw;
+      w.rig.visible = w.sh.visible = !!w.fig;
+      w.sh.position.set(w.u, 0.01 + up, w.v); w.sh.scale.set(len / 2.2, 1, len / 2.2);
+      soft = true; wake();
+    };
+    (async () => {
+      const { loadGltf } = await import('./char3d.js');
+      const g = await loadGltf(L, `models/pets/pet-${kind}.glb`);
+      if (w.gone) return;
+      const root = g.scene;
+      const box = new THREE.Box3().setFromObject(root); const d = box.getSize(new THREE.Vector3());
+      const k = len / Math.max(d.x, d.z, 0.001); root.scale.setScalar(k);
+      root.position.y = -box.min.y * k;
+      const mixer = new THREE.AnimationMixer(root); const act = g.animations[0] ? mixer.clipAction(g.animations[0]) : null;
+      act?.play();
+      w.fig = {
+        root, update: (dt) => { if (act && /^walk/.test(w.clip)) mixer.update(dt); },
+        hold: () => { if (act) { act.time = 0; mixer.update(0); } },
+        dispose: () => { mixer.stopAllAction(); root.traverse((o) => { o.geometry?.dispose(); }); },
+      };
+      if (!/^walk/.test(w.clip)) w.fig.hold();
+      w.rig.add(root); put();
+    })().catch((e) => console.warn('pet', e));
+    return {
+      size: (size * 0.8 * WALK_SCALE) / 2.52,
+      at: (u, v) => { w.u = u; w.v = v; put(); },
+      setYaw: (r) => { w.yaw = r; put(); },
+      play: (name) => { w.clip = /^walk/.test(name) ? 'walk' : 'idle'; if (w.clip !== 'walk') w.fig?.hold(); dirty = true; wake(); },
+      sit: () => {},
+      dispose: () => { if (w.gone) return; w.gone = true; workers.delete(w); scene.remove(w.rig, w.sh); w.fig?.dispose(); dirty = true; wake(); },
+    };
+  }
+
   // ---- drawing: at once when the view moves, and FPS times a second while something moves ----
   // dirty: draw on the next frame (the view moved, a picture came in); soft: a figure moved, drawn with the
   // next figure frame (walker.js moves them every frame: drawing each of those was the screen's full rate)
@@ -1390,7 +1434,7 @@ function build(L, canvas, layer, reduced, lite) {
   }
 
   return {
-    setRoom, setView, body, machine, tint: athlete, worker, pick, pickWall,
+    setRoom, setView, body, machine, tint: athlete, worker, pet, pick, pickWall,
     /** How far a standing figure's head is over its feet, and one 'up' unit, in world px (name tags sit on top). */
     heights: () => (G ? { head: WALK_SCALE * pxPerUp(), up: pxPerUp() } : null),
     /** The people's light by the time of day: soft gold in the morning, orange at sunset, warm lamps at night. */

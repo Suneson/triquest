@@ -24,7 +24,7 @@ test('the lobby: every item has a name in both languages, and the ways to get it
   setLang('en');
   for (const x of [...PLATFORMS, ...BANNERS.filter((b) => b.art)]) assert.ok(existsSync(fileURLToPath(new URL(`../${x.art}`, import.meta.url))), x.art);
   assert.equal(CLUB_RANKS[lobbyItem('backdrop', 'titan-arena').rank].name, 'Titan');
-  assert.equal(CLUB_RANKS[lobbyItem('backdrop', 'moske-hall').rank].name, 'MOSKE');
+  assert.equal(CLUB_RANKS[lobbyItem('backdrop', 'moske-hall').rank].name, 'Pro');
   const pool = lobbyItem('backdrop', 'pool-blue');
   assert.equal(lobbyOwned(pool, {}), false); assert.equal(lobbyOwned(pool, { owned: [gearIdOf(pool)] }), true);
   assert.equal(lobbyOwned(lobbyItem('backdrop', 'titan-arena'), { rank: 6 }), false); assert.equal(lobbyOwned(lobbyItem('backdrop', 'titan-arena'), { rank: 7 }), true);
@@ -34,7 +34,7 @@ test('the lobby: every item has a name in both languages, and the ways to get it
 
 test('rank names follow the language', () => {
   setLang('es');
-  assert.deepEqual(CLUB_RANKS.map((r) => r.name), ['Bronce', 'Plata', 'Oro', 'Zafiro', 'Rubí', 'Élite', 'Pro', 'Titán', 'MOSKE', 'Retador']);
+  assert.deepEqual(CLUB_RANKS.map((r) => r.name), ['Bronce', 'Plata', 'Oro', 'Zafiro', 'Rubí', 'Esmeralda', 'Élite', 'Titán', 'Pro']);
   assert.equal(rankLabel(duelRankOf(0)), 'Bronce III');
   setLang('en');
   assert.equal(rankLabel(duelRankOf(0)), 'Bronze III');
@@ -62,6 +62,7 @@ test('the server: lobby, cards, boards, reports and blocks', { skip }, async () 
   const files = readdirSync(dir).filter((x) => x.endsWith('.sql')).sort();
   for (const f of files) await db.exec(readFileSync(dir + f, 'utf8'));
   await db.exec(readFileSync(`${dir}0084_profiles_and_boards.sql`, 'utf8'));   // run twice: nothing breaks
+  await db.exec(readFileSync(`${dir}0095_nine_ranks.sql`, 'utf8'));   // and the nine ranks on top again
   for (const [u, n] of [[ANA, 'ana'], [BEA, 'bea'], [CAI, 'cai'], [DAN, 'dan']]) await db.query(`insert into auth.users (id, email) values ($1, $2)`, [u, `${n}@test`]);
   const as = (u) => db.query(`select set_config('test.uid', $1, false)`, [u || '']);
   const one = async (sql, ...p) => (await db.query(`select ${sql} as j`, p)).rows[0].j;
@@ -86,8 +87,8 @@ test('the server: lobby, cards, boards, reports and blocks', { skip }, async () 
   // a rank reached unlocks, and stays unlocked if you drop (its chest was claimed)
   const best = (n) => db.exec(`create or replace function public.rank_best(p_user uuid) returns int language sql stable as $$ select ${n} $$;`);
   await best(3000);
-  assert.equal((await one(`public.set_lobby('backdrop', 'titan-arena')`)).rank, 9);
-  await best(150); await one('public.rank_road_claim(3)'); await best(0);
+  assert.equal((await one(`public.set_lobby('backdrop', 'titan-arena')`)).rank, 8);
+  await best(170); await one('public.rank_road_claim(3)'); await best(0);
   assert.equal((await one('public.my_lobby()')).rank, 1);
   assert.equal((await one(`public.set_lobby('platform', 'rank-02')`)).platform, 'rank-02');
   // country and look

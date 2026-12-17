@@ -3783,7 +3783,7 @@ en.guide.clubs = { name: 'Clubs', lines: ['This is the Club tab. A club is a tea
 en.guide.ranked.lines = ['This is Battle. 1v1 is you against one athlete of your rank.', 'Pick your sport, then train. Only the workout counts.', 'Win and you climb the ranks. Your trophies count for your club too.'];
 
 // ---- profiles, boards, reports (social) ----
-en.rankName = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', sapphire: 'Sapphire', ruby: 'Ruby', elite: 'Elite', pro: 'Pro', titan: 'Titan', moske: 'MOSKE', challenger: 'Challenger' };
+en.rankName = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', sapphire: 'Sapphire', ruby: 'Ruby', elite: 'Elite', emerald: 'Emerald', titan: 'Titan', pro: 'Pro' };
 en.prof = {
   title: 'Profile', bd: { 'club-hall': 'Club hall', 'track-dawn': 'Track at dawn', lockers: 'Locker room', 'pool-blue': 'Blue pool', velodrome: 'Velodrome', 'rain-city': 'Rainy city', 'mountain-pass': 'Mountain pass', 'snow-village': 'Snow village', 'boss-lair': 'Boss lair', 'titan-arena': 'Titan arena', 'moske-hall': 'MOSKE hall', 'challenger-peak': 'Challenger peak' },
   ribbon: { sky: 'Sky', pine: 'Pine', coral: 'Coral', plum: 'Plum' },
@@ -3912,7 +3912,7 @@ en.clubBase = {
   bank: { title: 'Club bank', aria: 'Club bank: {n} coins', share: '{pct}% of what everyone earns lands here by itself. This week: {n}.', give: 'Give coins', giveBtn: 'Give {n}', have: 'You have {n}. You can give {left} more this week.', full: 'You’ve given the most you can this week. Thank you!', thanks: 'Thanks! {n} coins for the club.',
     givers: 'Top givers', week: 'This week', all: 'All time', noGivers: 'Nobody has given yet. Be the first.', recent: 'In and out', nothing: 'Nothing yet.', gave: '{name} gave', level: 'Club level {n}' },
   level: { title: 'Club level', opens: 'Level {n} opens', size: 'A bigger floor: {n} × {n} tiles', walls: 'New walls and better machines', free: 'comes with it', of: '{n} of {of} coins', up: 'Go to level {n}', leaders: 'A leader or co-leader can raise the level.', top: 'Level 10: your club has it all.', done: 'Your club is level {n}!' },
-  shop: { title: 'Club shop', machines: 'Machines', lounge: 'Lounge', decor: 'Decor', floors: 'Floors', owned: 'In the club', leaders: 'Leaders and co-leaders buy with the club bank.', buyAria: 'Buy {name} for {n} coins', got: '{name} is yours. Put it down with Edit layout.', gotFloor: '{name}: paint it with Edit layout.' },
+  shop: { title: 'Club shop', machines: 'Machines', lounge: 'Lounge', pets: 'Pets', decor: 'Decor', floors: 'Floors', owned: 'In the club', leaders: 'Leaders and co-leaders buy with the club bank.', buyAria: 'Buy {name} for {n} coins', got: '{name} is yours. Put it down with Edit layout.', gotFloor: '{name}: paint it with Edit layout.' },
   buff: { how: 'Drink one and every km you do counts a little more in races, until it wears off.', km: 'per km in races · {n} h', week: '{n} of {of} this week.', one: 'One at a time: have the next when this wears off.', total: 'Working now: {pct} per km.', on: '{pct} per km for {n} hours', h: '{n} h left', m: '{n} min left',
     name: { 'gel-honey': 'Honey gel', 'gel-beet': 'Beet gel', 'gel-race': 'Race gel', 'coffee-espresso': 'Espresso', 'coffee-flat-white': 'Flat white', 'coffee-cold-brew': 'Cold brew' } },
   bag: { title: 'Your things', closet: 'Outfits and kit', items: 'Gels, bottles and gear' },
@@ -4006,3 +4006,5 @@ Object.assign(en.voice, { mute: 'Mute your mic', unmute: 'Open your mic', list: 
 // alerts over room items: only what you haven't seen (17 Dec)
 Object.assign(en.clubBase, { alert: { turn: 'Your move in chess', note: 'New note on the board' } });
 Object.assign(en.clubBase, { emote: { title: "Emotes", wave: "Wave", clap: "Clap", fistpump: "Fist pump", dance: "Dance", flex: "Flex", stand: "Stand still to do an emote" } });
+Object.assign(en.cp.item, {"club-pet-house-1": "Cat basket", "club-pet-house-2": "Dog kennel", "club-pet-house-3": "Tiger den", "club-pet-house-4": "Lion rock", "club-trophy-shelf": "Trophy shelf"});
+en.clubPets = { kind: { cat: 'Cat', dog: 'Dog', tiger: 'Tiger', lion: 'Lion' }, lives: 'The club {kind}: it comes with this house, from club level {level}.', name: 'Its name', save: 'Save name', onlyLead: 'The leaders give it its name.', shelf: 'Trophy shelf', wins: 'Wins', races: 'Club races', bossWins: 'Boss races won', recent: 'Last wins', noWins: 'No club race won yet.', gone: 'A club that closed', bosses: 'Bosses beaten by members', noBosses: 'No boss beaten yet.' };

@@ -3943,3 +3943,4 @@ Object.assign(es.clubBase.level, { started: 'Los obreros ya trabajan: nivel {n} 
 es.club.err.building = 'Los obreros aún están con el último nivel.';
 // the owner's Reports screen
 es.reports = { title: 'Denuncias de jugadores', hint: 'Dueño', loading: 'Cargando denuncias…', none: 'No hay nada pendiente.', someone: 'Alguien', gone: '(ya borrado)', removed: 'Ya retirado', by: 'Denunciado por {name}, {when}', done: 'Hecho', remove: 'Quitar', doneToast: 'Denuncia cerrada', removedToast: 'Quitado y cerrado', fail: 'No se ha podido. Inténtalo otra vez.', tab: { player: 'Jugadores', room: 'Chat', note: 'Notas del club' } };
+es.chat.msgPh = 'Mensaje';

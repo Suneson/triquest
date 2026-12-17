@@ -3959,3 +3959,4 @@ en.nav.settings = 'Settings';
 Object.assign(en.voice, { setTitle: 'Voice chat', setAsk: 'Allow mic', setOn: 'Mic allowed', setOff: 'Mic blocked', setNote: 'Talk with your club in the club room: tap the green mic beside the chat bubble. Blocked? Turn the microphone on for this app in your phone’s settings.' });
 en.clubRoom.open = 'Open';
 en.ranked.postShort = 'Post';
+en.rc.film.by = { us: 'You won by {n} km', them: 'They won by {n} km', tie: 'A tie' };

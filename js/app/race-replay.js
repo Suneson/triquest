@@ -28,7 +28,8 @@ export function openReplay(s) {
   const rows = ins.map((list, i) => `<ul class="is-${i ? 'them' : 'us'}">${list.map((p) => `<li data-k="${esc(p.key)}"${p.key === s.me?.key ? ' class="is-me"' : ''}>
     <b>${esc(short(nameOf(p, s.me?.key)))}</b><strong class="data-num"><span>0</span><small>${esc(t('bl.unit.km'))}</small></strong><i><u></u></i></li>`).join('')}</ul>`).join('');
   root.innerHTML = `<div class="fh-screen bl-screen"><div class="bl rc-film"><div class="rc-film-stage"><div class="bl-road" data-rp-road></div>
-    <div class="rc-film-top"><div class="rc-film-score">${[a, b].map((x, i) => `<div class="is-${i ? 'them' : 'us'}">${pic(teamArt(x))}<b>${esc(teamName(x))}</b><strong data-rp-n="${i}">0</strong></div>`).join(`<span data-rp-day>${esc(t('rc.day.fri'))}</span>`)}</div>
+    <div class="rc-film-top"><div class="rc-film-score">${[a, b].map((x, i) => `<div class="is-${i ? 'them' : 'us'}">${pic(teamArt(x))}<b>${esc(teamName(x))}</b><strong data-rp-n="${i}">0</strong></div>`).join(`<span data-rp-day>${esc(t('rc.day.fri'))}</span>`)}
+      <div class="rc-film-tug" aria-hidden="true"><i data-rp-tug></i><span></span></div></div>
       ${tri ? `<ul class="rc-film-tri" data-rp-tri>${sports.map((x) => `<li data-sp="${x}">${pic(sportArt(x), '', t(`bl.sport.${x}`))}<b data-i="0">0</b><i></i><b data-i="1">0</b></li>`).join('')}</ul>` : ''}</div>
     <p class="rc-film-say" data-rp-say role="status"></p></div>
     <div class="rc-film-km"><div class="rc-film-cols">${rows}</div>
@@ -53,6 +54,8 @@ export function openReplay(s) {
         put(li.querySelector('span'), fmtNum(Math.round(n * 10) / 10)); li.querySelector('u').style.transform = `scaleX(${Math.min(1, n / most).toFixed(3)})`;
       }
     });
+    { const sum = (x) => sports.reduce((n, q) => n + (Number(x[q]) || 0), 0); const u = sum(us); const all = u + sum(them);   // the clubs' km side by side
+      const tug = root.querySelector('[data-rp-tug]'); if (tug) tug.style.transform = `scaleX(${(all > 0 ? u / all : 0.5).toFixed(3)})`; }
     const d = sports.reduce((sum, x) => sum + (us[x] - them[x]) / Math.max(us[x], them[x], 1), 0) / sports.length;
     return Math.max(-0.9, Math.min(0.9, d * 1.6));
   };
@@ -100,7 +103,8 @@ export function openReplay(s) {
       finale = false;
     } else if (road) road.show(cast.map((l) => l.map(man)), over ? { won: race.won, sign } : { on: onAt(68), ahead });
     if (gone) return;
-    say(over ? sign : t(`rc.film.now.${race.lead}`), over ? race.won : race.lead);
+    const by = (() => { const sum = (x) => sports.reduce((n, q) => n + (Number(x[q]) || 0), 0); return fmtNum(Math.round(Math.abs(sum(end.us) - sum(end.them)))); })();
+    say(over ? (tri ? sign : t(`rc.film.by.${race.won}`, { n: by })) : t(`rc.film.now.${race.lead}`), over ? race.won : race.lead);
     const x = $('skip'); x.dataset.end = '1'; x.textContent = t('sheet.close'); x.classList.remove('is-cream');
     if (over && race.won === 'us') { haptic('win'); if (!still()) confetti(innerWidth / 2, innerHeight * 0.45); }
   })();

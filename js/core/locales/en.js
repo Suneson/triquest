@@ -3953,3 +3953,9 @@ en.voice = { join: 'Talk with your club (voice)', leave: 'Leave voice chat', den
 
 // the Battle week's three parts, as ribbons under the days
 en.rc.phase = { boss: 'Boss days', prep: 'Prep', race: 'Race weekend' };
+
+// the gear at the top: Settings, one tap from every tab
+en.nav.settings = 'Settings';
+Object.assign(en.voice, { setTitle: 'Voice chat', setAsk: 'Allow mic', setOn: 'Mic allowed', setOff: 'Mic blocked', setNote: 'Talk with your club in the club room: tap the green mic beside the chat bubble. Blocked? Turn the microphone on for this app in your phone’s settings.' });
+en.clubRoom.open = 'Open';
+en.ranked.postShort = 'Post';

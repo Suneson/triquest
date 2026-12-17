@@ -51,10 +51,12 @@ let spy = null;      // watches your own row
 
 const seg = (attr, list, on, label, text, cls = '') => `<div class="bd-seg ${cls}" role="group" aria-label="${esc(label)}">${list.map((k) =>
   `<button type="button" data-bd-${attr}="${k}" aria-pressed="${k === on}">${text(k)}</button>`).join('')}</div>`;
-const WHAT_ICON = { level: 'star', run: 'run', bike: 'bike', swim: 'swim', tri: 'medal' };
+const WHAT_ICON = { level: 'lvl', run: 'run', bike: 'bike', swim: 'swim', tri: 'tri' };
+/** The what-tabs wear the glossy sport coins (icons/UI/ranked/coin-*.webp), never flat line icons. */
+const coin = (k) => `<img class="rb-coin" src="icons/UI/ranked/coin-${WHAT_ICON[k]}.webp" width="64" height="64" alt="" draggable="false">`;
 const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2></div>
     ${B.side === 'clubs' ? '' : `${seg('who', WHO, B.who, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)))}
-    ${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${svg(WHAT_ICON[k])}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}`}`;
+    ${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${coin(k)}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}`}`;
 
 // the line over the board: the season and its prize, or the country and the way to change it
 function banner() {

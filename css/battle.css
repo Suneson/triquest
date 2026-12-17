@@ -439,3 +439,7 @@ body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
 .rc-film-say.is-them { --say: #C8392C; }
 .rc-film-say.is-tie { --say: #D89A1C; }
 @media (prefers-reduced-motion: reduce) { .rc-film-tug i { transition: none; } }
+/* phase 2 art (17 Dec): the fog canister on the hidden line, the boss medallion on the month card */
+.rc-hid .rc-hid-pic { flex: none; width: 30px; height: 30px; margin: -6px 0; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .35)); }
+.bd-fold > summary { grid-template-columns: 48px minmax(0, 1fr) 20px; }
+.bd-fold > summary .bd-medal { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .3)); }

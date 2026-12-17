@@ -185,3 +185,5 @@ body.rm :is(.plo-char, .rb-me) { transition: opacity 120ms; translate: none !imp
 .rb .rb-ch b { color: #16264D; font-size: 15px; }
 .rb .rb-ch span span { color: #55617E; font-size: 12px; }
 .rb .rb-ch.is-ahead em { color: #B8352A; } .rb .rb-ch.is-behind em { color: #1F7A45; }
+/* the what-tabs wear the glossy sport coins (17 Dec) */
+.bd-seg.is-what .rb-coin { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }

@@ -54,9 +54,12 @@ const seg = (attr, list, on, label, text, cls = '') => `<div class="bd-seg ${cls
 const WHAT_ICON = { level: 'lvl', run: 'run', bike: 'bike', swim: 'swim', tri: 'tri' };
 /** The what-tabs wear the glossy sport coins (icons/UI/ranked/coin-*.webp), never flat line icons. */
 const coin = (k) => `<img class="rb-coin" src="icons/UI/ranked/coin-${WHAT_ICON[k]}.webp" width="64" height="64" alt="" draggable="false">`;
+// two levels: the sport coins on top, then one slim row with who and (for levels) since when, so the podium sits high
+const spanBtn = () => { const next = SPAN[(SPAN.indexOf(B.span) + 1) % SPAN.length];
+  return `<button type="button" class="rb-span" data-bd-span="${next}" aria-label="${esc(`${t('board.spanAria')}: ${t(`board.span.${B.span}`)}`)}">${svg('clock')}<span>${esc(t(`board.span.${B.span}`))}</span>${svg('chevron')}</button>`; };
 const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2></div>
-    ${B.side === 'clubs' ? '' : `${seg('who', WHO, B.who, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)))}
-    ${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${coin(k)}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}`}`;
+    ${B.side === 'clubs' ? '' : `${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${coin(k)}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}
+    <div class="rb-sub">${seg('who', WHO, B.who, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)), 'is-who')}${isLevel() ? spanBtn() : ''}</div>`}`;
 
 // the line over the board: the season and its prize, or the country and the way to change it
 function banner() {
@@ -65,7 +68,7 @@ function banner() {
   const prize = B.who === 'global' && isLevel() && B.span === 'season' ? `<p class="rb-season"><img src="icons/UI/ranks/season.webp" width="256" height="256" alt="" draggable="false">
         <span><b>${t('lb.prizeShort')}</b><small>${t('lb.daysLeft', { n: s.daysRemaining, s: s.number })}</small></span></p>` : '';
   const land = B.who === 'country' && myLobby().country ? `<p class="bd-land"><b>${myLobby().country}</b><span>${esc(countryName(myLobby().country))}</span><button type="button" data-bd-country>${esc(t('board.change'))}</button></p>` : '';
-  return `${prize}${land}${isLevel() ? seg('span', SPAN, B.span, t('board.spanAria'), (k) => esc(t(`board.span.${k}`)), 'is-span') : ''}`;
+  return `${prize}${land}`;
 }
 
 /** The tab. `view` is main.js's old season switch; the board remembers its own choices now. */
@@ -152,7 +155,7 @@ function choose(attr, v) {
   if (B[attr] === v) return;
   B[attr] = v; remember(); haptic('tick');
   const root = document.querySelector('[data-bd]'); if (!root) return;
-  const at = document.activeElement?.closest?.('[data-bd]') && `[data-bd-${attr}="${v}"]`;
+  const at = document.activeElement?.closest?.('[data-bd]') && (attr === 'span' ? '.rb-span' : `[data-bd-${attr}="${v}"]`);
   spy?.disconnect();
   root.outerHTML = leaderboardShell(null, today);
   if (at) document.querySelector(at)?.focus({ preventScroll: true });

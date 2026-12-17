@@ -38,7 +38,7 @@ import { loadLook, ownedIds } from './wardrobe-view.js';
 import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../core/wardrobe.js';
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
-import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom, roomFailure } from './club-room-state.js';
+import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubEmote, onClubRoom, refreshClubRoom, roomFailure, sendEmote } from './club-room-state.js';
 import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs, notesUnseen, clubZone, sendMyZone } from './club-base-state.js';
 import { dayPeriod, myZone } from '../core/daylight.js';
 import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
@@ -348,6 +348,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
       ${club ? '' : orb('gold', 'icons/UI/base/battle-pass2.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
       ${club && clubState().board ? `<button type="button" class="cb-say" data-club-go="say" aria-label="${esc(t('clubBase.say.title'))}">${svg('chat')}</button>` : ''}
       ${club && clubState().board && !clubVisit() && voiceSupported() ? `<span data-mic-slot>${micBtn()}</span>` : ''}
+      ${club && clubState().board && !clubVisit() ? emoteBtn() : ''}
       ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t(club ? 'clubBase.edit' : 'walls.editOpen'))}"`)}
       ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
     </div>
@@ -423,7 +424,28 @@ function placeRunner(el, it, p, geom, src, still) {
 }
 
 /** The club screen's own buttons. */
-const CLUB_GO = { voice: () => micTap(() => joinVoice()), 'voice-list': () => openVoiceList(), shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
+// emotes (Tripo clips on the race bodies, tools/retarget-tripo.mjs): played where you stand, then back to idle
+const EMOTES = ['wave', 'clap', 'fistpump'];
+const EMOTE_S = 3;
+const emoteBtn = () => `<span class="cb-emote-wrap"><button type="button" class="cb-say cb-emote" data-club-go="emote" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('clubBase.emote.title'))}"><img src="icons/UI/bluff/cheer.webp" alt=""></button>
+  <span class="cb-emotes" data-cb-emotes hidden>${EMOTES.map((e) => `<button type="button" class="b2 is-cream" data-club-emote="${e}">${esc(t(`clubBase.emote.${e}`))}</button>`).join('')}</span></span>`;
+function emoteTray(open) {
+  const tray = document.querySelector('[data-cb-emotes]'); const b = document.querySelector('.cb-emote');
+  if (!tray) return;
+  const on = open ?? tray.hidden;
+  tray.hidden = !on; b?.setAttribute('aria-expanded', String(on));
+}
+function playEmote(e) {
+  emoteTray(false);
+  if (!walk.w || walk.w.walking() || walk.w.seated()) { toast(esc(t('clubBase.emote.stand'))); return; }
+  haptic('select'); walk.w.cheer(e, EMOTE_S); sendEmote(e);
+}
+onClubEmote(({ id, e }) => { if (EMOTES.includes(e)) mates.get(id)?.w?.cheer?.(e, EMOTE_S); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest?.('[data-club-emote]'); if (b) { playEmote(b.dataset.clubEmote); return; }
+  if (!ev.target.closest?.('.cb-emote-wrap')) emoteTray(false);
+});
+const CLUB_GO = { emote: () => emoteTray(), voice: () => micTap(() => joinVoice()), 'voice-list': () => openVoiceList(), shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
 /** What the club's own things open. */
 const CLUB_OPENS = { level: () => openLevel(), whiteboard: () => openWhiteboard(), chess: () => openChess(), falsestart: () => openFalseStart(), gels: () => openCounter('gel-stand'), coffee: () => openCounter('coffee-shop') };
 

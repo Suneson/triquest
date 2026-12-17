@@ -4002,3 +4002,4 @@ Object.assign(es.voice, { mute: 'Silenciar tu micro', unmute: 'Abrir tu micro', 
     open: 'Abrir Ajustes', again: 'Reintentar', still: 'El micro sigue bloqueado. Revisa los pasos y vuelve a intentarlo.' } });
 // avisos sobre objetos de la sala: solo lo que no has visto (17 dic)
 Object.assign(es.clubBase, { alert: { turn: 'Te toca mover en el ajedrez', note: 'Nota nueva en la pizarra' } });
+Object.assign(es.clubBase, { emote: { title: "Gestos", wave: "Saludar", clap: "Aplaudir", fistpump: "Puño arriba", dance: "Bailar", flex: "Músculo", stand: "Quédate quieto para hacer un gesto" } });

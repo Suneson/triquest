@@ -4005,3 +4005,4 @@ Object.assign(en.voice, { mute: 'Mute your mic', unmute: 'Open your mic', list: 
     open: 'Open Settings', again: 'Try again', still: 'The mic is still blocked. Check the steps and try again.' } });
 // alerts over room items: only what you haven't seen (17 Dec)
 Object.assign(en.clubBase, { alert: { turn: 'Your move in chess', note: 'New note on the board' } });
+Object.assign(en.clubBase, { emote: { title: "Emotes", wave: "Wave", clap: "Clap", fistpump: "Fist pump", dance: "Dance", flex: "Flex", stand: "Stand still to do an emote" } });

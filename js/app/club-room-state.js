@@ -79,7 +79,17 @@ function subscribe(c, id) {
       people.set(p.new.user_id, p.new);
       if (p.new.user_id !== uid()) emit('people');
     })
+    .on('broadcast', { event: 'emote' }, ({ payload }) => { if (payload?.id && payload.id !== uid()) emoters.forEach((f) => f(payload)); })
     .subscribe();
+}
+// emotes: sent to whoever is in the room right now (a broadcast, nothing kept)
+const emoters = new Set();
+/** fn({ id, e }) when a clubmate in the room plays an emote. */
+export const onClubEmote = (fn) => { emoters.add(fn); return () => emoters.delete(fn); };
+/** Show the room my emote (not while looking round another club). */
+export async function sendEmote(e) {
+  if (isDemo() || !channel || clubVisit()) return;
+  try { await channel.send({ type: 'broadcast', event: 'emote', payload: { id: uid(), e } }); } catch { /* only a wave */ }
 }
 
 async function put(part, value, key = null) {

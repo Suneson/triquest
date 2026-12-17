@@ -71,6 +71,9 @@ import { quadrantLevel } from '../core/workshop.js';
 import { myBuilds, gearState, gearEnabled, serverNow, sportLevelOf, refreshGear, unseenFinished, walletNow, myExpansions } from './gear-state.js';
 import { featAwards } from './feats-state.js';
 import { clockLeft, openShop } from './gear-view.js';
+import { EMOTE_IDS } from '../core/emotes.js';
+import { openHotline, openNews, openPhotos } from './club-fixtures-view.js';
+import { myEmotes, ownsEmote } from './emote-state.js';
 import { savedPlacements, savePlacement, stashPlacement, baseItemRows } from './placement-state.js';
 import { isTester, testBaseLevel, testItemLevels, openTestLevels } from './level-tester.js';
 import { SHOWCASE, slotsOf, trophyArt, BOSS_TROPHIES } from '../core/showcase.js';
@@ -427,24 +430,29 @@ function placeRunner(el, it, p, geom, src, still) {
 
 /** The club screen's own buttons. */
 // emotes (Tripo clips on the race bodies, tools/retarget-tripo.mjs): played where you stand, then back to idle
-const EMOTES = ['wave', 'clap', 'fistpump', 'dance', 'flex'];
+const EMOTES = EMOTE_IDS;   // wave is free, the rest are bought in the shop (js/core/emotes.js)
 const EMOTE_S = 3;
 const emoteBtn = () => `<span class="cb-emote-wrap"><button type="button" class="cb-say cb-emote" data-club-go="emote" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('clubBase.emote.title'))}"><img src="icons/UI/bluff/cheer.webp" alt=""></button>
-  <span class="cb-emotes" data-cb-emotes hidden>${EMOTES.map((e) => `<button type="button" class="b2 is-cream" data-club-emote="${e}">${esc(t(`clubBase.emote.${e}`))}</button>`).join('')}</span></span>`;
+  <span class="cb-emotes" data-cb-emotes hidden></span></span>`;
+const emoteList = () => `${myEmotes().map((e) => `<button type="button" class="b2 is-cream" data-club-emote="${e}"><img src="icons/UI/emotes/${e}.webp" alt="">${esc(t(`clubBase.emote.${e}`))}</button>`).join('')}
+  ${myEmotes().length < EMOTES.length ? `<button type="button" class="b2 is-mint cb-emote-more" data-club-emote-shop>${esc(t('emoteShop.more'))}</button>` : ''}`;
 function emoteTray(open) {
   const tray = document.querySelector('[data-cb-emotes]'); const b = document.querySelector('.cb-emote');
   if (!tray) return;
   const on = open ?? tray.hidden;
+  if (on) tray.innerHTML = emoteList();
   tray.hidden = !on; b?.setAttribute('aria-expanded', String(on));
 }
 function playEmote(e) {
   emoteTray(false);
+  if (!ownsEmote(e)) return;
   if (!walk.w || walk.w.walking() || walk.w.seated()) { toast(esc(t('clubBase.emote.stand'))); return; }
   haptic('select'); walk.w.cheer(e, EMOTE_S); sendEmote(e);
 }
 onClubEmote(({ id, e }) => { if (EMOTES.includes(e)) mates.get(id)?.w?.cheer?.(e, EMOTE_S); });
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest?.('[data-club-emote]'); if (b) { playEmote(b.dataset.clubEmote); return; }
+  if (ev.target.closest?.('[data-club-emote-shop]')) { emoteTray(false); openShop({}, { tab: 'clothes', focus: 'emotes' }); return; }
   if (!ev.target.closest?.('.cb-emote-wrap')) emoteTray(false);
 });
 const CLUB_GO = { emote: () => emoteTray(), voice: () => micTap(() => joinVoice()), 'voice-list': () => openVoiceList(), shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
@@ -793,6 +801,9 @@ export function wireDiorama(root, ctx) {
   };
   const openItem = (it) => {
     if (inTheClub && it?.opens === 'clubtrophies') { openClubTrophies(clubVisit()?.id ?? clubVisit() ?? clubState().board?.id); return; }
+    if (inTheClub && it?.opens === 'hotline') { openHotline({ member: !clubVisit() }); return; }
+    if (inTheClub && it?.opens === 'news') { openNews(); return; }
+    if (inTheClub && it?.opens === 'photos') { openPhotos(clubVisit()?.id ?? clubVisit() ?? clubState().board?.id, { lead: !clubVisit() && canEditClub(), member: !clubVisit() }); return; }
     if (inTheClub && it?.opens === 'pet') { openPet(it.id, { lead: !clubVisit() && canEditClub() }); return; }
     if (inTheClub && clubVisit()) { if (it?.opens === 'level') openClubProfile(clubVisit()); return; }
     if (inTheClub && CLUB_OPENS[it?.opens]) { CLUB_OPENS[it.opens](); return; }

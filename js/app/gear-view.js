@@ -28,6 +28,8 @@ import { plotMode } from '../core/diorama.js';
 import { featItems } from './feats-state.js';
 import { gearBoost, canUseFuel } from '../core/boosts.js';
 import { kitShopPanel, kitShopClick } from './kit-shop-view.js';
+import { EMOTE_LIST } from '../core/emotes.js';
+import { ownsEmote, buyEmote } from './emote-state.js';
 import { gearState, gearEnabled, refreshGear, buyItem, useFuel, gearError, walletNow, onGear, serverNow, cancelJob, skipJob, markWorkshopSeen, buildBlueprint, buyBuilder, buildersOpen } from './gear-state.js';
 import { BUILDERS, builderId, hasBuilder } from '../core/builders.js';
 import { moskePanel, loadShop } from './shop.js';
@@ -461,6 +463,13 @@ function kitShopCard(k, owned, worn, w) {
     : cardButton(k, 'coins', st, { label: t('gear.buyKitAria', { name: k.name, cost: k.cost }) });
   return shopCard({ id: k.id, kind: 'kit', title: k.name, art: kitArt(k.id), st, button });
 }
+/** An emote card: bought once with coins, then it's in your emote button in the club room. */
+function emoteShopCard(e, w) {
+  const name = t(`clubBase.emote.${e.id}`);
+  const st = cardState({ cost: e.cost, balance: w.coins, owned: ownsEmote(e.id) });
+  const button = cardButton(e, 'coins', st, { buyAttr: 'data-emote-buy', label: t('emoteShop.buyAria', { name, cost: e.cost }) });
+  return shopCard({ id: `emote-${e.id}`, kind: 'emote', title: name, art: `icons/UI/emotes/${e.id}.webp`, st, button, info: false });
+}
 function kitInfo(k, owned, worn, w, redraw) {
   const st = cardState({ cost: k.cost, balance: w.coins, owned });
   openShopInfo({
@@ -586,7 +595,10 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
         <h3 class="sc-row-h">${svg('trophy')} ${t('feat.ui.itemsTitle')}</h3>
         <div class="sc-grid">${FEAT_ITEMS.map((it) => featShopCard(it, wonItems.get(it.id), worn === it.id)).join('')}</div>
         <h3 class="sc-row-h">${svg('star')} ${t('season.kitsTitle')}</h3>
-        <div class="sc-grid">${SEASON_KITS.map((k) => seasonKitShopCard(k, s.inventory.some((r) => r.item_id === k.id), worn === k.id)).join('')}</div>`;
+        <div class="sc-grid">${SEASON_KITS.map((k) => seasonKitShopCard(k, s.inventory.some((r) => r.item_id === k.id), worn === k.id)).join('')}</div>
+        <h3 class="sc-row-h" id="emote-row">${svg('star')} ${t('emoteShop.title')}</h3>
+        <p class="sc-row-note">${t('emoteShop.note')}</p>
+        <div class="sc-grid">${EMOTE_LIST.map((e) => emoteShopCard(e, w)).join('')}</div>`;
     } else if (view === 'moske') {
       panel = moskePanel();
     } else {
@@ -633,6 +645,14 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
     if (denyTap(e)) return;
     const tb = e.target.closest('[data-gear-tab]');
     if (tb) { view = tb.dataset.gearTab; draw(); root.querySelector(`[data-gear-tab="${view}"]`)?.focus({ preventScroll: true }); return; }
+    const eb = e.target.closest('[data-emote-buy]');
+    if (eb) {
+      const id = eb.dataset.emoteBuy;
+      await busy(eb, async () => {
+        try { await buyEmote(id); playAccept(); haptic('record'); toast(`<b>${esc(t(`clubBase.emote.${id}`))}</b><br>${esc(t('emoteShop.bought'))}`, { icon: svg('star') }); fresh = `emote-${id}`; } catch (err) { toast(gearError(err), { icon: svg('warn') }); }
+      });
+      draw(); return;
+    }
     if (view === 'clothes' && kitShopClick(e, gearState(), walletNow(store.getWorkouts()), (id) => { fresh = id; draw(); })) return;
     const info = e.target.closest('[data-shop-info]');
     if (info) {
@@ -677,6 +697,7 @@ export function openShop(ctx, { tab = 'clothes', sport = 'bike', focus = '' } = 
   };
   draw();
   if (focus === 'bp') root.querySelector('#bp-row')?.scrollIntoView({ block: 'start' });
+  if (focus === 'emotes') root.querySelector('#emote-row')?.scrollIntoView({ block: 'start' });
   if (gearEnabled()) refreshGear().then(() => { if (root.isConnected) draw(); });
   return root;
 }

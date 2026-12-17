@@ -30,7 +30,7 @@ export function practiceRace({ crew, bots, club, look, name, queue = 'run', now 
   deal();
   const record = { run: { w: 3, t: 0, l: 2, boss: 1 }, bike: { w: 1, t: 0, l: 2, boss: 0 }, best: 'run' };
   const s = { practice: true, v: 3, now, go, phase: 'call', map, club: { league: 340, record, size: RACE.sizes.includes(us.length) ? us.length : 3, foe: 'club', ...club, sport }, me: { key: 'me', calls: null, floors: FLOORS }, race: null };
-  const lobby = () => { s.club.sport = sport; s.in = s.me.calls ? us : us.slice(1, -1); s.out = us.slice(-1).map((p) => ({ key: p.key, name: p.name, nudged: !!p.nudged })); };
+  const lobby = () => { s.club.sport = sport; s.in = us.slice(s.me.calls ? 0 : 1, -1); /* the last teammate has not called yet: out, never in both */ s.out = us.slice(-1).map((p) => ({ key: p.key, name: p.name, nudged: !!p.nudged })); };
   lobby();
 
   /** Their exact km `h` hours in: a third of it each time they train. */

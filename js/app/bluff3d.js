@@ -28,7 +28,7 @@ const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const went = (clip, t) => { const m = RACE_MOVES[clip]; const i = clamp(t * 10, 0, m.length - 1); const a = Math.floor(i); return m[a] + (m[Math.min(m.length - 1, a + 1)] - m[a]) * (i - a); };
 
 /** Into `host` (positioned): the canvas, and the names over it. Null when the device can't draw WebGL. */
-export async function mountRoad(host, { still = false, map = 'village' } = {}) {
+export async function mountRoad(host, { still = false, map = 'village', clear = null } = {}) {
   if (!webglOk()) return null;
   const L = await loadThree();
   const { THREE } = L;
@@ -47,7 +47,7 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
   let lead = [0, 0]; const leadNow = [0, 0];
   const men = new Map();   // key -> { key, team, sport, group, fig, at: where a film puts it, arm, act, foot: off the bike }
   let order = [[], []];    // the keys of each team, in the order they race
-  const bikes = [null, null]; const loading = [null, null];
+  // each cyclist has their own bike: in a bike race a handover puts two riders of one club on screen at once
   let peels = []; let words = '';   // the arch's sign once it's over
   let film = null;         // { segs: [{ dur, start(), step(t) }], i, t, done }
   let shot = null;         // a film's camera: { p, l, cut } (null: the race's own; cut: no names)
@@ -76,7 +76,7 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
     }
     if (m.act) trick(m, dt);
     if (!m.fig) return;
-    const bike = bikes[m.team];
+    const bike = m.bike;
     if (m.sport === 'bike' && bike && !m.foot) {
       if (bike.root.parent !== g) g.add(bike.root);
       // the pose is worked out standing straight, then the whole of it leans
@@ -132,7 +132,7 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
   // On a tall screen the level shot would sit the camera under the ground (the track gone, the winners floating): there it
   // stays at eye height and tilts down, the sign still at the top, the track filling the rest.
   const endShot = () => {
-    const h = host.clientHeight || 1; const bar = Math.min(0.34, 66 / h); const half = Math.tan(camera.fov * Math.PI / 360);
+    const h = host.clientHeight || 1; const bar = Math.min(0.4, ((clear?.() ?? 58) + 8) / h); /* `clear`: px the score bar covers at the top, notch included */ const half = Math.tan(camera.fov * Math.PI / 360);
     const H = Math.max(4.75 / (1 - bar), 4.2 / camera.aspect); const D = H / 2 / half; const top = 3.65 + H * bar; const y = top - H / 2;
     if (y >= 1.3) return { p: V(0, y, D), l: V(0, y, 0) };
     const eye = 1.5; const pitch = Math.atan((top - eye) / D) - Math.atan(half);
@@ -162,18 +162,18 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
   const ro = new ResizeObserver(fit); ro.observe(host); fit();
 
   const drop = (m) => {
-    const b = bikes[m.team]; if (b?.root.parent === m.group) m.group.remove(b.root);
+    const b = m.bike; if (b?.root.parent === m.group) m.group.remove(b.root);
     scene.remove(m.group, m.shadow); m.tag.remove(); m.off = true;
     if (m.fig) { m.fig.dispose(); letGo(m.fig.urls); }
   };
-  const wheels = (team) => (loading[team] ||= loadBike(L, BIKES[team]).then((b) => {
-    const n = BIKE_FIT.bikes[BIKES[team]] || {}; b.root.scale.setScalar(n.s ?? 1); b.root.position.set(n.x || 0, n.y || 0, n.z || 0); bikes[team] = b;
-  }).catch(() => { loading[team] = null; }));
+  const wheels = (m) => loadBike(L, BIKES[m.team]).then((b) => {
+    const n = BIKE_FIT.bikes[BIKES[m.team]] || {}; b.root.scale.setScalar(n.s ?? 1); b.root.position.set(n.x || 0, n.y || 0, n.z || 0); m.bike = b;
+  }).catch(() => {});
   const add = (r, team) => {
     const m = { key: r.key, team, sport: r.sport, body: r.body || 'male', group: new THREE.Group(), shadow: set.shadow(), tag: document.createElement('div'), fig: null, act: null, at: null, arm: null };
     m.tag.className = `bl-tag is-${team ? 'them' : 'us'} is-out`;
     tags.append(m.tag); scene.add(m.group, m.shadow); men.set(r.key, m);
-    m.ready = Promise.all([spawnChar(L, { ...r.char, moves: `models/chars/race-${m.body}-clips.glb` }), r.sport === 'bike' ? wheels(team) : null]).then(([f]) => {
+    m.ready = Promise.all([spawnChar(L, { ...r.char, moves: `models/chars/race-${m.body}-clips.glb` }), r.sport === 'bike' ? wheels(m) : null]).then(([f]) => {
       if (dead || m.off) { f.dispose(); letGo(f.urls); return; }
       m.fig = f;
       f.play('idle', { fade: 0 }); f.update(0); f.root.updateMatrixWorld(true);
@@ -339,7 +339,7 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
     calm(); moving = false; boost = 1; on = [null, null]; waits = [false, false]; lanes = ['run', 'run']; set.ground(['road', 'road']); arch.visible = true; arch.position.set(0, 0, -2.6);
     ended = true; shot = endShot(); arch.position.z = -0.9; set.sign(words);
     const list = (who < 0 ? [order[0].at(-1), order[1].at(-1)] : order[who]).map((k) => men.get(k)).filter(Boolean);
-    list.forEach((m, i) => { m.at = V((i - (list.length - 1) / 2) * 1.12, 0, list.length === 3 && i === 1 ? 0.45 : 0); m.foot = true; const b = bikes[m.team]; if (b?.root.parent === m.group) m.group.remove(b.root); if (m.fig) { offBike(m.fig.root); m.fig.play('win', { fade: 0, speed: 0.92 + i * 0.1 }); m.fig.update(i * 0.35); } });
+    list.forEach((m, i) => { m.at = V((i - (list.length - 1) / 2) * 1.12, 0, list.length === 3 && i === 1 ? 0.45 : 0); m.foot = true; const b = m.bike; if (b?.root.parent === m.group) m.group.remove(b.root); if (m.fig) { offBike(m.fig.root); m.fig.play('win', { fade: 0, speed: 0.92 + i * 0.1 }); m.fig.update(i * 0.35); } });
   };
 
   const api = {

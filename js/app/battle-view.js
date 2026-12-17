@@ -16,8 +16,8 @@ import { pendingChests } from './chests-state.js';
 import { gate, guideOpen, lockedLine } from './guide-view.js';
 
 const PAGES = [
-  { id: 'duel', step: 'ranked', art: 'icons/UI/battle/tab-duel3.webp' },
-  { id: 'war', step: 'war', art: 'icons/UI/battle/tab-race3.webp' },
+  { id: 'duel', step: 'ranked', art: 'icons/UI/battle/tab-duel4.webp' },
+  { id: 'war', step: 'war', art: 'icons/UI/battle/tab-race4.webp' },
 ];
 let page = 'duel';
 let stop = null;      // the page's clean-up

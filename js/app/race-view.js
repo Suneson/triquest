@@ -117,7 +117,7 @@ export function mountRace(host, src) {
       <div class="rc-vs">${side(a, 0, big[0], unit)}${pic('icons/siege/vs-crest.webp', 'rc-x')}${side(b, 1, big[1], unit)}</div>
       ${ready ? `<p class="rc-called">${esc(t('rc.calledTogether'))}</p>` : ''}${tri ? `<ul class="rc-tri">${sports.map(row).join('')}</ul>` : tugBar(kmOf(a, x), kmOf(b, x), x, 'is-big')}
       <p class="rc-line" role="status">${esc(raceLine(s, left()))}</p>
-      ${race.hidden ? `<p class="rc-hid">${svg('lock')}<span>${esc(t(`rc.hidden.${race.hidden.why}`, { t: clockAt(race.hidden.since, true) }))}</span></p>` : ''}
+      ${race.hidden ? `<p class="rc-hid">${race.hidden.why === 'fog' ? pic(`${ART}/fog-bomb.webp`, 'rc-hid-pic') : svg('lock')}<span>${esc(t(`rc.hidden.${race.hidden.why}`, { t: clockAt(race.hidden.since, true) }))}</span></p>` : ''}
       ${ready || race.v < 3 || tri ? '' : `<p class="rc-cut">${cut(a, 'us')}${cut(b, 'them')}</p>`}</section>`;
   };
 
@@ -192,7 +192,7 @@ export function mountRace(host, src) {
   const teams = (s) => {
     // both clubs side by side, so the two can be read against each other at a glance
     const rows = (q) => [...q.players].sort((a, b) => (a.spot !== 'in') - (b.spot !== 'in') || (b.key === s.me?.key) - (a.key === s.me?.key));
-    const say = !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/emote-laugh.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
+    const say = !s.me || s.past || !meIn(s) || s.phase === 'done' ? '' : `<button type="button" class="b2 is-cream bl-wide rc-say" data-rc-tray="1" aria-expanded="${tray}">${pic(`${ART}/cheer.webp`)}${esc(t('rc.react'))}</button>${tray ? `<div class="rc-tray" role="group" aria-label="${esc(t('bl.emotes'))}">${BLUFF.emotes.map((e) => `<button type="button" data-rc-emote="${e}" aria-label="${esc(t(`bl.emote.${e}`))}">${pic(`${ART}/emote-${e}.webp`)}</button>`).join('')}</div>` : ''}`;
     return card(`<div class="rc-cols">${s.race.teams.map((x, i) => `<section class="is-${i ? 'them' : 'us'}" aria-label="${esc(i ? teamName(x) : t('bl.us'))}">
       <h4>${pic(teamArt(x))}<span>${esc(i ? teamName(x) : t('bl.us'))}</span></h4><ul class="rc-list">${rows(x).map((p) => racer(p, s, !i)).join('')}</ul></section>`).join('')}</div>${say}`, 'rc-teams');
   };

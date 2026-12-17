@@ -59,7 +59,7 @@ function monthCard(bd) {
   const claim = prevTier && !p.claimed ? `<button type="button" class="b2 is-confirm bl-wide" data-rc-bclaim="month:${p.month}">${esc(t('bd.monthClaim', { n: fmtNum(p.place) }))}</button>` : '';
   // folded by default: one line with your place; open it for the prizes and the top of the board
   const place = bd.mine ? t('bd.yourPlace', { n: fmtNum(bd.mine.place), of: fmtNum(bd.players) }) : t('bd.empty');
-  return `<section class="bl-card bd-month">${claim}<details class="bd-fold"><summary><img src="icons/Items/boss-trophy-${esc(b.id)}.webp" alt="" width="40" height="40" loading="lazy"><span><b>${esc(t('bd.month', { name: b.name }))}</b><small>${esc(place)}</small></span>${svg('chevron')}</summary>
+  return `<section class="bl-card bd-month">${claim}<details class="bd-fold"><summary><img class="bd-medal" src="icons/UI/bosses/medal-${esc(b.id)}.webp" alt="" width="48" height="48" loading="lazy"><span><b>${esc(t('bd.month', { name: b.name }))}</b><small>${esc(place)}</small></span>${svg('chevron')}</summary>
     <p class="rc-small">${esc(t('bd.monthHow'))}</p>${prizes}${rows ? `<ol class="bd-board">${rows}</ol>` : ''}${mine}</details></section>`;
 }
 

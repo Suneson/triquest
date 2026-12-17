@@ -236,7 +236,7 @@ export function mountRace(host, src) {
     const rec = RACE.queues.filter((x) => c.record?.[x]).map((x) => `<li${x === best ? ' class="is-best"' : ''}>${pic(sportArt(x), '', t(`rc.sport.${x}`))}<b>${esc(t('rc.wl', { w: c.record[x].w, l: c.record[x].l }))}</b>${x === best ? `<i>${esc(t('rc.best'))}</i>` : ''}</li>`).join('');
     if (!q) {
       return card(`<div class="rc-q">${pic(sportArt(c.sport))}<div><small>${esc(t('rc.weekend'))}</small><h3>${esc(t('rc.queueName', { sport: t(`rc.sport.${c.sport}`), n: c.size }))}</h3><span>${esc(t(`rc.rule.${c.sport === 'tri' ? 'tri' : 'one'}`))}${c.foe === 'boss' ? ` ${esc(t('rc.foeBoss'))}` : ''}</span></div></div>
-        <div class="rc-clubrow"><img src="${rankArt(rk)}" width="44" height="44" alt=""><b>${esc(rankLabel(rk))}</b>${rec ? `<ul class="rc-rec" aria-label="${esc(t('rc.record'))}">${rec}</ul>` : ''}</div>${can ? `<button type="button" class="b2 is-cream bl-wide" data-rc-qedit>${esc(t('rc.change'))}</button>` : ''}`, 'rc-queue');
+        <div class="rc-clubrow"><img src="${rankArt(rk)}" width="44" height="44" alt=""><b>${esc(rankLabel(rk))}</b>${rec ? `<ul class="rc-rec" aria-label="${esc(t('rc.record'))}">${rec}</ul>` : ''}</div>${can ? `<button type="button" class="rc-edit" data-rc-qedit aria-label="${esc(t('rc.change'))}">${svg('edit')}</button>` : ''}`, 'rc-queue');
     }
     const opt = (k, v, inner) => `<button type="button" data-rc-q="${k}:${v}" aria-pressed="${q[k] === v}">${inner}</button>`;
     return card(`${title(t('rc.queue'))}<div class="bl-legs is-4">${RACE.queues.map((x) => opt('sport', x, `${pic(sportArt(x))}<b>${esc(t(`rc.sport.${x}`))}</b>`)).join('')}</div>

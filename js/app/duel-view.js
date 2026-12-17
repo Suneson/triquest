@@ -75,7 +75,7 @@ export function duelBody(c, { scoreText, kindName }) {
         <${tag} class="du-side"${open}>${side('is-them', them?.display_name, theirs, ahead < 0)}</${tag}></div>
       ${share == null ? '' : tugBar(share, 1 - share, `duel-${c.id}`, 'is-duel')}
     </div>
-    <div class="du-when"><span>${ui3(`sport-${c.sport === 'any' ? 'run' : c.sport}`)}<b>${esc(t('ranked.days', { n: days.length }))}</b></span>
+    <div class="du-when"><span>${ui3(`coin-${c.sport === 'any' ? 'run' : c.sport}`)}<b>${esc(t('ranked.days', { n: days.length }))}</b></span>
       <ol aria-hidden="true">${days.map((d) => `<li class="${phase === 'settled' || d < today ? 'is-done' : d === today && phase === 'running' ? 'is-now' : ''}">${esc(fmtDate(d, { weekday: 'short' }))}</li>`).join('')}</ol>${when ? `<p>${esc(when)}</p>` : ''}</div>
     ${phase === 'cancelled' ? '' : phase === 'settled' && joined ? `<div class="du-win"><span>${esc(t(got ? 'ranked.st.got' : 'ranked.v.trophies'))}</span>
         <b class="data-num">${got ? `${COIN}${fmtNum(got)}` : `${svg('trophy')}${ahead > 0 ? '+' : ahead < 0 ? '−' : ''}${fmtNum(ahead > 0 ? RANKED_RULES.win : ahead < 0 ? RANKED_RULES.loss : 0)}`}</b>

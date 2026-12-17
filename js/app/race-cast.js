@@ -14,7 +14,7 @@ const ITEM = { banana: `${ART}/banana.webp`, gel: 'icons/Gels/gel-race.webp' };
 /** A card's picture, and its small mark on a racer's row. */
 export const cardArt = (k) => `${ART}/cards/${k === 'relic' ? 'lantern' : k}.webp`;
 export const markArt = (k) => ITEM[k] || cardArt(k);
-export const sportArt = (s) => `icons/UI/ranked/sport-${s}.webp`;
+export const sportArt = (s) => `icons/UI/ranked/coin-${s}.webp`;
 export const pic = (src, cls = '', alt = '') => `<img src="${src}" class="${cls}" alt="${esc(alt)}" width="96" height="96" draggable="false">`;
 
 const ALL = [...ALL_OUTFITS, ...SKINS.map((s) => s.id)];

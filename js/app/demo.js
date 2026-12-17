@@ -235,3 +235,6 @@ export function demoClubVisit(id) {
     things: open ? ['pool', 'clan-jukebox'] : null,
     people: open ? [{ user_id: ATHLETES[0][0], u: 12, v: 18, sit: null, look: { body: 'male', outfit: 'tracksuit' } }] : null };
 }
+
+/** A challenge to the demo club for the coming race (club-visit-state.js clubChallenges, 0093). */
+export const demoChallenges = () => [{ id: 1, status: 'sent', mine: false, sport: 'run', size: 3, club: { id: 15, name: 'Harbour Milers', crest: 'wave', points: 140 } }];

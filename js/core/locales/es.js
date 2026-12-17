@@ -3980,3 +3980,7 @@ Object.assign(es.bd, {
   tierWeek: 'Gana al jefe de la semana', tierWhat: { 3: 'Estatua de oro y una copa, y todo lo de abajo', 100: 'Estatua cromada y el escudo Top 100, y el banderín', 1000: 'Banderín de {name}', week: 'Estatua y equipación de {name}' },
   plusChest: 'Cada puesto del ranking gana también un cofre y monedas.', yourPrizes: 'Tus premios',
 });
+// la semana de la carrera de clubes: tres partes (17 dic)
+es.rc.wb = { boss: 'Días del jefe', prep: 'Retos', race: 'Carrera', days: { boss: 'Lun – Mié', prep: 'Jue', race: 'Vie – Dom' },
+  ends: { boss: 'Los días del jefe acaban en {t}', calls: 'Los retos se cierran en {t}', prep: 'La carrera empieza en {t}', race: 'La carrera acaba en {t}' }, done: 'Esta semana ha terminado. La próxima empieza el lunes.',
+  leftD: '{d} d {h} h', leftH: '{h} h {m} min' };

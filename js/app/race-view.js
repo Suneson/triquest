@@ -87,14 +87,19 @@ export function mountRace(host, src) {
     const h = (nowMs() - new Date(s.go).getTime()) / H;
     const dow = (new Date(nowMs()).getUTCDay() + 6) % 7;   // Monday 0
     const at = s.phase === 'done' ? 7 : ['call', 'ready'].includes(s.phase) ? (src.practice ? 3 : Math.min(3, dow)) : ['fog', 'count'].includes(s.phase) ? 6 : 4 + Math.min(2, Math.floor(h / 24));
-    const days = [['mon', 'boss'], ['tue', 'boss'], ['wed', 'boss'], ['thu', 'call'], ['fri', 'go'], ['sat', 'race'], ['sun', 'finish']];
-    // like the Journal's week: cream day cards with today in blue, and under each a flap in the colour of its part of the week
-    const mon = new Date(nowMs()); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-    const part = (i) => (i < 3 ? 'boss' : i === 3 ? 'prep' : 'race');
-    const mark = { boss: '<img src="icons/UI/battle/tab-pve.webp" alt="" draggable="false">', prep: svg('coach'), race: svg('flag') };
-    return `<div class="rc-week is-cards"><ol>${days.map(([d, k], i) => { const dd = new Date(mon); dd.setDate(mon.getDate() + i);
-      return `<li class="rc-d is-${part(i)}${i < at ? ' is-past' : i === at ? ' is-now' : ''}"${i === at ? ' aria-current="date"' : ''} aria-label="${esc(`${t(`rc.day.${d}`)}, ${t(`rc.phase.${part(i)}`)}, ${t(`rc.week.${k}`)}`)}"><span class="rc-flap" aria-hidden="true">${mark[part(i)]}</span><span class="rc-card"><small>${esc(t(`rc.day.${d}`))}</small><b class="data-num">${dd.getDate()}</b>${i < at ? `<i class="rc-tick">${svg('check')}</i>` : ''}</span></li>`; }).join('')}</ol>${info()}
-      <div class="rc-phases" aria-hidden="true">${[['boss', 1, 4], ['prep', 4, 5], ['race', 5, 8]].map(([k, a, b]) => `<span class="is-${k}${at >= a - 1 && at < b - 1 ? ' is-now' : ''}" style="grid-column:${a}/${b}">${esc(t(`rc.phase.${k}`))}</span>`).join('')}</div></div><!--wk-->`;
+    // three parts, not seven days (the Journal keeps its days): boss days Mon-Wed, the calls on Thursday, the race Fri-Sun.
+    // The part you're in is lit and fills as it runs out; under it, what ends when.
+    const now = at > 6 ? 3 : at < 3 ? 0 : at === 3 ? 1 : 2; const go = new Date(s.go).getTime();
+    const span = [[go - 96 * H, go - 24 * H], [go - 24 * H, go], [go, go + 68 * H]];
+    const fill = now < 3 ? Math.max(0, Math.min(1, (nowMs() - span[now][0]) / (span[now][1] - span[now][0]))) : 1;
+    const ends = now === 1 && s.phase === 'call' ? endOf(s) : now < 3 ? span[now][1] : 0;
+    const ms = Math.max(0, ends - nowMs()); const hh = Math.floor(ms / H);
+    const left = hh >= 24 ? t('rc.wb.leftD', { d: Math.floor(hh / 24), h: hh % 24 }) : t('rc.wb.leftH', { h: hh, m: Math.floor((ms % H) / 6e4) });
+    const what = now === 3 ? t('rc.wb.done') : t(`rc.wb.ends.${now === 1 && s.phase === 'call' ? 'calls' : ['boss', 'prep', 'race'][now]}`, { t: left });
+    const ic = { boss: '<img src="icons/UI/battle/tab-pve.webp" alt="" draggable="false">', prep: svg('coach'), race: svg('flag') };
+    return `<div class="rc-wb"><ol>${['boss', 'prep', 'race'].map((k, i) => `<li class="is-${k}${i < now ? ' is-past' : i === now ? ' is-now' : ''}"${i === now ? ' aria-current="step"' : ''}>
+        <span class="rc-wb-ic" aria-hidden="true">${i < now ? svg('check') : ic[k]}</span><span><b>${esc(t(`rc.wb.${k}`))}</b><small>${esc(t(`rc.wb.days.${k}`))}</small></span>${i === now ? `<i class="rc-wb-fill" style="transform:scaleX(${fill.toFixed(3)})" aria-hidden="true"></i>` : ''}</li>`).join('')}</ol>${info()}
+      <p class="rc-wb-left">${now < 3 ? svg('clock') : svg('check')}<span>${esc(what)}</span></p></div><!--wk-->`;
   };
 
   // ---- the scoreboard ----

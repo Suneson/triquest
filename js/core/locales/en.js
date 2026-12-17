@@ -3983,3 +3983,7 @@ Object.assign(en.bd, {
   tierWeek: "Beat the week's boss", tierWhat: { 3: 'Gold statue and a cup, and all below', 100: 'Chrome statue and the Top 100 crest, and the pennant', 1000: '{name}\'s pennant', week: "{name}'s statue and outfit" },
   plusChest: 'Every place on the board wins a chest and coins as well.', yourPrizes: 'Your prizes',
 });
+// the club race's week: three parts (17 Dec)
+en.rc.wb = { boss: 'Boss days', prep: 'Calls', race: 'Race', days: { boss: 'Mon – Wed', prep: 'Thu', race: 'Fri – Sun' },
+  ends: { boss: 'Boss days end in {t}', calls: 'Calls lock in {t}', prep: 'The race starts in {t}', race: 'The race ends in {t}' }, done: 'This week is done. The next starts Monday.',
+  leftD: '{d}d {h}h', leftH: '{h}h {m}m' };

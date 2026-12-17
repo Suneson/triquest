@@ -10,18 +10,18 @@ try { ({ PGlite } = await import('@electric-sql/pglite')); } catch { /* not inst
 const skip = !PGlite && 'PGlite not installed';
 const U = '00000000-0000-0000-0000-0000000000a1';
 
-test('the road: ten ranks, a chest a division, most cards early', () => {
+test('the road: nine ranks, a chest a division, most cards early', () => {
   assert.equal(ROAD[0][0], 0);
-  assert.equal(new Set(ROAD.map((r) => r[1])).size, 10);
+  assert.equal(new Set(ROAD.map((r) => r[1])).size, 9);
   assert.equal(REWARDS.length, ROAD.length - 1);
   assert.ok(REWARDS.every((r) => r.chest !== 'epic'), 'no epic chests are given out');
   assert.deepEqual(openCards(0), ['banana', 'gel', 'fog', 'flare']);
-  assert.equal(openCards(600).length, 14);
-  assert.equal(openCards(800).length, 15);
+  assert.equal(openCards(600).length, 11);
+  assert.equal(openCards(800).length, 14);
   assert.deepEqual(unlocksAt(1).cards, ['poker', 'buddy', 'espresso']);
-  assert.deepEqual(claimable(100, [1]).map((r) => r.step), [2]);
+  assert.deepEqual(claimable(120, [1]).map((r) => r.step), [2]);
   assert.equal(roadShare(0), 0); assert.equal(roadShare(5000), 1);
-  assert.equal(roadRank(139), 1);
+  assert.equal(roadRank(167), 1);
 });
 
 test('the server: same rules, cards dealt by rank, a chest a step once', { skip }, async () => {
@@ -46,7 +46,7 @@ test('the server: same rules, cards dealt by rank, a chest a step once', { skip 
   // a beginner's boxes: banana, gel and fog + flare only
   await best(0);
   for (let i = 1; i <= 5; i++) assert.deepEqual([...(await one(`public.bluff_hand(7, '${U}', ${i}, 'forest')`))].sort(), ['banana', 'fog', 'flare', 'gel'].sort());
-  await best(600);
+  await best(800);
   const seen = new Set(); for (let i = 1; i <= 40; i++) for (const k of await one(`public.bluff_hand(7, '${U}', ${i}, 'forest')`)) seen.add(k);
   assert.ok(seen.has('mark') && !seen.has('relic'), 'Racer: up to recall, not the relic');
 

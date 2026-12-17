@@ -1,5 +1,5 @@
 // club-rank.js: a club's league rank from its league points (0072, 0073). Only club against club moves the points.
-// Ten ranks, Bronze to Challenger. Each but the last has three divisions, 3 up
+// Nine ranks, Bronze to Pro. Each but the last has three divisions, 3 up
 // to 1. A division is BLUFF.league.div points wide at the bottom and divUp wider each rank up. Pure.
 
 import { BLUFF } from './bluff.js';
@@ -11,15 +11,15 @@ const rank = (id, key) => Object.defineProperty({ id, key }, 'name', { enumerabl
  * never shown) and `name`, in the language now on (a getter).
  */
 export const CLUB_RANKS = [
-  rank('r01-5k', 'bronze'), rank('r02-10k', 'silver'), rank('r03-21k', 'gold'), rank('r04-sprint', 'sapphire'),
-  rank('r05-113', 'ruby'), rank('r06-42k', 'elite'), rank('r07-82k', 'pro'), rank('r08-226', 'titan'),
-  rank('r09-moske', 'moske'), rank('r10-challenger', 'challenger'),
+  rank('r01-bronze', 'bronze'), rank('r02-silver', 'silver'), rank('r03-gold', 'gold'), rank('r04-sapphire', 'sapphire'),
+  rank('r05-ruby', 'ruby'), rank('r06-emerald', 'emerald'), rank('r07-elite', 'elite'), rank('r08-titan', 'titan'),
+  rank('r09-pro', 'pro'),
 ];
 const DIVS = 3;
 const width = (r) => BLUFF.league.div + BLUFF.league.divUp * r;
 
 /**
- * Where `points` put a club: { rank (0..9), id, name, div (3, 2, 1; null for Challenger), from, to (the points the
+ * Where `points` put a club: { rank (0..9), id, name, div (3, 2, 1; null for Pro), from, to (the points the
  * division starts and ends at; to null at the top), k (0..1 of the way through it) }.
  */
 export function clubRankOf(points = 0) {
@@ -33,16 +33,16 @@ export function clubRankOf(points = 0) {
   }
   return { rank: CLUB_RANKS.length - 1, ...CLUB_RANKS.at(-1), div: null, from, to: null, k: 1 };
 }
-/** The points Challenger starts at. */
+/** The points the top rank (Pro) starts at. */
 export const CHALLENGER = clubRankOf(1e9).from;
-/** "Elite 2", "Challenger". */
+/** "Elite II", "Pro". */
 export const rankLabel = (r) => (r.div ? `${r.name} ${'I'.repeat(r.div)}` : r.name);
-// each one its material, richer every rank, no people or symbols; only MOSKE and Challenger carry the logo (tools/cut-ranks.py)
-export const rankArt = (r) => `icons/UI/club-ranks/${r.id}-v4.webp`;
+// each one its material, richer every rank, no people or symbols (tools/cut-ranks.py, v5: nine ranks, 17 Dec)
+export const rankArt = (r) => `icons/UI/club-ranks/${r.id}.webp`;
 
 // ---- 1v1 ranks ----
-// Duels (ranked.js) climb the same ten ranks on their trophies, a separate rank from the club's. Challenger sits at
-// 2500 trophies (where Champion was), so every division is DUEL_SCALE times as many trophies as a club's points.
+// Duels (ranked.js) climb the same nine ranks on their trophies, a separate rank from the club's. Pro sits at
+// 2500 trophies, so every division is DUEL_SCALE times as many trophies as a club's points.
 export const DUEL_TOP = 2500;
 export const DUEL_SCALE = DUEL_TOP / CHALLENGER;
 /** A 1v1 rank from trophies, as clubRankOf's but in trophies; `placing` (the first duels): Bronze with placement: true. */

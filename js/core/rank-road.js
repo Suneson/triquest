@@ -1,4 +1,4 @@
-// rank-road.js: the Ranks road (ranked-view.js openRanks): the ten ranks from Bronze at the bottom to Challenger at
+// rank-road.js: the Ranks road (ranked-view.js openRanks): the nine ranks from Bronze at the bottom to Pro at
 // the top, by your best ladder's trophies (run, bike, swim or tri, whichever is highest). Along it:
 //   - a reward chest at the start of every division (claimed with rank_road_claim, 0080_rank_road.sql), bigger where a
 //     rank starts;
@@ -19,7 +19,7 @@ export const ROAD = (() => {
 })();
 
 /** The chest a division's reward is: a size up where a rank starts. (Epic chests aren't given out.) */
-const DIV_CHEST = ['common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'rare', 'legendary', 'legendary', 'mythic'];
+const DIV_CHEST = ['common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'legendary', 'legendary', 'mythic'];
 const UP = { common: 'uncommon', uncommon: 'rare', rare: 'legendary', legendary: 'mythic', mythic: 'mythic' };
 /** The road's rewards, bottom up (the first division is where you start: nothing there): { step, trophies, rank, div, chest }. */
 export const REWARDS = ROAD.slice(1).map(([trophies, rank, div], i) => ({
@@ -31,7 +31,7 @@ export const CARD_RANK = { banana: 0, gel: 0, fog: 0, flare: 0, poker: 1, buddy:
 /** Maps by rank: the club race's, then the ones on the way (`soon`: not built yet). */
 export const MAPS = [
   { id: 'forest', rank: 4 }, { id: 'summit', rank: 5 }, { id: 'blizzard', rank: 6 },
-  { id: 'canyon', rank: 7, soon: true }, { id: 'volcano', rank: 8, soon: true }, { id: 'night-city', rank: 9, soon: true },
+  { id: 'canyon', rank: 7, soon: true }, { id: 'volcano', rank: 8, soon: true }, { id: 'night-city', rank: 8, soon: true },
 ];
 
 /** Your rank on the road (0..9) for your best trophies. */

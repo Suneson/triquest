@@ -17,11 +17,12 @@ import { svg } from '../core/icons.js';
 import { t, fmtNum, fmtDate } from '../core/i18n.js';
 import { EASE_OUT, DUR } from '../core/spring.js';
 import { crestArt } from '../core/clubs.js';
-import { clubRankOf, rankLabel, rankArt } from '../core/club-rank.js';
+import { clubRankOf, rankLabel, rankArt, clubElo } from '../core/club-rank.js';
 import { BLUFF, RACE, raceSports, raceVerdict, madeCall, leadChanges, raceEnds } from '../core/bluff.js';
 import { getWorkouts } from './store.js';
 import { addDays, todayISO, parseISO } from '../core/dates.js';
 import { bossDaysTop, bossDaysBottom } from './boss-days-view.js';
+import { clubChallenges, answerChallenge } from './club-visit-state.js';
 import { ART, COIN, cardArt, markArt, sportArt, pic, short, nameOf, teamName, teamArt, amt, sportsOf } from './race-cast.js';
 
 const still = () => prefersReducedMotion() || document.body.classList.contains('rm');
@@ -299,6 +300,19 @@ export function mountRace(host, src) {
     const mine = board.mine && !board.top?.some((x) => x.mine) ? `<p>${esc(t('bl.board.mine', { n: board.mine.place, of: board.clubs }))}</p>` : '';
     return `<div class="bl-card bl-board"><h3>${pic('icons/UI/battle/tab-pve.webp')}${esc(t('bl.board.title'))}</h3><p>${esc(t('rc.boardHow'))}</p>${rows ? `<ol>${rows}</ol>${mine}` : `<p>${esc(t('bl.board.none'))}</p>`}</div>`;
   };
+  // challenges between clubs for the coming race (0093): the ones sent to you wait on a leader's yes or no
+  let chal = [];
+  const chalCard = (s) => {
+    const list = chal.filter((x) => x.status === 'accepted' || !x.mine); if (!list.length) return '';
+    const row = (x) => {
+      const win = clubElo(s.club.league || 0, Number(x.club.points) || 0, 1); const loss = Math.abs(clubElo(s.club.league || 0, Number(x.club.points) || 0, 0));
+      const btns = x.status === 'accepted' ? `<b class="bl-chal-on">${esc(t('clubBase.ch.on'))}</b>`
+        : s.club.owner || src.demo ? `<button type="button" class="b2 is-confirm" data-rc-chal="${x.id}" data-yes="1">${esc(t('clubBase.ch.yes'))}</button><button type="button" class="b2 is-cream" data-rc-chal="${x.id}" data-yes="0">${esc(t('clubBase.ch.no'))}</button>`
+        : `<small>${esc(t('clubBase.ch.leaders'))}</small>`;
+      return `<li>${pic(crestArt(x.club.crest))}<span><b>${esc(x.club.name)}</b><small><i class="is-win">${esc(t('clubBase.ch.win', { n: win }))}</i><i class="is-loss">${esc(t('clubBase.ch.loss', { n: loss }))}</i></small></span><div>${btns}</div></li>`;
+    };
+    return `<div class="bl-card bl-chal"><h3>${svg('bolt')}${esc(t('clubBase.ch.inbox'))}</h3><ul>${list.map(row).join('')}</ul></div>`;
+  };
   const practiceBtn = () => (src.practice || src.past ? '' : `<button type="button" class="b2 is-cream bl-wide" data-rc-practice>${esc(t('bl.practice'))}</button>`);
   /** The practice race's way on: the start, Sunday, the result. */
   const onward = (s) => {
@@ -320,7 +334,7 @@ export function mountRace(host, src) {
     if (failed && !s) return card(`<p>${esc(t('rc.offline'))}</p><button type="button" class="b2 bl-wide" data-rc-retry>${esc(t('bl.retry'))}</button>`, 'is-note') + practiceBtn();
     if (!s) return !currentUser() && !src.practice ? only('bl.signIn') + practiceBtn() : '<div class="bl-card is-wait"></div>';
     if (!s.club) return only('bl.noClub') + practiceBtn();
-    if (s.phase === 'call') return `${week(s)}${queue(s)}${caller(s)}${roster(s)}${pastCard()}${bossCard()}${practiceBtn()}`;
+    if (s.phase === 'call') return `${week(s)}${chalCard(s)}${queue(s)}${caller(s)}${roster(s)}${pastCard()}${bossCard()}${practiceBtn()}`;
     if (!s.race) return `${week(s)}${only(s.phase === 'done' ? 'bl.next' : 'rc.sitOut')}${pastCard()}${bossCard()}${practiceBtn()}`;
     const go = onward(s);
     return `${s.past ? '' : week(s)}${score(s)}${watch(s)}${s.phase === 'fog' ? go : ''}${part(s)}${s.phase === 'fog' ? '' : go}${teams(s)}${s.phase === 'ready' ? '' : happened(s)}${pastCard()}${s.race.teams[1].bots ? bossCard() : ''}${practiceBtn()}`;
@@ -371,6 +385,7 @@ export function mountRace(host, src) {
   };
   root.oninput = (e) => { const x = e.target.dataset.rcRange; if (x) setPick(x, +e.target.value); };
   const on = {
+    chal: (d) => act(async () => { await answerChallenge(+d.rcChal, d.yes === '1'); haptic('success'); chal = await clubChallenges(); await src.load(); }),
     info: (d, b) => import('./race-howto.js').then((m) => { if (!gone) m.openRaceHowTo({ from: b, onTutorial: () => src.tutorial() }); }), retry: () => load(), practice: () => src.openPractice(),
     step: (d) => { haptic('tick'); setPick(d.x, +d.rcStep > 0 && !picks[d.x] ? floor(d.x) : picks[d.x] + +d.rcStep * RACE.step[d.x]); },
     call: async () => { const k = { ...picks }; editing = false; if (await act(() => src.call(k))) { picks = null; haptic('win'); } else { editing = true; draw(); } },
@@ -405,6 +420,7 @@ export function mountRace(host, src) {
     if (!src.practice && !src.past && !currentUser()) { draw(); return; }
     try { await src.load(); failed = false; } catch { failed = true; }
     const fresh = !bd; if (src.bossDays && !src.past) bd = await src.bossDays().catch(() => bd);
+    if ((!src.practice || src.demo) && !src.past && src.state?.club && src.state.phase === 'call') chal = await clubChallenges().catch(() => chal);   /* before the call-maker is drawn */
     if (!gone && !busy && (!choosing() || (fresh && bd && !draft))) draw();
     if (extras || src.practice || src.past || !src.state?.club) return;
     extras = true; [past, board] = await Promise.all([src.history().catch(() => null), src.board().catch(() => null)]);

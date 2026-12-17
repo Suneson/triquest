@@ -5,7 +5,7 @@
 
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
-import { isDemo, demoClubList, demoClubVisit } from './demo.js';
+import { isDemo, demoClubList, demoClubVisit, demoChallenges } from './demo.js';
 
 let visit = null;
 const listeners = new Set();
@@ -48,4 +48,20 @@ export function endClubVisit() {
   if (!visit) return;
   visit = null; emit();
   document.dispatchEvent(new CustomEvent('club-visit', { detail: { on: false } }));
+}
+
+// ---- challenges (0093): a club's leaders challenge a club to the next race; that club's leaders say yes or no ----
+let demoChal = null;   /* demo.js demoChallenges(), on first read */
+/** Your club's challenges for the coming race: [{ id, status: sent|accepted, mine, sport, size, club: { id, name, crest, points } }]. */
+export async function clubChallenges() {
+  if (isDemo()) return (demoChal ||= demoChallenges());
+  return (await rpc('my_club_challenges')) || [];
+}
+export async function challengeClub(c) {
+  if (isDemo()) { demoChal = [{ id: Date.now(), status: 'sent', mine: true, sport: 'run', size: 3, club: { id: c.id, name: c.name, crest: c.crest, points: Number(c.points) || 0 } }, ...(demoChal || demoChallenges())]; return; }
+  await rpc('club_challenge', { p_club: c.id });
+}
+export async function answerChallenge(id, yes) {
+  if (isDemo()) { demoChal = (demoChal || demoChallenges()).map((x) => (x.id === id ? { ...x, status: yes ? 'accepted' : 'declined' } : x)).filter((x) => x.status !== 'declined'); return; }
+  await rpc('club_challenge_answer', { p_id: id, p_yes: yes });
 }

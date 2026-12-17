@@ -57,7 +57,8 @@ const workout = (db, uid, type, iso, km) => db.query(
 test('clubs are matched on their racers\' hidden rating', { skip }, async () => {
   const db = await freshDb(); await db.exec(`create or replace function public.bluff_map(p_week date) returns text language sql stable as $$ select 'village' $$;`);   // the race as it was; maps in bluff-maps-sql
   const act = async (u, sql) => { await db.query(`select set_config('test.uid', $1, false)`, [u]); return (await db.query(`select ${sql} as j`)).rows[0].j; };
-  assert.deepEqual((await db.query('select public.bluff_rules() r')).rows[0].r, BLUFF);
+  const { k: _k, scale: _s, min: _m, ...league } = BLUFF.league;   /* the Elo keys came with 0093 */
+  assert.deepEqual((await db.query('select public.bluff_rules() r')).rows[0].r, { ...BLUFF, league });
 
   // Kestrel and Lynx run a little; Mako a lot, weeks back too
   for (const u of [...K, ...L]) await workout(db, u, 'run', '2026-12-08T08:00:00Z', 6);

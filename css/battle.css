@@ -532,3 +532,21 @@ body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
 .rc-watch-ticks em { position: absolute; top: 1px; bottom: 1px; left: calc(8px + 16px + var(--q) * (100% - 38px - 16px)); width: 2px; border-radius: 1px; background: #8E9BB8; }
 .rc-watch-ticks em:first-child, .rc-watch-ticks em:last-child { width: 3px; background: #16264D; }
 .rc-watch-lane.is-them { box-shadow: none; }
+
+/* challenges sent to your club for the coming race (0093) */
+.bl-chal ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bl-chal li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .55); }
+.bl-chal li > img { width: 40px; height: 40px; flex: none; }
+.bl-chal li > span { flex: 1; min-width: 0; display: grid; }
+.bl-chal li > span b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-chal i { font-style: normal; font-weight: 800; }
+.bl-chal .is-win { color: #2F6B2A; } .bl-chal .is-loss { color: #9A3324; }
+.bl-chal li > div { display: flex; flex-basis: 100%; gap: 8px; }
+.bl-chal li > div .b2 { flex: 1; }
+.bl-chal li > div small { color: #55617E; }
+.bl-chal li > span small { display: flex; gap: 6px; margin-top: 2px; }
+.bl-chal li > span small i { padding: 1px 8px; border-radius: 8px; font-size: 12px; }
+.bl-chal li > span small .is-win { background: #DCEFD9; } .bl-chal li > span small .is-loss { background: #F6DCD6; }
+.bl-chal li > div .b2 { min-height: 38px; padding: 0 12px; font-size: 13px; }
+.bl-chal-on { color: #2F6B2A; font-size: 13px; }
+.bl-chal h3 .ic { width: 20px; height: 20px; margin-right: 6px; vertical-align: -3px; }

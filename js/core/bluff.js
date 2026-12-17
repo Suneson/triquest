@@ -12,7 +12,7 @@ export const BLUFF = {
   sizes: [9, 6, 3, 2, 1], queues: [3, 6, 9], road: 1.2, win: 150, kept: 50, emotes: ['laugh', 'doubt', 'shh', 'flex', 'banana', 'gg'],
   // the hidden rating clubs are paired on (0072 bluff_mmr), and what a result does to a club's league points
   mmr: { workouts: 20, days: 42, ratio: 0.1, recent: 0.5, band: 1.5, slack: 3 },
-  league: { win: 30, tie: 10, loss: -20, div: 20, divUp: 5 },   // PvP only: the bosses give no league points
+  league: { win: 30, tie: 10, loss: -20, div: 20, divUp: 5, k: 60, scale: 400, min: 3 },   // PvP only; since 0093 a result moves points like Elo (clubElo)
   // the weekend's map (bluff-maps.js): the same for every race, in this order a week each from `from`; Blizzard Ridge's storms
   maps: { order: ['forest', 'summit', 'blizzard', 'village'], from: '2026-12-11', storms: 2, hours: 3 },
   // the box's cards (0076): banana and gel always, plus two dealt from `deal`; hours a card lasts, what it adds

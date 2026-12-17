@@ -31,17 +31,20 @@ export function seasonInfo(todayIso) {
 }
 
 const PAGE = 30;
-const WHO = ['friends', 'club', 'country', 'global'];
+const WHO = ['friends', 'country', 'global'];          // people: your friends, your country, the world
+const CWHO = ['friends', 'country', 'global'];         // clubs: the ones you saved (and yours), your country's, the world's
+const SIDES = ['players', 'clubs'];
 const WHAT = ['level', 'run', 'bike', 'swim', 'tri'];
-const SPAN = ['week', 'season', 'all'];
+const SPAN = ['season', 'all'];
 const KEY = 'moske-board';
-const B = { side: 'players', who: 'global', what: 'level', span: 'season' };   // the board on screen
+const B = { side: 'players', who: 'global', cwho: 'global', what: 'level', span: 'season' };   // the board on screen
 try {
   const s = JSON.parse(localStorage.getItem(KEY)) || {};
-  if (WHO.includes(s.who)) B.who = s.who; if (WHAT.includes(s.what)) B.what = s.what; if (SPAN.includes(s.span)) B.span = s.span; /* clubs moved to the club's sheet */
+  if (WHO.includes(s.who)) B.who = s.who; if (WHAT.includes(s.what)) B.what = s.what; if (SPAN.includes(s.span)) B.span = s.span;
+  if (CWHO.includes(s.cwho)) B.cwho = s.cwho; if (SIDES.includes(s.side)) B.side = s.side;
 } catch { /* a first visit */ }
 const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch { /* private mode */ } };
-const boardKey = () => (B.side === 'clubs' ? 'clubs' : `${B.who}:${B.what}:${B.what === 'level' ? B.span : 'all'}`);
+const boardKey = () => (B.side === 'clubs' ? `clubs:${B.cwho}` : `${B.who}:${B.what}:${B.what === 'level' ? B.span : 'all'}`);
 const isLevel = () => B.side === 'players' && B.what === 'level';
 
 let today = '';      // the day main.js last drew it for
@@ -57,8 +60,12 @@ const coin = (k) => `<img class="rb-coin" src="icons/UI/ranked/coin-${WHAT_ICON[
 // two levels: the sport coins on top, then one slim row with who and (for levels) since when, so the podium sits high
 const spanBtn = () => { const next = SPAN[(SPAN.indexOf(B.span) + 1) % SPAN.length];
   return `<button type="button" class="rb-span" data-bd-span="${next}" aria-label="${esc(`${t('board.spanAria')}: ${t(`board.span.${B.span}`)}`)}">${svg('clock')}<span>${esc(t(`board.span.${B.span}`))}</span>${svg('chevron')}</button>`; };
-const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2></div>
-    ${B.side === 'clubs' ? '' : `${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${coin(k)}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}
+const SIDE_ART = { players: 'icons/UI/ranked/coin-lvl.webp', clubs: 'icons/UI/ranks/season.webp' };
+const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2>
+      ${seg('side', SIDES, B.side, t('board.sideAria'), (k) => `<img src="${SIDE_ART[k]}" width="64" height="64" alt="" draggable="false"><span>${esc(t(`board.side.${k}`))}</span>`, 'is-side')}</div>
+    ${B.side === 'clubs' ? `<div class="rb-sub">${seg('cwho', CWHO, B.cwho, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)), 'is-who')}
+      <button type="button" class="rb-span" data-bd-find aria-label="${esc(t('club.f.all'))}">${svg('search')}<span>${esc(t('board.find'))}</span></button></div>`
+    : `${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${coin(k)}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}
     <div class="rb-sub">${seg('who', WHO, B.who, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)), 'is-who')}${isLevel() ? spanBtn() : ''}</div>`}`;
 
 // the line over the board: the season and its prize, or the country and the way to change it
@@ -77,7 +84,7 @@ export function leaderboardShell(view, day) {
   const ready = data?.key === boardKey();
   return `<div class="bd" data-bd>${controls()}
     <section class="rb">${banner()}<div id="lb-body"${ready ? '' : ' aria-busy="true"'}>${ready ? boardHtml() : skeletonRows()}</div></section>
-    <p class="lb-legend muted small">${esc(t('board.note'))}</p></div>`;
+    <p class="lb-legend muted small">${esc(t(B.side === 'clubs' ? 'board.clubNote' : 'board.note'))}</p></div>`;
 }
 
 const HEAD = () => `<div class="rb-h" aria-hidden="true"><span>#</span><span></span><span>${esc(t(B.side === 'clubs' ? 'board.club' : 'lb.col.name'))}</span><span>${esc(B.side === 'clubs' || !isLevel() ? t('board.rank') : t('lb.col.level'))}</span><span>${isLevel() ? 'XP' : esc(t(B.side === 'clubs' ? 'board.points' : 'board.trophies'))}</span></div>`;
@@ -108,7 +115,7 @@ export async function loadLeaderboard(view, day = today) {
   if (!isDemo() && !currentUser()) { say(t('board.signIn'), `<button class="b2" data-action="open-auth">${esc(t('chat.signIn'))}</button>`); return; }
   const key = boardKey(); const mine = ++seq;
   try {
-    const d = B.side === 'clubs' ? await clubRanking({ limit: PAGE }) : await playerBoard({ ...B, span: isLevel() ? B.span : 'all', limit: PAGE });
+    const d = B.side === 'clubs' ? await clubRanking({ who: B.cwho, limit: PAGE }) : await playerBoard({ ...B, span: isLevel() ? B.span : 'all', limit: PAGE });
     if (mine !== seq) return;
     data = fold(key, d);
     paint();
@@ -118,7 +125,7 @@ export async function loadLeaderboard(view, day = today) {
   }
 }
 function fold(key, d) {
-  const clubs = key === 'clubs'; const map = clubs ? (r) => ({ ...r, rank: Number(r.place) }) : toRow;
+  const clubs = key.startsWith('clubs'); const map = clubs ? (r) => ({ ...r, rank: Number(r.place) }) : toRow;
   const out = { key, rows: (d?.rows || []).map(map), me: d?.me ? map(d.me) : null, total: Number(d?.total) || 0, need: d?.need || null };
   if (!clubs) { for (const r of [...out.rows, out.me]) if (r) _athletes.set(r.user_id, r); }
   out.delta = out.me ? rankDelta(previousRank(key, meId()), out.me.rank) : null;
@@ -129,7 +136,7 @@ async function more(btn) {
   const key = data.key; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
   const at = { offset: data.rows.length, limit: PAGE };
   try {
-    const d = B.side === 'clubs' ? await clubRanking(at) : await playerBoard({ ...B, span: isLevel() ? B.span : 'all', ...at });
+    const d = B.side === 'clubs' ? await clubRanking({ who: B.cwho, ...at }) : await playerBoard({ ...B, span: isLevel() ? B.span : 'all', ...at });
     if (data?.key !== key) return;
     const f = fold(key, d); const id = (r) => r.user_id ?? r.id; const have = new Set(data.rows.map(id));
     data.rows.push(...f.rows.filter((r) => !have.has(id(r)))); data.total = f.rows.length ? f.total : data.rows.length;
@@ -164,7 +171,9 @@ function choose(attr, v) {
 function wire(root) {
   root.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    for (const k of ['side', 'who', 'what', 'span']) { const v = b.getAttribute(`data-bd-${k}`); if (v) { choose(k, v); return; } }
+    if (b.hasAttribute('data-bd-find')) { import('./clubs-view.js').then((m) => m.openFinder()); return; }
+    if (b.dataset.bdClub) { import('./club-base-view.js').then((m) => m.openClubProfile(Number(b.dataset.bdClub))); return; }
+    for (const k of ['side', 'cwho', 'who', 'what', 'span']) { const v = b.getAttribute(`data-bd-${k}`); if (v) { choose(k, v); return; } }
     if (b.hasAttribute('data-bd-more')) more(b);
     else if (b.hasAttribute('data-bd-again')) { b.disabled = true; loadLeaderboard(); }
     else if (b.hasAttribute('data-bd-country')) openCountryPicker(() => { data = null; const r = document.querySelector('[data-bd]'); if (r) { r.outerHTML = leaderboardShell(null, today); loadLeaderboard(); } });
@@ -181,7 +190,10 @@ function boardHtml() {
   if (need === 'country') return empty(t('board.needCountry'), `<button type="button" class="b2" data-bd-country>${esc(t('board.pickCountry'))}</button>`);
   if (need === 'club') return empty(t('board.needClub'), `<button type="button" class="b2" data-bd-tab="club">${esc(t('board.findClub'))}</button>`);
   const foot = rows.length < total ? `<button type="button" class="b2 is-cream bd-more" data-bd-more>${esc(t('board.more'))}</button>` : '';
-  if (B.side === 'clubs') return rows.length ? `${HEAD()}<ol class="rb-list">${rows.map((r) => clubRow(r)).join('')}</ol>${foot}${me ? clubRow(me, true) : ''}` : empty(t('board.noClubs'));
+  if (B.side === 'clubs') {
+    const few = B.cwho === 'friends' && rows.length < 3 ? `<div class="bd-alone"><p>${esc(t('board.saveClubs'))}</p><button type="button" class="b2" data-bd-find>${svg('search')} ${esc(t('board.find'))}</button></div>` : '';
+    return rows.length ? `${HEAD()}<ol class="rb-list">${rows.map((r) => clubRow(r)).join('')}</ol>${foot}${me && !rows.some((r) => r.mine) ? clubRow(me, true) : ''}${few}` : few || empty(t('board.noClubs'));
+  }
   const alone = B.who === 'friends' && rows.every((r) => r.user_id === meId())
     ? `<div class="bd-alone"><p>${esc(t('board.alone'))}</p><button type="button" class="b2" data-bd-friends>${esc(t('chat.addFriend'))}</button></div>` : '';
   if (!rows.length) return alone || empty(t(isLevel() ? (B.span === 'all' ? 'lb.empty' : 'board.emptySpan') : 'board.emptyDuels'));
@@ -271,7 +283,7 @@ function meBar(r, delta) {
 // A club's line: its crest, name and members, its rank, its points. `pin`: yours, at the foot.
 function clubRow(r, pin = false) {
   const k = clubRankOf(r.points); const tag = pin ? 'div' : 'li';
-  return `<${tag} class="${pin ? 'rb-me' : `rb-row${r.mine ? ' is-me' : ''}`} is-club"><span class="rb-n">${num(r.rank)}</span><img class="bd-crest" src="${crestArt(r.crest)}" width="32" height="32" alt="" loading="lazy">
-      <span class="rb-name"><b>${esc(r.name)}</b><small class="bd-under">${esc(t('board.members', { n: Number(r.members) || 0 }))}</small></span>
+  return `<${tag} class="${pin ? 'rb-me' : `rb-row${r.mine ? ' is-me' : ''}`} is-club"><button type="button" class="rb-club" data-bd-club="${Number(r.id)}" aria-label="${esc(r.name)}"></button><span class="rb-n">${num(r.rank)}</span><img class="bd-crest" src="${crestArt(r.crest)}" width="32" height="32" alt="" loading="lazy">
+      <span class="rb-name"><b>${esc(r.name)}</b><small class="bd-under">${r.country && B.cwho !== 'country' ? `<b>${esc(r.country)}</b> ` : ''}${esc(t('board.members', { n: Number(r.members) || 0 }))}</small></span>
       <span class="rb-lv"><img class="bd-em" src="${rankArt(k)}" width="26" height="26" alt="${esc(rankLabel(k))}"></span><span class="rb-xp">${num(Number(r.points) || 0)}</span></${tag}>`;
 }

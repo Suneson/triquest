@@ -173,12 +173,12 @@ export const demoClubDoor = (now = Date.now()) => ({ privacy: 'request', request
 
 /** Clubs anyone can find, in browse_clubs()'s shape. */
 export const demoClubList = () => [
-  { id: 14, name: 'Telde Tri', crest: 'bolt', members: 9, privacy: 'open', trophies: 6240 },
-  { id: 9, name: 'Los Alisios', crest: 'wave', members: 4, privacy: 'request', trophies: 2570 },
-  { id: 11, name: 'Calima Crew', crest: 'sun', members: 7, privacy: 'request', trophies: 2110 },
-  { id: 12, name: 'Pico Riders', crest: 'peak', members: 3, privacy: 'open', trophies: 480 },
-  { id: 15, name: 'Maspalomas Wheelers', crest: 'wheel', members: 12, privacy: 'open', trophies: 8050 },
-  { id: 16, name: 'Night Swimmers', crest: 'bird', members: 5, privacy: 'private', trophies: 1300 },
+  { id: 14, name: 'Telde Tri', points: 690, crest: 'bolt', members: 9, privacy: 'open', trophies: 6240 },
+  { id: 9, name: 'Los Alisios', points: 312, crest: 'wave', members: 4, privacy: 'request', trophies: 2570 },
+  { id: 11, name: 'Calima Crew', points: 430, crest: 'sun', members: 7, privacy: 'request', trophies: 2110 },
+  { id: 12, name: 'Pico Riders', points: 300, crest: 'peak', members: 3, privacy: 'open', trophies: 480 },
+  { id: 15, name: 'Maspalomas Wheelers', points: 170, crest: 'wheel', members: 12, privacy: 'open', trophies: 8050 },
+  { id: 16, name: 'Night Swimmers', points: 40, crest: 'bird', members: 5, privacy: 'private', trophies: 1300 },
 ];
 
 const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
@@ -235,3 +235,6 @@ export function demoClubVisit(id) {
     things: open ? ['pool', 'clan-jukebox'] : null,
     people: open ? [{ user_id: ATHLETES[0][0], u: 12, v: 18, sit: null, look: { body: 'male', outfit: 'tracksuit' } }] : null };
 }
+
+/** A challenge to the demo club for the coming race (club-visit-state.js clubChallenges, 0093). */
+export const demoChallenges = () => [{ id: 1, status: 'sent', mine: false, sport: 'run', size: 3, club: { id: 15, name: 'Harbour Milers', crest: 'wave', points: 140 } }];

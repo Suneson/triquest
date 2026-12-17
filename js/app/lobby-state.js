@@ -134,9 +134,10 @@ export async function playerBoard({ who, what, span = 'all', offset = 0, limit =
   return rpc('player_board', { p_who: who, p_what: what, p_span: span, p_offset: offset, p_limit: limit });
 }
 /** The clubs' page: { rows: [{ place, id, name, crest, members, points, trophies, mine }], me, total }. */
-export async function clubRanking({ offset = 0, limit = 30 } = {}) {
-  if (!isDemo()) return rpc('club_ranking', { p_offset: offset, p_limit: limit });
-  const all = demoClubList().map((c, i) => ({ id: c.id, name: c.name, crest: c.crest, members: c.members, trophies: Number(c.trophies) || 0, points: 690 - i * 130, mine: i === 1 }))
+export async function clubRanking({ who = 'global', offset = 0, limit = 30 } = {}) {
+  if (!isDemo()) return rpc('club_ranking', { p_offset: offset, p_limit: limit, p_who: who });
+  const all = demoClubList().map((c, i) => ({ id: c.id, name: c.name, crest: c.crest, members: c.members, trophies: Number(c.trophies) || 0, points: c.points, mine: c.id === 9 }))
+    .filter((r, i) => who === 'global' || r.mine || (who === 'country' ? i % 2 === 0 : i < 3)).map((r, i) => ({ ...r, country: who === 'global' && i % 3 ? 'SE' : 'ES' }))
     .sort((a, b) => b.points - a.points).map((r, i) => ({ ...r, points: Math.max(0, r.points), place: i + 1 }));
   return page(all, (r) => r.mine, offset, limit);
 }

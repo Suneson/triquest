@@ -4,6 +4,9 @@
 
 /* the page runs on under the bar, and ends clear of it */
 .app > .view { grid-row: 5 / 7; padding-bottom: calc(var(--tabs-h) + 28px); }
+/* a screen's own z-index stays inside it, so nothing on a page can paint over the bar (the 1v1 panel did, 17 Dec).
+   The club room (pg-mode) keeps its trays above the bar on purpose. */
+body:not(.pg-mode) .app > .view { isolation: isolate; }
 body.pg-mode .app > .view { padding: 0; }
 body.lb-mode .app > .view { padding-bottom: calc(var(--tabs-h) + 92px); }
 body.chat-mode .app > .view { padding-bottom: var(--tabs-h); }

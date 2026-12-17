@@ -262,6 +262,27 @@ Each day in the Journal's week strip hangs a sport-coloured ribbon (44px, a V-no
 ### HUD Gauges (base)
 Glossy round gauges for coins (gold), carbs (blue) and stamina (yellow): a fill over a dark track with a painted icon.
 
+## Design Anchor (locked 17 Dec 2026)
+
+Journal and Chat are the reference screens. Every other screen is brought towards them, never the other way.
+
+**North star:** a warm athletic field journal with tactile bevelled game surfaces, plus crisp sports-broadcast race telemetry (scorebug, timeline, lead lines) on race screens. Take the material quality of those surfaces, not another game's layouts.
+
+**Keep, do not redesign:**
+- **Journal:** the speckled navy backdrop, warm cream card stock, the sky-blue double-bevelled hero frame, the cream day cards, and the floating bottom dock.
+- **Chat:** the layout, with the General / Direct / Club tabs and the club banner pinned together.
+- **The 2D Spectate mini-track** on the club race: its concept stays. Only polish the frame and stop the avatar badges from overlapping.
+- **The four tactical card paintings** (Banana, Gel, Poker face, Sealed envelope). New cards copy their framing, lighting and cartoon-athletic style.
+
+**Banned in game UI:**
+- Raw system emoji.
+- Flat unstyled white or dark-blue boxes next to bevelled cards.
+- Flat vector icons next to glossy 3D icons.
+- Wireframe `[?]` placeholders.
+- More than one row of filter bars stacked on top of each other.
+
+**Stacking:** the floating dock and the top bar always paint above screen content. Each screen's content lives in its own stacking context (`main.view` is isolated), so a z-index inside a screen can never climb over the dock.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -1,7 +1,7 @@
 // sw.js — offline-first service worker. Precaches the app shell and serves
 // cache-first, falling back to the network (and to index.html for navigations).
 
-const CACHE = 'triquest-v370';
+const CACHE = 'triquest-v371';
 // pictures, models, fonts and the 3D library: kept across versions (see the fetch handler)
 const ASSETS_CACHE = 'triquest-assets';
 const checked = new Set();   // assets checked with the server while this worker runs
@@ -78,46 +78,46 @@ const ASSETS = [
 
   // the bundled scripts main.js needs on start (tools/build.mjs writes this list)
   // dist:start
-  './js/dist/c-2QPH3PTA.js',
   './js/dist/c-3Q3YEQSC.js',
+  './js/dist/c-4ECE4HJM.js',
   './js/dist/c-4FF6VHJP.js',
-  './js/dist/c-5THC46CP.js',
+  './js/dist/c-543L7KBN.js',
   './js/dist/c-6G4WWV73.js',
-  './js/dist/c-6UWU7FJA.js',
-  './js/dist/c-7TF4BPSB.js',
-  './js/dist/c-7WG3CDZD.js',
   './js/dist/c-A6B3FP55.js',
   './js/dist/c-AVAMR5F3.js',
-  './js/dist/c-BL5GFC2O.js',
+  './js/dist/c-BCPZ3U2A.js',
+  './js/dist/c-BK4HTKEY.js',
   './js/dist/c-BWV2NN5O.js',
-  './js/dist/c-CG2BVZKW.js',
-  './js/dist/c-DQYKBKWA.js',
-  './js/dist/c-EAVYCCWM.js',
-  './js/dist/c-EGGGXG6Z.js',
+  './js/dist/c-GWIMMI5G.js',
   './js/dist/c-HVTBSBO3.js',
-  './js/dist/c-KM2EQ5DL.js',
-  './js/dist/c-LGL4VZ5J.js',
+  './js/dist/c-IW5M6JKL.js',
+  './js/dist/c-JFNELGBA.js',
+  './js/dist/c-KWL2EMVB.js',
   './js/dist/c-M7SOQNNM.js',
-  './js/dist/c-N5UMPNTP.js',
   './js/dist/c-NLGOHQEU.js',
   './js/dist/c-NVIVG7LB.js',
-  './js/dist/c-OU3S5NNB.js',
-  './js/dist/c-P5V4Y3UP.js',
-  './js/dist/c-PB6GLW5C.js',
-  './js/dist/c-PFVFFJEP.js',
+  './js/dist/c-PRSQ4D6A.js',
   './js/dist/c-Q337TFGK.js',
+  './js/dist/c-QN2OIRCT.js',
   './js/dist/c-RCJXG2GB.js',
-  './js/dist/c-RNAPQCRI.js',
+  './js/dist/c-RNZI4TRI.js',
+  './js/dist/c-ROIDV37M.js',
   './js/dist/c-SIBDLGQZ.js',
+  './js/dist/c-SJVZO537.js',
+  './js/dist/c-SRTYKCVL.js',
   './js/dist/c-TZL3EDH5.js',
+  './js/dist/c-U7XXOF5Z.js',
   './js/dist/c-UG7PKIBH.js',
   './js/dist/c-V64PZPQ4.js',
-  './js/dist/c-VCTUCOWM.js',
+  './js/dist/c-VCWU5SYB.js',
   './js/dist/c-VHNSBD2M.js',
   './js/dist/c-WACLXLEW.js',
+  './js/dist/c-WLFND6YQ.js',
+  './js/dist/c-XHQ6CBR6.js',
   './js/dist/c-XSZN5HE6.js',
-  './js/dist/c-YRXGBKSV.js',
+  './js/dist/c-YJLV7CGC.js',
   './js/dist/c-ZPBQFG27.js',
+  './js/dist/c-ZX2TAELQ.js',
   './js/dist/main.js',
   // dist:end
 ];

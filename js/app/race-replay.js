@@ -68,7 +68,7 @@ export function openReplay(s) {
   const cast = [a, b].map((x) => { const all = relay(x.players); return all.length > 3 ? topCast(x, me) : all; });
 
   (async () => {
-    try { road = await (await import('./bluff3d.js')).mountRoad($('road'), { still: still(), map: s.map || 'village' }); } catch { road = null; }
+    try { road = await (await import('./bluff3d.js')).mountRoad($('road'), { still: still(), map: s.map || 'village', clear: () => { const top = root.querySelector('.rc-film-top'); return top ? top.getBoundingClientRect().bottom - $('road').getBoundingClientRect().top : 58; } }); } catch { road = null; }
     if (gone) { road?.dispose(); return; }
     if (!road) root.querySelector('.rc-film').classList.add('is-flat');
     const chart = (race.chart || []).filter((x) => x.them).map((x) => ({ h: x.h, us: clone(x.us), them: clone(x.them) }));

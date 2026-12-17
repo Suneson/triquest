@@ -3984,3 +3984,10 @@ Object.assign(es.bd, {
 es.rc.wb = { boss: 'Días del jefe', prep: 'Retos', race: 'Carrera', days: { boss: 'Lun – Mié', prep: 'Jue', race: 'Vie – Dom' },
   ends: { boss: 'Los días del jefe acaban en {t}', calls: 'Los retos se cierran en {t}', prep: 'La carrera empieza en {t}', race: 'La carrera acaba en {t}' }, done: 'Esta semana ha terminado. La próxima empieza el lunes.',
   leftD: '{d} d {h} h', leftH: '{h} h {m} min' };
+// Ranks: people or clubs; clubs by friends, country, world; challenges (0093)
+Object.assign(es.board, { clubNote: 'Ganar a un club más fuerte mueve más tus puntos, como en el ajedrez. Ganar a uno mucho más débil, poco.', side: { players: 'Gente', clubs: 'Clubes' }, sideAria: 'Gente o clubes', find: 'Buscar clubes',
+  saveClubs: 'Guarda los clubes que quieras seguir. Busca uno, ábrelo y toca Guardar: saldrá aquí con el tuyo.' });
+es.clubBase.ch = { title: 'Desafío', how: 'Corre contra este club en la próxima carrera de clubes. Sus líderes dicen sí o no; luego corréis entre vosotros, sea cual sea la diferencia.',
+  btn: 'Desafiar a una carrera', sent: 'Desafío enviado a {name}', waiting: 'Desafío enviado. Esperando su respuesta.', theyAsked: 'Os han desafiado. Responde en la página de la carrera de clubes.',
+  on: 'Hecho: corréis juntos la próxima', busy: 'Tu club ya ha aceptado una carrera esta semana.', leaders: 'Solo los líderes envían y responden desafíos.',
+  win: 'Ganar +{n}', loss: 'Perder -{n}', inbox: 'Desafíos', yes: 'Aceptar', no: 'Rechazar' };

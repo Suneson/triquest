@@ -10,8 +10,9 @@ import { haptic } from './haptics.js';
 import { closeAllLayers } from './nav.js';
 import { clubSheet, coins } from './club-sheet.js';
 import { clubBase, clubBank, giveCoins, buyForClub, levelUpClub, buyBuff, myBuffs, buffWeek, refreshClubBase, onClubBase } from './club-base-state.js';
-import { clubState, clubLead, joinClub } from './clubs-state.js';
-import { clubProfile, savedClubs, saveClub, startClubVisit } from './club-visit-state.js';
+import { clubState, clubLead, joinClub, refreshClub } from './clubs-state.js';
+import { clubProfile, savedClubs, saveClub, startClubVisit, clubChallenges, challengeClub } from './club-visit-state.js';
+import { clubElo } from '../core/club-rank.js';
 import * as R from '../core/club-base.js';
 import { BUFFS, COUNTERS, buffBp } from '../core/club-buffs.js';
 import { placeableById } from '../core/placement.js';
@@ -231,7 +232,7 @@ export function openBag() {
 
 /** A club's profile: who it is, save it, visit it, join it. `c`: its id, or a profile already read. */
 export function openClubProfile(c) {
-  let p = c && typeof c === 'object' ? c : null; const id = p ? p.id : c;
+  let p = c && typeof c === 'object' ? c : null; const id = p ? p.id : c; let chal = null;   // your club's challenges, once read
   const s = clubSheet('club-profile', { title: esc(t('clubBase.visit.title')), onTap: (act) => {
     if (act === 'save') {
       return saveClub(id, !p.saved).then(() => {
@@ -240,11 +241,30 @@ export function openClubProfile(c) {
         document.dispatchEvent(new CustomEvent('clubs-saved')); draw();
       });
     }
+    if (act === 'challenge') {
+      return challengeClub(p).then(() => { haptic('success'); toast(esc(t('clubBase.ch.sent', { name: p.name })), { icon: svg('bolt') }); return clubChallenges(); })
+        .then((x) => { chal = x; draw(); });
+    }
     if (act === 'go') { haptic('tick'); closeAllLayers(); startClubVisit(p); document.dispatchEvent(new CustomEvent('dg-show-base')); return null; }
     if (act === 'join') return joinClub(p).then((r) => { haptic('success'); toast(esc(r === 'joined' ? t('club.joined') : t('club.f.sent', { name: p.name })), { icon: svg('check') }); s.close(); });
     return null;
   } });
   const member = (m) => `<li><button type="button" data-athlete="${esc(m.user_id)}" data-name="${esc(m.display_name)}"><span class="lb-avatar" aria-hidden="true">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(m.display_name.charAt(0).toUpperCase())}</span><b>${esc(m.display_name)}</b>${friendRow(m.user_id)?.status === 'accepted' ? `<em>${esc(t('clubBase.visit.friend'))}</em>` : ''}<small>${esc(t(`club.cr.role.${m.role === 'owner' || m.role === 'co_leader' ? m.role : 'member'}`))}</small></button></li>`;
+  // a leader of another club challenges this one to the next race; what a win or a loss would move, like chess's Elo
+  const challengeCard = () => {
+    if (!inClub() || !chal) return '';
+    const mine = clubState().board?.league; const theirs = Number(p.points);
+    const odds = Number.isFinite(mine) && Number.isFinite(theirs)
+      ? `<p class="cb-elo"><span class="is-win">${esc(t('clubBase.ch.win', { n: clubElo(mine, theirs, 1) }))}</span><span class="is-loss">${esc(t('clubBase.ch.loss', { n: Math.abs(clubElo(mine, theirs, 0)) }))}</span></p>` : '';
+    const x = chal.find((y) => y.club?.id === p.id);
+    const busy = chal.some((y) => y.status === 'accepted');
+    const btn = x ? `<p class="cb-note">${svg('bolt')} ${esc(t(x.status === 'accepted' ? 'clubBase.ch.on' : x.mine ? 'clubBase.ch.waiting' : 'clubBase.ch.theyAsked'))}</p>`
+      : !clubLead() ? `<p class="cb-note">${esc(t('clubBase.ch.leaders'))}</p>`
+      : busy ? `<p class="cb-note">${esc(t('clubBase.ch.busy'))}</p>`
+      : `<button type="button" class="b2 is-confirm cb-wide" data-cb="challenge">${svg('bolt')} ${esc(t('clubBase.ch.btn'))}</button>`;
+    return `<section class="cb-card cb-chal"><h3>${esc(t('clubBase.ch.title'))}</h3><p>${esc(t('clubBase.ch.how'))}</p>${odds}${btn}</section>`;
+  };
+  const inClub = () => !!clubState().board;
   const draw = () => {
     const full = p.count >= CLUB_RULES.maxMembers; const inOne = !!clubState().board;
     s.draw(`<section class="cb-card cb-club"><img src="${crestArt(p.crest)}" width="88" height="88" alt="">
@@ -253,10 +273,13 @@ export function openClubProfile(c) {
       ${p.mine ? '' : `<div class="cb-acts">
         ${p.open ? `<button type="button" class="b2 cb-wide" data-cb="go">${svg('home')} ${esc(t('clubBase.visit.go'))}</button>` : `<p class="cb-note">${svg('lock')} ${esc(t('clubBase.visit.private'))}</p>`}
         ${!inOne && p.open && !full ? `<button type="button" class="b2 is-confirm cb-wide" data-cb="join">${esc(t(p.privacy === 'open' ? 'club.join' : 'club.f.ask'))}</button>` : ''}
-        <button type="button" class="b2 is-cream cb-wide" data-cb="save" aria-pressed="${!!p.saved}">${svg('star')} ${esc(t(p.saved ? 'clubBase.visit.unsave' : 'clubBase.visit.save'))}</button></div>`}
+        <button type="button" class="b2 is-cream cb-wide" data-cb="save" aria-pressed="${!!p.saved}">${svg('star')} ${esc(t(p.saved ? 'clubBase.visit.unsave' : 'clubBase.visit.save'))}</button></div>${challengeCard()}`}
       ${p.members ? `<section class="cb-card"><h3>${esc(t('club.cr.members'))}</h3><ul class="cb-mems">${p.members.map(member).join('')}</ul></section>` : ''}`);
   };
   if (p) draw(); else clubProfile(id).then((x) => { p = x; draw(); }).catch((e) => s.fail(e));
+  // from the Ranks tab your club may not be read yet: read it, then the challenges
+  (clubState().ready ? Promise.resolve() : refreshClub()).then(() => (inClub() ? clubChallenges() : null))
+    .then((x) => { if (x) { chal = x; if (p) draw(); } }).catch((e) => console.warn('challenges', e));
 }
 
 /** The clubs on your list, as a strip of crests for the club finder; '' with none. */

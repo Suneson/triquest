@@ -127,8 +127,8 @@ function wireFinder(box) {
   load();
 }
 
-/** Every club, over the club board (for someone already in one). */
-function openFinder() {
+/** Every club, searched by name (from the club board, and the Ranks tab's clubs). */
+export function openFinder() {
   const root = openLayer('club-finder');
   root.innerHTML = `<div class="modal-backdrop" data-layer-close></div>
     <div class="modal cl-modal" role="dialog" aria-modal="true" aria-labelledby="cfs-h">

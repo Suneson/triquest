@@ -203,3 +203,21 @@ body.rm :is(.plo-char, .rb-me) { transition: opacity 120ms; translate: none !imp
 /* bevelled pedestals: medal-coloured lid, lit rim, shaded sides */
 .rb-pod .rb-step, .rb-pod.is-r1 .rb-step, .rb-pod.is-r2 .rb-step, .rb-pod.is-r3 .rb-step { background: linear-gradient(180deg, #FFFDF8 0%, #F1EADB 100%);
   box-shadow: inset 0 6px 0 var(--medal, #C9CED8), inset 0 8px 0 rgba(255, 255, 255, .9), inset 3px 0 0 rgba(255, 255, 255, .7), inset -3px 0 0 rgba(140, 120, 84, .18), 0 -2px 0 rgba(0, 0, 0, .12); }
+
+/* Ranks: People | Clubs in the top right, next to the title (17 Dec) */
+.rb-top .bd-seg.is-side { flex: none; padding: 3px; gap: 3px; }
+.rb-top .bd-seg.is-side button { min-height: 40px; padding: 0 12px 0 6px; gap: 4px; font-size: 13px; }
+.rb-top .bd-seg.is-side img { width: 26px; height: 26px; object-fit: contain; }
+.rb-span[data-bd-find] .ic { width: 16px; height: 16px; }
+/* a club row opens the club: the whole row is the button, under the row's own text */
+.rb-row.is-club, .rb-me.is-club { position: relative; }
+.rb-club { position: absolute; inset: 0; z-index: 1; border: 0; background: none; border-radius: inherit; cursor: pointer; }
+.rb-club:active { background: rgba(22, 38, 77, .06); }
+.rb-row.is-club .bd-under b, .rb-me.is-club .bd-under b { margin-right: 4px; padding: 0 5px; border-radius: 6px; color: #fff; font-weight: 800; }
+
+/* a club's profile: challenge it to the next race, and what a win or a loss would move */
+.cb-chal p { margin: 0 0 8px; }
+.cb-elo { display: flex; gap: 8px; }
+.cb-elo span { flex: 1; padding: 6px 8px; border-radius: 10px; font-weight: 800; text-align: center; }
+.cb-elo .is-win { background: #DCEFD9; color: #2F6B2A; }
+.cb-elo .is-loss { background: #F6DCD6; color: #9A3324; }

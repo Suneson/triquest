@@ -3987,3 +3987,10 @@ Object.assign(en.bd, {
 en.rc.wb = { boss: 'Boss days', prep: 'Calls', race: 'Race', days: { boss: 'Mon – Wed', prep: 'Thu', race: 'Fri – Sun' },
   ends: { boss: 'Boss days end in {t}', calls: 'Calls lock in {t}', prep: 'The race starts in {t}', race: 'The race ends in {t}' }, done: 'This week is done. The next starts Monday.',
   leftD: '{d}d {h}h', leftH: '{h}h {m}m' };
+// Ranks: people or clubs; clubs by friends, country, world; challenges (0093)
+Object.assign(en.board, { clubNote: 'A win over a stronger club moves your points more, like chess. Beating a much weaker one moves them a little.', side: { players: 'People', clubs: 'Clubs' }, sideAria: 'People or clubs', find: 'Find clubs',
+  saveClubs: 'Save clubs you want to keep up with. Find one, open it and tap Save: it shows up here with your own.' });
+en.clubBase.ch = { title: 'Challenge', how: 'Race this club in the next club race. Its leaders say yes or no; then you race each other, whatever the gap.',
+  btn: 'Challenge to a race', sent: 'Challenge sent to {name}', waiting: 'Challenge sent. Waiting for their answer.', theyAsked: 'They challenged you. Answer on the club race page.',
+  on: 'On: you race each other next', busy: 'Your club has already agreed a race this week.', leaders: 'Only leaders send and answer challenges.',
+  win: 'Win +{n}', loss: 'Lose -{n}', inbox: 'Challenges', yes: 'Accept', no: 'Decline' };

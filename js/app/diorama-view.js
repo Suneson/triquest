@@ -39,7 +39,8 @@ import { modelFor, clipsFor, skinTint, eyeColour, gearFor, hairOf } from '../cor
 import { floorGrid, entryTile, besideItem, freeByDistance, findPath } from '../core/walk.js';
 import { mountWalker } from './walker.js';
 import { canEditClub, clubPeople, clubHere, clubGone, myClubSpot, onClubRoom, refreshClubRoom, roomFailure } from './club-room-state.js';
-import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs, notesUnseen } from './club-base-state.js';
+import { clubBase, clubLevel, clubItems, bankOpen, onClubBase, refreshClubBase, baseError, myBuffs, notesUnseen, clubZone, sendMyZone } from './club-base-state.js';
+import { dayPeriod, myZone } from '../core/daylight.js';
 import { clubVisit, endClubVisit, onClubVisit } from './club-visit-state.js';
 import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfile, buildLeft } from './club-base-view.js';
 import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
@@ -678,7 +679,8 @@ export function wireDiorama(root, ctx) {
         <svg class="dg-floor" viewBox="0 0 100 100" preserveAspectRatio="none"><g class="dg-cells"></g><g class="dg-arrows"></g></svg>
       </div>
       <div class="dg-shadows"></div>
-      <div class="dg-items"></div>`;
+      <div class="dg-items"></div>
+      <div class="dg-sky" aria-hidden="true"></div>`;
   }
   // ?three=1: the base is drawn by three.js (base-gl.js); the item buttons stay, see-through, for
   // their tags and keyboard focus, and a finger finds its item by the pixels drawn (itemUnder)
@@ -1426,7 +1428,28 @@ export function wireDiorama(root, ctx) {
     WE.setWallLevel(geom, levelOf(room, ctx));
     drawPaint(artEl, geom, rw, rh);
     roomImg.alt = t('cp.roomAlt', { room: roomName(room), n: levelOf(room, ctx) });
+    daylight();
   };
+  // the time of day by the club leader's clock: the town takes the hour's light, the room keeps its lamps warm at night
+  function daylight() {
+    const sky = worldEl.querySelector('.dg-sky'); if (!sky) return;
+    if (!inTheClub) { sky.hidden = true; if (stage.litFor && stage.litFor !== 'day') { stage.gl?.daylight?.('day'); stage.litFor = 'day'; } return; }
+    sendMyZone(myZone());
+    const force = new URLSearchParams(location.search).get('daytime');
+    const period = ['morning', 'day', 'sunset', 'night'].includes(force) ? force : dayPeriod(clubZone());
+    // the room's middle and size on the map (its floor's corners), for the lamp-lit pool
+    const g = ROOM_GEOMETRY[geom];
+    const nu = g.limit ?? g.cols; const nv = g.limit ?? g.rows;   // the room as built (the club's size), not the whole floor
+    const pts = [[0, 0], [nu, 0], [0, nv], [nu, nv]].map(([u, v]) => toWorld_(geom, ...Object.values(tileToPct(geom, u, v))));
+    const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2; const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    sky.style.setProperty('--sky-at', `${cx.toFixed(0)}px ${(cy - (Math.max(...ys) - Math.min(...ys)) * 0.08).toFixed(0)}px`);
+    sky.style.setProperty('--sky-r', `${((Math.max(...xs) - Math.min(...xs)) * 0.62).toFixed(0)}px ${((Math.max(...ys) - Math.min(...ys)) * 0.75).toFixed(0)}px`);
+    sky.hidden = false;
+    sky.dataset.period = period;
+    if (stage.litFor !== period && stage.gl?.daylight) { stage.gl.daylight(period); stage.litFor = period; }
+    clearTimeout(stage.skyTimer); stage.skyTimer = setTimeout(() => { if (sky.isConnected) daylight(); }, 60000);
+  }
   if (roomImg.getAttribute('src') !== src) {
     const next = new Image(); next.src = src;
     const swap = () => { if (stage.gen !== gen) return; roomImg.src = src; showRoom(); draw(); };

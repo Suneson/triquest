@@ -5,7 +5,7 @@
 import { client, currentUser } from './auth.js';
 import { SYNC_ENABLED } from './config.js';
 import { isDemo, demoClubBase } from './demo.js';
-import { clubState, clubLead, onClub, clubError } from './clubs-state.js';
+import { clubState, clubLead, onClub, clubError, myClubRole } from './clubs-state.js';
 import { clubDoc } from './club-room-state.js';
 import { clubVisit } from './club-visit-state.js';
 import { refreshGear, gearState, gearError, demoCredit, serverNow } from './gear-state.js';
@@ -218,4 +218,27 @@ export async function putStart(ms) {
     return [...demo.starts];
   }
   return rpc('club_start_put', { p_ms: ms });
+}
+
+// ---- the club's clock (0094): the room's time of day follows its leader's time zone ----
+
+const zones = new Map();   // club id -> its time zone (null: not set: the room follows your own clock)
+const zoneAsked = new Set(); let zoneSent = false;
+/** The time zone of the club on the stage (yours, or the one you visit), or null while unknown. */
+export function clubZone() {
+  const id = clubVisit()?.id ?? clubState().board?.id;
+  if (id == null || isDemo()) return null;
+  if (!zones.has(id) && !zoneAsked.has(id) && SYNC_ENABLED && currentUser()) {
+    zoneAsked.add(id);
+    rpc('club_tz', { p_club: id }).then((z) => { zones.set(id, z || null); if (z) emit(); }).catch(() => zones.set(id, null));
+  }
+  return zones.get(id) ?? null;
+}
+/** The leader opened the app: their phone tells the club its time zone (once a session, and only if it changed). */
+export function sendMyZone(tz) {
+  const b = clubState().board;
+  if (zoneSent || !tz || !b || isDemo() || !SYNC_ENABLED || !currentUser() || myClubRole() !== 'owner') return;
+  zoneSent = true;
+  if (zones.get(b.id) === tz) return;
+  rpc('club_set_tz', { p_tz: tz }).then((z) => { zones.set(b.id, z); emit(); }).catch((e) => console.warn('club tz', e?.message));
 }

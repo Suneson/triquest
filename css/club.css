@@ -339,3 +339,11 @@ button.cb-mic-n:active { transform: scale(.94); transition: transform 120ms cubi
 @keyframes dg-alert-in { from { opacity: 0; transform: translateY(6px) scale(.9); } }
 @keyframes dg-alert-bob { to { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .dg-item > .dg-alert { animation: dg-alert-in 1ms both; } }
+
+/* the time of day over the club's map (the leader's clock): the town takes the hour's light; in the middle, the room
+   keeps more of its own (warm lamps at night). Plain see-through colour, no blending, so it costs a phone nothing. */
+.dg-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.dg-sky[data-period="morning"] { opacity: 1; background: radial-gradient(ellipse var(--sky-r, 900px 700px) at var(--sky-at, 50% 50%), rgba(255, 214, 170, .06) 60%, rgba(255, 196, 150, .16) 100%); }
+.dg-sky[data-period="sunset"] { opacity: 1; background: radial-gradient(ellipse var(--sky-r, 900px 700px) at var(--sky-at, 50% 50%), rgba(255, 150, 70, .10) 50%, rgba(214, 92, 70, .30) 100%), rgba(240, 120, 60, .08); }
+.dg-sky[data-period="night"] { opacity: 1; background: radial-gradient(ellipse var(--sky-r, 900px 700px) at var(--sky-at, 50% 50%), rgba(255, 170, 80, .12) 0%, rgba(60, 44, 52, .2) 70%, rgba(16, 26, 72, .58) 100%), rgba(12, 22, 64, .22); }
+@media (prefers-reduced-motion: reduce) { .dg-sky { transition: none; } }

@@ -109,6 +109,7 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     cost: () => api?.cost() ?? null,
     heights: () => api?.heights() ?? null,
     headAt: (...a) => api?.headAt(...a) ?? null,
+    daylight: (p) => api?.daylight(p),
     dispose() { gone = true; api?.dispose(); canvas.remove(); },
   };
 }
@@ -120,7 +121,7 @@ function build(L, canvas, layer, reduced, lite) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;   // the floor's pass, then the scene over it (render)
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const amb = new THREE.AmbientLight(0xffffff, 1.5); scene.add(amb);
   const key = new THREE.DirectionalLight(0xfff5e6, 2.5); key.position.set(-2, 5, 3); scene.add(key);
   const rim = new THREE.DirectionalLight(0x6ea8ff, 1.8); rim.position.set(3, 3, -3); scene.add(rim);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
@@ -1392,6 +1393,14 @@ function build(L, canvas, layer, reduced, lite) {
     setRoom, setView, body, machine, tint: athlete, worker, pick, pickWall,
     /** How far a standing figure's head is over its feet, and one 'up' unit, in world px (name tags sit on top). */
     heights: () => (G ? { head: WALK_SCALE * pxPerUp(), up: pxPerUp() } : null),
+    /** The people's light by the time of day: soft gold in the morning, orange at sunset, warm lamps at night. */
+    daylight: (period) => {
+      const L = { morning: [0xfff0e0, 1.5, 0xffe2c4, 2.4, 0x8fb8ff, 1.4], day: [0xffffff, 1.5, 0xfff5e6, 2.5, 0x6ea8ff, 1.8],
+        sunset: [0xffe6d2, 1.35, 0xffb47e, 2.3, 0x8a7ad8, 1.3], night: [0xffd9b0, 1.15, 0xffc58a, 1.9, 0x5a6cc0, 1.2] }[period] || null;
+      if (!L) return;
+      amb.color.setHex(L[0]); amb.intensity = L[1]; key.color.setHex(L[2]); key.intensity = L[3]; rim.color.setHex(L[4]); rim.intensity = L[5];
+      render();
+    },
     /** World px of the top of a figure's head standing at tile (u, v), or sitting on a cushion `seat` tiles up: the
      *  same place the renderer draws it, for the name tags. */
     headAt: (u, v, seat = null) => {

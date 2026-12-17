@@ -56,3 +56,11 @@ export const DUEL_STARTS = CLUB_RANKS.map((_, i) => {
   let from = 0; for (let r = 0; r < i; r++) from += 3 * (BLUFF.league.div + BLUFF.league.divUp * r);
   return Math.round(from * DUEL_SCALE);
 });
+
+/** What a club race moves your league points by, like chess's Elo (0093 club_elo): score 1 a win, 0.5 a tie, 0 a loss.
+ *  Two level clubs: +30 / 0 / -30. Beating a much weaker club gives little, never under BLUFF.league.min. */
+export function clubElo(mine, theirs, score) {
+  const { k, scale, min } = BLUFF.league;
+  const x = k * (score - 1 / (1 + 10 ** ((theirs - mine) / scale))); const d = Math.sign(x) * Math.round(Math.abs(x));   /* rounds like Postgres */
+  return score === 1 ? Math.max(d, min) : d;
+}

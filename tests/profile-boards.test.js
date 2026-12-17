@@ -150,7 +150,7 @@ test('the server: lobby, cards, boards, reports and blocks', { skip }, async () 
   for (const [c, u] of [['Alpha', ANA], ['Beta', CAI]]) await db.query(`insert into public.club_members (club_id, user_id, role) values ($1, $2, 'owner')`, [await cid(c), u]);
   await db.query(`insert into public.club_league (club_id, points) values ($1, 90)`, [await cid('Beta')]);
   await db.query('select public.board_refresh_due(true)');
-  const clubs = await one('public.club_ranking()');
+  const clubs = await one(`public.club_ranking(0, 30, 'global')`);
   assert.deepEqual(clubs.rows.map((r) => [r.place, r.name, r.points, r.mine]), [[1, 'Beta', 90, true], [2, 'Alpha', 0, false]]);
   assert.equal(clubs.me.place, 1); assert.deepEqual((await board('club')).rows.map((r) => r.user_id), [CAI]);
   // five minutes between two counts

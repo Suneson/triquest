@@ -387,3 +387,44 @@ body.rm .rc-watch-lane::before, body.rm .rc-watch-lane i { animation: none; }
 .rc-phases .is-prep { background: linear-gradient(#F5C84E, #D89A1C); color: #4A2E05; text-shadow: none; }
 .rc-phases .is-race { background: linear-gradient(#45B06A, #2E8A50); }
 .rc-phases .is-now { opacity: 1; }
+
+/* the race week as Journal day cards: cream cards, today lifted in blue, a flap per day in its part's colour
+   (boss days red, prep gold, race weekend green); the part names sit under the flaps as plain coloured words */
+.rc-week.is-cards { background: none; padding: 0; gap: 6px; align-items: start; }
+.rc-week.is-cards ol { gap: 5px; }
+.rc-week.is-cards .rc-d { position: relative; display: grid; padding: 0 0 22px; background: none; color: inherit; border-radius: 0; }
+.rc-card { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; padding: 6px 0 5px; border: 2px solid #2A1B0E; border-radius: 11px;
+  background: linear-gradient(var(--surface-neutral-hi), var(--surface-neutral)); color: var(--ink-green); font-family: var(--font-header);
+  box-shadow: inset 0 -3px 0 var(--surface-neutral-lo), 0 2px 0 rgba(0, 0, 0, .35); }
+.rc-card small { font-size: 10px; line-height: 1; text-transform: uppercase; opacity: .75; font-weight: 900; }
+.rc-card b { font-size: 17px; line-height: 1; font-weight: 900; }
+.rc-d.is-now .rc-card { background: var(--act-grad); color: #fff; box-shadow: inset 0 2px 0 var(--act-rim), inset 0 -3px 0 var(--act-edge), 0 2px 0 #1C4F96; transform: translateY(-2px); }
+.rc-d.is-now .rc-card b, .rc-d.is-now .rc-card small { text-shadow: var(--act-ink); opacity: 1; }
+.rc-d.is-past .rc-card { opacity: .8; }
+.rc-tick { position: absolute; top: -6px; right: -5px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #2E9E5B; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.rc-tick .ic { width: 11px; height: 11px; }
+.rc-flap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 74%; height: 42px; z-index: 0;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; color: #fff; background: var(--ph);
+  border-radius: 3px 3px 0 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); filter: drop-shadow(0 2px 0 rgba(8, 25, 60, .45)); }
+.rc-flap .ic { width: 14px; height: 14px; }
+.rc-flap img { width: 17px; height: 17px; object-fit: contain; }
+.rc-d.is-boss { --ph: #D0432F; }
+.rc-d.is-prep { --ph: #D89A1C; }
+.rc-d.is-race { --ph: #2E9E5B; }
+.rc-week.is-cards .rc-phases span { min-height: 0; padding: 0; background: none; clip-path: none; box-shadow: none; text-shadow: none; opacity: .75; font: 900 11px/1.2 var(--font-header); }
+.rc-week.is-cards .rc-phases .is-boss { color: #FF9C8E; }
+.rc-week.is-cards .rc-phases .is-prep { color: #FFD36B; }
+.rc-week.is-cards .rc-phases .is-race { color: #7FDC9E; }
+.rc-week.is-cards .rc-phases .is-now { opacity: 1; }
+.rc-week.is-cards .rc-phases span::before, .rc-week.is-cards .rc-phases span::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .rc-d.is-now .rc-card { transform: none; } }
+.rc-week.is-cards li .rc-card { display: grid; }
+.rc-week.is-cards li .rc-flap { display: flex; }
+.rc-week.is-cards li .rc-tick .ic { width: 11px; height: 11px; }
+.rc-week.is-cards li .rc-flap .ic { width: 14px; height: 14px; }
+.rc-week.is-cards li.rc-d { justify-items: stretch; padding-bottom: 26px; }
+.rc-week.is-cards li .rc-flap { height: 50px; padding-bottom: 9px; }
+.rc-week.is-cards li .rc-tick { width: 14px; height: 14px; top: -5px; right: -4px; }
+.rc-week.is-cards li .rc-tick .ic { width: 9px; height: 9px; }
+.rc-week.is-cards li .rc-flap { align-items: flex-end; }
+.rc-week.is-cards li.is-past .rc-card { opacity: 1; }

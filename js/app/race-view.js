@@ -88,7 +88,12 @@ export function mountRace(host, src) {
     const dow = (new Date(nowMs()).getUTCDay() + 6) % 7;   // Monday 0
     const at = s.phase === 'done' ? 7 : ['call', 'ready'].includes(s.phase) ? (src.practice ? 3 : Math.min(3, dow)) : ['fog', 'count'].includes(s.phase) ? 6 : 4 + Math.min(2, Math.floor(h / 24));
     const days = [['mon', 'boss'], ['tue', 'boss'], ['wed', 'boss'], ['thu', 'call'], ['fri', 'go'], ['sat', 'race'], ['sun', 'finish']];
-    return `<div class="rc-week"><ol>${days.map(([d, k], i) => `<li class="${i < at ? 'is-past' : i === at ? 'is-now' : ''}"${i === at ? ' aria-current="date"' : ''}><b>${esc(t(`rc.day.${d}`))}</b><span>${i < at ? svg('check') : ''}${esc(t(`rc.week.${k}`))}</span></li>`).join('')}</ol>${info()}
+    // like the Journal's week: cream day cards with today in blue, and under each a flap in the colour of its part of the week
+    const mon = new Date(nowMs()); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const part = (i) => (i < 3 ? 'boss' : i === 3 ? 'prep' : 'race');
+    const mark = { boss: '<img src="icons/UI/battle/tab-pve.webp" alt="" draggable="false">', prep: svg('coach'), race: svg('flag') };
+    return `<div class="rc-week is-cards"><ol>${days.map(([d, k], i) => { const dd = new Date(mon); dd.setDate(mon.getDate() + i);
+      return `<li class="rc-d is-${part(i)}${i < at ? ' is-past' : i === at ? ' is-now' : ''}"${i === at ? ' aria-current="date"' : ''} aria-label="${esc(`${t(`rc.day.${d}`)}, ${t(`rc.phase.${part(i)}`)}, ${t(`rc.week.${k}`)}`)}"><span class="rc-flap" aria-hidden="true">${mark[part(i)]}</span><span class="rc-card"><small>${esc(t(`rc.day.${d}`))}</small><b class="data-num">${dd.getDate()}</b>${i < at ? `<i class="rc-tick">${svg('check')}</i>` : ''}</span></li>`; }).join('')}</ol>${info()}
       <div class="rc-phases" aria-hidden="true">${[['boss', 1, 4], ['prep', 4, 5], ['race', 5, 8]].map(([k, a, b]) => `<span class="is-${k}${at >= a - 1 && at < b - 1 ? ' is-now' : ''}" style="grid-column:${a}/${b}">${esc(t(`rc.phase.${k}`))}</span>`).join('')}</div></div><!--wk-->`;
   };
 

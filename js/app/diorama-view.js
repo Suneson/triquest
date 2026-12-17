@@ -263,7 +263,7 @@ function roomPill(room, ctx) {
     const crest = crestArt(clubState().board?.crest);
     const build = b.build ? `<small class="cb-plaque-build">${svg('clock')}${esc(t('clubBase.level.plaque', { n: b.build.to, left: buildLeft(b.build) }))}</small>` : '';
     return `<div class="dg-pill cb-pill"><button type="button" class="cb-plaque" data-action="open-club-board" aria-label="${esc(t('club.room.aria', { name }))}"><img src="${crest}" width="44" height="44" alt="" draggable="false"><span><b>${esc(name)}</b><i>${t('loop.quad.lv', { n: lvl })}</i>${build}</span></button>
-      ${bankOpen() && !b.waiting ? `<button type="button" class="cb-bank" data-club-go="bank" aria-label="${esc(t('clubBase.bank.aria', { n: fmtNum(b.coins) }))}"><img src="icons/UI/club/bank.webp" width="56" height="56" alt="" draggable="false"><b class="data-num">${fmtNum(b.coins)}</b><span class="cb-bank-plus">${svg('plus')}</span></button>` : ''}</div>`;
+      ${bankOpen() && !b.waiting ? `<button type="button" class="cb-bank" data-club-go="bank" aria-label="${esc(t('clubBase.bank.aria', { n: fmtNum(b.coins) }))}"><img src="icons/UI/club/bank2.webp" width="56" height="56" alt="" draggable="false"><b class="data-num">${fmtNum(b.coins)}</b><span class="cb-bank-plus">${svg('plus')}</span></button>` : ''}</div>`;
   }
   const s = gearState();
   const sport = SPORT_OF[room];
@@ -346,7 +346,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
     </div>`}
     ${club ? '' : `<div class="cx-float-slot" data-cx-float>${chestFloat()}</div>`}
     <div class="dg-side is-right">
-      ${club ? '' : orb('gold', 'icons/UI/base/battle-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
+      ${club ? '' : orb('gold', 'icons/UI/base/battle-pass2.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
       ${club && clubState().board ? `<button type="button" class="cb-say" data-club-go="say" aria-label="${esc(t('clubBase.say.title'))}">${svg('chat')}</button>` : ''}
       ${club && clubState().board && !clubVisit() && voiceSupported() ? `<span data-mic-slot>${micBtn()}</span>` : ''}
       ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t(club ? 'clubBase.edit' : 'walls.editOpen'))}"`)}

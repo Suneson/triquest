@@ -112,7 +112,7 @@ function matchBar() {
     return `<section class="rk-seek" aria-live="polite"><span class="rk-radar" aria-hidden="true">${ui3(`coin-${s.sport}`)}</span>
       <b>${t('ranked.v.looking')}</b><button type="button" class="pop-btn is-navy" data-rk-stop>${t('ranked.v.stop')}</button></section>${also}`;
   }
-  return `<div class="rk-go"><button type="button" class="pop-btn is-green is-big" data-rk-search><img class="ui3" src="icons/UI/battle/tab-duel2.webp" width="220" height="220" alt="" draggable="false"><span>${t('ranked.v.find')}</span></button>
+  return `<div class="rk-go"><button type="button" class="pop-btn is-green is-big" data-rk-search><img class="ui3" src="icons/UI/battle/tab-duel3.webp" width="220" height="220" alt="" draggable="false"><span>${t('ranked.v.find')}</span></button>
     ${sport === 'tri' ? '' : `<button type="button" class="rk-post" data-rk-post aria-label="${esc(t('ranked.post'))}">${svg('flag')}<span>${esc(t('ranked.postShort'))}</span></button>`}</div>${also}`;
 }
 

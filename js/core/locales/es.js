@@ -3956,3 +3956,4 @@ es.nav.settings = 'Ajustes';
 Object.assign(es.voice, { setTitle: 'Chat de voz', setAsk: 'Permitir micro', setOn: 'Micro permitido', setOff: 'Micro bloqueado', setNote: 'Habla con tu club en la sala del club: toca el micro verde junto a la burbuja del chat. ¿Bloqueado? Activa el micrófono para esta app en los ajustes del móvil.' });
 es.clubRoom.open = 'Abrir';
 es.ranked.postShort = 'Publicar';
+es.rc.film.by = { us: 'Ganasteis por {n} km', them: 'Ganaron por {n} km', tie: 'Empate' };

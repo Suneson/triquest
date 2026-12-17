@@ -155,7 +155,8 @@ export async function mountRoad(host, { still = false, map = 'village' } = {}) {
     view.size(w * r, h * r); const aspect = w / h; camera.aspect = aspect;
     const tall = aspect < 0.8; camera.fov = tall ? 50 : 36;
     const z = 1.65 / (Math.tan(camera.fov * Math.PI / 360) * Math.min(aspect, 1.05));   // both lanes in view
-    home = tall ? { p: V(0, 2, z), l: V(0, 1.2, 0) } : { p: V(0, 2.3, z + 1.6), l: V(0, 1.62, 0) };
+    home = tall ? { p: V(0, 2.7, z * 1.35), l: V(0, 1.05, 0) } :   // a step back on a phone: the leader near the camera still leaves the other lane (and its bike) in view
+      { p: V(0, 2.3, z + 1.6), l: V(0, 1.62, 0) };
     camera.updateProjectionMatrix(); if (ended) shot = endShot(); look(); view.draw();
   };
   const ro = new ResizeObserver(fit); ro.observe(host); fit();

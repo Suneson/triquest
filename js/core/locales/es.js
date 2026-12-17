@@ -3947,3 +3947,6 @@ es.chat.msgPh = 'Mensaje';
 
 // voice chat in the club room (voice.js)
 es.voice = { join: 'Habla con tu club (voz)', leave: 'Salir del chat de voz', denied: 'Permite el micrófono para hablar con tu club.' };
+
+// the Battle week's three parts, as ribbons under the days
+es.rc.phase = { boss: 'Días de jefe', prep: 'Prepara', race: 'Carrera del finde' };

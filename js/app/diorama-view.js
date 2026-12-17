@@ -45,6 +45,14 @@ import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfil
 import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
 import { openChess } from './chess-view.js';
 import { talkOf, startTalk, onTalk } from './club-talk.js';
+import { voiceState, onVoice, joinVoice, leaveVoice, voiceSupported, inVoice } from './voice.js';
+
+const MIC_SVG = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
+/** The club room's mic: join or leave the club's voice chat; a ring while you're in, a count of who else is. */
+const micBtn = () => {
+  const v = voiceState(); const n = v.people.length;
+  return `<button type="button" class="cb-say cb-mic${v.on ? ' is-on' : ''}${v.joining ? ' is-joining' : ''}${v.talking.has('me') ? ' is-talking' : ''}" data-club-go="voice" aria-pressed="${v.on}" aria-label="${esc(t(v.on ? 'voice.leave' : 'voice.join'))}">${MIC_SVG}${n ? `<i class="cb-mic-n">${n}</i>` : ''}</button>`;
+};
 import { sizeOf, machineLevel, counterTier } from '../core/club-base.js';
 import { CLUB_WALLS } from '../core/club-walls.js';
 import { crestArt } from '../core/clubs.js';
@@ -340,6 +348,7 @@ export function renderDiorama(ctx, avatarBtn = '') {
     <div class="dg-side is-right">
       ${club ? '' : orb('gold', 'icons/UI/base/battle-pass.webp', `data-action="open-battle-pass" aria-label="${esc(t('bp.title'))}"`)}
       ${club && clubState().board ? `<button type="button" class="cb-say" data-club-go="say" aria-label="${esc(t('clubBase.say.title'))}">${svg('chat')}</button>` : ''}
+      ${club && clubState().board && !clubVisit() && voiceSupported() ? `<span data-mic-slot>${micBtn()}</span>` : ''}
       ${club && !canEditClub() ? '' : orb('gold', 'icons/UI/base/edit-base.webp', `data-dg-edit aria-label="${esc(t(club ? 'clubBase.edit' : 'walls.editOpen'))}"`)}
       ${!club && isTester() ? orb('navy', 'icons/UI/side/side-expand.webp', `data-dg-levels aria-label="${esc(t('testLevels.title'))}"`) : '<i class="dg-orb-gap"></i>'}
     </div>
@@ -415,7 +424,7 @@ function placeRunner(el, it, p, geom, src, still) {
 }
 
 /** The club screen's own buttons. */
-const CLUB_GO = { shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
+const CLUB_GO = { voice: () => { if (inVoice()) leaveVoice(); else joinVoice().then((ok) => { if (!ok && !inVoice()) toast(esc(t('voice.denied')), { icon: svg('warn') }); }); }, shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
 /** What the club's own things open. */
 const CLUB_OPENS = { level: () => openLevel(), whiteboard: () => openWhiteboard(), chess: () => openChess(), falsestart: () => openFalseStart(), gels: () => openCounter('gel-stand'), coffee: () => openCounter('coffee-shop') };
 
@@ -461,6 +470,13 @@ const redrawClub = () => { if (view.held) { view.late = true; return; } if (inCl
 onClubBase(() => { clearTimeout(roomTimer); roomTimer = setTimeout(redrawClub, 0); });
 onClubVisit(() => { view.v = null; view.sel = null; walk.club = null; walk.w?.dispose(); walk.w = null; closePaint(); coverLoading(); });
 onTalk(() => { if (inClub) walk.redraw?.(); });
+// voice: redraw only the mic, and ring the name tags of whoever is talking
+onVoice((v) => {
+  const slot = document.querySelector('[data-mic-slot]');
+  if (slot) { slot.innerHTML = micBtn(); slot.querySelector('[data-club-go]')?.addEventListener('click', () => { haptic('tick'); CLUB_GO.voice(); }); }
+  document.querySelectorAll('.dg-name[data-uid]').forEach((el) => el.classList.toggle('is-talking', v.talking.has(el.dataset.uid)));
+  document.querySelector('.dg-name.is-me')?.classList.toggle('is-talking', v.talking.has('me'));
+});
 
 // the walker on screen, and what the stage it's on looks like now (kept fresh on every render)
 const walk = { w: null, room: null, going: null, grid: null, redraw: null };
@@ -868,7 +884,7 @@ export function wireDiorama(root, ctx) {
       const g = gridFor(room);
       if (!m) {
         const body = stage.gl.worker(char); if (!body) continue;
-        const tag = document.createElement('i'); tag.className = 'dg-name'; layer.append(tag);
+        const tag = document.createElement('i'); tag.className = 'dg-name'; tag.dataset.uid = id; layer.append(tag);
         const named = tagged(body, tag);   // the name goes where the figure goes
         const start = g.free(p.u, p.v) ? [p.u, p.v] : freeByDistance(g, p.u, p.v)[0];
         if (!start) { body.dispose(); tag.remove(); continue; }
@@ -1109,7 +1125,7 @@ export function wireDiorama(root, ctx) {
         if (spot) clubHere({ u: spot[0], v: spot[1], sit: null, look: lookNow() });
       } else syncMe(shown);
     } else ath = guest && (!guest.can_walk || away) ? (hideAthlete(), null) : syncAthlete(shown, use);
-    if (!inTheClub) clubGone();
+    if (!inTheClub) { clubGone(); if (inVoice()) leaveVoice(); }
     syncBuilders(shown);
     syncPeople(shown);
     const here = shown ? items.filter((it) => placements[it.id]?.room === room) : [];

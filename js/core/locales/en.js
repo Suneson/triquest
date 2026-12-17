@@ -3947,3 +3947,6 @@ en.club.err.building = 'The builders are still on the last level.';
 // the owner's Reports screen
 en.reports = { title: 'Player reports', hint: 'Owner', loading: 'Loading reports…', none: 'Nothing waiting. All clear.', someone: 'Someone', gone: '(already removed)', removed: 'Already taken down', by: 'Reported by {name}, {when}', done: 'Done', remove: 'Remove', doneToast: 'Report closed', removedToast: 'Removed and closed', fail: 'That didn’t go through. Try again.', tab: { player: 'Players', room: 'Chat', note: 'Club notes' } };
 en.chat.msgPh = 'Message';
+
+// voice chat in the club room (voice.js)
+en.voice = { join: 'Talk with your club (voice)', leave: 'Leave voice chat', denied: 'Allow the microphone to talk with your club.' };

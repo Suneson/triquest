@@ -3972,3 +3972,14 @@ Object.assign(en.bl.fx, { draft: 'Drafting', espresso: 'Espresso shot', headwind
 en.rc.pokerAll = 'Poker face: call and km hidden till the result.';
 Object.assign(en.rh.beat, { draft: ['Link up with a teammate.', 'Train together and make your calls: +6% each.'], espresso: ['Drink it before the weekend.', 'Your Sunday km count 5% more.'],
   headwind: ["Blow it at a rival who hasn't made their call.", 'What they do above it counts half.'], drone: ['They hide in a fog bomb.', 'Your drone takes one look.'] });
+// the boss days' prizes (0092): statues, cups, the crest and the pennant
+Object.assign(en.bd, {
+  monthHow: 'Every hit on boss days this month, from every club. When the month ends, the best keep his statues and cups.',
+  monthClaim: 'You were {n} last month: claim your prizes',
+  prize: { statue: 'Statue of {name}', gold: 'Gold statue of {name}', chrome: 'Chrome statue of {name}', cup1: "{name}'s gold cup", cup2: "{name}'s silver cup", cup3: "{name}'s bronze cup", crest: 'Top 100 crest', pennant: "{name}'s pennant" },
+  prizeHow: { statue: 'Beat {name} with your club on his boss days and hit him at least once. It stands on your showcase.', gold: "Finish in the top 3 of {name}'s month. It stands on your showcase.",
+    chrome: "Finish in the top 100 of {name}'s month. It stands on your showcase.", cup1: "Finish first in {name}'s month. It stands on your showcase.", cup2: "Finish second in {name}'s month. It stands on your showcase.",
+    cup3: "Finish third in {name}'s month. It stands on your showcase.", crest: "Finish in the top 100 of a boss's month.", pennant: "Finish in the top 1,000 of {name}'s month." },
+  tierWeek: "Beat the week's boss", tierWhat: { 3: 'Gold statue and a cup, and all below', 100: 'Chrome statue and the Top 100 crest, and the pennant', 1000: '{name}\'s pennant', week: "{name}'s statue and outfit" },
+  plusChest: 'Every place on the board wins a chest and coins as well.', yourPrizes: 'Your prizes',
+});

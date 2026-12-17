@@ -3969,3 +3969,14 @@ Object.assign(es.bl.fx, { draft: 'A rebufo', espresso: 'Café exprés', headwind
 es.rc.pokerAll = 'Cara de póquer: reto y km ocultos hasta el resultado.';
 Object.assign(es.rh.beat, { draft: ['Únete a alguien de tu club.', 'Entrenad juntos y cumplid: +6% cada uno.'], espresso: ['Tómatelo antes del finde.', 'Tus km del domingo cuentan un 5% más.'],
   headwind: ['Sóplale a un rival que no ha cumplido.', 'Lo que haga por encima cuenta la mitad.'], drone: ['Se esconden en una bomba de niebla.', 'Tu dron echa un vistazo.'] });
+// los premios de los días del jefe (0092): estatuas, copas, el escudo y el banderín
+Object.assign(es.bd, {
+  monthHow: 'Todos los golpes de los días del jefe de este mes, de todos los clubes. Al acabar el mes, los mejores se quedan sus estatuas y copas.',
+  monthClaim: 'El mes pasado fuiste {n}: recoge tus premios',
+  prize: { statue: 'Estatua de {name}', gold: 'Estatua de oro de {name}', chrome: 'Estatua cromada de {name}', cup1: 'Copa de oro de {name}', cup2: 'Copa de plata de {name}', cup3: 'Copa de bronce de {name}', crest: 'Escudo Top 100', pennant: 'Banderín de {name}' },
+  prizeHow: { statue: 'Gana a {name} con tu club en sus días del jefe y golpéale al menos una vez. Va en tu vitrina.', gold: 'Acaba entre los 3 primeros del mes de {name}. Va en tu vitrina.',
+    chrome: 'Acaba entre los 100 primeros del mes de {name}. Va en tu vitrina.', cup1: 'Acaba primero en el mes de {name}. Va en tu vitrina.', cup2: 'Acaba segundo en el mes de {name}. Va en tu vitrina.',
+    cup3: 'Acaba tercero en el mes de {name}. Va en tu vitrina.', crest: 'Acaba entre los 100 primeros del mes de un jefe.', pennant: 'Acaba entre los 1.000 primeros del mes de {name}.' },
+  tierWeek: 'Gana al jefe de la semana', tierWhat: { 3: 'Estatua de oro y una copa, y todo lo de abajo', 100: 'Estatua cromada y el escudo Top 100, y el banderín', 1000: 'Banderín de {name}', week: 'Estatua y equipación de {name}' },
+  plusChest: 'Cada puesto del ranking gana también un cofre y monedas.', yourPrizes: 'Tus premios',
+});

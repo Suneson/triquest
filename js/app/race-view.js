@@ -372,6 +372,7 @@ export function mountRace(host, src) {
     team: (d) => { haptic('select'); tab = +d.rcTeam; draw(); }, chart: (d) => { haptic('select'); chartOf = d.rcChart; draw(); },
     tray: () => { haptic('tick'); tray = !tray; draw(); }, emote: (d) => { haptic('select'); tray = false; act(() => src.emote(d.rcEmote)); },
     nudge: async (d) => { if (await act(() => src.nudge(d.rcNudge))) haptic('win'); },
+    prize: (d, b) => { haptic('select'); const [k, id] = d.rcPrize.split(':'); import('./boss-days-view.js').then((m) => m.openPrize(b, k, id)); },
     bclaim: async (d) => {
       const [kind, key] = d.rcBclaim.split(':'); haptic('select');
       if (await act(async () => { await src.bossClaim(kind, key); bd = await src.bossDays(); })) {

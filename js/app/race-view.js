@@ -132,11 +132,16 @@ export function mountRace(host, src) {
     const kmOf = (p) => Object.values(p.km || {}).reduce((n, x) => n + (Number(x) || 0), 0);
     const ins = race.teams.map((q) => q.players.filter((p) => p.spot === 'in'));
     const top = Math.max(1, ...ins.flat().map(kmOf));
-    const lane = (list, i) => `<span class="rc-watch-lane is-${i ? 'them' : 'us'}">${list.map((p, j) => {
+    // tokens close together take turns above and below the lane's middle, so every initial stays readable
+    const rowsOf = (list) => { const by = list.map((p, j) => ({ p, j, x: kmOf(p) / top, y: 0 })).sort((a, c) => a.x - c.x);
+      by.forEach((o, k) => { const q = by[k - 1]; if (q && o.x - q.x < 0.14) { if (!q.y) q.y = -1; o.y = -q.y; } }); return by; };
+    const lane = (list, i) => `<span class="rc-watch-lane is-${i ? 'them' : 'us'}">${rowsOf(list).map(({ p, j, x, y }) => {
       const me = p.key === s.me?.key; const n = short(nameOf(p, s.me?.key));
-      return `<i class="${me ? 'is-me' : ''}" style="--x:${(kmOf(p) / top).toFixed(3)};--d:${(j * 0.17).toFixed(2)}s"><b>${esc(me ? n : n.slice(0, 1))}</b></i>`;
+      return `<i class="${me ? 'is-me' : ''}" style="--x:${x.toFixed(3)};--y:${y};--d:${(j * 0.17).toFixed(2)}s"><b>${esc(me ? n : n.slice(0, 1))}</b></i>`;
     }).join('')}</span>`;
-    return `<button type="button" class="rc-watch" data-rc-replay>${ins.map(lane).join('')}<span class="rc-watch-go">${svg('play')}<b>${esc(t(race.won ? 'rc.watchEnd' : 'rc.watch'))}</b></span></button>`;
+    // quarter marks between the lanes: how far along, never whose km
+    const ticks = `<span class="rc-watch-ticks" aria-hidden="true">${[0, 1, 2, 3, 4].map((q) => `<em style="--q:${q / 4}"></em>`).join('')}</span>`;
+    return `<button type="button" class="rc-watch" data-rc-replay>${lane(ins[0], 0)}${ticks}${lane(ins[1], 1)}<span class="rc-watch-go">${svg('play')}<b>${esc(t(race.won ? 'rc.watchEnd' : 'rc.watch'))}</b></span></button>`;
   };
 
   // ---- your part ----

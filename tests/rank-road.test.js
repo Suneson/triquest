@@ -16,9 +16,9 @@ test('the road: ten ranks, a chest a division, most cards early', () => {
   assert.equal(REWARDS.length, ROAD.length - 1);
   assert.ok(REWARDS.every((r) => r.chest !== 'epic'), 'no epic chests are given out');
   assert.deepEqual(openCards(0), ['banana', 'gel', 'fog', 'flare']);
-  assert.equal(openCards(600).length, 10);
-  assert.equal(openCards(800).length, 11);
-  assert.deepEqual(unlocksAt(1).cards, ['poker', 'buddy']);
+  assert.equal(openCards(600).length, 14);
+  assert.equal(openCards(800).length, 15);
+  assert.deepEqual(unlocksAt(1).cards, ['poker', 'buddy', 'espresso']);
   assert.deepEqual(claimable(100, [1]).map((r) => r.step), [2]);
   assert.equal(roadShare(0), 0); assert.equal(roadShare(5000), 1);
   assert.equal(roadRank(139), 1);

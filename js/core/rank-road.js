@@ -27,7 +27,7 @@ export const REWARDS = ROAD.slice(1).map(([trophies, rank, div], i) => ({
 }));
 
 /** The rank each club race card opens at. Banana and gel are everyone's from the start. */
-export const CARD_RANK = { banana: 0, gel: 0, fog: 0, flare: 0, poker: 1, buddy: 1, horn: 2, envelope: 2, mark: 3, recall: 3, relic: 4 };
+export const CARD_RANK = { banana: 0, gel: 0, fog: 0, flare: 0, poker: 1, buddy: 1, horn: 2, envelope: 2, mark: 3, recall: 3, relic: 4, espresso: 1, draft: 2, drone: 2, headwind: 3 };
 /** Maps by rank: the club race's, then the ones on the way (`soon`: not built yet). */
 export const MAPS = [
   { id: 'forest', rank: 4 }, { id: 'summit', rank: 5 }, { id: 'blizzard', rank: 6 },

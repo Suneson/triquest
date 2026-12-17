@@ -3960,3 +3960,15 @@ Object.assign(en.voice, { setTitle: 'Voice chat', setAsk: 'Allow mic', setOn: 'M
 en.clubRoom.open = 'Open';
 en.ranked.postShort = 'Post';
 en.rc.film.by = { us: 'You won by {n} km', them: 'They won by {n} km', tie: 'A tie' };
+// the four cards of 0091, and a poker face that hides km too
+Object.assign(en.bl.item, { draft: 'Draft', espresso: 'Espresso shot', headwind: 'Headwind', drone: 'Scout drone' });
+Object.assign(en.bl.what, { draft: 'Pick a teammate. Train together (same sport, starts within 1 h, about the same km) and both make your calls: +6% each.',
+  espresso: 'Your Sunday km count 5% more.', headwind: "Pick a rival who hasn't made their call yet. Whatever they do above it counts half.",
+  drone: 'One look through their fog bomb or sealed envelope, as it is right now.', poker: 'The other club sees your call and your km as ? until the result.' });
+Object.assign(en.bl.who, { draft: 'Who do you train with?', headwind: 'Who gets the headwind?' });
+Object.assign(en.bl.sent, { draft: 'You and {name} draft together', espresso: 'Espresso down', headwind: 'Headwind on {name}', drone: 'Your drone took a look' });
+Object.assign(en.bl.err, { made: "They've made their call already.", nohide: "They're not hiding anything right now." });
+Object.assign(en.bl.fx, { draft: 'Drafting', espresso: 'Espresso shot', headwind: 'Headwind' });
+en.rc.pokerAll = 'Poker face: call and km hidden till the result.';
+Object.assign(en.rh.beat, { draft: ['Link up with a teammate.', 'Train together and make your calls: +6% each.'], espresso: ['Drink it before the weekend.', 'Your Sunday km count 5% more.'],
+  headwind: ["Blow it at a rival who hasn't made their call.", 'What they do above it counts half.'], drone: ['They hide in a fog bomb.', 'Your drone takes one look.'] });

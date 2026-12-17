@@ -25,6 +25,17 @@ import { tierOf } from '../core/ranked.js';
 import { clubRankOf, duelRankOf, rankLabel, rankArt } from '../core/club-rank.js';
 import { socialState } from './social.js';
 import { onlineClass } from './presence.js';
+import { clubRanking } from './lobby-state.js';
+
+// the club ranking lives on the club's own sheet (it used to be a side of the Ranks tab)
+let ranking = null; let rankingAt = 0;
+const rankRow = (r, pin = false) => `<li class="cl-rk-row${r.mine ? ' is-me' : ''}${pin ? ' is-pin' : ''}"><span class="cl-rk-n data-num">${fmtNum(Number(r.place) || 0)}</span><img src="${crestArt(r.crest)}" width="32" height="32" alt="" loading="lazy"><b>${esc(r.name)}</b><img class="cl-rk-em" src="${rankArt(clubRankOf(r.points))}" width="24" height="24" alt="${esc(rankLabel(clubRankOf(r.points)))}"><em class="data-num">${fmtNum(Number(r.points) || 0)}</em></li>`;
+function rankingCard() {
+  if (!ranking) return `<section class="cl-card cl-rk"><header class="cl-rk-h"><h3>${t('board.clubsTitle')}</h3></header><p class="cl-note">${t('lb.loading')}</p></section>`;
+  const { rows, me } = ranking; const shown = rows.some((r) => r.mine);
+  return `<section class="cl-card cl-rk"><header class="cl-rk-h"><h3>${t('board.clubsTitle')}</h3><p>${esc(t('board.clubsHow'))}</p></header>
+    ${rows.length ? `<ol class="cl-rk-list">${rows.map((r) => rankRow(r)).join('')}${me && !shown ? rankRow(me, true) : ''}</ol>` : `<p class="cl-note">${t('board.noClubs')}</p>`}</section>`;
+}
 
 let pickedCrest = CLUB_RULES.crests[0];
 
@@ -296,6 +307,7 @@ export function openClubBoard() {
               <span class="cl-pill"><img src="${BADGE('champion')}" width="24" height="24" alt="">${fmtNum(clubTrophies(b))}</span></div>
           </section>
           ${clubStats(b)}
+          ${rankingCard()}
           <button class="btn primary cl-enter is-big" data-cb="room">${svg('home')} ${t('club.cr.enter')}</button>
           <section class="cl-card cl-roster">
             <header class="cl-roster-h"><span><small>${t('club.cr.members')}</small><b class="data-num">${esc(t('club.cr.membersOf', { n: b.members.length, max: CLUB_RULES.maxMembers }))}</b></span>
@@ -313,6 +325,7 @@ export function openClubBoard() {
       </div>`;
   };
   draw();
+  if (!ranking || Date.now() - rankingAt > 6e4) clubRanking({ limit: 10 }).then((d) => { ranking = { rows: d?.rows || [], me: d?.me || null }; rankingAt = Date.now(); if (root.isConnected) draw(); }).catch(() => {});
   off = onClub(() => { if (root.isConnected) draw(); else off?.(); });
   root.onclick = async (e) => {
     if (e.target.closest('[data-cb-close]')) { closeLayer(root); return; }

@@ -38,7 +38,7 @@ const KEY = 'moske-board';
 const B = { side: 'players', who: 'global', what: 'level', span: 'season' };   // the board on screen
 try {
   const s = JSON.parse(localStorage.getItem(KEY)) || {};
-  if (WHO.includes(s.who)) B.who = s.who; if (WHAT.includes(s.what)) B.what = s.what; if (SPAN.includes(s.span)) B.span = s.span; if (s.side === 'clubs') B.side = 'clubs';
+  if (WHO.includes(s.who)) B.who = s.who; if (WHAT.includes(s.what)) B.what = s.what; if (SPAN.includes(s.span)) B.span = s.span; /* clubs moved to the club's sheet */
 } catch { /* a first visit */ }
 const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch { /* private mode */ } };
 const boardKey = () => (B.side === 'clubs' ? 'clubs' : `${B.who}:${B.what}:${B.what === 'level' ? B.span : 'all'}`);
@@ -52,7 +52,7 @@ let spy = null;      // watches your own row
 const seg = (attr, list, on, label, text, cls = '') => `<div class="bd-seg ${cls}" role="group" aria-label="${esc(label)}">${list.map((k) =>
   `<button type="button" data-bd-${attr}="${k}" aria-pressed="${k === on}">${text(k)}</button>`).join('')}</div>`;
 const WHAT_ICON = { level: 'star', run: 'run', bike: 'bike', swim: 'swim', tri: 'medal' };
-const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2>${seg('side', ['players', 'clubs'], B.side, t('lb.ranks'), (k) => esc(t(`board.${k}`)), 'is-side')}</div>
+const controls = () => `<div class="rb-top"><h2>${t('lb.ranks')}</h2></div>
     ${B.side === 'clubs' ? '' : `${seg('who', WHO, B.who, t('board.whoAria'), (k) => esc(t(`board.who.${k}`)))}
     ${seg('what', WHAT, B.what, t('board.whatAria'), (k) => `${svg(WHAT_ICON[k])}<span>${esc(k === 'level' ? t('lb.col.level') : t(`board.what.${k}`))}</span>`, 'is-what')}`}`;
 

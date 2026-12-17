@@ -3960,3 +3960,30 @@ Object.assign(en.voice, { setTitle: 'Voice chat', setAsk: 'Allow mic', setOn: 'M
 en.clubRoom.open = 'Open';
 en.ranked.postShort = 'Post';
 en.rc.film.by = { us: 'You won by {n} km', them: 'They won by {n} km', tie: 'A tie' };
+// the four cards of 0091, and a poker face that hides km too
+Object.assign(en.bl.item, { draft: 'Draft', espresso: 'Espresso shot', headwind: 'Headwind', drone: 'Scout drone' });
+Object.assign(en.bl.what, { draft: 'Pick a teammate. Train together (same sport, starts within 1 h, about the same km) and both make your calls: +6% each.',
+  espresso: 'Your Sunday km count 5% more.', headwind: "Pick a rival who hasn't made their call yet. Whatever they do above it counts half.",
+  drone: 'One look through their fog bomb or sealed envelope, as it is right now.', poker: 'The other club sees your call and your km as ? until the result.' });
+Object.assign(en.bl.who, { draft: 'Who do you train with?', headwind: 'Who gets the headwind?' });
+Object.assign(en.bl.sent, { draft: 'You and {name} draft together', espresso: 'Espresso down', headwind: 'Headwind on {name}', drone: 'Your drone took a look' });
+Object.assign(en.bl.err, { made: "They've made their call already.", nohide: "They're not hiding anything right now." });
+Object.assign(en.bl.fx, { draft: 'Drafting', espresso: 'Espresso shot', headwind: 'Headwind' });
+en.rc.pokerAll = 'Poker face: call and km hidden till the result.';
+Object.assign(en.rh.beat, { draft: ['Link up with a teammate.', 'Train together and make your calls: +6% each.'], espresso: ['Drink it before the weekend.', 'Your Sunday km count 5% more.'],
+  headwind: ["Blow it at a rival who hasn't made their call.", 'What they do above it counts half.'], drone: ['They hide in a fog bomb.', 'Your drone takes one look.'] });
+// the boss days' prizes (0092): statues, cups, the crest and the pennant
+Object.assign(en.bd, {
+  monthHow: 'Every hit on boss days this month, from every club. When the month ends, the best keep his statues and cups.',
+  monthClaim: 'You were {n} last month: claim your prizes',
+  prize: { statue: 'Statue of {name}', gold: 'Gold statue of {name}', chrome: 'Chrome statue of {name}', cup1: "{name}'s gold cup", cup2: "{name}'s silver cup", cup3: "{name}'s bronze cup", crest: 'Top 100 crest', pennant: "{name}'s pennant" },
+  prizeHow: { statue: 'Beat {name} with your club on his boss days and hit him at least once. It stands on your showcase.', gold: "Finish in the top 3 of {name}'s month. It stands on your showcase.",
+    chrome: "Finish in the top 100 of {name}'s month. It stands on your showcase.", cup1: "Finish first in {name}'s month. It stands on your showcase.", cup2: "Finish second in {name}'s month. It stands on your showcase.",
+    cup3: "Finish third in {name}'s month. It stands on your showcase.", crest: "Finish in the top 100 of a boss's month.", pennant: "Finish in the top 1,000 of {name}'s month." },
+  tierWeek: "Beat the week's boss", tierWhat: { 3: 'Gold statue and a cup, and all below', 100: 'Chrome statue and the Top 100 crest, and the pennant', 1000: '{name}\'s pennant', week: "{name}'s statue and outfit" },
+  plusChest: 'Every place on the board wins a chest and coins as well.', yourPrizes: 'Your prizes',
+});
+// the club race's week: three parts (17 Dec)
+en.rc.wb = { boss: 'Boss days', prep: 'Calls', race: 'Race', days: { boss: 'Mon – Wed', prep: 'Thu', race: 'Fri – Sun' },
+  ends: { boss: 'Boss days end in {t}', calls: 'Calls lock in {t}', prep: 'The race starts in {t}', race: 'The race ends in {t}' }, done: 'This week is done. The next starts Monday.',
+  leftD: '{d}d {h}h', leftH: '{h}h {m}m' };

@@ -5,12 +5,13 @@ import { esc } from './ui.js';
 import { t } from '../core/i18n.js';
 import { BOSSES } from '../core/bosses.js';
 import { slotsOf, trophyArt, toggleTrophy, BOSS_TROPHIES } from '../core/showcase.js';
+import { fromTrophy } from '../core/boss-prizes.js';
 import { trophiesWon, showcaseShown, setShowcase } from './showcase-state.js';
 import { visiting } from './visit-state.js';
 import { haptic } from './haptics.js';
 import { toast } from './effects.js';
 
-const nameOf = (id) => BOSSES.find((b) => b.id === id)?.name || id;
+const nameOf = (id) => { const p = fromTrophy(id); const n = BOSSES.find((b) => b.id === p.boss)?.name || p.boss; return p.kind === 'statue' ? n : t(`bd.prize.${p.kind}`, { name: n }); };
 
 /** `level`: the showcase's level now. */
 export function openShowcase(level) {
@@ -36,8 +37,8 @@ export function openShowcase(level) {
           <p class="mk-note">${esc(t(guest ? 'cp.showcase.theirs' : 'cp.showcase.about', { n }))}</p>
           <div class="td-shelf">${Array.from({ length: n }, (_, i) => slot(shown[i])).join('')}</div>
           ${n < 3 && !guest ? `<p class="mk-note">${esc(t('cp.showcase.more'))}</p>` : ''}
-          ${guest ? '' : `<h3 class="td-h">${esc(t('cp.showcase.yours'))} <small class="data-num">${won.length}/${BOSS_TROPHIES.length}</small></h3>
-          <div class="td-grid">${BOSS_TROPHIES.map(pick).join('')}</div>`}
+          ${guest ? '' : `<h3 class="td-h">${esc(t('cp.showcase.yours'))} <small class="data-num">${won.filter((x) => BOSS_TROPHIES.includes(x)).length}/${BOSS_TROPHIES.length}</small></h3>
+          <div class="td-grid">${[...won.filter((x) => !BOSS_TROPHIES.includes(x)), ...BOSS_TROPHIES].map(pick).join('')}</div>`}
         </div>
       </div>`;
   };

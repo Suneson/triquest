@@ -3957,3 +3957,30 @@ Object.assign(es.voice, { setTitle: 'Chat de voz', setAsk: 'Permitir micro', set
 es.clubRoom.open = 'Abrir';
 es.ranked.postShort = 'Publicar';
 es.rc.film.by = { us: 'Ganasteis por {n} km', them: 'Ganaron por {n} km', tie: 'Empate' };
+// las cuatro cartas de 0091, y una cara de póquer que también oculta los km
+Object.assign(es.bl.item, { draft: 'Rebufo', espresso: 'Café exprés', headwind: 'Viento en contra', drone: 'Dron espía' });
+Object.assign(es.bl.what, { draft: 'Elige a alguien de tu club. Entrenad juntos (mismo deporte, salida con menos de 1 h de diferencia, casi los mismos km) y cumplid los dos: +6% cada uno.',
+  espresso: 'Tus km del domingo cuentan un 5% más.', headwind: 'Elige a un rival que aún no ha cumplido. Lo que haga por encima de su reto cuenta la mitad.',
+  drone: 'Un vistazo a través de su bomba de niebla o su sobre sellado, tal como está ahora.', poker: 'El otro club ve tu reto y tus km como ? hasta el resultado.' });
+Object.assign(es.bl.who, { draft: '¿Con quién entrenas?', headwind: '¿A quién le soplas?' });
+Object.assign(es.bl.sent, { draft: 'Tú y {name} vais a rebufo', espresso: 'Café tomado', headwind: 'Viento en contra para {name}', drone: 'Tu dron echó un vistazo' });
+Object.assign(es.bl.err, { made: 'Ya ha cumplido su reto.', nohide: 'Ahora mismo no ocultan nada.' });
+Object.assign(es.bl.fx, { draft: 'A rebufo', espresso: 'Café exprés', headwind: 'Viento en contra' });
+es.rc.pokerAll = 'Cara de póquer: reto y km ocultos hasta el resultado.';
+Object.assign(es.rh.beat, { draft: ['Únete a alguien de tu club.', 'Entrenad juntos y cumplid: +6% cada uno.'], espresso: ['Tómatelo antes del finde.', 'Tus km del domingo cuentan un 5% más.'],
+  headwind: ['Sóplale a un rival que no ha cumplido.', 'Lo que haga por encima cuenta la mitad.'], drone: ['Se esconden en una bomba de niebla.', 'Tu dron echa un vistazo.'] });
+// los premios de los días del jefe (0092): estatuas, copas, el escudo y el banderín
+Object.assign(es.bd, {
+  monthHow: 'Todos los golpes de los días del jefe de este mes, de todos los clubes. Al acabar el mes, los mejores se quedan sus estatuas y copas.',
+  monthClaim: 'El mes pasado fuiste {n}: recoge tus premios',
+  prize: { statue: 'Estatua de {name}', gold: 'Estatua de oro de {name}', chrome: 'Estatua cromada de {name}', cup1: 'Copa de oro de {name}', cup2: 'Copa de plata de {name}', cup3: 'Copa de bronce de {name}', crest: 'Escudo Top 100', pennant: 'Banderín de {name}' },
+  prizeHow: { statue: 'Gana a {name} con tu club en sus días del jefe y golpéale al menos una vez. Va en tu vitrina.', gold: 'Acaba entre los 3 primeros del mes de {name}. Va en tu vitrina.',
+    chrome: 'Acaba entre los 100 primeros del mes de {name}. Va en tu vitrina.', cup1: 'Acaba primero en el mes de {name}. Va en tu vitrina.', cup2: 'Acaba segundo en el mes de {name}. Va en tu vitrina.',
+    cup3: 'Acaba tercero en el mes de {name}. Va en tu vitrina.', crest: 'Acaba entre los 100 primeros del mes de un jefe.', pennant: 'Acaba entre los 1.000 primeros del mes de {name}.' },
+  tierWeek: 'Gana al jefe de la semana', tierWhat: { 3: 'Estatua de oro y una copa, y todo lo de abajo', 100: 'Estatua cromada y el escudo Top 100, y el banderín', 1000: 'Banderín de {name}', week: 'Estatua y equipación de {name}' },
+  plusChest: 'Cada puesto del ranking gana también un cofre y monedas.', yourPrizes: 'Tus premios',
+});
+// la semana de la carrera de clubes: tres partes (17 dic)
+es.rc.wb = { boss: 'Días del jefe', prep: 'Retos', race: 'Carrera', days: { boss: 'Lun – Mié', prep: 'Jue', race: 'Vie – Dom' },
+  ends: { boss: 'Los días del jefe acaban en {t}', calls: 'Los retos se cierran en {t}', prep: 'La carrera empieza en {t}', race: 'La carrera acaba en {t}' }, done: 'Esta semana ha terminado. La próxima empieza el lunes.',
+  leftD: '{d} d {h} h', leftH: '{h} h {m} min' };

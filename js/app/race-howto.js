@@ -14,7 +14,7 @@ import { openLayer, closeLayer } from './nav.js';
 
 const ART = 'icons/UI/bluff';
 /** The box's cards, in the order the collection shows them. */
-export const RACE_CARDS = ['banana', 'gel', 'fog', 'flare', 'poker', 'buddy', 'horn', 'envelope', 'mark', 'recall', 'relic'];
+export const RACE_CARDS = ['banana', 'gel', 'fog', 'flare', 'poker', 'buddy', 'horn', 'envelope', 'mark', 'recall', 'relic', 'espresso', 'draft', 'drone', 'headwind'];
 const RELIC = { forest: 'lantern', summit: 'rope', blizzard: 'snow-plough' };
 const cardArt = (k, map) => `${ART}/cards/${k === 'relic' ? RELIC[map] || 'lantern' : k}.webp`;
 /** The map a relic is shown for: this weekend's, or the forest's on the village (it has none). */
@@ -74,7 +74,16 @@ function cardScene(k, map) {
       { ms: 1700, cap: b(1), ahead: 0.55, me: [word('+10%', 'pop good big')] }],
     recall: [{ ms: 1400, cap: b(0), ahead: 0.1, me: [word('15 km', 'pop')] },
       { ms: 1300, cap: b(0), ahead: 0.1, me: [card] },
-      { ms: 1700, cap: b(1), ahead: 0.2, me: [word('12 km', 'pop big')], them: [word('👀', 'pop')] }],
+      { ms: 1700, cap: b(1), ahead: 0.2, me: [word('12 km', 'pop big')], them: [word('?', 'pop')] }],
+    draft: [{ ms: 1500, cap: b(0), ahead: 0.1, mid: [card] },
+      { ms: 1700, cap: b(1), ahead: 0.35, me: [word('+6%', 'pop good big')], mid: [word(t('rh.mate'), 'still')] }],
+    espresso: [{ ms: 1500, cap: b(0), ahead: 0, me: [card] },
+      { ms: 1700, cap: b(1), ahead: 0.3, me: [word('+5%', 'pop good big')] }],
+    headwind: [{ ms: 1500, cap: b(0), ahead: -0.3, them: [card] },
+      { ms: 1700, cap: b(1), ahead: 0.1, them: [word('½', 'pop bad big')] }],
+    drone: [{ ms: 1400, cap: b(0), ahead: 0, fog: true },
+      { ms: 1200, cap: b(0), ahead: 0, fog: true, mid: [card] },
+      { ms: 1700, cap: b(1), ahead: -0.1, them: [word('21 km', 'pop')] }],
     relic: [{ ms: 1400, cap: b(0), ahead: 0, fog: true },
       { ms: 1200, cap: b(0), ahead: 0, fog: true, mid: [card] },
       { ms: 1800, cap: t(`bl.relicWhat.${relicMap(map)}`), ahead: -0.15, them: [word('24 km', 'pop')] }],

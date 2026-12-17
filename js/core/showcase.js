@@ -5,9 +5,16 @@
 // (settings.showcase); visitors see them. A boss's trophy is yours once your club has beaten that boss in a race
 // (boss_trophies(), 0074): one for each boss in the team you beat.
 
-/** The bosses with a trophy painted, in the order they came out (icons/Items/boss-trophy-<id>.webp). */
-export const BOSS_TROPHIES = ['blomvelt', 'kipchomba', 'pogaro', 'ledrick'];
-export const trophyArt = (id) => `icons/Items/boss-trophy-${id}.webp`;
+// Since 0092 the boss days add their statues and cups too (boss-prizes.js): 'gold-pogaro', 'cup1-pogaro' and so on.
+import { BOSSES } from './bosses.js';
+import { fromTrophy, prizeArt } from './boss-prizes.js';
+
+/** Every boss's statue (all 30 painted since 17 Dec), in the order they came out (icons/Items/boss-trophy-<id>.webp). */
+export const BOSS_TROPHIES = BOSSES.map((b) => b.id);
+/** A trophy's picture: a boss's statue, or a prize of the boss days. */
+export const trophyArt = (id) => { const p = fromTrophy(id); return prizeArt(p.kind, p.boss); };
+/** Whether an id is a trophy at all (a boss's, plain or a prize). */
+export const isTrophy = (id) => BOSS_TROPHIES.includes(fromTrophy(id).boss);
 
 export const SHOWCASE = 'showcase';
 export const SHOWCASE_TOP = 3;

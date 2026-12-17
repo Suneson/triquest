@@ -213,3 +213,44 @@ test('only the app\'s doors are open', { skip }, async () => {
   assert.deepEqual(open, ['race_call', 'race_nudge', 'race_open', 'race_past', 'race_queue', 'race_state', 'race_throw']);
   assert.equal((await db.query(`select count(*)::int n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'race\\_%' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')`)).rows[0].n, 0);
 });
+
+test('the new cards (0091): draft, espresso, headwind, drone, and a poker face hides km too', { skip }, async () => {
+  const db = await freshDb(); const { act, state } = tools(db);
+  // a rank-0 box deals none of them; the race's box deals from race_hand
+  assert.ok((await db.query(`select pg_get_functiondef('public.race_box(public.bluff_races,uuid,timestamptz)'::regprocedure) d`)).rows[0].d.includes('race_hand'));
+  const h0 = (await db.query(`select public.race_hand(1, $1, 1) h`, [A[0]])).rows[0].h; assert.ok(!h0.some((k) => RACE.cards.deal.includes(k)), h0.join());
+  await at(db, '2026-12-17T10:00:00Z');
+  await act(A[0], `public.race_queue('run', 3, 'club')`);
+  for (const u of [...A.slice(0, 3), ...B]) await act(u, `public.race_call('{"run": 15}')`);
+  // every card in every box, as many as they like: what the cards do, not the dealing
+  await db.exec(`create or replace function public.race_box(p_race public.bluff_races, p_user uuid, p_at timestamptz) returns text[] language sql stable as $$ select array['banana', 'gel', 'draft', 'espresso', 'headwind', 'drone', 'poker', 'fog'] $$;`);
+  for (const [u, k] of [[A[0], 3], [A[1], 2], [A[2], 8], [B[0], 16], [B[2], 5]]) await workout(db, u, 'run', '2026-12-18T05:00:00Z', k);
+  await at(db, '2026-12-18T07:00:00Z');
+  await act(A[0], `public.race_throw('draft', '${A[1]}')`); await act(A[2], `public.race_throw('espresso')`);
+  await fails(act(A[1], `public.race_throw('headwind', '${B[0]}')`), 'bluff:made');   // B0 has made theirs
+  await fails(act(A[1], `public.race_throw('headwind', '${A[2]}')`), 'bluff:target');
+  await act(A[1], `public.race_throw('headwind', '${B[1]}')`); await fails(act(A[0], `public.race_throw('headwind', '${B[1]}')`), 'bluff:taken');
+  await fails(act(A[2], `public.race_throw('drone')`), 'bluff:nohide');   // nothing to look through
+  await act(B[2], `public.race_throw('poker')`);
+  // a poker face: the other club sees neither the call nor the km; their own club does
+  const pk = (await state(A[0])).race.teams[1].players.find((p) => p.key === B[2]); assert.deepEqual([pk.calls, pk.km, pk.fx.poker], [null, null, true]);
+  assert.deepEqual((await state(B[0])).race.teams[0].players.find((p) => p.key === B[2]).km, { run: 5 });
+  // Saturday: A0 and A1 run together (20 and 19 km, half an hour apart); B hides in a fog bomb, then B1 runs 30 under it
+  await workout(db, A[0], 'run', '2026-12-19T08:00:00Z', 20); await workout(db, A[1], 'run', '2026-12-19T08:30:00Z', 19);
+  await at(db, '2026-12-19T06:00:00Z'); await act(B[0], `public.race_throw('fog')`);
+  await workout(db, B[1], 'run', '2026-12-19T08:00:00Z', 30);
+  await at(db, '2026-12-19T10:00:00Z');
+  assert.equal(km((await state(A[0])).race.teams[1]), 22);   // 16 + 5 + 1.6 (B0 made it), as at 06:00
+  await act(A[2], `public.race_throw('drone')`);
+  await workout(db, B[0], 'run', '2026-12-19T11:00:00Z', 5);
+  await at(db, '2026-12-19T12:00:00Z');
+  // the drone saw 10:00: B1's 30 with a headwind (+10% made, -half of 15 above the call = -15%) and B0's 1.6: -2.9, so -2
+  const dr = await state(A[0]); const them = dr.race.teams[1];
+  assert.deepEqual(them.sports.run, { train: 51, tactic: -2, km: 49 }); assert.equal(dr.race.hidden.why, 'fog');
+  assert.deepEqual(raceSide([{ km: 16, call: 15 }, { km: 30, call: 15, headwind: true }, { km: 5, call: 15 }], 'run'), { train: 51, tactic: -2, km: 49 });
+  // Sunday: A2's espresso morning
+  await workout(db, A[2], 'run', '2026-12-20T10:00:00Z', 8);
+  await at(db, '2026-12-20T21:30:00Z');
+  const e = await state(A[0]); const ex = (u) => e.race.teams[0].players.find((p) => p.key === u).end.extra;
+  assert.deepEqual([ex(A[0]), ex(A[1]), ex(A[2])], [RACE.cards.draft, RACE.cards.draft, RACE.cards.espresso / 2]);   // half of A2's km were on Sunday
+});

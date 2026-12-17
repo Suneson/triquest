@@ -129,6 +129,10 @@ export const RACE = {
   queues: ['run', 'bike', 'swim', 'tri'], sizes: [3, 6, 9], cap: { swim: 10, bike: 90, run: 30 }, step: { swim: 0.5, bike: 1, run: 1 },
   min: { swim: 1, bike: 5, run: 3 }, maxFloor: { swim: 6, bike: 60, run: 20 }, floor: 0.9, made: 0.1, jump: 0.1, slip: 0.2, gel: 0.05, buddy: 0.05, mark: 0.1,
   tactics: { club: 0.15, boss: 0.3 }, lock: 4, slice: 6, win: 150, kept: 50, nudge: { hours: 12, perDay: 3 },
+  // the cards of 0091, dealt with the old ones: draft (+6% for two teammates who trained together: same sport, starts
+  // within `window` h, km within `near` of each other, both made their call), espresso (+5% of your Sunday km),
+  // headwind (a rival's km above their call count `headwind` less), drone (one look through a fog bomb or an envelope)
+  cards: { deal: ['espresso', 'draft', 'drone', 'headwind'], draft: 0.06, window: 1, near: 0.1, espresso: 0.05, headwind: 0.5 },
 };
 /** The sports of a queue, in race order. */
 export const raceSports = (queue) => (queue === 'tri' ? SPORTS : [RACE.queues.includes(queue) ? queue : 'run']);
@@ -136,11 +140,12 @@ export const raceSports = (queue) => (queue === 'tri' ? SPORTS : [RACE.queues.in
 export const upKm = (km, sport) => { const st = RACE.step[sport] || 1; return Math.ceil(Math.round(Math.max(0, Number(km) || 0) * 100) / 100 / st) * st; };
 /** Whether a racer has made every call they made: `calls` { run: 45 }, `km` { run: 45 }. */
 export const madeCall = (calls, km) => { const k = Object.entries(calls || {}).filter(([, n]) => Number(n) > 0); return k.length > 0 && k.every(([s, n]) => Number(km?.[s] || 0) >= Number(n)); };
-/** A racer's percentage in a sport (0.1 = 10% more km). `end`: the weekend is over, so a banana slips and `extra` (buddy, mark) counts. */
-export function raceShare(call, km, { banana = false, gel = false, extra = 0, end = false } = {}) {
+/** A racer's percentage in a sport (0.1 = 10% more km). `end`: the weekend is over, so a banana slips and `extra` (buddy, mark, draft, espresso) counts. */
+export function raceShare(call, km, { banana = false, gel = false, headwind = false, extra = 0, end = false } = {}) {
   const x = end ? extra : 0;
   if (!(call > 0)) return x;
-  if (km >= call) return x + RACE.made + (banana ? RACE.jump : 0) + (gel ? RACE.gel : 0);
+  const hw = headwind && km > call ? (RACE.cards.headwind * (km - call)) / km : 0;   /* a headwind: what's above the call counts half */
+  if (km >= call) return x + RACE.made + (banana ? RACE.jump : 0) + (gel ? RACE.gel : 0) - hw;
   return banana && end ? x - RACE.slip : x;
 }
 /** A club's km in a sport. `racers`: [{ km, call, banana, gel, extra }]. { train, tactic, km }: km = train + tactic. */

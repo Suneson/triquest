@@ -36,13 +36,13 @@ export function practiceRace({ crew, bots, club, look, name, queue = 'run', now 
   /** Their exact km `h` hours in: a third of it each time they train. */
   const did = (p, h, sp) => (p.total[sp] || 0) * p.trains.filter((x) => x <= h).length / p.trains.length;
   /** What's settled at the end: a training buddy, a rival you marked and out-trained. */
-  const extra = (p) => (p.fx?.buddy ? RACE.buddy : 0) + (p === you && them.some((x) => x.fx?.mark && ls.some((sp) => (you.total[sp] || 0) > (x.total[sp] || 0))) ? RACE.mark : 0);
-  const side = (list, h, end = false) => Object.fromEntries(ls.map((sp) => [sp, raceSide(list.map((p) => ({ km: did(p, h, sp), call: p.calls[sp], banana: !!p.banana, gel: !!p.gel, extra: extra(p) })), sp, { boss: true, end })]));
+  const extra = (p) => (p.fx?.buddy ? RACE.buddy : 0) + (p.fx?.draft ? RACE.cards.draft : 0) + (p.fx?.espresso ? RACE.cards.espresso / 3 : 0) + (p === you && them.some((x) => x.fx?.mark && ls.some((sp) => (you.total[sp] || 0) > (x.total[sp] || 0))) ? RACE.mark : 0);
+  const side = (list, h, end = false) => Object.fromEntries(ls.map((sp) => [sp, raceSide(list.map((p) => ({ km: did(p, h, sp), call: p.calls[sp], banana: !!p.banana, gel: !!p.gel, headwind: !!p.fx?.headwind, extra: extra(p) })), sp, { boss: true, end })]));
   const kms = (p, h) => Object.fromEntries(ls.map((sp) => [sp, Math.min(RACE.cap[sp], upKm(did(p, h, sp), sp))]));
   const last = (list, h) => list.map((p) => [p.key, Math.max(...p.trains.filter((x) => x <= h), -1)]).filter(([, x]) => x >= 0).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   const draw = () => {
     const h = (s.now - go) / H; const end = s.phase === 'done'; const fog = s.race.fx[1].fog && !end;
-    const seen = end ? h : Math.min(h, 60, fog ? FOG : h); const sides = [side(us, h, end), side(them, seen, end)]; const v = raceVerdict(sides[0], sides[1]);
+    const seen = end ? h : Math.min(h, 60, fog ? Math.max(FOG, s.race.peek ? (s.race.peek - go) / H : 0) : h);   /* a drone: one look */ const sides = [side(us, h, end), side(them, seen, end)]; const v = raceVerdict(sides[0], sides[1]);
     const player = (p, at, mine) => {
       const { total, trains, ...q } = p; const km = kms(p, at); const made = madeCall(p.calls, km);
       return { ...q, km, pct: mine || end ? {} : null, ...(end ? { end: { made, jump: made && !!p.banana, slip: !made && !!p.banana } } : {}) };
@@ -72,7 +72,10 @@ export function practiceRace({ crew, bots, club, look, name, queue = 'run', now 
       const fx = (p, k, v = true) => { p.fx = { ...p.fx, [k]: v }; };
       if (kind === 'banana' || kind === 'gel') find(target)[kind] = { by: 'me' };
       else if (kind === 'mark') fx(find(target), 'mark', 'me');
-      else if (kind === 'buddy') { fx(find(target), 'buddy', 'me'); fx(you, 'buddy', target); }
+      else if (kind === 'buddy' || kind === 'draft') { fx(find(target), kind, 'me'); fx(you, kind, target); }
+      else if (kind === 'headwind') fx(find(target), 'headwind', 'me');
+      else if (kind === 'espresso') fx(you, 'espresso');
+      else if (kind === 'drone') { s.race.peek = s.now; }
       else if (kind === 'recall') { you.calls = { ...you.calls, [target]: value }; fx(you, 'recall'); }
       else if (kind === 'poker') fx(you, 'poker');
       else if (kind === 'envelope') fx(you, 'envelope', until(value));
@@ -92,7 +95,7 @@ export function practiceRace({ crew, bots, club, look, name, queue = 'run', now 
       if (to === 'race') {
         you.banana = { by: them[0].key };   // a boss doesn't believe you
         s.race.fx[1] = { fog: new Date(go + (FOG + BLUFF.cards.fog) * H).toISOString() };   // and they hide, so a flare has something to clear
-        Object.assign(s.me, { box: true, item: null, hand: ['banana', 'gel', ...BLUFF.cards.deal.filter((c) => c !== 'relic').sort(() => rnd() - 0.5).slice(0, 2)] });
+        Object.assign(s.me, { box: true, item: null, hand: ['banana', 'gel', ...[...BLUFF.cards.deal, ...RACE.cards.deal].filter((c) => c !== 'relic').sort(() => rnd() - 0.5).slice(0, 2)] });
       }
       if (to === 'fog') { s.me.box = false; s.race.fx[1] = {}; }
       if (to === 'done') you.total = Object.fromEntries(Object.entries(you.calls).map(([sp, n]) => [sp, n * k]));

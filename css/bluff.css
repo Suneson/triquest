@@ -445,3 +445,13 @@ body.rm :is(.bl-hand span, .bl-bubble, .bl-tray, .bl-box img, .bl-opened) { anim
 .rh-back img { width: 70% !important; height: auto !important; }
 @media (prefers-reduced-motion: reduce) { .rh-thing.pop, .rh-thing.fly { animation: none; } }
 body.rm .rh-thing { animation: none; }
+/* the card picker's trims (17 Dec): sabotage crimson, boosts emerald, hiding and seeing indigo */
+.bl-pick.is-cards button { --fam: #2E9E5B; --fam2: #DFF3E5; position: relative; overflow: hidden; box-shadow: inset 0 0 0 3px var(--fam), inset 0 2px 0 6px rgba(255, 255, 255, .6), 0 4px 0 rgba(10, 21, 48, .3); }
+.bl-pick.is-cards button::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--fam); }
+.bl-pick.is-cards button.is-sab, .bl-played.is-sab { --fam: #C8372A; --fam2: #FCE3DF; }
+.bl-pick.is-cards button.is-intel, .bl-played.is-intel { --fam: #4B47B8; --fam2: #E5E4FA; }
+.bl-pick.is-cards button.is-boost, .bl-played.is-boost { --fam: #2E9E5B; --fam2: #DFF3E5; }
+.bl-pick.is-cards button img.bl-cardart { box-shadow: 0 0 0 3px var(--fam), 0 4px 0 3px rgba(10, 21, 48, .3); }
+.bl-pick.is-cards button b { color: var(--fam); filter: brightness(.75); }
+.bl-played { padding: 8px; border-radius: 16px; background: var(--fam2, transparent); box-shadow: inset 0 0 0 2px var(--fam, transparent); }
+.bl-played img.bl-cardart { box-shadow: 0 0 0 3px var(--fam, #16264D), 0 4px 0 3px rgba(10, 21, 48, .3); }

@@ -9,6 +9,10 @@ import { BLUFF, RACE, madeCall } from '../core/bluff.js';
 import { ART, cardArt, markArt, sportArt, pic, nameOf, amt } from './race-cast.js';
 
 /** `s`: the race's state. `play(kind, target, value)` plays the card and says whether it went. */
+/** A card's family, for its trim: sabotage crimson, boosts emerald, hiding and seeing indigo. */
+const FAMILY = { sab: ['banana', 'fog', 'headwind', 'mark'], intel: ['poker', 'envelope', 'flare', 'drone'] };
+export const kindOf = (k) => (FAMILY.sab.includes(k) ? 'sab' : FAMILY.intel.includes(k) ? 'intel' : 'boost');
+
 export async function openRaceBox(s, from, play) {
   const { popUp } = await import('./popup.js');
   const over = openLayer('bluff-pop', { className: 'sg-rules-layer', instant: true, reuse: false });
@@ -16,9 +20,9 @@ export async function openRaceBox(s, from, play) {
   const hides = !!them.fx?.fog || them.players.some((p) => p.fx?.envelope);
   const off = (k) => (k === 'flare' && !them.fx?.fog) || (k === 'drone' && !hides) || (k === 'fog' && !!us.fx?.fog) || (['gel', 'buddy', 'draft'].includes(k) && us.players.filter((p) => p.spot === 'in').length < 2);
   const why = (k) => (k === 'flare' ? t('bl.err.nofog') : k === 'drone' ? t('bl.err.nohide') : t(`bl.what.${k}`));
-  const pick = () => `<h3>${esc(t('bl.pick'))}</h3><div class="bl-pick is-cards">${(s.me.hand?.length ? s.me.hand : ['banana', 'gel']).map((k) => `<button type="button" data-bl-kind="${k}"${off(k) ? ' disabled' : ''}>${pic(cardArt(k), 'bl-cardart')}<b>${esc(t(`bl.item.${k}`))}</b><span>${esc(off(k) ? why(k) : t(`bl.what.${k}`))}</span></button>`).join('')}</div>`;
+  const pick = () => `<h3>${esc(t('bl.pick'))}</h3><div class="bl-pick is-cards">${(s.me.hand?.length ? s.me.hand : ['banana', 'gel']).map((k) => `<button type="button" class="is-${kindOf(k)}" data-bl-kind="${k}"${off(k) ? ' disabled' : ''}>${pic(cardArt(k), 'bl-cardart')}<b>${esc(t(`bl.item.${k}`))}</b><span>${esc(off(k) ? why(k) : t(`bl.what.${k}`))}</span></button>`).join('')}</div>`;
   const back = `<button type="button" class="b2 is-cream bl-wide" data-bl-back>${esc(t('sheet.back'))}</button>`;
-  const head = (k) => `<div class="bl-played">${pic(cardArt(k), 'bl-cardart')}<div><h3>${esc(t(`bl.item.${k}`))}</h3><p>${esc(t(`bl.what.${k}`))}</p></div></div>`;
+  const head = (k) => `<div class="bl-played is-${kindOf(k)}">${pic(cardArt(k), 'bl-cardart')}<div><h3>${esc(t(`bl.item.${k}`))}</h3><p>${esc(t(`bl.what.${k}`))}</p></div></div>`;
   const people = (k) => {
     const taken = (p) => ((k === 'banana' || k === 'gel') && !!p[k]) || (k === 'headwind' && (!!p.fx?.headwind || (!!p.calls && madeCall(p.calls, p.km || {}))));
     const list = (['banana', 'mark', 'headwind'].includes(k) ? them : us).players.filter((p) => p.spot === 'in' && p.key !== s.me.key);

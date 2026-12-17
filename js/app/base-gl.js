@@ -107,6 +107,8 @@ export function mountBaseGL(layer, { reduced = () => false, lite = false } = {})
     /** How the pictures are coming in: { done, total } since the last time it was all in. */
     loading: () => api?.loading() ?? { done: 0, total: 1 },
     cost: () => api?.cost() ?? null,
+    heights: () => api?.heights() ?? null,
+    headAt: (...a) => api?.headAt(...a) ?? null,
     dispose() { gone = true; api?.dispose(); canvas.remove(); },
   };
 }
@@ -1388,6 +1390,17 @@ function build(L, canvas, layer, reduced, lite) {
 
   return {
     setRoom, setView, body, machine, tint: athlete, worker, pick, pickWall,
+    /** How far a standing figure's head is over its feet, and one 'up' unit, in world px (name tags sit on top). */
+    heights: () => (G ? { head: WALK_SCALE * pxPerUp(), up: pxPerUp() } : null),
+    /** World px of the top of a figure's head standing at tile (u, v), or sitting on a cushion `seat` tiles up: the
+     *  same place the renderer draws it, for the name tags. */
+    headAt: (u, v, seat = null) => {
+      if (!G) return null;
+      const up = riseAt ? riseAt(u, v) / pxPerUp() : 0;
+      const y = up + (seat == null ? WALK_SCALE * 1.02 : seat + WALK_SCALE * 0.62);
+      const p = viewOf(u, y, v);
+      return [G[0] * p.x + G[1] * p.y + G[2], G[3] * p.x + G[4] * p.y + G[5]];
+    },
     loading: () => ({ ...stats, spareMB: Math.round(spareBytes / 1048576) }),
     /** What one frame costs (for checking from the console): draw calls, triangles, textures, and a timed redraw. */
     cost: () => {

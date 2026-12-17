@@ -45,19 +45,17 @@ import { openBank, openLevel, openClubShop, openCounter, openBag, openClubProfil
 import { openWhiteboard, openSay, openFalseStart } from './club-social-view.js';
 import { openChess } from './chess-view.js';
 import { talkOf, startTalk, onTalk } from './club-talk.js';
-import { voiceState, onVoice, joinVoice, leaveVoice, voiceSupported, inVoice } from './voice.js';
+import { onVoice, joinVoice, leaveVoice, voiceSupported, inVoice } from './voice.js';
+import { micButton, micTap, openVoiceList, WAVE } from './voice-view.js';
 
-const MIC_SVG = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
 /** The club room's mic: join or leave the club's voice chat; a ring while you're in, a count of who else is. */
-const micBtn = () => {
-  const v = voiceState(); const n = v.people.length;
-  return `<button type="button" class="cb-say cb-mic${v.on ? ' is-on' : ''}${v.joining ? ' is-joining' : ''}${v.talking.has('me') ? ' is-talking' : ''}" data-club-go="voice" aria-pressed="${v.on}" aria-label="${esc(t(v.on ? 'voice.leave' : 'voice.join'))}">${MIC_SVG}${n ? `<i class="cb-mic-n">${n}</i>` : ''}</button>`;
-};
+const micBtn = () => micButton();
 import { sizeOf, machineLevel, counterTier } from '../core/club-base.js';
 import { CLUB_WALLS } from '../core/club-walls.js';
 import { crestArt } from '../core/clubs.js';
 import { SPRING, springAt, springSettle } from '../core/spring.js';
 import { clubState } from './clubs-state.js';
+import { duelRankOf, rankArt, rankLabel } from '../core/club-rank.js';
 import { SEATS, canSit, seatAt } from '../core/seats.js';
 import { normaliseLook, ALL_OUTFITS } from '../core/wardrobe.js';
 import { SKINS } from '../core/skins.js';
@@ -424,7 +422,7 @@ function placeRunner(el, it, p, geom, src, still) {
 }
 
 /** The club screen's own buttons. */
-const CLUB_GO = { voice: () => { if (inVoice()) leaveVoice(); else joinVoice().then((ok) => { if (!ok && !inVoice()) toast(esc(t('voice.denied')), { icon: svg('warn') }); }); }, shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
+const CLUB_GO = { voice: () => micTap(() => joinVoice()), 'voice-list': () => openVoiceList(), shop: () => openClubShop(), bag: () => openBag(), bank: () => openBank(), say: () => openSay(), home: () => endClubVisit(), profile: () => openClubProfile(clubVisit()) };
 /** What the club's own things open. */
 const CLUB_OPENS = { level: () => openLevel(), whiteboard: () => openWhiteboard(), chess: () => openChess(), falsestart: () => openFalseStart(), gels: () => openCounter('gel-stand'), coffee: () => openCounter('coffee-shop') };
 
@@ -473,7 +471,8 @@ onTalk(() => { if (inClub) walk.redraw?.(); });
 // voice: redraw only the mic, and ring the name tags of whoever is talking
 onVoice((v) => {
   const slot = document.querySelector('[data-mic-slot]');
-  if (slot) { slot.innerHTML = micBtn(); slot.querySelector('[data-club-go]')?.addEventListener('click', () => { haptic('tick'); CLUB_GO.voice(); }); }
+  if (slot) { slot.innerHTML = micBtn(); slot.querySelectorAll('[data-club-go]').forEach((b) => b.addEventListener('click', () => { haptic('tick'); CLUB_GO[b.dataset.clubGo]?.(); })); }
+  // a moving wave by the name of whoever is speaking (not those you've muted)
   document.querySelectorAll('.dg-name[data-uid]').forEach((el) => el.classList.toggle('is-talking', v.talking.has(el.dataset.uid)));
   document.querySelector('.dg-name.is-me')?.classList.toggle('is-talking', v.talking.has('me'));
 });
@@ -825,8 +824,17 @@ export function wireDiorama(root, ctx) {
   /** A figure's body with its tag going along over its head. */
   const tagged = (body, tag) => {
     const { ux } = tileVec();
-    const over = (u, v, up) => { const [x, y] = toWorld_(geom, ...Object.values(tileToPct(geom, u, v))); tag.style.transform = `translate(${x.toFixed(1)}px, ${(y - up * ux * 1.225).toFixed(1)}px) translate(-50%, -100%) scale(var(--job-inv, 1))`; };
-    return { ...body, at: (u, v) => { body.at(u, v); over(u, v, 2.3); }, sit: (s) => { body.sit(s); if (s) over(s.u, s.v, s.y + 2.45); } };
+    // the top of the figure's head where the renderer draws it (standing, or on its cushion sitting), so zooming or
+    // sitting never puts the name on the face; the 6px gap stays 6px on screen at any zoom
+    let wait = 0;
+    const over = (u, v, seat, n = 0) => {
+      const head = stage.gl?.headAt?.(u, v, seat);
+      clearTimeout(wait);   // the renderer's view not in yet: place it again in a moment (a still figure isn't moved again)
+      if (!head && n < 20) wait = setTimeout(() => { if (tag.isConnected) over(u, v, seat, n + 1); }, 150);
+      const [x, y] = head || (() => { const [a, b] = toWorld_(geom, ...Object.values(tileToPct(geom, u, v))); return [a, b - (seat == null ? 2.3 : seat + 2.45) * ux * 1.225]; })();
+      tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(var(--job-inv, 1)) translate(-50%, calc(-100% - 6px))`;
+    };
+    return { ...body, at: (u, v) => { body.at(u, v); over(u, v, null); }, sit: (s) => { body.sit(s); if (s) over(s.u, s.v, s.y); } };
   };
   const myTag = () => { worldEl.querySelector('.dg-name.is-me')?.remove(); const tag = document.createElement('i'); tag.className = 'dg-name is-me'; namesLayer().append(tag); return tag; };
   /** What each one just said in the club chat, over their head (club-talk.js). */
@@ -841,6 +849,19 @@ export function wireDiorama(root, ctx) {
     };
     say(worldEl.querySelector('.dg-name.is-me'), 'me');
     for (const [id, m] of mates) say(m.tag, id);
+  };
+  /** A clubmate's name on a plate of their 1v1 rank (its emblem, its colours), with a wave by it while they speak. */
+  const plate = (tag, id, name) => {
+    const mem = (clubState().board?.members || clubVisit()?.members || []).find((x) => x.user_id === id);
+    const rk = duelRankOf(Number(mem?.trophies) || 0);
+    if (tag.dataset.rk !== rk.id || tag.dataset.nm !== name) {
+      tag.dataset.rk = rk.id; tag.dataset.nm = name;
+      tag.className = `dg-name rk-${rk.key}${tag.classList.contains('is-away') ? ' is-away' : ''}${tag.classList.contains('is-talking') ? ' is-talking' : ''}`;
+      const bubble = tag.querySelector('.cb-bubble');
+      tag.innerHTML = `<img class="dg-rk" src="${rankArt(rk)}" width="22" height="22" alt=""><span>${esc(name)}</span>${WAVE}`;
+      tag.setAttribute('aria-label', `${name}, ${rankLabel(rk)}`);
+      if (bubble) tag.prepend(bubble);
+    }
   };
   /** You in the club room: where you last were, walked by your taps. */
   const syncMe = (shown) => {
@@ -899,8 +920,7 @@ export function wireDiorama(root, ctx) {
         if (go) m.w.goTo(go.tile, there, go.way); else { m.w.jump(g.free(p.u, p.v) ? [p.u, p.v] : m.w.tile()); there(); }
       }
       m.at = at;
-      const nm = m.tag.querySelector('span') || m.tag.appendChild(document.createElement('span'));
-      if (nm.textContent !== p.name) nm.textContent = p.name;
+      plate(m.tag, id, p.name);
       m.tag.classList.toggle('is-away', !p.live);
     }
     syncTalk();

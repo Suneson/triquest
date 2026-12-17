@@ -154,3 +154,8 @@ body.chat-mode .ch-compose .ch-send { position: relative; z-index: 2; }
 body.chat-mode:has(.ch-compose:focus-within) .app > .tabs { visibility: hidden; }
 body.chat-mode:has(.ch-compose:focus-within) .app::after { content: none; }
 body.chat-mode .ch-compose:focus-within { bottom: 0 !important; padding-bottom: 8px; }
+/* the message field: a warm cream bar with a bevel, like the cream cards (17 Dec) */
+body.chat-mode .ch-compose .ch-in { background: linear-gradient(#FFFCF5, #F1EADB); color: #16264D;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(140, 120, 84, .25), 0 0 0 2px rgba(255, 255, 255, .5), 0 3px 0 rgba(10, 21, 48, .45), 0 6px 14px -6px rgba(4, 12, 32, .5); }
+body.chat-mode .ch-compose .ch-in::placeholder { color: #8A7A5E; }
+body.chat-mode .ch-compose .ch-in:focus { box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(140, 120, 84, .25), 0 0 0 2px #5B9BF0, 0 3px 0 rgba(10, 21, 48, .45); }

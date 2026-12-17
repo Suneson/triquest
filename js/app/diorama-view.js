@@ -425,7 +425,7 @@ function placeRunner(el, it, p, geom, src, still) {
 
 /** The club screen's own buttons. */
 // emotes (Tripo clips on the race bodies, tools/retarget-tripo.mjs): played where you stand, then back to idle
-const EMOTES = ['wave', 'clap', 'fistpump'];
+const EMOTES = ['wave', 'clap', 'fistpump', 'dance', 'flex'];
 const EMOTE_S = 3;
 const emoteBtn = () => `<span class="cb-emote-wrap"><button type="button" class="cb-say cb-emote" data-club-go="emote" aria-haspopup="true" aria-expanded="false" aria-label="${esc(t('clubBase.emote.title'))}"><img src="icons/UI/bluff/cheer.webp" alt=""></button>
   <span class="cb-emotes" data-cb-emotes hidden>${EMOTES.map((e) => `<button type="button" class="b2 is-cream" data-club-emote="${e}">${esc(t(`clubBase.emote.${e}`))}</button>`).join('')}</span></span>`;
